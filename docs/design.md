@@ -103,3 +103,12 @@ Sync features, not a priority.
 
 1. **Tasks:** the app's task functionality should work with similar apps: Azure DevOps, GitHub Projects, Google Tasks, Microsoft To Do, Apple Reminders, Todoist.
 2. **Calendar:** the app's calendar functionality should work with similar apps: Google Calendar, Apple Calendar, Outlook Calendar.
+
+## 12. Data model
+
+The tables and their columns are not decided yet. These rules are.
+
+1. **Ownership:** every record belongs to a workspace. A user gets a personal workspace, and a team is a shared workspace with members.
+2. **IDs:** UUIDv7 primary keys.
+3. **Money:** stored as integer minor units plus a currency code.
+4. **Sync fields:** every table has `created_at`, `updated_at` and `deleted_at` (rows are soft-deleted).
