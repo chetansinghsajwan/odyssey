@@ -1,0 +1,31 @@
+// Package config reads the server's settings from the environment, so the same binary runs
+// locally and on Cloud Run.
+package config
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+)
+
+// Config holds the settings the server needs to start.
+type Config struct {
+	// Port is the TCP port the HTTP server listens on.
+	Port int
+}
+
+// Load reads the settings from the environment. It fails when a setting is missing or invalid,
+// because the server must not start on a guessed value.
+func Load() (Config, error) {
+	rawPort := os.Getenv("PORT")
+	if rawPort == "" {
+		return Config{}, fmt.Errorf("PORT is not set: set it to the port the server should listen on")
+	}
+
+	port, err := strconv.Atoi(rawPort)
+	if err != nil || port < 1 || port > 65535 {
+		return Config{}, fmt.Errorf("PORT is %q: it must be a number from 1 to 65535", rawPort)
+	}
+
+	return Config{Port: port}, nil
+}

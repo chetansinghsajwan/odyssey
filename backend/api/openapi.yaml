@@ -1,0 +1,22 @@
+# The Odyssey REST API. The server's routes follow this file.
+openapi: 3.1.0
+info:
+  title: Odyssey API
+  version: 0.0.0
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Report that the server is up.
+      responses:
+        "200":
+          description: The server can handle requests.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]

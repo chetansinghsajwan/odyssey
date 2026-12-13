@@ -18,6 +18,7 @@ exclude = List(
 local formatters = new Mapping<String, Config.Step> {
     ["alejandra"] = Builtins.alejandra
     ["biome"] = Builtins.biome
+    ["gofumpt"] = Builtins.go_fumpt
     ["taplo_fmt"] = new Config.Step {
         glob = "**/*.toml"
         env { ["RUST_LOG"] = "warn" }
@@ -42,6 +43,12 @@ local linters = new Mapping<String, Config.Step> {
         check = "statix check ."
     }
     ["deadnix"] = (Builtins.deadnix) { fix = null }
+    ["golangci_lint"] = (Builtins.golangci_lint) { fix = null }
+    ["svelte_check"] = new Config.Step {
+        glob = List("frontend/**/*.svelte", "frontend/**/*.ts")
+        // svelte-check checks the whole frontend project, not a file list.
+        check = "cd frontend && bun run check"
+    }
     ["taplo_lint"] = new Config.Step {
         glob = "**/*.toml"
         env { ["RUST_LOG"] = "warn" }
@@ -73,11 +80,11 @@ hooks {
     ["pre-push"] {
         steps {
             ["test"] = new Config.Step {
-                condition = "exec('git branch --show-current') == 'main'"
+                condition = "exec('git branch --show-current') == 'main\\n'"
                 check = "task test"
             }
             ["scan"] = new Config.Step {
-                condition = "exec('git branch --show-current') == 'main'"
+                condition = "exec('git branch --show-current') == 'main\\n'"
                 check = "task scan"
             }
         }

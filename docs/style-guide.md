@@ -21,17 +21,19 @@ Only the languages in the repo have steps in `hk.pkl`. The rest are added with t
 | Nix                | alejandra (4 spaces) | statix, deadnix     | in use                   |
 | TOML               | taplo                | taplo               | in use                   |
 | YAML               | yamlfmt              | none exists         | in use                   |
-| Go                 | gofumpt              | golangci-lint       | with the backend         |
+| Go                 | gofumpt              | golangci-lint       | in use                   |
 | Rust (Tauri shell) | rustfmt              | clippy              | with the Tauri shell     |
 | SQL                | sqruff               | sqruff              | with the first migration |
-| TypeScript, Svelte | Biome                | Biome, svelte-check | with the frontend        |
+| TypeScript, Svelte | Biome (TypeScript)   | Biome, svelte-check | in use, see note below   |
+
+Svelte files have no formatter yet, because Biome does not format them fully. Write them with 4 spaces and double quotes to match the TypeScript files.
 
 ## 3. Tests
 
-1. **Backend:** `go test`, once there is backend code.
-2. **Frontend:** Vitest.
-3. **Rust:** cargo-nextest.
+1. **Backend:** `go test`, run by `task test-backend`.
+2. **Frontend:** Vitest, run by `task test-frontend`.
+3. **Rust:** cargo-nextest, once the Tauri shell exists.
 
 ## 4. Scanners
 
-`task scan` runs gitleaks for secrets, semgrep for SAST and trivy for IaC and containers. osv-scanner for dependencies is added with the first lockfile.
+`task scan` runs gitleaks for secrets, osv-scanner for dependencies, semgrep for SAST and trivy for IaC and containers.

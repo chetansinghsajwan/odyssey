@@ -26,6 +26,15 @@
                         hk
                         cocogitto
 
+                        # Backend (Go, Postgres migrations) and frontend (SvelteKit, TypeScript).
+                        go
+                        gofumpt
+                        golangci-lint
+                        goose
+                        sqruff
+                        bun
+                        nodejs
+
                         # Formatters and linters. A language's tools are added with its first code.
                         alejandra
                         statix

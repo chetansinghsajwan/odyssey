@@ -8,9 +8,21 @@ tasks:
     cmds:
       - task --list
   setup:
-    desc: Install the git hooks.
+    desc: Install the git hooks and the backend and frontend dependencies.
     cmds:
       - hk install
+      - task: setup-backend
+      - task: setup-frontend
+  setup-backend:
+    desc: Download the backend dependencies.
+    dir: backend
+    cmds:
+      - go mod download
+  setup-frontend:
+    desc: Install the frontend dependencies.
+    dir: frontend
+    cmds:
+      - bun install --frozen-lockfile
   fmt:
     desc: Format every file.
     cmds:
@@ -21,14 +33,37 @@ tasks:
     cmds:
       - hk check --all
   test:
-    desc: Run the tests. There is no code to test yet.
+    desc: Run the backend and frontend tests.
     cmds:
-      - echo "No tests yet."
+      - task: test-backend
+      - task: test-frontend
+  test-backend:
+    desc: Run the backend tests.
+    dir: backend
+    cmds:
+      - go test ./...
+  test-frontend:
+    desc: Run the frontend tests.
+    dir: frontend
+    cmds:
+      - bun run test
+  dev-backend:
+    desc: Run the backend server locally on port 8080.
+    dir: backend
+    env:
+      PORT: "8080"
+    cmds:
+      - go run ./cmd/odyssey
+  dev-frontend:
+    desc: Run the frontend dev server.
+    dir: frontend
+    cmds:
+      - bun run dev
   scan:
     desc: Run the vulnerability scanners.
     cmds:
       - gitleaks git --no-banner
+      - osv-scanner scan source --recursive .
       - >-
         semgrep scan --config p/default --metrics off --error --quiet --exclude .agents --exclude .claude
       - trivy fs --scanners vuln,misconfig,secret --exit-code 1 --quiet .
-      # osv-scanner exits with an error when no lockfile exists, so it is added with the first one.
