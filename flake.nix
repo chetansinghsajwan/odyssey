@@ -20,6 +20,19 @@
         devShells = forEachSystem (
             sys: pkgs: {
                 default = pkgs.mkShell {
+                    # The prebuilt Tauri CLI from npm links against liblzma, which Nix does not put on
+                    # the default library path.
+                    LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [pkgs.xz];
+
+                    # The libraries Tauri links against on Linux.
+                    buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux (with pkgs; [
+                        webkitgtk_4_1
+                        gtk3
+                        libsoup_3
+                        librsvg
+                        openssl
+                    ]);
+
                     packages = with pkgs; [
                         # Task runner, git hooks and commit linting.
                         go-task
@@ -31,9 +44,21 @@
                         gofumpt
                         golangci-lint
                         goose
+                        oapi-codegen
+                        postgresql
                         sqruff
                         bun
                         nodejs
+
+                        # Tauri shell (frontend/src-tauri). Only the Linux build runs here; the Windows,
+                        # macOS, iOS and Android builds run in CI.
+                        cargo
+                        rustc
+                        rustfmt
+                        clippy
+                        cargo-nextest
+                        cargo-deny
+                        pkg-config
 
                         # Formatters and linters. A language's tools are added with its first code.
                         alejandra

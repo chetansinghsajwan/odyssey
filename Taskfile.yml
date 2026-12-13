@@ -1,6 +1,10 @@
 # Repeatable tasks. Hooks and CI call these, never the raw tools. Run inside the dev shell
 # (`nix develop`, or direnv).
 version: "3"
+vars:
+  # The local dev Postgres: its data directory and the URL the backend and goose connect to.
+  DB_DIR: "{{.ROOT_DIR}}/.dev/postgres"
+  DATABASE_URL: postgres://odyssey@localhost:5432/odyssey?sslmode=disable
 tasks:
   default:
     desc: List the available tasks.
@@ -23,6 +27,21 @@ tasks:
     dir: frontend
     cmds:
       - bun install --frozen-lockfile
+  generate:
+    desc: Generate the Go server code and the TypeScript API types from backend/api/openapi.yaml.
+    cmds:
+      - task: generate-backend
+      - task: generate-frontend
+  generate-backend:
+    desc: Generate the Go types and server interface.
+    dir: backend
+    cmds:
+      - oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
+  generate-frontend:
+    desc: Generate the TypeScript API types.
+    dir: frontend
+    cmds:
+      - bun run generate
   fmt:
     desc: Format every file.
     cmds:
@@ -32,11 +51,29 @@ tasks:
     desc: Check formatting and lint. Pre-commit and CI call this.
     cmds:
       - hk check --all
+  build-frontend:
+    desc: Build the frontend into frontend/build. The Tauri shell embeds this build.
+    dir: frontend
+    cmds:
+      - bun run build
+  clippy:
+    desc: Lint the Tauri shell with clippy.
+    deps: [build-frontend]
+    dir: frontend/src-tauri
+    cmds:
+      - cargo clippy --all-targets --locked -- -D warnings
   test:
-    desc: Run the backend and frontend tests.
+    desc: Run the backend, frontend and Tauri shell tests.
     cmds:
       - task: test-backend
       - task: test-frontend
+      - task: test-tauri
+  test-tauri:
+    desc: Run the Tauri shell tests.
+    deps: [build-frontend]
+    dir: frontend/src-tauri
+    cmds:
+      - cargo nextest run --locked --no-tests=pass
   test-backend:
     desc: Run the backend tests.
     dir: backend
@@ -59,11 +96,63 @@ tasks:
     dir: frontend
     cmds:
       - bun run dev
+  dev-app:
+    desc: Run the desktop app (the Tauri shell around the frontend dev server).
+    dir: frontend
+    cmds:
+      - bun run tauri dev
+  db-init:
+    desc: Create the local dev Postgres cluster in .dev/postgres.
+    status:
+      - test -f {{.DB_DIR}}/PG_VERSION
+    cmds:
+      - initdb --pgdata={{.DB_DIR}} --username=odyssey --auth=trust --encoding=UTF8
+  db-start:
+    desc: Start the local dev Postgres on port 5432 and create the odyssey database.
+    deps: [db-init]
+    status:
+      - pg_ctl --pgdata={{.DB_DIR}} status
+    cmds:
+      - pg_ctl --pgdata={{.DB_DIR}} --log={{.DB_DIR}}/server.log --options="-p 5432 -k {{.DB_DIR}}" --wait start
+      - task: db-create
+  db-create:
+    desc: Create the odyssey database when it does not exist.
+    cmds:
+      - psql -h localhost -U odyssey -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'odyssey'" | grep -q 1 || createdb -h localhost -U odyssey odyssey
+  db-stop:
+    desc: Stop the local dev Postgres.
+    cmds:
+      - pg_ctl --pgdata={{.DB_DIR}} --wait stop
+  db-reset:
+    desc: Delete the local dev database and its data. It cannot be undone.
+    prompt: This deletes the local dev database. Continue?
+    cmds:
+      - pg_ctl --pgdata={{.DB_DIR}} --wait stop || true
+      - rm -rf {{.DB_DIR}}
+  migrate:
+    desc: Apply the pending migrations to the local dev database.
+    env: &goose-env
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: "{{.DATABASE_URL}}"
+      GOOSE_MIGRATION_DIR: "{{.ROOT_DIR}}/backend/migrations"
+    cmds:
+      - goose up
+  migrate-status:
+    desc: Show which migrations are applied to the local dev database.
+    env: *goose-env
+    cmds:
+      - goose status
+  migrate-new:
+    desc: Create a SQL migration. Takes the name, for example `task migrate-new -- add_tasks`.
+    env: *goose-env
+    cmds:
+      - goose create {{.CLI_ARGS}} sql
   scan:
     desc: Run the vulnerability scanners.
     cmds:
       - gitleaks git --no-banner
+      - cargo deny --manifest-path frontend/src-tauri/Cargo.toml check
       - osv-scanner scan source --recursive .
       - >-
         semgrep scan --config p/default --metrics off --error --quiet --exclude .agents --exclude .claude
-      - trivy fs --scanners vuln,misconfig,secret --exit-code 1 --quiet .
+      - trivy fs --scanners vuln,misconfig,secret --exit-code 1 --quiet --skip-dirs .dev .

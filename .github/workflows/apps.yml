@@ -1,0 +1,81 @@
+name: Apps
+# Builds the Tauri app for the platforms that are not built locally. The builds are unsigned: they
+# prove the app compiles on each platform. Signing and publishing are not set up yet.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+# A newer push cancels the older run on a branch, except on main.
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  desktop:
+    name: desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build the app
+        run: bun run tauri build --no-bundle
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Add the Android Rust targets
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+      - name: Create the Android project
+        run: bun run tauri android init
+        env:
+          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+      - name: Build the app
+        run: bun run tauri android build --debug --apk --target aarch64
+        env:
+          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+  ios:
+    name: ios
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Add the iOS Rust targets
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - name: Install the iOS project generator
+        run: brew install xcodegen
+      - name: Create the iOS project
+        run: bun run tauri ios init
+      - name: Build the app for the simulator
+        run: bun run tauri ios build --debug --target aarch64-sim

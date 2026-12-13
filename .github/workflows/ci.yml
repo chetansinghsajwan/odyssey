@@ -15,7 +15,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,6 +23,8 @@ jobs:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Install dependencies
         run: nix develop --command task setup-backend setup-frontend
+      - name: Check the generated code is current
+        run: nix develop --command task generate && git diff --exit-code
       - name: Check
         run: nix develop --command task check
       - name: Test

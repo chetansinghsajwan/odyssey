@@ -1,0 +1,5 @@
+# Cargo build output
+/target/
+
+# Tauri-generated schemas and the mobile projects `tauri android init` and `tauri ios init` create
+/gen/

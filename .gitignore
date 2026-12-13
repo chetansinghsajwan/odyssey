@@ -24,6 +24,9 @@ logs/
 # Local scratch
 .tmp/
 
+# Local dev data (the dev Postgres cluster)
+.dev/
+
 # Local agent context (untracked)
 .agents-local/
 

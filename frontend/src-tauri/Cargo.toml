@@ -1,0 +1,17 @@
+[package]
+name = "odyssey"
+version = "0.0.1"
+description = "The Odyssey desktop and mobile app: the web app inside a Tauri shell."
+edition = "2024"
+publish = false
+
+[lib]
+# The library holds the app so desktop (main.rs) and mobile share one entry point.
+name = "odyssey_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

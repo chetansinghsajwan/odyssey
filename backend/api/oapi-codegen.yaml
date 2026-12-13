@@ -1,0 +1,8 @@
+# Generates the Go types and the strict HTTP server interface from openapi.yaml.
+# Run it with `task generate`; do not edit the output by hand.
+package: api
+output: internal/api/api.gen.go
+generate:
+  models: true
+  std-http-server: true
+  strict-server: true

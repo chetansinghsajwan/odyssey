@@ -23,7 +23,7 @@ Only the languages in the repo have steps in `hk.pkl`. The rest are added with t
 | TOML               | taplo                | taplo               | in use                   |
 | YAML               | yamlfmt              | none exists         | in use                   |
 | Go                 | gofumpt              | golangci-lint       | in use                   |
-| Rust (Tauri shell) | rustfmt              | clippy              | with the Tauri shell     |
+| Rust (Tauri shell) | rustfmt              | clippy              | in use                   |
 | SQL                | sqruff               | sqruff              | with the first migration |
 | TypeScript, Svelte | Biome (TypeScript)   | Biome, svelte-check | in use, see note below   |
 
@@ -33,8 +33,16 @@ Svelte files have no formatter yet, because Biome does not format them fully. Wr
 
 1. **Backend:** `go test`, run by `task test-backend`.
 2. **Frontend:** Vitest, run by `task test-frontend`.
-3. **Rust:** cargo-nextest, once the Tauri shell exists.
+3. **Rust:** cargo-nextest, run by `task test-tauri`.
 
 ## 4. Scanners
 
-`task scan` runs gitleaks for secrets, osv-scanner for dependencies, semgrep for SAST and trivy for IaC and containers.
+`task scan` runs gitleaks for secrets, osv-scanner and cargo-deny for dependencies, semgrep for SAST and trivy for IaC and containers.
+
+## 5. Generated code
+
+`task generate` writes `backend/internal/api/api.gen.go` and `frontend/src/lib/api/schema.d.ts` from `backend/api/openapi.yaml`. Do not edit them by hand. CI fails when they are out of date.
+
+## 6. App builds
+
+The Linux desktop build runs locally. The Windows, macOS, Android and iOS builds run in `.github/workflows/apps.yml`. Those jobs use the runner's own tools and Bun, not the Nix dev shell, because Nix does not run on Windows. The builds are unsigned.

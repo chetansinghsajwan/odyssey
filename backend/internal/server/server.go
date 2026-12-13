@@ -1,14 +1,19 @@
 // Package server builds the HTTP handler that serves the Odyssey REST API.
 package server
 
-import "net/http"
+import (
+	"net/http"
 
-// New returns the handler for every route of the API. The routes are described by
-// api/openapi.yaml, which is the source of truth for the API.
+	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+)
+
+// Server implements every operation of the API. The operations are declared by the generated
+// api.StrictServerInterface, which comes from api/openapi.yaml, the source of truth for the API.
+type Server struct{}
+
+// New returns the handler for every route of the API.
 func New() http.Handler {
-	mux := http.NewServeMux()
+	handler := api.NewStrictHandler(Server{}, nil)
 
-	mux.HandleFunc("GET /healthz", handleHealth)
-
-	return mux
+	return api.HandlerFromMux(handler, http.NewServeMux())
 }

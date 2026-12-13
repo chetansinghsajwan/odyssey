@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+    <!-- A placeholder app icon: a ring on a dark square. Replace it, then run `bun run tauri icon app-icon.svg`. -->
+    <rect width="1024" height="1024" rx="224" fill="#14213d" />
+    <circle cx="512" cy="512" r="238" fill="none" stroke="#fca311" stroke-width="96" />
+</svg>
