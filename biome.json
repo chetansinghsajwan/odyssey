@@ -1,0 +1,9 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+    "formatter": {
+        "useEditorconfig": true
+    },
+    "files": {
+        "includes": ["**", "!.direnv", "!.tmp", "!result"]
+    }
+}

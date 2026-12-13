@@ -1,0 +1,85 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+
+// Formatters, linters and git hooks. `task fmt` runs `hk fix --all`, `task check` runs
+// `hk check --all`, and the git hooks run the same steps on the staged files. A language's
+// steps are added with its first code (see docs/style-guide.md).
+
+exclude = List(
+    ".claude/**", // Claude Code settings, not ours to format
+    ".tmp/**",
+    ".direnv/**",
+    "result",
+    "**/*.lock"
+)
+
+// Formatters. They rewrite files in `fix` mode and only report in `check` mode.
+local formatters = new Mapping<String, Config.Step> {
+    ["alejandra"] = Builtins.alejandra
+    ["biome"] = Builtins.biome
+    ["taplo_fmt"] = new Config.Step {
+        glob = "**/*.toml"
+        env { ["RUST_LOG"] = "warn" }
+        check = "taplo format --check {{ files }}"
+        fix = "taplo format {{ files }}"
+    }
+    // Markdown: rumdl fixes structure and lints, then dprint sets the layout.
+    ["rumdl"] = Builtins.rumdl
+    ["dprint"] = (Builtins.dprint) {
+        types = null
+        glob = "**/*.md"
+        depends = "rumdl"
+    }
+    ["yamlfmt"] = Builtins.yamlfmt
+}
+
+// Linters. Check only: a hook must not rewrite code a linter would change on its own.
+local linters = new Mapping<String, Config.Step> {
+    ["statix"] = new Config.Step {
+        glob = "**/*.nix"
+        // statix checks a tree, not a file list.
+        check = "statix check ."
+    }
+    ["deadnix"] = (Builtins.deadnix) { fix = null }
+    ["taplo_lint"] = new Config.Step {
+        glob = "**/*.toml"
+        env { ["RUST_LOG"] = "warn" }
+        check = "taplo lint {{ files }}"
+    }
+    ["typos"] = (Builtins.typos) { check_diff = null; check = "typos --force-exclude {{ files }}"; fix = null }
+}
+
+hooks {
+    // `hk fix --all` (task fmt): formatters only.
+    ["fix"] {
+        fix = true
+        steps = formatters
+    }
+    // `hk check --all` (task check): the fmt check and every linter.
+    ["check"] {
+        steps = (formatters) { ...linters }
+    }
+    // Quick checks only: no tests and no scanners.
+    ["pre-commit"] {
+        fix = true
+        stash = "git"
+        steps = (formatters) { ...linters }
+    }
+    ["commit-msg"] {
+        steps { ["cocogitto"] = Builtins.cocogitto_commit_msg }
+    }
+    // Tests and scanners run only when pushing the main branch.
+    ["pre-push"] {
+        steps {
+            ["test"] = new Config.Step {
+                condition = "exec('git branch --show-current') == 'main'"
+                check = "task test"
+            }
+            ["scan"] = new Config.Step {
+                condition = "exec('git branch --show-current') == 'main'"
+                check = "task scan"
+            }
+        }
+    }
+}

@@ -1,0 +1,34 @@
+# Repeatable tasks. Hooks and CI call these, never the raw tools. Run inside the dev shell
+# (`nix develop`, or direnv).
+version: "3"
+tasks:
+  default:
+    desc: List the available tasks.
+    silent: true
+    cmds:
+      - task --list
+  setup:
+    desc: Install the git hooks.
+    cmds:
+      - hk install
+  fmt:
+    desc: Format every file.
+    cmds:
+      - hk fix --all
+  check:
+    aliases: [ck]
+    desc: Check formatting and lint. Pre-commit and CI call this.
+    cmds:
+      - hk check --all
+  test:
+    desc: Run the tests. There is no code to test yet.
+    cmds:
+      - echo "No tests yet."
+  scan:
+    desc: Run the vulnerability scanners.
+    cmds:
+      - gitleaks git --no-banner
+      - >-
+        semgrep scan --config p/default --metrics off --error --quiet --exclude .agents --exclude .claude
+      - trivy fs --scanners vuln,misconfig,secret --exit-code 1 --quiet .
+      # osv-scanner exits with an error when no lockfile exists, so it is added with the first one.

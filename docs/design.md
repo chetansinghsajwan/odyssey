@@ -1,0 +1,104 @@
+# Design
+
+Only what you have said. Everything else is undecided and is listed as a question in `open-questions.md`.
+
+## 1. Goals
+
+1. **Theme:** be organized and track everything. One stop to manage your life and work.
+2. a full-stack app with a proper server, deployed. It connects to platforms like Azure DevOps and GitHub Actions and syncs status, comments, descriptions and more.
+3. **Another goal (not the end goal):** integrate into an environment full of similar apps, so they work together smoothly.
+4. **Name:** Odyssey.
+
+## 2. Scope
+
+1. **Domains:** tasks, time tracking, finance tracking.
+2. **Users:** individuals is priority, teams is second, companies if possible.
+3. **Platforms:** web apps and platform apps. Prefer solutions that reuse the web app's frontend design for the platform apps.
+4. **Platform app tech:** Tauri.
+5. **Supported platforms:** Windows, macOS, Linux, Android, iOS.
+6. **Performance:** important.
+7. **Tauri fallback:** if Tauri fails, fall back to web only while exploring other solutions. The goal is to reuse the logic.
+8. **Offline:** read-only offline for now (cached data can be viewed but not changed). Full offline with sync later.
+
+## 3. Frontend
+
+1. **Framework:** Svelte, with SvelteKit as an SPA.
+2. **Language:** TypeScript.
+
+## 4. Planning features
+
+2. **Kanban board.**
+3. **Sprints.**
+4. **Working days:** choose which days are working days, with templates for popular choices (for example the weekend).
+5. **Leaves and holidays:** add them.
+6. **Task status.**
+7. **Timeline granularity:** 1 cell is 1 day by default, and the timeline can expand to 2 cells or 4 cells per day.
+8. **Sync:** status, comments, descriptions and more, with Azure DevOps and GitHub Actions.
+
+## 5. Backend and database
+
+1. **Database:** Postgres.
+2. **Backend:** Go.
+3. **API:** HTTP server, REST with JSON, described by an OpenAPI spec.
+4. **Hosting:** free tiers. Postgres on Neon. Backend on Google Cloud Run.
+5. **Sign-in:** email and password, Google, Apple, Microsoft, GitHub.
+
+## 6. Task structure
+
+1. **Hierarchy:** a task can have subtasks.
+2. **Dependencies:** a task can depend on another task.
+3. **Scheduling:** a task has a start, an end and a duration. Duration is the default way to schedule: the end is computed from start and duration, unless the user pins the end, in which case the duration changes. Duration counts working days only, so the end skips non-working days, leaves and holidays.
+4. **Status:** the app provides preset statuses, and the user can customize them (add, remove).
+5. **Fields:** title, description, assignee, tags, priority, external links (the linked Azure DevOps work item or GitHub issue), plus start, end, duration and status.
+6. **Calendar period:** the time period set in the calendar to work on a task is its start and end.
+
+## 7. Time tracking features
+
+1. **Timer.**
+2. **Manual entries.**
+3. **Link to tasks:** a time entry is attached to a task.
+4. **Duration vs actual:** compare a task's duration with the time spent.
+5. **Timesheet:** daily and weekly.
+6. **Reports.**
+7. **Sync:** time to Azure DevOps.
+
+## 8. Finance tracking features
+
+1. **Income and expenses.**
+2. **Accounts.**
+3. **Categories and tags.**
+4. **Budgets.**
+5. **Recurring transactions.**
+6. **Reports.**
+7. **Link to tasks:** a transaction can be tied to a task.
+8. **Transaction fields:** amount, credit or debit, location of the transaction, tags.
+9. **Receipt parsing:** for the future. Transactions auto-parsed from items like a shopping receipt. Free options only, run on our own server. The tool is not chosen.
+10. **Splitting:** split a transaction with friends. Friends do not need accounts, but it is better if they can have one. The design is not final: there will be contacts, and splits can be linked to contacts.
+
+## 9. Repo structure
+
+1. **Repo:** one repo, with `frontend/` and `backend/` directories.
+2. **Database:** no separate repo. Migrations live in the backend.
+3. **Apps:** one app for all three domains (tasks, time tracking, finance tracking).
+4. **Tauri shell:** lives in `frontend/src-tauri/`.
+5. **Platform builds:** Windows, macOS, iOS and Android builds are done in CI/CD, not locally.
+
+## 10. Tooling
+
+1. **Defaults:** the tool choices in your global agent instructions apply (dev env, task runner, formatters, linters, scanners), except where listed here.
+2. **Hooks, formatting and linting runner:** hk, instead of treefmt and lefthook. One global include and exclude config.
+3. **Go:** gofumpt to format, golangci-lint to lint.
+4. **SQL:** sqruff to format and lint.
+5. **Frontend tests:** Vitest.
+6. **Migration tool:** goose.
+7. **Hooks:** pre-commit runs fmt and check (quick checks only). Pre-push runs test and scan, only for the main branch. The `pkl` CLI is not used (hk's built-in evaluator is enough).
+8. **hk custom steps:** for tools hk has no built-in for (sqruff, statix, semgrep, trivy, svelte-check, Vitest), write them in `hk.pkl` at setup, once the repo has code.
+9. **hk and Taskfile:** hk runs the tools. The Taskfile tasks (`fmt`, `check`) call hk.
+10. **Rust (Tauri shell):** the global Rust defaults apply to `frontend/src-tauri/` (rustfmt, clippy, cargo-nextest, cargo-deny).
+
+## 11. Integrations
+
+Sync features, not a priority.
+
+1. **Tasks:** the app's task functionality should work with similar apps: Azure DevOps, GitHub Projects, Google Tasks, Microsoft To Do, Apple Reminders, Todoist.
+2. **Calendar:** the app's calendar functionality should work with similar apps: Google Calendar, Apple Calendar, Outlook Calendar.

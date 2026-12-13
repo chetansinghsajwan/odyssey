@@ -1,0 +1,32 @@
+# Nix build outputs
+result
+result-*
+
+# direnv
+.direnv/
+
+# editor/IDE
+.vscode/
+.idea/
+*.swp
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# OS cruft
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Local scratch
+.tmp/
+
+# Local agent context (untracked)
+.agents-local/
+
+# Local hk overrides
+.config/hk.local.pkl
+hk.local.pkl
