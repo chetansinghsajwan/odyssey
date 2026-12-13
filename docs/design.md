@@ -42,6 +42,7 @@ Only what you have said. Everything else is undecided and is listed as a questio
 3. **API:** HTTP server, REST with JSON, described by an OpenAPI spec.
 4. **Hosting:** free tiers. Postgres on Neon. Backend on Google Cloud Run.
 5. **Sign-in:** email and password, Google, Apple, Microsoft, GitHub.
+6. **Dev database:** local hosted for now.
 
 ## 6. Task structure
 

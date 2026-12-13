@@ -43,6 +43,14 @@ local linters = new Mapping<String, Config.Step> {
         check = "statix check ."
     }
     ["deadnix"] = (Builtins.deadnix) { fix = null }
+    ["actionlint"] = Builtins.actionlint
+    ["zizmor"] = (Builtins.zizmor) {
+        // Offline: the online audits need a token and the network.
+        check = "zizmor --offline --no-progress {{ files }}"
+        check_diff = null
+        check_after_diff = false
+        fix = null
+    }
     ["golangci_lint"] = (Builtins.golangci_lint) { fix = null }
     ["svelte_check"] = new Config.Step {
         glob = List("frontend/**/*.svelte", "frontend/**/*.ts")

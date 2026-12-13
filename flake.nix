@@ -45,6 +45,8 @@
                         rumdl
                         yamlfmt
                         typos
+                        actionlint
+                        zizmor
 
                         # Vulnerability scanners.
                         osv-scanner

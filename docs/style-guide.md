@@ -16,6 +16,7 @@ Only the languages in the repo have steps in `hk.pkl`. The rest are added with t
 
 | Language           | Format               | Lint                | Status                   |
 | ------------------ | -------------------- | ------------------- | ------------------------ |
+| GitHub Actions     | none                 | actionlint, zizmor  | in use                   |
 | JSON               | Biome                | Biome               | in use                   |
 | Markdown           | rumdl, then dprint   | rumdl               | in use                   |
 | Nix                | alejandra (4 spaces) | statix, deadnix     | in use                   |
