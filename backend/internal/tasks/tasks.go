@@ -1,7 +1,7 @@
 // Package tasks holds the planning data of a workspace: statuses, tags, tasks with their subtasks
-// and schedule, and the dependencies between tasks. It talks to the database and knows nothing
-// about HTTP. Every method takes the workspace and only touches that workspace's rows; the caller
-// has already checked that the user belongs to it.
+// and schedule, the comments on tasks, and the dependencies between tasks. It talks to the
+// database and knows nothing about HTTP. Every method takes the workspace and only touches that
+// workspace's rows; the caller has already checked that the user belongs to it.
 package tasks
 
 import (
@@ -25,6 +25,10 @@ const (
 
 	// KindConflict means the request clashes with existing data, such as a duplicate name.
 	KindConflict
+
+	// KindForbidden means the user is signed in and in the workspace but may not do this, such
+	// as changing another user's comment.
+	KindForbidden
 )
 
 // Error is a failure the user caused and can fix. Its message is written for the user.
@@ -56,7 +60,12 @@ func conflict(format string, args ...any) *Error {
 	return &Error{Kind: KindConflict, Message: fmt.Sprintf(format, args...)}
 }
 
-// Service reads and changes a workspace's statuses, tags, tasks and dependencies.
+// forbidden returns a KindForbidden error.
+func forbidden(format string, args ...any) *Error {
+	return &Error{Kind: KindForbidden, Message: fmt.Sprintf(format, args...)}
+}
+
+// Service reads and changes a workspace's statuses, tags, tasks, comments and dependencies.
 type Service struct {
 	// pool is the database connection pool.
 	pool *pgxpool.Pool

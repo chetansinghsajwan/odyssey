@@ -246,6 +246,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/tasks/{taskId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["parameters"]["TaskId"];
+            };
+            cookie?: never;
+        };
+        /** List the comments on a task, oldest first. */
+        get: operations["listTaskComments"];
+        put?: never;
+        /** Add a comment to a task. The signed-in user is its author. */
+        post: operations["createTaskComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["parameters"]["TaskId"];
+                commentId: components["parameters"]["CommentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the text of a comment. Only its author can. */
+        put: operations["updateTaskComment"];
+        post?: never;
+        /** Remove a comment. Only its author can. */
+        delete: operations["deleteTaskComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/dependencies": {
         parameters: {
             query?: never;
@@ -715,6 +758,26 @@ export interface components {
             /** Format: double */
             lagHours?: number;
         };
+        Comment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            taskId: string;
+            /** Format: uuid */
+            authorId: string;
+            /** @description The display name of the author. */
+            authorName: string;
+            /** @description Plain text. */
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CommentInput: {
+            /** @description Plain text. It must not be empty after trimming. */
+            body: string;
+        };
         /** @enum {string} */
         AccountKind: "cash" | "bank" | "credit_card" | "wallet";
         Account: {
@@ -885,7 +948,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description The request failed. The status is 400 when the request breaks a rule, 401 when it is not signed in, 404 when what it names does not exist or is not the user's, 409 when it clashes with existing data, and 500 for a server fault. */
+        /** @description The request failed. The status is 400 when the request breaks a rule, 401 when it is not signed in, 403 when only another user may do it, 404 when what it names does not exist or is not the user's, 409 when it clashes with existing data, and 500 for a server fault. */
         Failure: {
             headers: {
                 [name: string]: unknown;
@@ -901,6 +964,7 @@ export interface components {
         TagId: string;
         TaskId: string;
         DependencyId: string;
+        CommentId: string;
         AccountId: string;
         CategoryId: string;
         TransactionId: string;
@@ -1384,6 +1448,110 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The task was removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    listTaskComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["parameters"]["TaskId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The comments. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    createTaskComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["parameters"]["TaskId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description The new comment. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateTaskComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["parameters"]["TaskId"];
+                commentId: components["parameters"]["CommentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description The changed comment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    deleteTaskComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                taskId: components["parameters"]["TaskId"];
+                commentId: components["parameters"]["CommentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The comment was removed. */
             204: {
                 headers: {
                     [name: string]: unknown;

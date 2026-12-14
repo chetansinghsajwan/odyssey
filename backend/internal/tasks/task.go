@@ -190,8 +190,8 @@ func (s *Service) UpdateTask(ctx context.Context, workspaceID, taskID uuid.UUID,
 	return s.GetTask(ctx, workspaceID, taskID)
 }
 
-// DeleteTask removes a task together with its subtasks, and the dependencies, tag links and
-// external links of all of them.
+// DeleteTask removes a task together with its subtasks, and the dependencies, tag links,
+// external links and comments of all of them.
 func (s *Service) DeleteTask(ctx context.Context, workspaceID, taskID uuid.UUID) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -230,6 +230,7 @@ func (s *Service) DeleteTask(ctx context.Context, workspaceID, taskID uuid.UUID)
 		WHERE deleted_at IS NULL AND (predecessor_id = ANY($1::uuid[]) OR successor_id = ANY($1::uuid[]))`,
 		`UPDATE task_tags SET deleted_at = now() WHERE deleted_at IS NULL AND task_id = ANY($1::uuid[])`,
 		`UPDATE external_links SET deleted_at = now() WHERE deleted_at IS NULL AND task_id = ANY($1::uuid[])`,
+		`UPDATE task_comments SET deleted_at = now() WHERE deleted_at IS NULL AND task_id = ANY($1::uuid[])`,
 	} {
 		_, err = tx.Exec(ctx, statement, deleted)
 		if err != nil {

@@ -246,6 +246,27 @@ type CategoryInput struct {
 	Name       string `json:"name"`
 }
 
+// Comment defines model for Comment.
+type Comment struct {
+	AuthorId openapi_types.UUID `json:"authorId"`
+
+	// AuthorName The display name of the author.
+	AuthorName string `json:"authorName"`
+
+	// Body Plain text.
+	Body      string             `json:"body"`
+	CreatedAt time.Time          `json:"createdAt"`
+	Id        openapi_types.UUID `json:"id"`
+	TaskId    openapi_types.UUID `json:"taskId"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+}
+
+// CommentInput defines model for CommentInput.
+type CommentInput struct {
+	// Body Plain text. It must not be empty after trimming.
+	Body string `json:"body"`
+}
+
 // Dependency defines model for Dependency.
 type Dependency struct {
 	Id            openapi_types.UUID `json:"id"`
@@ -500,6 +521,9 @@ type AccountId = openapi_types.UUID
 // CategoryId defines model for CategoryId.
 type CategoryId = openapi_types.UUID
 
+// CommentId defines model for CommentId.
+type CommentId = openapi_types.UUID
+
 // DependencyId defines model for DependencyId.
 type DependencyId = openapi_types.UUID
 
@@ -607,6 +631,12 @@ type CreateTaskJSONRequestBody = TaskInput
 
 // UpdateTaskJSONRequestBody defines body for UpdateTask for application/json ContentType.
 type UpdateTaskJSONRequestBody = TaskInput
+
+// CreateTaskCommentJSONRequestBody defines body for CreateTaskComment for application/json ContentType.
+type CreateTaskCommentJSONRequestBody = CommentInput
+
+// UpdateTaskCommentJSONRequestBody defines body for UpdateTaskComment for application/json ContentType.
+type UpdateTaskCommentJSONRequestBody = CommentInput
 
 // CreateTransactionJSONRequestBody defines body for CreateTransaction for application/json ContentType.
 type CreateTransactionJSONRequestBody = TransactionInput
@@ -730,6 +760,18 @@ type ServerInterface interface {
 	// UpdateTask Replace all of a task's fields.
 	// (PUT /workspaces/{workspaceId}/tasks/{taskId})
 	UpdateTask(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId)
+	// ListTaskComments List the comments on a task, oldest first.
+	// (GET /workspaces/{workspaceId}/tasks/{taskId}/comments)
+	ListTaskComments(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId)
+	// CreateTaskComment Add a comment to a task. The signed-in user is its author.
+	// (POST /workspaces/{workspaceId}/tasks/{taskId}/comments)
+	CreateTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId)
+	// DeleteTaskComment Remove a comment. Only its author can.
+	// (DELETE /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId})
+	DeleteTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId, commentId CommentId)
+	// UpdateTaskComment Change the text of a comment. Only its author can.
+	// (PUT /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId})
+	UpdateTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId, commentId CommentId)
 	// ListTransactions List transactions, newest first, by date and then by creation.
 	// (GET /workspaces/{workspaceId}/transactions)
 	ListTransactions(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListTransactionsParams)
@@ -1894,6 +1936,164 @@ func (siw *ServerInterfaceWrapper) UpdateTask(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// ListTaskComments operation middleware
+func (siw *ServerInterfaceWrapper) ListTaskComments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTaskComments(w, r, workspaceId, taskId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateTaskComment operation middleware
+func (siw *ServerInterfaceWrapper) CreateTaskComment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateTaskComment(w, r, workspaceId, taskId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteTaskComment operation middleware
+func (siw *ServerInterfaceWrapper) DeleteTaskComment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "commentId" -------------
+	var commentId CommentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "commentId", r.PathValue("commentId"), &commentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "commentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteTaskComment(w, r, workspaceId, taskId, commentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateTaskComment operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTaskComment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "taskId" -------------
+	var taskId TaskId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "taskId", r.PathValue("taskId"), &taskId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "taskId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "commentId" -------------
+	var commentId CommentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "commentId", r.PathValue("commentId"), &commentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "commentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTaskComment(w, r, workspaceId, taskId, commentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListTransactions operation middleware
 func (siw *ServerInterfaceWrapper) ListTransactions(w http.ResponseWriter, r *http.Request) {
 
@@ -2405,6 +2605,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}", wrapper.DeleteTask)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}", wrapper.GetTask)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}", wrapper.UpdateTask)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}/comments", wrapper.ListTaskComments)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}/comments", wrapper.CreateTaskComment)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId}", wrapper.DeleteTaskComment)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId}", wrapper.UpdateTaskComment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/dependencies", wrapper.ListDependencies)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/dependencies", wrapper.CreateDependency)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/dependencies/{dependencyId}", wrapper.DeleteDependency)
@@ -3878,6 +4082,164 @@ func (response UpdateTaskdefaultJSONResponse) VisitUpdateTaskResponse(w http.Res
 	return err
 }
 
+type ListTaskCommentsRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	TaskId      TaskId      `json:"taskId"`
+}
+
+type ListTaskCommentsResponseObject interface {
+	VisitListTaskCommentsResponse(w http.ResponseWriter) error
+}
+
+type ListTaskComments200JSONResponse []Comment
+
+func (response ListTaskComments200JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskCommentsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ListTaskCommentsdefaultJSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskCommentRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	TaskId      TaskId      `json:"taskId"`
+	Body        *CreateTaskCommentJSONRequestBody
+}
+
+type CreateTaskCommentResponseObject interface {
+	VisitCreateTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type CreateTaskComment201JSONResponse Comment
+
+func (response CreateTaskComment201JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskCommentdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response CreateTaskCommentdefaultJSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskCommentRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	TaskId      TaskId      `json:"taskId"`
+	CommentId   CommentId   `json:"commentId"`
+}
+
+type DeleteTaskCommentResponseObject interface {
+	VisitDeleteTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type DeleteTaskComment204Response struct {
+}
+
+func (response DeleteTaskComment204Response) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTaskCommentdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response DeleteTaskCommentdefaultJSONResponse) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskCommentRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	TaskId      TaskId      `json:"taskId"`
+	CommentId   CommentId   `json:"commentId"`
+	Body        *UpdateTaskCommentJSONRequestBody
+}
+
+type UpdateTaskCommentResponseObject interface {
+	VisitUpdateTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type UpdateTaskComment200JSONResponse Comment
+
+func (response UpdateTaskComment200JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskCommentdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UpdateTaskCommentdefaultJSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListTransactionsRequestObject struct {
 	WorkspaceId WorkspaceId `json:"workspaceId"`
 	Params      ListTransactionsParams
@@ -4351,6 +4713,18 @@ type StrictServerInterface interface {
 	// UpdateTask Replace all of a task's fields.
 	// (PUT /workspaces/{workspaceId}/tasks/{taskId})
 	UpdateTask(ctx context.Context, request UpdateTaskRequestObject) (UpdateTaskResponseObject, error)
+	// ListTaskComments List the comments on a task, oldest first.
+	// (GET /workspaces/{workspaceId}/tasks/{taskId}/comments)
+	ListTaskComments(ctx context.Context, request ListTaskCommentsRequestObject) (ListTaskCommentsResponseObject, error)
+	// CreateTaskComment Add a comment to a task. The signed-in user is its author.
+	// (POST /workspaces/{workspaceId}/tasks/{taskId}/comments)
+	CreateTaskComment(ctx context.Context, request CreateTaskCommentRequestObject) (CreateTaskCommentResponseObject, error)
+	// DeleteTaskComment Remove a comment. Only its author can.
+	// (DELETE /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId})
+	DeleteTaskComment(ctx context.Context, request DeleteTaskCommentRequestObject) (DeleteTaskCommentResponseObject, error)
+	// UpdateTaskComment Change the text of a comment. Only its author can.
+	// (PUT /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId})
+	UpdateTaskComment(ctx context.Context, request UpdateTaskCommentRequestObject) (UpdateTaskCommentResponseObject, error)
 	// ListTransactions List transactions, newest first, by date and then by creation.
 	// (GET /workspaces/{workspaceId}/transactions)
 	ListTransactions(ctx context.Context, request ListTransactionsRequestObject) (ListTransactionsResponseObject, error)
@@ -5504,6 +5878,130 @@ func (sh *strictHandler) UpdateTask(w http.ResponseWriter, r *http.Request, work
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateTaskResponseObject); ok {
 		if err := validResponse.VisitUpdateTaskResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTaskComments operation middleware
+func (sh *strictHandler) ListTaskComments(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId) {
+	var request ListTaskCommentsRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.TaskId = taskId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListTaskComments(ctx, request.(ListTaskCommentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTaskComments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTaskCommentsResponseObject); ok {
+		if err := validResponse.VisitListTaskCommentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateTaskComment operation middleware
+func (sh *strictHandler) CreateTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId) {
+	var request CreateTaskCommentRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.TaskId = taskId
+
+	var body CreateTaskCommentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateTaskComment(ctx, request.(CreateTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTaskComment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateTaskCommentResponseObject); ok {
+		if err := validResponse.VisitCreateTaskCommentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteTaskComment operation middleware
+func (sh *strictHandler) DeleteTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId, commentId CommentId) {
+	var request DeleteTaskCommentRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.TaskId = taskId
+	request.CommentId = commentId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteTaskComment(ctx, request.(DeleteTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTaskComment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteTaskCommentResponseObject); ok {
+		if err := validResponse.VisitDeleteTaskCommentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTaskComment operation middleware
+func (sh *strictHandler) UpdateTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId, commentId CommentId) {
+	var request UpdateTaskCommentRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.TaskId = taskId
+	request.CommentId = commentId
+
+	var body UpdateTaskCommentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateTaskComment(ctx, request.(UpdateTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTaskComment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTaskCommentResponseObject); ok {
+		if err := validResponse.VisitUpdateTaskCommentResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

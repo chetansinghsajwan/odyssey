@@ -88,3 +88,34 @@ export function formatWhen(timestamp: string, now: Date): string {
         ? "today"
         : formatShortDate(timestamp);
 }
+
+/**
+ * Describes how long ago something happened, such as "just now", "5 min ago", "3 h ago" or
+ * "2 d ago". Anything a week old or more falls back to a short date, and a time in the future
+ * counts as "just now".
+ */
+export function formatRelative(timestamp: string, now: Date): string {
+    const minutes = Math.floor(
+        (now.getTime() - new Date(timestamp).getTime()) / 60000,
+    );
+
+    if (minutes < 1) {
+        return "just now";
+    }
+
+    if (minutes < 60) {
+        return `${minutes} min ago`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+        return `${hours} h ago`;
+    }
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) {
+        return `${days} d ago`;
+    }
+
+    return formatShortDate(timestamp);
+}

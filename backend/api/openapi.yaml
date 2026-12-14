@@ -317,6 +317,73 @@ paths:
           description: The task was removed.
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tasks/{taskId}/comments:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      operationId: listTaskComments
+      summary: List the comments on a task, oldest first.
+      responses:
+        "200":
+          description: The comments.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createTaskComment
+      summary: Add a comment to a task. The signed-in user is its author.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: The new comment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TaskId"
+      - $ref: "#/components/parameters/CommentId"
+    put:
+      operationId: updateTaskComment
+      summary: Change the text of a comment. Only its author can.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "200":
+          description: The changed comment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteTaskComment
+      summary: Remove a comment. Only its author can.
+      responses:
+        "204":
+          description: The comment was removed.
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/dependencies:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -875,6 +942,13 @@ components:
       schema:
         type: string
         format: uuid
+    CommentId:
+      name: commentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     AccountId:
       name: accountId
       in: path
@@ -906,7 +980,7 @@ components:
   responses:
     Failure:
       description: >-
-        The request failed. The status is 400 when the request breaks a rule, 401 when it is not signed in, 404 when what it names does not exist or is not the user's, 409 when it clashes with existing data, and 500 for a server fault.
+        The request failed. The status is 400 when the request breaks a rule, 401 when it is not signed in, 403 when only another user may do it, 404 when what it names does not exist or is not the user's, 409 when it clashes with existing data, and 500 for a server fault.
       content:
         application/json:
           schema:
@@ -1147,6 +1221,39 @@ components:
         lagHours:
           type: number
           format: double
+    Comment:
+      type: object
+      required: [id, taskId, authorId, authorName, body, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        authorName:
+          type: string
+          description: The display name of the author.
+        body:
+          type: string
+          description: Plain text.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CommentInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          maxLength: 4000
+          description: Plain text. It must not be empty after trimming.
     AccountKind:
       type: string
       enum: [cash, bank, credit_card, wallet]

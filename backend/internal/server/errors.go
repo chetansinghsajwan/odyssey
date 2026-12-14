@@ -37,6 +37,8 @@ func statusOf(kind tasks.Kind) int {
 		return http.StatusBadRequest
 	case tasks.KindConflict:
 		return http.StatusConflict
+	case tasks.KindForbidden:
+		return http.StatusForbidden
 	}
 
 	return http.StatusInternalServerError

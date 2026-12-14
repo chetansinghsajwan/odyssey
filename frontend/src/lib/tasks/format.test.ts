@@ -3,6 +3,7 @@ import {
     formatDay,
     formatDayAndTime,
     formatHours,
+    formatRelative,
     formatShortDate,
     formatWhen,
 } from "./format";
@@ -58,5 +59,31 @@ describe("formatHours", () => {
 
     test("shows a dash when there is no duration", () => {
         expect(formatHours(undefined)).toBe("-");
+    });
+});
+
+describe("formatRelative", () => {
+    const now = new Date(2026, 11, 14, 12, 0);
+
+    test("says just now under a minute, and for the future", () => {
+        expect(formatRelative(local(2026, 12, 14, 11, 59), now)).toBe(
+            "1 min ago",
+        );
+        expect(formatRelative(now.toISOString(), now)).toBe("just now");
+        expect(formatRelative(local(2026, 12, 14, 12, 30), now)).toBe(
+            "just now",
+        );
+    });
+
+    test("counts minutes, hours and days", () => {
+        expect(formatRelative(local(2026, 12, 14, 11, 15), now)).toBe(
+            "45 min ago",
+        );
+        expect(formatRelative(local(2026, 12, 14, 9, 0), now)).toBe("3 h ago");
+        expect(formatRelative(local(2026, 12, 12, 12, 0), now)).toBe("2 d ago");
+    });
+
+    test("falls back to a short date after a week", () => {
+        expect(formatRelative(local(2026, 12, 1, 12, 0), now)).toBe("1 Dec");
     });
 });
