@@ -66,7 +66,7 @@
         padding: 0 0.875rem 0.5rem;
         border-bottom: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .row {
@@ -75,7 +75,7 @@
         gap: 0.5rem;
         padding-right: 0.875rem;
         border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .row.selected {
@@ -96,9 +96,10 @@
     .chevron {
         display: inline-flex;
         flex: none;
-        margin-left: -0.25rem;
-        padding: 0;
+        margin-left: -0.5rem;
+        padding: 0.25rem;
         border: 0;
+        border-radius: 6px;
         background: none;
         color: var(--text-muted);
         cursor: pointer;

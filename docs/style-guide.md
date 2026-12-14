@@ -57,4 +57,10 @@ The decisions are in `design.md` section 13. In code:
 2. **Themes:** a theme is one entry in `frontend/src/lib/theme/themes.ts`. Add one there and it appears in Settings.
 3. **Shape:** 8px radius (`var(--radius)`) for controls and cards, 12px (`var(--radius-large)`) for columns, panels and cards of a page. 1px borders and no shadows.
 4. **Icons:** Lucide, imported one by one from `@lucide/svelte/icons/<name>` so only the icons used ship.
-5. **Motion:** 120ms (`var(--motion)`) transitions on color and border only. `app.css` turns them off for users who ask for reduced motion.
+5. **Motion:** subtle and fast. Controls change color and border over `var(--motion)` (120ms) and nothing else. Anything that moves answers an action and shows what changed: a dialog or panel opening or closing, a card moving to another column, a group collapsing, a checkbox being ticked, a progress bar filling. Decorative motion is not used: no entrance animation on page load or on every section, no hover effects on cards. Rules:
+   - **Svelte transitions:** use `in:`, `out:` and `transition:` with the helpers in `src/lib/motion.ts` (`panel`, `dialog`, `backdrop`, `arrive`, `collapse`) and `animate:flip` with `ms(quick)`. Never import a transition from `svelte/transition` and give it a literal duration, because only `ms()` returns 0 for reduced motion.
+   - **Durations:** `quick` (160ms) for dialogs, panels, collapsing and reordering. 200ms ease-out for widths of progress fills. 120ms for color and border.
+   - **CSS motion:** keep it to `transition` and `animation` that the global `prefers-reduced-motion` block in `app.css` switches off.
+   - **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
+6. **Type:** IBM Plex Sans (the variable font from `@fontsource-variable/ibm-plex-sans`), imported once in `routes/+layout.svelte` and set on `body`. Never name another font family in a component. To change the font, change that package, the import and the `font-family` in `app.css`.
+7. **Type scale:** font sizes come from `var(--text-2xs)` (11px), `--text-xs` (12px), `--text-sm` (13px), `--text-md` (14px), `--text-base` (16px), `--text-lg` (20px), `--text-xl` (24px) and `--text-2xl` (32px). Do not write a size in rem or px in a component. Labels and headings are in sentence case, never all caps.

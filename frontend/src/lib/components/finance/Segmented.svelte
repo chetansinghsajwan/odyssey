@@ -44,7 +44,7 @@
         border-radius: 6px;
         background: transparent;
         color: var(--text-muted);
-        font-size: 0.8rem;
+        font-size: var(--text-sm);
         white-space: nowrap;
         cursor: pointer;
     }

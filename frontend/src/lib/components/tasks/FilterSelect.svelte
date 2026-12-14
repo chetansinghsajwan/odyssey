@@ -31,7 +31,7 @@
         border-radius: 999px;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .chip.active {
@@ -46,7 +46,7 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
         cursor: pointer;
     }
@@ -58,6 +58,12 @@
     .chip:has(select:focus-visible) {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) {
+        .chip {
+            min-height: 2.25rem;
+        }
     }
 
     option {

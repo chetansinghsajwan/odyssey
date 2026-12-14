@@ -21,7 +21,7 @@
         border-radius: 999px;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         cursor: pointer;
     }
 
@@ -33,5 +33,11 @@
     b {
         color: var(--text);
         font-weight: 600;
+    }
+
+    @media (pointer: coarse) {
+        .chip {
+            min-height: 2.25rem;
+        }
     }
 </style>

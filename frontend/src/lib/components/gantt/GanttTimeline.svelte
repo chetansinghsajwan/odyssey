@@ -122,7 +122,7 @@
         padding: 0.25rem 0.375rem;
         border-left: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         white-space: nowrap;
         overflow: hidden;
     }
@@ -134,7 +134,7 @@
         padding-top: 3px;
         border-left: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
         color: var(--text-muted);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
         line-height: 1.1;
         text-align: center;
         white-space: nowrap;
@@ -144,7 +144,7 @@
     .minor b {
         display: block;
         color: var(--text);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
@@ -196,7 +196,7 @@
         border-radius: 4px;
         background: var(--accent);
         color: var(--accent-text);
-        font-size: 0.625rem;
+        font-size: var(--text-2xs);
         font-weight: 700;
         pointer-events: none;
     }

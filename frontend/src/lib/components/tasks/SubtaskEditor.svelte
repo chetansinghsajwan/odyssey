@@ -85,7 +85,7 @@
         {@const done = isDone(subtask, board.statuses)}
         <div class="line">
             <button
-                class="box"
+                class="tick-box"
                 class:done
                 type="button"
                 role="checkbox"
@@ -130,7 +130,7 @@
     h3 {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
@@ -153,33 +153,13 @@
         border-radius: var(--radius);
         background: var(--bg);
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .small-input:focus-visible {
         border-color: var(--accent);
         outline: 1px solid var(--accent);
         outline-offset: 0;
-    }
-
-    .box {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 1rem;
-        height: 1rem;
-        padding: 0;
-        border: 1.5px solid var(--border);
-        border-radius: 5px;
-        background: transparent;
-        color: var(--accent-text);
-        cursor: pointer;
-    }
-
-    .box.done {
-        border-color: var(--green);
-        background: var(--green);
     }
 
     .icon {
@@ -196,9 +176,15 @@
         color: var(--red);
     }
 
+    @media (pointer: coarse) {
+        .icon {
+            padding: 0.625rem;
+        }
+    }
+
     .error {
         margin: 0;
         color: var(--red);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

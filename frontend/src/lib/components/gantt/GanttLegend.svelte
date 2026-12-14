@@ -19,8 +19,12 @@
         margin: 0.625rem 0 0;
         padding: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         list-style: none;
+    }
+
+    .note {
+        max-width: 60ch;
     }
 
     li {

@@ -61,7 +61,7 @@
         isSaving = false;
 
         if (!saved) {
-            errorMessage = board.message ?? "The task could not be saved.";
+            errorMessage = board.message ?? "The task could not be saved. Try again.";
 
             return;
         }
@@ -92,7 +92,7 @@
         </button>
         <button class="button small" type="submit" form="edit-task-form" disabled={isSaving}>
             <Check size={14} aria-hidden="true" />
-            Save
+            Save task
         </button>
     {/snippet}
 </PanelShell>
@@ -100,12 +100,12 @@
 <style>
     .small {
         padding: 0.3125rem 0.75rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .hint {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .grow {

@@ -1,8 +1,10 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
+    import { flip } from "svelte/animate";
     import { finance } from "#lib/finance/current.ts";
     import { formatDay } from "#lib/finance/dates.ts";
     import { ruleView } from "#lib/finance/row.ts";
+    import { arrive, collapse, ms, quick } from "#lib/motion.ts";
 
     let { today }: { today: string } = $props();
 
@@ -36,12 +38,12 @@
     <h3 id="upcoming-title">Coming up</h3>
 
     {#if rules.length === 0}
-        <p class="empty">Nothing repeats yet. Choose a repeat when you add a transaction.</p>
+        <p class="empty">Nothing repeats yet. Choose a repeat when you add a transaction, such as rent or a bill.</p>
     {/if}
 
     {#each rules as rule (rule.id)}
         {@const view = ruleView(rule, finance.lookup)}
-        <div class="rule">
+        <div class="rule" in:arrive out:collapse animate:flip={{ duration: ms(quick) }}>
             <div class="line">
                 <span class="who">{view.title}</span>
                 <span class="amount {view.tone}">{view.amount}</span>
@@ -58,6 +60,7 @@
                     class="button"
                     type="button"
                     disabled={busyId === rule.id}
+                    aria-label="Confirm {view.title}"
                     onclick={() => settle(rule.id, "confirm")}
                 >
                     <Check size={14} aria-hidden="true" />
@@ -67,6 +70,7 @@
                     class="button button-quiet"
                     type="button"
                     disabled={busyId === rule.id}
+                    aria-label="Skip {view.title}"
                     onclick={() => settle(rule.id, "skip")}
                 >
                     Skip
@@ -89,13 +93,13 @@
 
     h3 {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .empty {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .rule {
@@ -105,7 +109,7 @@
         padding: 0.625rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .line,
@@ -138,7 +142,7 @@
 
     .sub {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .overdue {
@@ -153,11 +157,11 @@
 
     .actions .button {
         padding: 0.25rem 0.625rem;
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .form-error {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 </style>

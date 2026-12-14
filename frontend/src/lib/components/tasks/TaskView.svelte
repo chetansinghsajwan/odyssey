@@ -8,13 +8,14 @@
     import { board, session } from "#lib/session/current.ts";
     import type { Task } from "#lib/board/board.svelte.ts";
     import { dependencyLinesOf, describeDependency } from "#lib/tasks/dependencies.ts";
-    import { formatDayAndTime, formatHours, formatWhen } from "#lib/tasks/format.ts";
+    import { formatDayAndTime, formatHours, formatShortDate, formatWhen } from "#lib/tasks/format.ts";
     import { priorityColor, priorityName } from "#lib/tasks/grouping.ts";
     import { closePanel, editTask, openTask } from "#lib/tasks/navigate.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
     import { isDone, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
     import Avatar from "./Avatar.svelte";
+    import Comments from "./Comments.svelte";
     import PanelShell from "./PanelShell.svelte";
 
     let { task }: { task: Task } = $props();
@@ -81,13 +82,25 @@
                     {priorityName(task.priority)}
                 </span>
             {/if}
-            {#each tagNames as name (name)}
-                <span class="tag">{name}</span>
-            {/each}
         </div>
     </div>
 
     <dl class="meta">
+        <dt>Status</dt>
+        <dd>{status?.name ?? "No status"}</dd>
+
+        <dt>Priority</dt>
+        <dd>{task.priority === "none" ? "No priority" : priorityName(task.priority)}</dd>
+
+        {#if parent}
+            <dt>Sub-task of</dt>
+            <dd>
+                <button class="link-title" type="button" onclick={() => openTask(parent.id)}>
+                    {parent.title}
+                </button>
+            </dd>
+        {/if}
+
         <dt>Assignee</dt>
         <dd>
             <Avatar {assignee} />
@@ -113,27 +126,43 @@
                 </span>
             {/if}
         </dd>
+
+        <dt>Tags</dt>
+        <dd>
+            {#each tagNames as name (name)}
+                <span class="tag">{name}</span>
+            {:else}
+                <span class="none">No tags</span>
+            {/each}
+        </dd>
     </dl>
 
-    {#if task.description !== ""}
-        <section class="section">
-            <h3>Description</h3>
+    <section class="section">
+        <h3>Description</h3>
+        {#if task.description === ""}
+            <p class="none">No description</p>
+        {:else}
             <p class="description">{task.description}</p>
-        </section>
-    {/if}
+        {/if}
+    </section>
 
-    {#if subtasks.length > 0}
-        <section class="section">
-            <h3>
-                <ListChecks size={13} aria-hidden="true" />
-                Sub-tasks
+    <section class="section">
+        <h3>
+            <ListChecks size={13} aria-hidden="true" />
+            Sub-tasks
+            {#if progress.total > 0}
                 <span class="light">{progress.done} of {progress.total}</span>
-            </h3>
+            {/if}
+        </h3>
+        {#if subtasks.length === 0}
+            <p class="none">No sub-tasks</p>
+        {:else}
             <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="Sub-tasks done">
                 <i style:width="{(progress.done / progress.total) * 100}%"></i>
             </div>
             {#each subtasks as subtask (subtask.id)}
                 {@const done = isDone(subtask, board.statuses)}
+                {@const subStatus = board.statuses.find((entry) => entry.id === subtask.statusId)}
                 <div class="line">
                     <button
                         class="box"
@@ -151,28 +180,39 @@
                     <button class="link-title" class:done-title={done} type="button" onclick={() => openTask(subtask.id)}>
                         {subtask.title}
                     </button>
+                    <span class="push line-meta">
+                        {#if subStatus}
+                            <span class="kind">{subStatus.name}</span>
+                        {/if}
+                        {#if subtask.endsAt}
+                            <span class="hint">{formatShortDate(subtask.endsAt)}</span>
+                        {/if}
+                        <Avatar assignee={assigneeOf(subtask, session.user)} size={20} />
+                    </span>
                 </div>
             {/each}
-        </section>
-    {/if}
+        {/if}
+    </section>
 
-    {#if lines.length > 0}
-        <section class="section">
-            <h3>
-                <Link size={13} aria-hidden="true" />
-                Dependencies
-            </h3>
-            {#each lines as line (line.dependency.id)}
-                <div class="line">
-                    <span class="kind">{line.direction === "waits-for" ? "Waits for" : "Blocks"}</span>
-                    <button class="link-title" type="button" onclick={() => openTask(line.otherTaskId)}>
-                        {board.taskById(line.otherTaskId)?.title ?? "(deleted task)"}
-                    </button>
-                    <span class="kind push">{describeDependency(line.dependency)}</span>
-                </div>
-            {/each}
-        </section>
-    {/if}
+    <section class="section">
+        <h3>
+            <Link size={13} aria-hidden="true" />
+            Dependencies
+        </h3>
+        {#each lines as line (line.dependency.id)}
+            <div class="line">
+                <span class="kind">{line.direction === "waits-for" ? "Waits for" : "Blocks"}</span>
+                <button class="link-title" type="button" onclick={() => openTask(line.otherTaskId)}>
+                    {board.taskById(line.otherTaskId)?.title ?? "(deleted task)"}
+                </button>
+                <span class="kind push">{describeDependency(line.dependency)}</span>
+            </div>
+        {:else}
+            <p class="none">No dependencies</p>
+        {/each}
+    </section>
+
+    <Comments {task} />
 
     {#if board.message}
         <p class="form-error" role="alert">{board.message}</p>
@@ -193,7 +233,7 @@
 <style>
     .small {
         padding: 0.3125rem 0.625rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         font-weight: 500;
     }
 
@@ -205,7 +245,7 @@
 
     h2 {
         margin: 0;
-        font-size: 1.25rem;
+        font-size: var(--text-lg);
         overflow-wrap: anywhere;
     }
 
@@ -222,7 +262,7 @@
         padding: 1px 0.625rem;
         border: 1px solid var(--border);
         border-radius: 999px;
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .dot {
@@ -236,7 +276,7 @@
         border: 1px solid var(--purple);
         border-radius: 999px;
         color: var(--purple);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .meta {
@@ -245,7 +285,7 @@
         gap: 0.5rem 0.75rem;
         align-items: center;
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     dt {
@@ -263,7 +303,7 @@
     .calc,
     .hint {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .section {
@@ -278,7 +318,7 @@
         gap: 0.375rem;
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
@@ -288,7 +328,7 @@
 
     .description {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
@@ -311,7 +351,7 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.3125rem 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .box {
@@ -359,11 +399,24 @@
         border: 1px solid var(--border);
         border-radius: 6px;
         color: var(--text-muted);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
     }
 
     .push {
         margin-left: auto;
+    }
+
+    .line-meta {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .none {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--text-sm);
     }
 
     .grow {

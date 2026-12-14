@@ -33,7 +33,8 @@
         border-radius: var(--radius);
         background: var(--text);
         color: var(--surface);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
+        font-variant-numeric: tabular-nums;
         line-height: 1.3;
         white-space: nowrap;
         pointer-events: none;
@@ -41,6 +42,6 @@
     }
 
     b {
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 </style>

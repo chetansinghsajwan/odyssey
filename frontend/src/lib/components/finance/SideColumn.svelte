@@ -77,7 +77,7 @@
 
     h3 {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .bars {
@@ -89,7 +89,7 @@
     .empty {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     @media (max-width: 48rem) {

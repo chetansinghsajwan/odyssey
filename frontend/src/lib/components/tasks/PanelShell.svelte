@@ -68,7 +68,7 @@
         min-width: 0;
         overflow: hidden;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -109,6 +109,13 @@
         gap: 0.5rem;
         padding: 0.75rem 1rem;
         border-top: 1px solid var(--border);
+    }
+
+    @media (pointer: coarse) {
+        .close {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
     }
 
     @media (max-width: 48rem) {

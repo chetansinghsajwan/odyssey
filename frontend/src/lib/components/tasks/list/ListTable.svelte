@@ -1,7 +1,7 @@
 <script lang="ts">
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
-    import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import type { Task } from "#lib/board/board.svelte.ts";
+    import { collapse } from "#lib/motion.ts";
     import type { TaskGroup } from "#lib/tasks/grouping.ts";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import ListRow from "./ListRow.svelte";
@@ -44,26 +44,26 @@
                     aria-expanded={!isCollapsed}
                     onclick={() => listState.toggleGroup(group.key)}
                 >
-                    {#if isCollapsed}
-                        <ChevronRight size={14} aria-hidden="true" />
-                    {:else}
+                    <span class="chevron" class:collapsed={isCollapsed}>
                         <ChevronDown size={14} aria-hidden="true" />
-                    {/if}
+                    </span>
                     <span class="dot" style:background={group.color}></span>
                     {group.name}
                     <span class="count">{group.tasks.length}</span>
                 </button>
 
                 {#if !isCollapsed}
-                    {#each group.tasks as task (task.id)}
-                        <ListRow
-                            {task}
-                            {isCompact}
-                            {now}
-                            {onopen}
-                            isSelected={task.id === selectedTaskId}
-                        />
-                    {/each}
+                    <div transition:collapse>
+                        {#each group.tasks as task (task.id)}
+                            <ListRow
+                                {task}
+                                {isCompact}
+                                {now}
+                                {onopen}
+                                isSelected={task.id === selectedTaskId}
+                            />
+                        {/each}
+                    </div>
                 {/if}
             {/each}
         </div>
@@ -102,7 +102,7 @@
         padding: 0 1rem;
         border-bottom: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .table.compact .head {
@@ -131,10 +131,19 @@
         border-bottom: 1px solid var(--border);
         background: color-mix(in srgb, var(--text) 4%, transparent);
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         font-weight: 600;
         text-align: left;
         cursor: pointer;
+    }
+
+    .chevron {
+        display: inline-flex;
+        transition: transform var(--motion);
+    }
+
+    .chevron.collapsed {
+        transform: rotate(-90deg);
     }
 
     .dot {

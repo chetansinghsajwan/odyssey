@@ -6,7 +6,7 @@
     import { board, session } from "#lib/session/current.ts";
     import type { Task } from "#lib/board/board.svelte.ts";
     import { formatDay, formatHours } from "#lib/tasks/format.ts";
-    import { priorityColor } from "#lib/tasks/grouping.ts";
+    import { priorityColor, priorityName } from "#lib/tasks/grouping.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
     import { isDone, isOverdue, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
@@ -59,7 +59,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="row" class:selected={isSelected} class:compact={isCompact} onclick={() => onopen(task)}>
     <button
-        class="box"
+        class="tick-box"
         class:done
         type="button"
         role="checkbox"
@@ -95,7 +95,7 @@
 
     <span class="priority" style:color={task.priority === "none" ? "var(--text-muted)" : priorityColor(task.priority)}>
         <Flag size={14} aria-hidden="true" />
-        {task.priority === "none" ? "None" : task.priority}
+        {task.priority === "none" ? "None" : priorityName(task.priority)}
     </span>
 
     <span class="who"><Avatar {assignee} /></span>
@@ -135,7 +135,7 @@
         grid-template-columns: var(--list-columns-compact);
         gap: 0.625rem;
         padding: 0 0.875rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .row.compact.selected {
@@ -147,7 +147,7 @@
     .row.compact .tags,
     .row.compact .starts,
     .row.compact .hours,
-    .row.compact .box,
+    .row.compact .tick-box,
     .row.compact .count {
         display: none;
     }
@@ -158,29 +158,6 @@
 
     .row.compact.selected .name {
         font-weight: 600;
-    }
-
-    .box {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1rem;
-        height: 1rem;
-        padding: 0;
-        border: 1.5px solid var(--border);
-        border-radius: 5px;
-        background: transparent;
-        color: var(--accent-text);
-        cursor: pointer;
-    }
-
-    .box:hover {
-        border-color: var(--green);
-    }
-
-    .box.done {
-        border-color: var(--green);
-        background: var(--green);
     }
 
     .title {
@@ -221,15 +198,14 @@
         align-items: center;
         gap: 0.25rem;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .priority {
         display: inline-flex;
         align-items: center;
         gap: 0.375rem;
-        font-size: 0.8125rem;
-        text-transform: capitalize;
+        font-size: var(--text-sm);
     }
 
     .tags {
@@ -243,14 +219,14 @@
         border: 1px solid var(--purple);
         border-radius: 999px;
         color: var(--purple);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         white-space: nowrap;
     }
 
     .date,
     .hours {
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         white-space: nowrap;
     }
 

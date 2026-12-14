@@ -147,7 +147,7 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .input input:focus-visible {
@@ -162,7 +162,7 @@
         border: 1px solid var(--purple);
         border-radius: 999px;
         color: var(--purple);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .remove {
@@ -195,7 +195,7 @@
         border-radius: 6px;
         background: none;
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         text-align: left;
         cursor: pointer;
     }
@@ -206,11 +206,11 @@
 
     .hint {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .error {
         color: var(--red);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

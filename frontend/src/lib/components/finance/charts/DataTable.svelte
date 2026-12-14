@@ -30,7 +30,7 @@
     </table>
 
     {#if data.rows.length === 0}
-        <p class="empty">Nothing to show.</p>
+        <p class="empty">No data for this period.</p>
     {/if}
 </div>
 
@@ -43,7 +43,7 @@
     table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     th,
@@ -59,7 +59,7 @@
         top: 0;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
@@ -75,7 +75,7 @@
     .empty {
         margin: 0.5rem 0 0;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .sr-only {

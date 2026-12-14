@@ -29,7 +29,7 @@
         flex-direction: column;
         gap: 0.375rem;
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .summary div {

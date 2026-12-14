@@ -14,6 +14,7 @@
     import { accountName, signedAmount } from "#lib/finance/row.ts";
     import { payeeStats } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";
+    import { panel } from "#lib/motion.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
 
     let {
@@ -153,9 +154,9 @@
     }
 </script>
 
-<aside class="panel" aria-label="Transaction">
+<aside class="panel" aria-label="Transaction" in:panel>
     <header class="head">
-        <span class="crumb">Transaction</span>
+        <h2>{tx ? heading(tx) : "Transaction"}</h2>
 
         {#if tx}
             <button class="button button-quiet small" type="button" onclick={onedit}>
@@ -175,10 +176,7 @@
         <p class="pad muted">Loading…</p>
     {:else}
         <div class="body">
-            <div class="top">
-                <span class="hint">{heading(tx)}</span>
-                <span class="big {tx.kind}">{signedAmount(tx)}</span>
-            </div>
+            <p class="big {tx.kind}">{signedAmount(tx)}</p>
 
             <dl class="meta">
                 <dt>Date</dt>
@@ -247,7 +245,7 @@
                             disabled={isBusy}
                             onclick={() => fileInput?.click()}
                         >
-                            Replace
+                            Replace receipt
                         </button>
                         <button
                             class="link-button"
@@ -255,7 +253,7 @@
                             disabled={isBusy}
                             onclick={removeReceipt}
                         >
-                            Remove
+                            Remove receipt
                         </button>
                     </div>
                 {:else}
@@ -324,7 +322,6 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
-        animation: slide-in 150ms ease;
     }
 
     .head,
@@ -343,16 +340,21 @@
         border-top: 1px solid var(--border);
     }
 
-    .crumb {
+    h2 {
         flex: 1;
-        color: var(--text-muted);
-        font-size: 0.75rem;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-size: var(--text-md);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .small {
         padding: 0.3rem 0.625rem;
-        font-size: 0.8125rem;
-        font-weight: 500;
+        font-size: var(--text-sm);
+        font-weight: 600;
     }
 
     .flat {
@@ -376,25 +378,19 @@
     .muted,
     .hint {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     p.muted {
         margin: 0;
-        font-size: 0.8125rem;
-    }
-
-    .top {
-        display: flex;
-        flex-direction: column;
-        gap: 0.125rem;
+        font-size: var(--text-sm);
     }
 
     .big {
-        font-size: 2rem;
+        margin: 0;
+        font-size: var(--text-2xl);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.01em;
     }
 
     .big.income {
@@ -411,7 +407,7 @@
         gap: 0.5rem 0.75rem;
         align-items: center;
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     dt {
@@ -431,7 +427,7 @@
         border: 1px solid var(--purple);
         border-radius: 999px;
         color: var(--purple);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .sec {
@@ -443,13 +439,13 @@
     .sec h3 {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
     .sec p {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         white-space: pre-wrap;
     }
 
@@ -460,7 +456,7 @@
         padding: 0.625rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .thumb {
@@ -492,7 +488,7 @@
     .file-actions {
         display: flex;
         gap: 1rem;
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         color: var(--text-muted);
     }
 
@@ -505,13 +501,13 @@
         border-radius: var(--radius);
         background: var(--bg);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .stat b {
         display: block;
         color: var(--text);
-        font-size: 0.875rem;
+        font-size: var(--text-md);
         font-variant-numeric: tabular-nums;
     }
 
@@ -522,7 +518,7 @@
 
     .form-error {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     @media (max-width: 48rem) {

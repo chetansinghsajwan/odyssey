@@ -22,7 +22,7 @@
 </script>
 
 <svelte:head>
-    <title>Sign in · Odyssey</title>
+    <title>Sign in - Odyssey</title>
 </svelte:head>
 
 <form class="card" onsubmit={submit}>

@@ -56,6 +56,7 @@ Only what you have said. Everything else is undecided and is listed as a questio
 4. **Status:** the app provides preset statuses, and the user can customize them (add, remove).
 5. **Fields:** title, description, assignee, tags, priority, external links (the linked Azure DevOps work item or GitHub issue), plus start, end, duration and status.
 6. **Calendar period:** the time period set in the calendar to work on a task is its start and end.
+7. **Comments:** tasks can have comments.
 
 ## 7. Time tracking features
 
@@ -143,7 +144,7 @@ Colors are decided separately from the rest of the design: they are theme palett
 1. **Navigation:** a left sidebar for the domains (tasks, time, finance and later settings), with the content to its right. On phones it becomes a bottom tab bar.
 2. **Density:** comfortable.
 3. **Shape:** soft corners (8px radius) and thin 1px borders, with no shadows.
-4. **Typography:** the system font stack.
+4. **Typography:** one font bundled with the app, so every platform shows the same type. It is not the system font stack.
 5. **Task detail:** a side panel beside the board on wide screens, and a full-screen sheet on phones.
 6. **Themes:** built-in palettes, picked in settings. The app follows the device's light or dark setting by default. Every color in the app comes from the theme's tokens. The built-in themes are Ink and amber (the default) in light and in four dark variations (deep navy, soft navy, charcoal and ink black), Forest in light and dark, and Warm paper in light and dark. The default dark theme is the opposite of the default light theme (Ink and amber, in its deep navy variation).
 7. **Motion:** subtle and fast, with none for users who ask for reduced motion.

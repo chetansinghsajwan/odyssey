@@ -32,7 +32,7 @@ describe("rowView", () => {
         );
 
         expect(row.title).toBe("Swiggy");
-        expect(row.subtitle).toBe("Food and drink · HDFC Savings");
+        expect(row.subtitle).toBe("Food and drink, HDFC Savings");
         expect(row.amount).toBe("−₹ 1,240.00");
         expect(row.tone).toBe("expense");
         expect(row.color).toBe("var(--c2)");
@@ -51,7 +51,7 @@ describe("rowView", () => {
 
         expect(row.amount).toBe("+₹ 1,85,000.00");
         expect(row.tone).toBe("income");
-        expect(row.subtitle).toBe("Uncategorized · HDFC Savings · every month");
+        expect(row.subtitle).toBe("Uncategorized, HDFC Savings, every month");
     });
 
     test("shows a transfer with both accounts and no sign", () => {
@@ -66,7 +66,7 @@ describe("rowView", () => {
         );
 
         expect(row.title).toBe("Transfer");
-        expect(row.subtitle).toBe("Transfer · HDFC Savings to ICICI Credit");
+        expect(row.subtitle).toBe("Transfer, HDFC Savings to ICICI Credit");
         expect(row.amount).toBe("₹ 5,000.00");
         expect(row.tone).toBe("transfer");
     });
@@ -92,7 +92,7 @@ describe("ruleView", () => {
 
         expect(view).toEqual({
             title: "Salary",
-            subtitle: "every month \u00b7 HDFC Savings",
+            subtitle: "every month, HDFC Savings",
             amount: "+\u20b9 1,85,000.00",
             tone: "income",
         });

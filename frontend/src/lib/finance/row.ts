@@ -18,7 +18,7 @@ export type RowView = {
     /** The first line: the payee, or a stand-in when there is none. */
     title: string;
 
-    /** The second line, joined with a middle dot. */
+    /** The second line: the category, the account and how often it repeats, separated by commas. */
     subtitle: string;
 
     /** The amount with its sign, such as `−₹ 500.00`. */
@@ -68,9 +68,7 @@ export function rowView(tx: Transaction, lookup: RowLookup): RowView {
 
         return {
             title: tx.payee || "Transfer",
-            subtitle: ["Transfer", accounts, repeat]
-                .filter(Boolean)
-                .join(" · "),
+            subtitle: ["Transfer", accounts, repeat].filter(Boolean).join(", "),
             amount: signedAmount(tx),
             tone: "transfer",
             color: "var(--text-muted)",
@@ -84,7 +82,7 @@ export function rowView(tx: Transaction, lookup: RowLookup): RowView {
         title: tx.payee || look.name,
         subtitle: [look.name, accountName(tx.accountId, lookup), repeat]
             .filter(Boolean)
-            .join(" · "),
+            .join(", "),
         amount: signedAmount(tx),
         tone: tx.kind,
         color: look.color,
@@ -111,7 +109,7 @@ export function ruleView(rule: RecurringRule, lookup: RowLookup): RuleView {
 
     return {
         title: rule.payee || fallback,
-        subtitle: `${frequencyLabel(rule.frequency)} \u00b7 ${accountName(rule.accountId, lookup)}`,
+        subtitle: `${frequencyLabel(rule.frequency)}, ${accountName(rule.accountId, lookup)}`,
         amount: signedAmount(rule),
         tone: rule.kind,
     };

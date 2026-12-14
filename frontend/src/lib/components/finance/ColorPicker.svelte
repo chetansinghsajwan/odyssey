@@ -43,4 +43,9 @@
         outline: 2px solid var(--text);
         outline-offset: 1px;
     }
+
+    .swatch:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
 </style>

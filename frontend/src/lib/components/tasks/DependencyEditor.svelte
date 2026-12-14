@@ -102,9 +102,9 @@
             <input type="number" step="0.5" aria-label="Lag in hours" bind:value={lagHours} />
             h
         </label>
-        <button class="button button-quiet add-button" type="submit" aria-label="Add the dependency">
+        <button class="button button-quiet add-button" type="submit">
             <Plus size={14} aria-hidden="true" />
-            Add
+            Add dependency
         </button>
     </form>
 
@@ -123,7 +123,7 @@
     h3 {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
@@ -135,7 +135,7 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .name {
@@ -152,7 +152,7 @@
         border: 1px solid var(--border);
         border-radius: 6px;
         color: var(--text-muted);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
     }
 
     .add {
@@ -172,7 +172,7 @@
         border-radius: var(--radius);
         background: var(--bg);
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .task {
@@ -185,7 +185,7 @@
         align-items: center;
         gap: 0.25rem;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .lag input {
@@ -194,7 +194,7 @@
 
     .add-button {
         padding: 0.3125rem 0.625rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         font-weight: 500;
     }
 
@@ -212,9 +212,15 @@
         color: var(--red);
     }
 
+    @media (pointer: coarse) {
+        .icon {
+            padding: 0.625rem;
+        }
+    }
+
     .error {
         margin: 0;
         color: var(--red);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

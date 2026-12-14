@@ -25,14 +25,13 @@
     .l,
     .d {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .v {
-        font-size: 1.5rem;
+        font-size: var(--text-xl);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.01em;
         overflow-wrap: anywhere;
     }
 </style>

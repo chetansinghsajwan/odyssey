@@ -35,7 +35,7 @@
         display: flex;
         flex-direction: column;
         gap: 0.3rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .top {
@@ -44,10 +44,18 @@
         gap: 0.5rem;
     }
 
+    .top > :first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .label {
         color: var(--text-muted);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
+        transition: color 200ms ease-out;
     }
 
     .label.over {
@@ -62,9 +70,13 @@
         background: color-mix(in srgb, var(--text) 8%, transparent);
     }
 
+    /* The bar eases to its new width when the spend or the budget changes, and the state change is colour only. */
     i {
         display: block;
         height: 100%;
         border-radius: 999px;
+        transition:
+            width 200ms ease-out,
+            background-color 200ms ease-out;
     }
 </style>

@@ -129,4 +129,10 @@
             grid-template-columns: minmax(0, 1fr);
         }
     }
+
+    @media (max-width: 30rem) {
+        .kpis {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 </style>

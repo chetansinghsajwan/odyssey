@@ -22,7 +22,7 @@
 
     {#if lines.length === 0}
         <p class="empty">
-            No budgets yet. <a href="/finance/budgets">Set a budget</a> for a category.
+            No budgets set for this month. <a href="/finance/budgets">Set a budget</a> to compare it with your spending.
         </p>
     {/if}
 
@@ -44,7 +44,8 @@
     .empty {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
+        font-variant-numeric: tabular-nums;
     }
 
     @media (max-width: 48rem) {

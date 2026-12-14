@@ -61,7 +61,7 @@
 
     .today {
         padding: 0.3125rem 0.625rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         font-weight: 500;
     }
 
@@ -80,8 +80,14 @@
         border-radius: 6px;
         background: transparent;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         cursor: pointer;
+    }
+
+    @media (pointer: coarse) {
+        .zoom button {
+            min-height: 2.25rem;
+        }
     }
 
     .zoom button.on {

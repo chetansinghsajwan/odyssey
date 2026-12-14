@@ -38,7 +38,7 @@
     h2 {
         min-width: 9rem;
         margin: 0;
-        font-size: 0.9375rem;
+        font-size: var(--text-base);
         text-align: center;
     }
 </style>

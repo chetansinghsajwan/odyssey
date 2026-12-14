@@ -19,7 +19,7 @@
     <ChartControls {charts} />
 
     {#if charts.range.isEmpty}
-        <p class="muted">There is nothing to show for this period yet.</p>
+        <p class="muted">This period has not started yet. Pick an earlier period to see charts.</p>
     {:else if charts.state === "failed"}
         <div class="card">
             <p class="form-error" role="alert">{charts.message}</p>

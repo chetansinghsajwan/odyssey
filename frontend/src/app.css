@@ -24,6 +24,14 @@
     --radius: 8px;
     --radius-large: 12px;
     --motion: 120ms ease;
+    --text-2xs: 0.6875rem;
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-md: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 2rem;
     color-scheme: light;
 }
 
@@ -58,7 +66,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "IBM Plex Sans Variable", system-ui, sans-serif;
     line-height: 1.5;
 }
 
@@ -84,13 +92,15 @@ h3 {
     line-height: 1.25;
 }
 
-/* Motion: short and subtle, and off for people who ask for less. */
+/*
+ * Motion: short and subtle, and off for people who ask for less. Controls change color and border
+ * only. Anything that moves answers an action and comes from src/lib/motion.ts.
+ */
 a,
 button,
 input,
 select,
 textarea,
-.task-card,
 .column,
 .nav-link {
     transition:
@@ -99,13 +109,20 @@ textarea,
         color var(--motion);
 }
 
-@keyframes slide-in {
+/* The tick that appears inside a checkbox when it is ticked. */
+@keyframes tick-in {
     from {
         opacity: 0;
-        transform: translateX(8px);
+        transform: scale(0.4);
     }
 }
 
+/* Progress fills grow and shrink instead of jumping. */
+.progress > i {
+    transition: width 200ms ease-out;
+}
+
+/* Kept for the finance transaction panel, which still uses it. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -139,7 +156,7 @@ textarea,
 .brand {
     padding: 0.25rem 0.625rem 0.875rem;
     color: var(--accent);
-    font-size: 1.05rem;
+    font-size: var(--text-base);
     font-weight: 700;
 }
 
@@ -173,7 +190,7 @@ textarea,
     gap: 0.5rem;
     padding: 0.5rem 0.625rem;
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-md);
 }
 
 .content {
@@ -184,13 +201,18 @@ textarea,
 
 .page-title {
     margin: 0 0 1rem;
-    font-size: 1.25rem;
+    font-size: var(--text-lg);
 }
 
 .auth-main {
     width: min(100%, 28rem);
     margin: 0 auto;
     padding: 2rem max(1rem, env(safe-area-inset-left));
+}
+
+.auth-main h1 {
+    margin: 0 0 1rem;
+    font-size: var(--text-lg);
 }
 
 @media (max-width: 48rem) {
@@ -221,7 +243,7 @@ textarea,
         flex-direction: column;
         gap: 0.125rem;
         padding: 0.375rem 0;
-        font-size: 0.7rem;
+        font-size: var(--text-xs);
     }
 
     .content {
@@ -246,7 +268,7 @@ textarea,
     display: block;
     margin-bottom: 0.25rem;
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-md);
 }
 
 .field input,
@@ -338,6 +360,12 @@ textarea,
     cursor: pointer;
 }
 
+@media (hover: hover) {
+    .icon-button:hover {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+    }
+}
+
 .link-button {
     padding: 0;
     border: 0;
@@ -345,6 +373,43 @@ textarea,
     color: inherit;
     text-decoration: underline;
     cursor: pointer;
+}
+
+/* A checkbox for ticking a task or sub-task. Its fill changes with the state and the tick pops in. */
+.tick-box {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+/* The mark is 16px, so the press area reaches out past it. */
+.tick-box::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+}
+
+.tick-box:hover {
+    border-color: var(--green);
+}
+
+.tick-box.done {
+    border-color: var(--green);
+    background: var(--green);
+}
+
+.tick-box > svg {
+    animation: tick-in var(--motion);
 }
 
 .form-error {
@@ -355,7 +420,21 @@ textarea,
 .form-hint {
     margin: 1rem 0 0;
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-md);
+}
+
+/* Touch screens get larger targets. */
+@media (pointer: coarse) {
+    .button,
+    .icon-button,
+    .field input,
+    .field select {
+        min-height: 2.5rem;
+    }
+
+    .icon-button {
+        min-width: 2.5rem;
+    }
 }
 
 /* The board: columns of cards, with the task panel beside them. */
@@ -390,7 +469,7 @@ textarea,
     display: flex;
     justify-content: space-between;
     margin: 0 0 0.75rem;
-    font-size: 0.9rem;
+    font-size: var(--text-md);
 }
 
 .column-count {
@@ -435,6 +514,13 @@ textarea,
 
 .task-title {
     font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.column-empty {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
 }
 
 .task-meta {
@@ -442,7 +528,7 @@ textarea,
     flex-wrap: wrap;
     gap: 0.375rem;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
 }
 
 .badge {
@@ -475,7 +561,6 @@ textarea,
     border: 1px solid var(--border);
     border-radius: var(--radius-large);
     background: var(--surface);
-    animation: slide-in 150ms ease;
 }
 
 @media (max-width: 48rem) {
@@ -504,7 +589,7 @@ textarea,
 
 .panel-head h2 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--text-base);
 }
 
 .panel-actions {
@@ -522,7 +607,7 @@ textarea,
 
 .group h3 {
     margin: 0 0 0.5rem;
-    font-size: 0.95rem;
+    font-size: var(--text-base);
 }
 
 .plain-list {
@@ -544,13 +629,14 @@ textarea,
 
 .theme-section h2 {
     margin: 0 0 0.25rem;
-    font-size: 1rem;
+    font-size: var(--text-base);
 }
 
 .theme-section p {
     margin: 0 0 0.75rem;
     color: var(--text-muted);
-    font-size: 0.875rem;
+    max-width: 60ch;
+    font-size: var(--text-md);
 }
 
 .theme-list {

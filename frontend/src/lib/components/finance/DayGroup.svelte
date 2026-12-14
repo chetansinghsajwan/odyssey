@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { flip } from "svelte/animate";
+    import { arrive, collapse, ms, quick } from "#lib/motion.ts";
     import { formatDayHeading } from "#lib/finance/dates.ts";
     import { formatInr } from "#lib/finance/money.ts";
     import { dayTotal, type DayGroup } from "#lib/finance/transactions.ts";
@@ -32,7 +34,9 @@
     </header>
 
     {#each group.transactions as tx (tx.id)}
-        <TransactionRow {tx} selected={tx.id === selectedId} {onopen} />
+        <div class="item" in:arrive out:collapse animate:flip={{ duration: ms(quick) }}>
+            <TransactionRow {tx} selected={tx.id === selectedId} {onopen} />
+        </div>
     {/each}
 </section>
 
@@ -52,13 +56,21 @@
         border-bottom: 1px solid var(--border);
         background: color-mix(in srgb, var(--text) 4%, transparent);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
+    }
+
+    .item {
+        border-bottom: 1px solid var(--border);
+    }
+
+    .item:last-child {
+        border-bottom: 0;
     }
 
     h3 {
         margin: 0;
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .total {

@@ -31,7 +31,7 @@
         border-radius: 999px;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     select {
@@ -39,7 +39,7 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 </style>

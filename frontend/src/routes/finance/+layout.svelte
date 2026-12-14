@@ -138,6 +138,6 @@
         border: 1px solid var(--yellow);
         border-radius: var(--radius);
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 </style>

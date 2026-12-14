@@ -4,6 +4,7 @@
     import { todayDate } from "#lib/finance/dates.ts";
     import { emptyFields, fieldsFromTransaction } from "#lib/finance/tx-form.ts";
     import type { Transaction } from "#lib/finance/types.ts";
+    import { backdrop, dialog as dialogMotion } from "#lib/motion.ts";
     import TransactionForm from "./TransactionForm.svelte";
 
     let {
@@ -47,11 +48,16 @@
     }
 </script>
 
+<!-- The native backdrop cannot be animated, so this dim layer fades instead and the native one is clear. -->
+<div class="scrim" in:backdrop out:backdrop></div>
+
 <!-- Esc is the dialog's own cancel event. A click on the backdrop lands on the dialog itself. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog
     bind:this={dialog}
-    aria-label={id === undefined ? "New transaction" : "Edit transaction"}
+    aria-label={id === undefined ? "Add transaction" : "Edit transaction"}
+    in:dialogMotion
+    out:dialogMotion
     oncancel={(event) => {
         event.preventDefault();
         onclose();
@@ -68,7 +74,7 @@
             <button class="button button-quiet" type="button" onclick={onclose}>Close</button>
         </div>
     {:else if !isReady}
-        <p class="state">Loading…</p>
+        <p class="state muted">Loading…</p>
     {:else}
         <TransactionForm
             initial={tx ? fieldsFromTransaction(tx) : newFields()}
@@ -92,13 +98,24 @@
         color: var(--text);
     }
 
-    dialog::backdrop {
+    .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
         background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+
+    dialog::backdrop {
+        background: transparent;
     }
 
     .state {
         margin: 0;
         padding: 1.25rem;
+    }
+
+    .muted {
+        color: var(--text-muted);
     }
 
     @media (max-width: 48rem) {

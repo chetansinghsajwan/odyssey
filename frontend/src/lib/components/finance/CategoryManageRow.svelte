@@ -75,7 +75,7 @@
                 <input type="text" autocomplete="off" bind:value={name} />
             </label>
             <ColorPicker value={colorIndex} onchange={(index) => (colorIndex = index)} />
-            <button class="button" type="submit" disabled={isBusy}>Save</button>
+            <button class="button" type="submit" disabled={isBusy}>Save category</button>
             <button class="button button-quiet" type="button" onclick={() => (isEditing = false)}>
                 Cancel
             </button>
@@ -127,7 +127,7 @@
     .name {
         flex: 1;
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: var(--text-md);
     }
 
     .actions {
@@ -152,6 +152,6 @@
     .msg {
         width: 100%;
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 </style>

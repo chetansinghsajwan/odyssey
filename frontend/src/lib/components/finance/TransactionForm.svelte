@@ -120,7 +120,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form bind:this={form} class="form" novalidate onsubmit={submit} {onkeydown}>
     <header class="head">
-        <h2>{tx ? "Edit transaction" : "New transaction"}</h2>
+        <h2>{tx ? "Edit transaction" : "Add transaction"}</h2>
         <kbd>Esc</kbd>
         <button class="icon-button flat" type="button" aria-label="Close" onclick={onclose}>
             <X size={16} aria-hidden="true" />
@@ -130,7 +130,7 @@
     <div class="body">
         {#if !hasAccounts}
             <p class="form-error" role="alert">
-                There is no account yet. <a href="/finance/manage">Add an account</a> before adding a transaction.
+                There is no account yet. <a href="/finance/manage">Add an account</a>, then come back to add a transaction.
             </p>
         {/if}
 
@@ -246,7 +246,7 @@
         <button class="button button-quiet" type="button" onclick={onclose}>Cancel</button>
         <button class="button" type="submit" disabled={isSaving || !hasAccounts}>
             <Check size={14} aria-hidden="true" />
-            {tx ? "Save changes" : "Add transaction"}
+            {tx ? "Save transaction" : "Add transaction"}
             <kbd title="Ctrl and Enter">Ctrl+Enter</kbd>
         </button>
     </footer>
@@ -279,7 +279,7 @@
     h2 {
         flex: 1;
         margin: 0;
-        font-size: 1rem;
+        font-size: var(--text-base);
     }
 
     .flat {
@@ -293,7 +293,7 @@
         border-radius: 5px;
         color: var(--text-muted);
         font: inherit;
-        font-size: 0.7rem;
+        font-size: var(--text-2xs);
         font-weight: 500;
     }
 
@@ -339,13 +339,13 @@
         gap: 0.5rem;
         margin: 0;
         padding: 0.5rem 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .hint {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .grow {
@@ -354,7 +354,7 @@
 
     .form-error {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     @media (max-width: 48rem) {

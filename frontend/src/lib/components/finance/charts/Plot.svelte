@@ -70,7 +70,8 @@
         left: -2.5rem;
         width: 2.125rem;
         color: var(--text-muted);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
+        font-variant-numeric: tabular-nums;
         text-align: right;
     }
 
@@ -79,7 +80,7 @@
         top: 100%;
         margin-top: 6px;
         color: var(--text-muted);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
         line-height: 1.2;
         text-align: center;
         transform: translateX(-50%);

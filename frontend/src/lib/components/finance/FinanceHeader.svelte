@@ -58,7 +58,7 @@
 
     h1 {
         margin: 0;
-        font-size: 1.125rem;
+        font-size: var(--text-lg);
     }
 
     .tabs {
@@ -75,7 +75,7 @@
         padding: 0.25rem 0.75rem;
         border-radius: 6px;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         text-decoration: none;
     }
 
@@ -100,7 +100,7 @@
         padding: 0.375rem 0.625rem;
         border-radius: var(--radius);
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         text-decoration: none;
     }
 
@@ -114,7 +114,7 @@
         border: 1px solid color-mix(in srgb, var(--accent-text) 40%, transparent);
         border-radius: 5px;
         font: inherit;
-        font-size: 0.7rem;
+        font-size: var(--text-2xs);
         font-weight: 500;
         opacity: 0.8;
     }

@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-    <title>Settings · Odyssey</title>
+    <title>Settings - Odyssey</title>
 </svelte:head>
 
 <h1 class="page-title">Settings</h1>

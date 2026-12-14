@@ -82,17 +82,18 @@
                     {/each}
                 </select>
             </label>
-            <button class="button" type="submit" disabled={isBusy}>Save</button>
+            <button class="button" type="submit" disabled={isBusy}>Save account</button>
             <button class="button button-quiet" type="button" onclick={() => (isEditing = false)}>
                 Cancel
             </button>
         </form>
     {:else}
         <span class="name">{account.name}</span>
-        <span class="muted">{accountKindLabel(account.kind)} · {account.currencyCode}</span>
+        <span class="kind">{accountKindLabel(account.kind)}</span>
+        <span class="muted code">{account.currencyCode}</span>
 
         <span class="actions">
-            <button class="icon-button" type="button" aria-label="Rename {account.name}" onclick={startEdit}>
+            <button class="icon-button" type="button" aria-label="Edit {account.name}" onclick={startEdit}>
                 <Pencil size={14} aria-hidden="true" />
             </button>
             <button
@@ -129,12 +130,17 @@
     .name {
         flex: 1;
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: var(--text-md);
     }
 
+    .kind,
     .muted {
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
+    }
+
+    .code {
+        min-width: 2.5rem;
     }
 
     .actions {
@@ -159,6 +165,6 @@
     .msg {
         width: 100%;
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 </style>

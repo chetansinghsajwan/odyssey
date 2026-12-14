@@ -98,7 +98,7 @@
 
     label {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .box {
@@ -125,7 +125,7 @@
         border: 1px solid var(--purple);
         border-radius: 999px;
         color: var(--purple);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .tag button {
@@ -145,12 +145,12 @@
         outline: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .problem {
         margin: 0;
         color: var(--red);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

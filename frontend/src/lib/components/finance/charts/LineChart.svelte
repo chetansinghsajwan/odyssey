@@ -123,7 +123,7 @@
         position: absolute;
         margin-bottom: 12px;
         color: var(--text);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         pointer-events: none;

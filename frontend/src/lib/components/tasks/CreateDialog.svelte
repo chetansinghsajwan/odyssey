@@ -1,6 +1,7 @@
 <script lang="ts">
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
+    import { backdrop, dialog } from "#lib/motion.ts";
     import { board, session } from "#lib/session/current.ts";
     import {
         type TaskDraft,
@@ -62,7 +63,7 @@
         isSaving = false;
 
         if (!created) {
-            errorMessage = board.message ?? "The task could not be created.";
+            errorMessage = board.message ?? "The task could not be created. Try again.";
 
             return;
         }
@@ -88,8 +89,17 @@
 
 <!-- The scrim only dims the page: closing is by the button, Cancel or Esc, so a stray click
      cannot throw away what was typed. -->
-<div class="scrim">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-task-title" tabindex="-1" {onkeydown}>
+<div class="scrim" in:backdrop out:backdrop>
+    <div
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-task-title"
+        tabindex="-1"
+        {onkeydown}
+        in:dialog
+        out:dialog
+    >
         <header>
             <h2 id="create-task-title">New task</h2>
             <kbd>Esc</kbd>
@@ -121,7 +131,7 @@
                 <button class="button button-quiet" type="button" onclick={closePanel}>Cancel</button>
                 <button class="button" type="submit" disabled={isSaving}>
                     Create task
-                    <kbd class="on-button">Ctrl Enter</kbd>
+                    <kbd class="on-button">Ctrl+Enter</kbd>
                 </button>
             </footer>
         </form>
@@ -146,7 +156,6 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
-        animation: slide-in 150ms ease;
     }
 
     header {
@@ -160,7 +169,7 @@
     h2 {
         flex: 1;
         margin: 0;
-        font-size: 1rem;
+        font-size: var(--text-base);
     }
 
     kbd {
@@ -169,7 +178,7 @@
         border-radius: 5px;
         color: var(--text-muted);
         font: inherit;
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
     }
 
     .on-button {
@@ -192,14 +201,29 @@
         cursor: pointer;
     }
 
+    .close:hover {
+        color: var(--text);
+    }
+
+    @media (pointer: coarse) {
+        .close {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+
+        kbd {
+            display: none;
+        }
+    }
+
     .body {
         padding: 1.25rem 1.25rem 0.25rem;
     }
 
     .more {
         margin: 0 0 1rem;
-        color: var(--accent);
-        font-size: 0.8125rem;
+        color: var(--text-muted);
+        font-size: var(--text-sm);
     }
 
     footer {
@@ -216,12 +240,12 @@
         align-items: center;
         gap: 0.5rem;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .created {
         color: var(--green);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .grow {

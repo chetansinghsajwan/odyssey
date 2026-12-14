@@ -1,4 +1,22 @@
+<script lang="ts" module>
+    import { cubicOut } from "svelte/easing";
+    import { crossfade, fade } from "svelte/transition";
+    import { arrive, ms, quick } from "#lib/motion.ts";
+
+    /**
+     * A card that moves to another column leaves one column and arrives in the other, so people
+     * see where it went. A card with no match, such as a new or deleted one, fades in or out.
+     */
+    const [send, receive] = crossfade({
+        duration: () => ms(quick),
+        easing: cubicOut,
+        fallback: (node, _params, isIntro) =>
+            isIntro ? arrive(node) : fade(node, { duration: ms(quick) }),
+    });
+</script>
+
 <script lang="ts">
+    import { flip } from "svelte/animate";
     import { board } from "#lib/session/current.ts";
     import TaskCard from "#lib/components/TaskCard.svelte";
     import type { Status, Task } from "#lib/board/board.svelte.ts";
@@ -60,9 +78,20 @@
         <span class="column-count">{cards.length}</span>
     </h2>
 
+    {#if cards.length === 0}
+        <p class="column-empty">No tasks here. Drag one in or add one below.</p>
+    {/if}
+
     <div class="column-cards">
         {#each cards as task (task.id)}
-            <TaskCard {task} {onopen} />
+            <div
+                class="card-slot"
+                animate:flip={{ duration: ms(quick) }}
+                in:receive={{ key: task.id }}
+                out:send={{ key: task.id }}
+            >
+                <TaskCard {task} {onopen} />
+            </div>
         {/each}
     </div>
 

@@ -65,7 +65,7 @@
 
     h1 {
         margin: 0;
-        font-size: 1.125rem;
+        font-size: var(--text-lg);
     }
 
     .tabs {
@@ -85,7 +85,7 @@
         padding: 0.25rem 0.625rem;
         border-radius: 6px;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         text-decoration: none;
     }
 
@@ -126,7 +126,7 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .search input:focus-visible {
@@ -134,7 +134,17 @@
     }
 
     .add {
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
+    }
+
+    @media (pointer: coarse) {
+        .tab {
+            min-height: 2.25rem;
+        }
+
+        .search input {
+            font-size: var(--text-base);
+        }
     }
 
     @media (max-width: 48rem) {

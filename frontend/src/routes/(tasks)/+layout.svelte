@@ -5,6 +5,8 @@
     import TaskEdit from "#lib/components/tasks/TaskEdit.svelte";
     import TasksHeader from "#lib/components/tasks/TasksHeader.svelte";
     import TaskView from "#lib/components/tasks/TaskView.svelte";
+    import { fade } from "svelte/transition";
+    import { ms, panel as panelSlide, quick } from "#lib/motion.ts";
     import { board } from "#lib/session/current.ts";
     import { editGuard } from "#lib/tasks/edit-guard.svelte.ts";
     import { isNewTaskShortcut } from "#lib/tasks/keys.ts";
@@ -52,6 +54,16 @@
         }
     });
 
+    /**
+     * How the panel arrives and leaves: it slides in from the right beside the view. On phones it
+     * is a fixed sheet, and a moving wrapper would pull it off its place, so it fades there.
+     */
+    function slot(node: Element) {
+        const isPhone = window.matchMedia("(max-width: 48rem)").matches;
+
+        return isPhone ? fade(node, { duration: ms(quick) }) : panelSlide(node);
+    }
+
     /** Handles the page-wide keys: N opens the create dialog, Escape closes the panel or dialog. */
     function onkeydown(event: KeyboardEvent) {
         if (board.state !== "ready" || event.defaultPrevented) {
@@ -77,7 +89,7 @@
 <TasksHeader />
 
 {#if board.state === "loading" || board.state === "idle"}
-    <p>Loading the tasks…</p>
+    <p role="status">Loading the tasks…</p>
 {:else if board.state === "failed"}
     <div class="card">
         <p class="form-error" role="alert">{board.message}</p>
@@ -89,14 +101,18 @@
             {@render children()}
         </div>
 
+        <!-- The slot lives while any task is open, so switching tasks swaps the panel in place
+             and only opening and closing move it. -->
         {#if panelTask}
-            {#key `${panelTask.id}:${panel.kind}`}
-                {#if panel.kind === "edit"}
-                    <TaskEdit task={panelTask} />
-                {:else}
-                    <TaskView task={panelTask} />
-                {/if}
-            {/key}
+            <div class="slot" in:slot out:slot>
+                {#key `${panelTask.id}:${panel.kind}`}
+                    {#if panel.kind === "edit"}
+                        <TaskEdit task={panelTask} />
+                    {:else}
+                        <TaskView task={panelTask} />
+                    {/if}
+                {/key}
+            </div>
         {/if}
     </div>
 
@@ -117,9 +133,18 @@
         min-width: 0;
     }
 
+    /* Carries the panel's motion. It stretches so the panel can stay in view as the page scrolls. */
+    .slot {
+        display: flex;
+        flex: none;
+        align-items: flex-start;
+        align-self: stretch;
+    }
+
     @media (max-width: 48rem) {
         .work {
             flex-direction: column;
+            gap: 0;
         }
 
         .view {

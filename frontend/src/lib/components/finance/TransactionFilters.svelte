@@ -114,11 +114,12 @@
         outline: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .search:focus-within {
         border-color: var(--accent);
+        outline: 1px solid var(--accent);
     }
 
     .chip {
@@ -130,7 +131,7 @@
         border-radius: 999px;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .chip select {
@@ -138,7 +139,7 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 600;
     }
 
@@ -150,7 +151,7 @@
         border: 0;
         background: none;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         cursor: pointer;
     }
 

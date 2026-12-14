@@ -71,7 +71,7 @@
 
     {#if finance.categories.length === 0}
         <p class="muted">
-            There are no categories yet. <a href="/finance/manage">Add a category</a> to give it a budget.
+            There are no categories yet. <a href="/finance/manage">Add a category</a>, then give it a budget here.
         </p>
     {:else}
         <p class="muted">
@@ -108,9 +108,11 @@
 
     .total,
     .muted {
+        max-width: 70ch;
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
+        font-variant-numeric: tabular-nums;
     }
 
     .form-error {

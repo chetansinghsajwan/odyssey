@@ -15,7 +15,7 @@
 </script>
 
 <svelte:head>
-    <title>Board · Odyssey</title>
+    <title>Board - Odyssey</title>
 </svelte:head>
 
 <div class="board">

@@ -79,7 +79,7 @@
 
     h2 {
         margin: 0;
-        font-size: 1rem;
+        font-size: var(--text-base);
     }
 
     .list {
@@ -95,7 +95,7 @@
     .empty {
         padding: 0.75rem 1rem;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .add {

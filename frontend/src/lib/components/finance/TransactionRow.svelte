@@ -44,15 +44,15 @@
         min-height: 3.25rem;
         padding: 0.375rem 0.875rem;
         border: 0;
-        border-bottom: 1px solid var(--border);
         background: transparent;
         color: var(--text);
         text-align: left;
         cursor: pointer;
     }
 
-    .tx:last-child {
-        border-bottom: 0;
+    /* The row sits flush in a clipped card, so the focus ring goes inside it. */
+    .tx:focus-visible {
+        outline-offset: -2px;
     }
 
     .tx:hover {
@@ -73,7 +73,7 @@
 
     .who {
         overflow: hidden;
-        font-size: 0.875rem;
+        font-size: var(--text-md);
         font-weight: 600;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -82,7 +82,7 @@
     .sub {
         overflow: hidden;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         text-overflow: ellipsis;
         white-space: nowrap;
     }

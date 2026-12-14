@@ -47,7 +47,7 @@
 
     label {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .amount {
@@ -72,7 +72,7 @@
 
     .cur {
         color: var(--text-muted);
-        font-size: 1.25rem;
+        font-size: var(--text-lg);
     }
 
     .val {
@@ -83,10 +83,9 @@
         outline: 0;
         background: transparent;
         color: var(--text);
-        font-size: 1.875rem;
+        font-size: var(--text-2xl);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.01em;
     }
 
     .val.empty {
@@ -99,12 +98,12 @@
 
     .code {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .problem {
         margin: 0;
         color: var(--red);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

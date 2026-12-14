@@ -1,4 +1,5 @@
 <script lang="ts">
+    import "@fontsource-variable/ibm-plex-sans/wght.css";
     import "../app.css";
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
@@ -55,7 +56,7 @@
 </svelte:head>
 
 {#if session.status === "loading"}
-    <main class="auth-main"><p>Loading…</p></main>
+    <main class="auth-main"><p role="status">Loading…</p></main>
 {:else if session.status === "unreachable"}
     <main class="auth-main">
         <div class="card">

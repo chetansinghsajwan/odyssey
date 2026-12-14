@@ -188,7 +188,7 @@
         border: 1px dashed var(--border);
         border-radius: var(--radius);
         color: var(--text-muted);
-        font-size: 0.875rem;
+        font-size: var(--text-md);
     }
 
     .hint {

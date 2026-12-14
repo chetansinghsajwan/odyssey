@@ -115,7 +115,7 @@
 
     .label {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .drop {
@@ -128,7 +128,7 @@
         border-radius: var(--radius);
         background: transparent;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
         text-align: left;
         cursor: pointer;
     }
@@ -141,7 +141,7 @@
 
     .drop small {
         margin-left: auto;
-        font-size: 0.7rem;
+        font-size: var(--text-2xs);
     }
 
     .file {
@@ -151,7 +151,7 @@
         padding: 0.5rem 0.625rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .name {
@@ -182,6 +182,6 @@
     .problem {
         margin: 0;
         color: var(--red);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

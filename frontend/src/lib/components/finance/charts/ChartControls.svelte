@@ -114,7 +114,7 @@
     h2 {
         min-width: 8rem;
         margin: 0;
-        font-size: 0.9375rem;
+        font-size: var(--text-base);
         text-align: center;
     }
 
@@ -127,7 +127,7 @@
         align-items: center;
         gap: 0.375rem;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .date input {
@@ -136,6 +136,6 @@
         border-radius: var(--radius);
         background: var(--surface);
         color: var(--text);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 </style>

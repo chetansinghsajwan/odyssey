@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-    <title>Gantt · Odyssey</title>
+    <title>Gantt - Odyssey</title>
 </svelte:head>
 
 <GanttToolbar ontoday={() => chart?.scrollToToday()} />

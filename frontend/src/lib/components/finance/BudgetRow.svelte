@@ -40,7 +40,7 @@
         }
 
         if (parsed.minor <= 0) {
-            message = "A budget must be above zero. Use Remove to drop it.";
+            message = "A budget must be above zero. Choose Remove budget to drop it.";
 
             return;
         }
@@ -79,7 +79,10 @@
             <BudgetBar name={category.name} {spentMinor} budgetMinor={budget.amountMinor} />
         {:else}
             <span class="none">
-                No budget. {spentMinor > 0 ? `${formatInr(spentMinor, { decimals: false })} spent.` : ""}
+                No budget set.
+                {spentMinor > 0
+                    ? `${formatInr(spentMinor, { decimals: false })} spent this month.`
+                    : "Enter an amount to set one."}
             </span>
         {/if}
     </div>
@@ -97,18 +100,24 @@
             />
         </label>
 
-        <button class="button" type="submit" disabled={isBusy || !isChanged || text.trim() === ""}>
-            {budget ? "Save" : "Set"}
+        <button
+            class="button"
+            type="submit"
+            aria-label="{budget ? 'Save budget' : 'Set budget'} for {category.name}"
+            disabled={isBusy || !isChanged || text.trim() === ""}
+        >
+            {budget ? "Save budget" : "Set budget"}
         </button>
 
         {#if budget}
             <button
                 class="button button-quiet"
                 type="button"
+                aria-label="Remove budget for {category.name}"
                 disabled={isBusy}
                 onclick={remove}
             >
-                Remove
+                Remove budget
             </button>
         {/if}
     </form>
@@ -146,18 +155,19 @@
     .name {
         overflow: hidden;
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: var(--text-md);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     .none {
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .edit {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.375rem;
     }
@@ -175,6 +185,7 @@
 
     .amount:focus-within {
         border-color: var(--accent);
+        outline: 1px solid var(--accent);
     }
 
     .amount input {
@@ -191,7 +202,7 @@
     .msg {
         grid-column: 1 / -1;
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .sr-only {

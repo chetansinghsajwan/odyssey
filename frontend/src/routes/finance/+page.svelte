@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { flip } from "svelte/animate";
     import { page } from "$app/state";
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
     import DayGroup from "#lib/components/finance/DayGroup.svelte";
@@ -11,6 +12,7 @@
     import { showTransaction } from "#lib/finance/navigate.ts";
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
+    import { ms, quick } from "#lib/motion.ts";
 
     const today = todayDate();
 
@@ -48,13 +50,15 @@
         {:else if groups.length === 0}
             <p class="empty">
                 {hasFilters(finance.filters)
-                    ? "No transaction matches these filters."
-                    : "No transactions this month. Press N or choose Add transaction."}
+                    ? "No transaction matches these filters. Clear a filter to see more."
+                    : "No transactions this month. Choose Add transaction or press N to add one."}
             </p>
         {/if}
 
         {#each groups as group (group.date)}
-            <DayGroup {group} {today} {selectedId} onopen={openTransaction} />
+            <div animate:flip={{ duration: ms(quick) }}>
+                <DayGroup {group} {today} {selectedId} onopen={openTransaction} />
+            </div>
         {/each}
     </section>
 

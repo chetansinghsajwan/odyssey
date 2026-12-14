@@ -38,7 +38,7 @@
 </script>
 
 <svelte:head>
-    <title>List · Odyssey</title>
+    <title>List - Odyssey</title>
 </svelte:head>
 
 <ListToolbar />
@@ -65,8 +65,9 @@
     }
 
     .hint {
+        max-width: 70ch;
         margin: 0.625rem 0 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

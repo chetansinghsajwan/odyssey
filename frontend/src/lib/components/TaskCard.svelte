@@ -1,6 +1,7 @@
 <script lang="ts">
     import { board } from "#lib/session/current.ts";
     import { formatMoment } from "#lib/board/dates.ts";
+    import { priorityName } from "#lib/tasks/grouping.ts";
     import type { Task } from "#lib/board/board.svelte.ts";
 
     let { task, onopen }: { task: Task; onopen: (task: Task) => void } = $props();
@@ -24,7 +25,7 @@
 
     <span class="task-meta">
         {#if task.priority !== "none"}
-            <span class="badge priority-{task.priority}">{task.priority}</span>
+            <span class="badge priority-{task.priority}">{priorityName(task.priority)}</span>
         {/if}
         {#if task.endsAt}
             <span>Ends {formatMoment(task.endsAt)}</span>

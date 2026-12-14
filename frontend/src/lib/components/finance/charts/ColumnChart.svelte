@@ -145,22 +145,26 @@
         height: 100%;
     }
 
+    /* Columns ease to a new height when the data under them changes. They do not play on first paint. */
     .col {
         flex: 1;
         min-width: 1px;
         border-radius: 4px 4px 0 0;
+        transition: height 200ms ease-out;
     }
 
     .stack {
         display: flex;
         flex-direction: column-reverse;
         width: 100%;
+        transition: height 200ms ease-out;
     }
 
     .seg {
         display: block;
         box-sizing: border-box;
         border-top: 2px solid var(--surface);
+        transition: height 200ms ease-out;
     }
 
     .seg.last {
@@ -175,10 +179,11 @@
         position: absolute;
         margin-bottom: 3px;
         color: var(--text);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         pointer-events: none;
+        transition: bottom 200ms ease-out;
         transform: translateX(-50%);
     }
 </style>

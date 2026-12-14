@@ -24,7 +24,7 @@
 </script>
 
 {#if rows.length === 0}
-    <p class="empty">No spending in this period.</p>
+    <p class="empty">No spending in this period. Pick another period or add an expense.</p>
 {/if}
 
 <ul class="cats">
@@ -63,7 +63,7 @@
         grid-template-columns: 7.25rem minmax(0, 1fr) 5.75rem 2.5rem;
         align-items: center;
         gap: 0.625rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     .name {
@@ -81,6 +81,7 @@
         display: block;
         height: 12px;
         border-radius: 0 4px 4px 0;
+        transition: width 200ms ease-out;
     }
 
     .amt {
@@ -90,14 +91,15 @@
 
     .pct {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
+        font-variant-numeric: tabular-nums;
         text-align: right;
     }
 
     .empty {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--text-sm);
     }
 
     @media (max-width: 30rem) {

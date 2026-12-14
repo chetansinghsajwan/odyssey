@@ -24,12 +24,14 @@
         children: Snippet;
     } = $props();
 
+    const titleId = $props.id();
+
     let view = $state<"chart" | "table">("chart");
 </script>
 
-<section class="card">
+<section class="card" aria-labelledby={titleId}>
     <header class="ch">
-        <h2>{title}{#if sub}<span class="sub">{sub}</span>{/if}</h2>
+        <h2 id={titleId}>{title}{#if sub}<span class="sub">{sub}</span>{/if}</h2>
 
         {@render actions?.()}
 
@@ -49,7 +51,10 @@
         <DataTable data={table} caption={title} />
     {:else}
         {@render legend?.()}
-        {@render children()}
+
+        <div class="plot" role="group" aria-label="{title} chart">
+            {@render children()}
+        </div>
 
         {#if note}
             <p class="note">{note}</p>
@@ -76,19 +81,23 @@
     h2 {
         flex: 1;
         margin: 0;
-        font-size: 0.875rem;
+        font-size: var(--text-md);
     }
 
     .sub {
         margin-left: 0.375rem;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         font-weight: 400;
+    }
+
+    .plot {
+        min-width: 0;
     }
 
     .note {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>
