@@ -1,4 +1,5 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
     import { board, session } from "#lib/session/current.ts";
     import { fromInputValue, toInputValue } from "#lib/board/dates.ts";
     import type { Dependency, Task, TaskInput } from "#lib/board/board.svelte.ts";
@@ -159,7 +160,15 @@
 <aside class="panel" aria-label="Task details">
     <div class="panel-head">
         <h2>Task</h2>
-        <button class="button button-quiet" type="button" onclick={onclose}>Close</button>
+        <button
+            class="icon-button"
+            type="button"
+            aria-label="Close the task"
+            title="Close"
+            onclick={onclose}
+        >
+            <X size={16} aria-hidden="true" />
+        </button>
     </div>
 
     <form onsubmit={save}>

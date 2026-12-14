@@ -15,6 +15,12 @@
     }
 </script>
 
+<svelte:head>
+    <title>Tasks · Odyssey</title>
+</svelte:head>
+
+<h1 class="page-title">Tasks</h1>
+
 {#if board.state === "loading" || board.state === "idle"}
     <p>Loading the board…</p>
 {:else if board.state === "failed"}

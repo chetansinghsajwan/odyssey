@@ -131,3 +131,17 @@ The tables and their columns are not decided yet. These rules are.
 17. **Preset statuses:** a new workspace starts with Backlog, To do, In progress, In review and Done. Backlog and To do are in the to do category, In progress and In review are in the in progress category, and Done is in the done category.
 18. **Working clock:** the workspace has a time zone, and each working weekday has a start time and a number of hours. The clock runs only inside those hours, skipping non-working days, holidays and leaves. For example, 16 hours from Monday 09:00 on 8-hour days ends Tuesday 17:00.
 19. **First task slice:** tasks, statuses and a kanban board, with subtasks, dependencies and the working-day scheduling logic.
+
+## 13. UI design
+
+Colors are decided separately from the rest of the design: they are theme palettes. The original Ink and amber palette is better than the editor palettes tried, and palettes designed for coding, such as Ayu Dark, are not used.
+
+1. **Navigation:** a left sidebar for the domains (tasks, time, finance and later settings), with the content to its right. On phones it becomes a bottom tab bar.
+2. **Density:** comfortable.
+3. **Shape:** soft corners (8px radius) and thin 1px borders, with no shadows.
+4. **Typography:** the system font stack.
+5. **Task detail:** a side panel beside the board on wide screens, and a full-screen sheet on phones.
+6. **Themes:** built-in palettes, picked in settings. The app follows the device's light or dark setting by default. Every color in the app comes from the theme's tokens. The built-in themes are Ink and amber (the default) in light and in four dark variations (deep navy, soft navy, charcoal and ink black), Forest in light and dark, and Warm paper in light and dark. The default dark theme is the opposite of the default light theme (Ink and amber, in its deep navy variation).
+7. **Motion:** subtle and fast, with none for users who ask for reduced motion.
+8. **Icons:** Lucide line icons.
+9. **Transaction list:** grouped by day, with a daily total on each day and two-line rows. A column beside it shows the month's income, expenses and net, the budgets as progress bars, and the upcoming recurring transactions. Amounts are shown in INR.

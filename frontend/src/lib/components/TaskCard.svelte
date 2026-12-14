@@ -37,7 +37,7 @@
     {#if tagNames.length > 0}
         <span class="task-meta">
             {#each tagNames as name (name)}
-                <span class="badge">{name}</span>
+                <span class="badge badge-tag">{name}</span>
             {/each}
         </span>
     {/if}
