@@ -32,7 +32,98 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+  /auth/sign-up:
+    post:
+      operationId: signUp
+      summary: Create an account with an email and a password, and sign in.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignUpRequest"
+      responses:
+        "201":
+          description: The account was created and the client is signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          description: The email or the password is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: An account with this email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /auth/sign-in:
+    post:
+      operationId: signIn
+      summary: Sign in with an email and a password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInRequest"
+      responses:
+        "200":
+          description: The client is signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          description: The email or the password is wrong.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /auth/sign-out:
+    post:
+      operationId: signOut
+      summary: End the current session.
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: The session ended.
+        "401":
+          description: The request is not signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /me:
+    get:
+      operationId: getMe
+      summary: Return the signed-in user.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The signed-in user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: The request is not signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "A session token from sign-up or sign-in, sent as `Authorization: Bearer <token>`."
   schemas:
     Health:
       type: object
@@ -41,3 +132,48 @@ components:
         status:
           type: string
           enum: [ok, unavailable]
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: What went wrong, in words a user can read.
+    User:
+      type: object
+      required: [id, email, displayName]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+    Session:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+          description: The session token. It is shown once, so the client must keep it.
+    SignUpRequest:
+      type: object
+      required: [email, password, displayName]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        displayName:
+          type: string
+    SignInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string

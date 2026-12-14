@@ -5,6 +5,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 )
 
@@ -19,11 +20,23 @@ type Pinger interface {
 type Server struct {
 	// database is checked by the readiness route.
 	database Pinger
+
+	// accounts signs users up and in and checks their sessions.
+	accounts *accounts.Service
 }
 
 // New returns the handler for every route of the API.
-func New(database Pinger) http.Handler {
-	handler := api.NewStrictHandler(Server{database: database}, nil)
+func New(database Pinger, accountsService *accounts.Service) http.Handler {
+	server := Server{database: database, accounts: accountsService}
+
+	handler := api.NewStrictHandlerWithOptions(
+		server,
+		[]api.StrictMiddlewareFunc{server.requireSession},
+		api.StrictHTTPServerOptions{
+			RequestErrorHandlerFunc:  writeBadRequest,
+			ResponseErrorHandlerFunc: writeError,
+		},
+	)
 
 	return api.HandlerFromMux(handler, http.NewServeMux())
 }

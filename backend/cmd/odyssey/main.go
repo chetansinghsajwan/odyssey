@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
@@ -48,7 +49,7 @@ func run() error {
 
 	httpServer := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.Port),
-		Handler:           server.New(pool),
+		Handler:           server.New(pool, accounts.New(pool)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

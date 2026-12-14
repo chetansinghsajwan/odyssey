@@ -43,6 +43,10 @@ Only what you have said. Everything else is undecided and is listed as a questio
 4. **Hosting:** free tiers. Postgres on Neon. Backend on Google Cloud Run.
 5. **Sign-in:** email and password, Google, Apple, Microsoft, GitHub.
 6. **Dev database:** local hosted for now.
+7. **Sessions:** opaque session tokens, stored hashed in a sessions table. A client sends one as a bearer header (the apps) or a cookie (web), and it can be revoked per device.
+8. **Password hashing:** argon2id.
+9. **Email verification and password reset:** later, not in the first sign-in step. They need an email provider.
+10. **Account linking:** a user can have several sign-in methods. A Google, Apple, Microsoft or GitHub sign-in links to an existing account with the same email only when the provider verified that email.
 
 ## 6. Task structure
 

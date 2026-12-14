@@ -29,7 +29,7 @@ Only the languages in the repo have steps in `hk.pkl`. The rest are added with t
 
 Svelte files have no formatter yet, because Biome does not format them fully. Write them with 4 spaces and double quotes to match the TypeScript files.
 
-SQL keywords, data types and literals are in capital letters (`CREATE TABLE`, `UUID`, `NOT NULL`). Function names and identifiers stay lowercase. sqruff enforces this outside `$$` bodies, so write the keywords inside a function body in capitals by hand.
+SQL keywords, data types and literals are in capital letters (`CREATE TABLE`, `UUID`, `NOT NULL`). Function names and identifiers stay lowercase. sqruff enforces this outside `$$` bodies, so write the keywords inside a function body in capitals by hand. Our own enum types count as data types, so sqruff writes them in capitals where a column or `DROP TYPE` uses them (`SIGN_IN_PROVIDER`) and leaves the `CREATE TYPE` name lowercase. Postgres reads both the same.
 
 ## 3. Tests
 

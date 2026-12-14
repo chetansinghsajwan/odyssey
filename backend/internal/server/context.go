@@ -1,0 +1,46 @@
+package server
+
+import (
+	"context"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
+)
+
+// contextKey is the type of the keys this package stores in a request context, so they cannot
+// clash with keys from other packages.
+type contextKey int
+
+// The values the session middleware puts in a request context.
+const (
+	// userKey holds the signed-in accounts.User.
+	userKey contextKey = iota
+
+	// tokenKey holds the session token the request came with.
+	tokenKey
+
+	// userAgentKey holds the request's User-Agent header.
+	userAgentKey
+)
+
+// currentUser returns the signed-in user of a request. It reports false on a public route, where
+// nobody is signed in.
+func currentUser(ctx context.Context) (accounts.User, bool) {
+	user, ok := ctx.Value(userKey).(accounts.User)
+
+	return user, ok
+}
+
+// currentToken returns the session token the request came with. It reports false on a public
+// route.
+func currentToken(ctx context.Context) (string, bool) {
+	token, ok := ctx.Value(tokenKey).(string)
+
+	return token, ok
+}
+
+// userAgent returns the request's User-Agent header, which names the device a session starts on.
+func userAgent(ctx context.Context) string {
+	value, _ := ctx.Value(userAgentKey).(string)
+
+	return value
+}

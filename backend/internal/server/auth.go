@@ -1,0 +1,95 @@
+package server
+
+import (
+	"context"
+	"errors"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+)
+
+// toAPIUser converts a user to the API's User.
+func toAPIUser(user accounts.User) api.User {
+	return api.User{Id: user.ID, Email: user.Email, DisplayName: user.DisplayName}
+}
+
+// SignUp creates an account and signs the client in.
+func (s Server) SignUp(ctx context.Context, request api.SignUpRequestObject) (api.SignUpResponseObject, error) {
+	body := request.Body
+
+	user, err := s.accounts.SignUp(ctx, body.Email, body.Password, body.DisplayName)
+	if errors.Is(err, accounts.ErrEmailTaken) {
+		return api.SignUp409JSONResponse{Message: err.Error()}, nil
+	}
+
+	if isInvalidInput(err) {
+		return api.SignUp400JSONResponse{Message: err.Error()}, nil
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	token, err := s.accounts.StartSession(ctx, user.ID, userAgent(ctx))
+	if err != nil {
+		return nil, err
+	}
+
+	return api.SignUp201JSONResponse{User: toAPIUser(user), Token: token}, nil
+}
+
+// isInvalidInput reports whether an error means the email or the password the user typed is not
+// acceptable, which is a 400 and not a server fault.
+func isInvalidInput(err error) bool {
+	return errors.Is(err, accounts.ErrInvalidEmail) ||
+		errors.Is(err, accounts.ErrPasswordTooShort) ||
+		errors.Is(err, accounts.ErrPasswordTooLong)
+}
+
+// SignIn checks the email and the password and signs the client in.
+func (s Server) SignIn(ctx context.Context, request api.SignInRequestObject) (api.SignInResponseObject, error) {
+	body := request.Body
+
+	user, err := s.accounts.SignIn(ctx, body.Email, body.Password)
+	if errors.Is(err, accounts.ErrInvalidCredentials) {
+		return api.SignIn401JSONResponse{Message: err.Error()}, nil
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	token, err := s.accounts.StartSession(ctx, user.ID, userAgent(ctx))
+	if err != nil {
+		return nil, err
+	}
+
+	return api.SignIn200JSONResponse{User: toAPIUser(user), Token: token}, nil
+}
+
+// SignOut ends the session the request came with.
+func (s Server) SignOut(ctx context.Context, _ api.SignOutRequestObject) (api.SignOutResponseObject, error) {
+	token, ok := currentToken(ctx)
+	if !ok {
+		// The session middleware sets the token for every route that is not public, so this is a
+		// mistake in the code and not something the client did.
+		return nil, errors.New("sign-out ran without a session token in the context")
+	}
+
+	err := s.accounts.SignOut(ctx, token)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.SignOut204Response{}, nil
+}
+
+// GetMe returns the signed-in user.
+func (s Server) GetMe(ctx context.Context, _ api.GetMeRequestObject) (api.GetMeResponseObject, error) {
+	user, ok := currentUser(ctx)
+	if !ok {
+		return nil, errors.New("get-me ran without a user in the context")
+	}
+
+	return api.GetMe200JSONResponse(toAPIUser(user)), nil
+}
