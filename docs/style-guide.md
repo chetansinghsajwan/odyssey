@@ -14,20 +14,22 @@ The source of truth for style in this repo. `hk.pkl` runs the tools below; `task
 
 Only the languages in the repo have steps in `hk.pkl`. The rest are added with their first code.
 
-| Language           | Format               | Lint                | Status                   |
-| ------------------ | -------------------- | ------------------- | ------------------------ |
-| GitHub Actions     | none                 | actionlint, zizmor  | in use                   |
-| JSON               | Biome                | Biome               | in use                   |
-| Markdown           | rumdl, then dprint   | rumdl               | in use                   |
-| Nix                | alejandra (4 spaces) | statix, deadnix     | in use                   |
-| TOML               | taplo                | taplo               | in use                   |
-| YAML               | yamlfmt              | none exists         | in use                   |
-| Go                 | gofumpt              | golangci-lint       | in use                   |
-| Rust (Tauri shell) | rustfmt              | clippy              | in use                   |
-| SQL                | sqruff               | sqruff              | with the first migration |
-| TypeScript, Svelte | Biome (TypeScript)   | Biome, svelte-check | in use, see note below   |
+| Language           | Format               | Lint                | Status                 |
+| ------------------ | -------------------- | ------------------- | ---------------------- |
+| GitHub Actions     | none                 | actionlint, zizmor  | in use                 |
+| JSON               | Biome                | Biome               | in use                 |
+| Markdown           | rumdl, then dprint   | rumdl               | in use                 |
+| Nix                | alejandra (4 spaces) | statix, deadnix     | in use                 |
+| TOML               | taplo                | taplo               | in use                 |
+| YAML               | yamlfmt              | none exists         | in use                 |
+| Go                 | gofumpt              | golangci-lint       | in use                 |
+| Rust (Tauri shell) | rustfmt              | clippy              | in use                 |
+| SQL                | sqruff               | sqruff              | in use                 |
+| TypeScript, Svelte | Biome (TypeScript)   | Biome, svelte-check | in use, see note below |
 
 Svelte files have no formatter yet, because Biome does not format them fully. Write them with 4 spaces and double quotes to match the TypeScript files.
+
+SQL keywords, data types and literals are in capital letters (`CREATE TABLE`, `UUID`, `NOT NULL`). Function names and identifiers stay lowercase. sqruff enforces this outside `$$` bodies, so write the keywords inside a function body in capitals by hand.
 
 ## 3. Tests
 

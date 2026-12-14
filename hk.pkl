@@ -21,6 +21,12 @@ local formatters = new Mapping<String, Config.Step> {
     ["alejandra"] = Builtins.alejandra
     ["biome"] = Builtins.biome
     ["gofumpt"] = Builtins.go_fumpt
+    // sqruff formats and lints SQL in one tool, like Biome does for TypeScript.
+    ["sqruff"] = new Config.Step {
+        glob = "**/*.sql"
+        check = "sqruff lint {{ files }}"
+        fix = "sqruff fix {{ files }}"
+    }
     ["rustfmt"] = new Config.Step {
         glob = "frontend/src-tauri/**/*.rs"
         check = "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml --check"

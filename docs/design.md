@@ -112,3 +112,15 @@ The tables and their columns are not decided yet. These rules are.
 2. **IDs:** UUIDv7 primary keys.
 3. **Money:** stored as integer minor units plus a currency code.
 4. **Sync fields:** every table has `created_at`, `updated_at` and `deleted_at` (rows are soft-deleted).
+5. **Subtasks:** unlimited nesting.
+6. **Dependencies:** all four types (finish-to-start, start-to-start, finish-to-finish, start-to-finish), with an optional lag.
+7. **Statuses:** stored per workspace, and each status has a category (to do, in progress or done).
+8. **Task start and end:** stored as timestamps.
+9. **Assignee:** a task has one assignee.
+10. **Working week:** the workspace sets a default template, and a member can override it. Holidays belong to the workspace and leaves to the user.
+11. **Priority:** none, low, medium, high, urgent.
+12. **Tags:** one tag table per workspace, shared by tasks and transactions.
+13. **External links:** a generic links table (task, provider, external ID, URL, last synced time), so a task can link to several systems.
+14. **Time entry:** stored as a start and a duration. It may belong to no task.
+15. **Running timer:** a flag on the time entry. A running entry has no duration yet, and the duration is filled when it stops.
+16. **Task duration unit:** stored in hours of working time. The working-week template says how many working hours a day has, so 16 hours is 2 working days. The end skips non-working days, leaves and holidays.

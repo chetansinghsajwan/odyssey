@@ -1,0 +1,21 @@
+[sqruff]
+dialect = postgres
+max_line_length = 100
+
+[sqruff:rules:layout.long_lines]
+ignore_comment_lines = true
+max_line_length = 100
+
+# Keywords, data types and literals are written in capital letters. Function names stay lowercase,
+# because sqruff cannot tell a built-in like now() from our own set_updated_at().
+[sqruff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqruff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqruff:rules:capitalisation.types]
+extended_capitalisation_policy = upper
+
+[sqruff:rules:capitalisation.literals]
+capitalisation_policy = upper
