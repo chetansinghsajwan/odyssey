@@ -12,6 +12,10 @@ import (
 type Config struct {
 	// Port is the TCP port the HTTP server listens on.
 	Port int
+
+	// DatabaseURL is the connection string of the Postgres database, for example
+	// postgres://user:password@host:5432/odyssey?sslmode=require.
+	DatabaseURL string
 }
 
 // Load reads the settings from the environment. It fails when a setting is missing or invalid,
@@ -27,5 +31,10 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("PORT is %q: it must be a number from 1 to 65535", rawPort)
 	}
 
-	return Config{Port: port}, nil
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		return Config{}, fmt.Errorf("DATABASE_URL is not set: set it to the Postgres connection string")
+	}
+
+	return Config{Port: port, DatabaseURL: databaseURL}, nil
 }

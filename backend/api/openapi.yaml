@@ -14,9 +14,30 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [status]
-                properties:
-                  status:
-                    type: string
-                    enum: [ok]
+                $ref: "#/components/schemas/Health"
+  /readyz:
+    get:
+      operationId: getReady
+      summary: Report whether the server and its database are ready for requests.
+      responses:
+        "200":
+          description: The server and the database are ready.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: The database does not answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, unavailable]

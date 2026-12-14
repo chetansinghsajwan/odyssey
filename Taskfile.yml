@@ -85,10 +85,12 @@ tasks:
     cmds:
       - bun run test
   dev-backend:
-    desc: Run the backend server locally on port 8080.
+    desc: Run the backend server locally on port 8080, against the local dev database.
+    deps: [db-start]
     dir: backend
     env:
       PORT: "8080"
+      DATABASE_URL: "{{.DATABASE_URL}}"
     cmds:
       - go run ./cmd/odyssey
   dev-frontend:

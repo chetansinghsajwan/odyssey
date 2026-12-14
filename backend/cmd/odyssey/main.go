@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
 )
 
@@ -36,14 +37,20 @@ func run() error {
 		return err
 	}
 
-	httpServer := &http.Server{
-		Addr:              fmt.Sprintf(":%d", cfg.Port),
-		Handler:           server.New(),
-		ReadHeaderTimeout: 5 * time.Second,
-	}
-
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	pool, err := database.Connect(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
+	httpServer := &http.Server{
+		Addr:              fmt.Sprintf(":%d", cfg.Port),
+		Handler:           server.New(pool),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
 
 	serveErr := make(chan error, 1)
 	go func() {
