@@ -49,14 +49,13 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Add the Android Rust targets
         run: rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+      # The runner exports the path of its NDK, but expressions cannot read it, so a step passes it on.
+      - name: Point Tauri at the Android NDK
+        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
       - name: Create the Android project
         run: bun run tauri android init
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
       - name: Build the app
         run: bun run tauri android build --debug --apk --target aarch64
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
   ios:
     name: ios
     runs-on: macos-latest
