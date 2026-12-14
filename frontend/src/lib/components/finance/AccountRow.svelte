@@ -1,0 +1,164 @@
+<script lang="ts">
+    import Pencil from "@lucide/svelte/icons/pencil";
+    import Trash from "@lucide/svelte/icons/trash";
+    import { finance } from "#lib/finance/current.ts";
+    import type { Account, AccountKind } from "#lib/finance/types.ts";
+    import { accountKindLabel, accountKinds } from "./manage-kinds";
+
+    let { account }: { account: Account } = $props();
+
+    let isEditing = $state(false);
+    let name = $state("");
+    let kind = $state<AccountKind>("bank");
+    let message = $state<string | null>(null);
+    let isBusy = $state(false);
+
+    /** Starts renaming, with the account's current values in the form. */
+    function startEdit() {
+        name = account.name;
+        kind = account.kind;
+        message = null;
+        isEditing = true;
+    }
+
+    /** Saves the new name and kind, keeping the account's currency. */
+    async function save(event: SubmitEvent) {
+        event.preventDefault();
+        message = null;
+
+        if (name.trim() === "") {
+            message = "Enter a name for the account.";
+
+            return;
+        }
+
+        isBusy = true;
+        const answer = await finance.updateAccount(account.id, {
+            name: name.trim(),
+            kind,
+            currencyCode: account.currencyCode,
+        });
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+
+            return;
+        }
+
+        isEditing = false;
+    }
+
+    /** Deletes the account after asking. The server refuses while transactions use it. */
+    async function remove() {
+        if (!confirm(`Delete the account "${account.name}"?`)) {
+            return;
+        }
+
+        message = null;
+        isBusy = true;
+
+        const answer = await finance.deleteAccount(account.id);
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+        }
+    }
+</script>
+
+<li class="row">
+    {#if isEditing}
+        <form class="edit" onsubmit={save}>
+            <label class="field">
+                <span>Name</span>
+                <input type="text" autocomplete="off" bind:value={name} />
+            </label>
+            <label class="field">
+                <span>Kind</span>
+                <select bind:value={kind}>
+                    {#each accountKinds as option (option.value)}
+                        <option value={option.value}>{option.label}</option>
+                    {/each}
+                </select>
+            </label>
+            <button class="button" type="submit" disabled={isBusy}>Save</button>
+            <button class="button button-quiet" type="button" onclick={() => (isEditing = false)}>
+                Cancel
+            </button>
+        </form>
+    {:else}
+        <span class="name">{account.name}</span>
+        <span class="muted">{accountKindLabel(account.kind)} · {account.currencyCode}</span>
+
+        <span class="actions">
+            <button class="icon-button" type="button" aria-label="Rename {account.name}" onclick={startEdit}>
+                <Pencil size={14} aria-hidden="true" />
+            </button>
+            <button
+                class="icon-button"
+                type="button"
+                aria-label="Delete {account.name}"
+                disabled={isBusy}
+                onclick={remove}
+            >
+                <Trash size={14} aria-hidden="true" />
+            </button>
+        </span>
+    {/if}
+
+    {#if message}
+        <p class="form-error msg" role="alert">{message}</p>
+    {/if}
+</li>
+
+<style>
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.625rem 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child {
+        border-bottom: 0;
+    }
+
+    .name {
+        flex: 1;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .muted {
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.375rem;
+    }
+
+    .edit {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .edit .field {
+        flex: 1;
+        min-width: 9rem;
+        margin: 0;
+    }
+
+    .msg {
+        width: 100%;
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+</style>

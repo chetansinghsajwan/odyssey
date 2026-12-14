@@ -1,0 +1,55 @@
+<script lang="ts">
+    import { budgetTable, type BudgetLine } from "#lib/finance/chart-tables.ts";
+    import { formatInr } from "#lib/finance/money.ts";
+    import BudgetBar from "../BudgetBar.svelte";
+    import ChartCard from "./ChartCard.svelte";
+
+    let { lines, monthName }: { lines: BudgetLine[]; monthName: string } = $props();
+
+    const budgeted = $derived(lines.reduce((sum, line) => sum + line.budgetMinor, 0));
+    const spent = $derived(lines.reduce((sum, line) => sum + line.spentMinor, 0));
+</script>
+
+<ChartCard title="Budgets" sub={monthName} table={budgetTable(lines)}>
+    {#snippet actions()}
+        {#if lines.length > 0}
+            <span class="total">
+                {formatInr(budgeted, { decimals: false })} budgeted,
+                {formatInr(spent, { decimals: false })} spent
+            </span>
+        {/if}
+    {/snippet}
+
+    {#if lines.length === 0}
+        <p class="empty">
+            No budgets yet. <a href="/finance/budgets">Set a budget</a> for a category.
+        </p>
+    {/if}
+
+    <div class="bud">
+        {#each lines as line (line.categoryId)}
+            <BudgetBar name={line.name} spentMinor={line.spentMinor} budgetMinor={line.budgetMinor} />
+        {/each}
+    </div>
+</ChartCard>
+
+<style>
+    .bud {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem 1.75rem;
+    }
+
+    .total,
+    .empty {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    @media (max-width: 48rem) {
+        .bud {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

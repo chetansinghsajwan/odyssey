@@ -35,6 +35,18 @@ export type ThemeColors = {
 
     /** Tags. */
     purple: string;
+
+    /**
+     * The six category colors, which charts and badges pick by a category's `colorIndex` (1 to 6).
+     * A category keeps its color in every chart, so these are the same hues in every theme and only
+     * their lightness changes between light and dark themes.
+     */
+    c1: string;
+    c2: string;
+    c3: string;
+    c4: string;
+    c5: string;
+    c6: string;
 };
 
 /** A named set of colors. */
@@ -74,6 +86,12 @@ export const themes: Theme[] = [
             green: "#2e7d32",
             yellow: "#b26a00",
             purple: "#6a4fb3",
+            c1: "#3b6fd4",
+            c2: "#d98200",
+            c3: "#2e9b6a",
+            c4: "#8a5cc7",
+            c5: "#d6456b",
+            c6: "#0f9aa8",
         },
     },
     {
@@ -92,6 +110,12 @@ export const themes: Theme[] = [
             green: "#7cd992",
             yellow: "#ffcf5c",
             purple: "#c3a6ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
         },
     },
     {
@@ -110,6 +134,12 @@ export const themes: Theme[] = [
             green: "#86dd9b",
             yellow: "#ffd36b",
             purple: "#c9b0ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
         },
     },
     {
@@ -128,6 +158,12 @@ export const themes: Theme[] = [
             green: "#84d99a",
             yellow: "#ffd166",
             purple: "#c4a8ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
         },
     },
     {
@@ -146,6 +182,12 @@ export const themes: Theme[] = [
             green: "#7bd490",
             yellow: "#ffd24d",
             purple: "#bfa0ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
         },
     },
     {
@@ -164,6 +206,12 @@ export const themes: Theme[] = [
             green: "#3b8f5c",
             yellow: "#a86a00",
             purple: "#6a4fb3",
+            c1: "#3b6fd4",
+            c2: "#d98200",
+            c3: "#2e9b6a",
+            c4: "#8a5cc7",
+            c5: "#d6456b",
+            c6: "#0f9aa8",
         },
     },
     {
@@ -182,6 +230,12 @@ export const themes: Theme[] = [
             green: "#8fe3a8",
             yellow: "#e0b85a",
             purple: "#c3a6ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
         },
     },
     {
@@ -200,6 +254,12 @@ export const themes: Theme[] = [
             green: "#4a7c3a",
             yellow: "#a6700d",
             purple: "#7a4fa0",
+            c1: "#3b6fd4",
+            c2: "#d98200",
+            c3: "#2e9b6a",
+            c4: "#8a5cc7",
+            c5: "#d6456b",
+            c6: "#0f9aa8",
         },
     },
     {
@@ -218,6 +278,12 @@ export const themes: Theme[] = [
             green: "#9bd37e",
             yellow: "#e5b25a",
             purple: "#cfa6ee",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
         },
     },
 ];
@@ -254,5 +320,11 @@ export function toCssVariables(theme: Theme): Record<string, string> {
         "--green": colors.green,
         "--yellow": colors.yellow,
         "--purple": colors.purple,
+        "--c1": colors.c1,
+        "--c2": colors.c2,
+        "--c3": colors.c3,
+        "--c4": colors.c4,
+        "--c5": colors.c5,
+        "--c6": colors.c6,
     };
 }

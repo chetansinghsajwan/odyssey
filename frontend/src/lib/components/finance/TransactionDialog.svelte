@@ -1,0 +1,123 @@
+<script lang="ts">
+    import { onMount } from "svelte";
+    import { finance } from "#lib/finance/current.ts";
+    import { todayDate } from "#lib/finance/dates.ts";
+    import { emptyFields, fieldsFromTransaction } from "#lib/finance/tx-form.ts";
+    import type { Transaction } from "#lib/finance/types.ts";
+    import TransactionForm from "./TransactionForm.svelte";
+
+    let {
+        id,
+        onclose,
+        ondone,
+        ondelete,
+    }: {
+        /** The transaction to edit, or undefined to create one. */
+        id?: string;
+        onclose: () => void;
+        ondone: (tx: Transaction, notice: string | null) => void;
+        ondelete: () => void;
+    } = $props();
+
+    let dialog = $state<HTMLDialogElement>();
+    let tx = $state<Transaction>();
+    let loadMessage = $state<string | null>(null);
+
+    const isReady = $derived(id === undefined || tx !== undefined);
+
+    onMount(() => {
+        dialog?.showModal();
+
+        if (id === undefined) {
+            return;
+        }
+
+        void finance.fetchTransaction(id).then((answer) => {
+            if (answer.ok) {
+                tx = answer.data;
+            } else {
+                loadMessage = answer.message;
+            }
+        });
+    });
+
+    /** The fields a new transaction starts with: today, in the account used last. */
+    function newFields() {
+        return emptyFields(todayDate(), finance.lastAccountId || finance.accounts[0]?.id || "");
+    }
+</script>
+
+<!-- Esc is the dialog's own cancel event. A click on the backdrop lands on the dialog itself. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog
+    bind:this={dialog}
+    aria-label={id === undefined ? "New transaction" : "Edit transaction"}
+    oncancel={(event) => {
+        event.preventDefault();
+        onclose();
+    }}
+    onclick={(event) => {
+        if (event.target === dialog) {
+            onclose();
+        }
+    }}
+>
+    {#if loadMessage}
+        <div class="state">
+            <p class="form-error" role="alert">{loadMessage}</p>
+            <button class="button button-quiet" type="button" onclick={onclose}>Close</button>
+        </div>
+    {:else if !isReady}
+        <p class="state">Loading…</p>
+    {:else}
+        <TransactionForm
+            initial={tx ? fieldsFromTransaction(tx) : newFields()}
+            {tx}
+            {onclose}
+            {ondone}
+            {ondelete}
+        />
+    {/if}
+</dialog>
+
+<style>
+    dialog {
+        width: min(35rem, calc(100% - 2rem));
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    dialog::backdrop {
+        background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+
+    .state {
+        margin: 0;
+        padding: 1.25rem;
+    }
+
+    @media (max-width: 48rem) {
+        dialog {
+            width: 100%;
+            max-width: none;
+            height: 100dvh;
+            max-height: none;
+            border: 0;
+            border-radius: 0;
+        }
+
+        dialog :global(.form) {
+            height: 100dvh;
+            max-height: none;
+        }
+
+        dialog :global(.body) {
+            flex: 1;
+        }
+    }
+</style>

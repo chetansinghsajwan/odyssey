@@ -53,7 +53,7 @@ The Linux desktop build runs locally. The Windows, macOS, Android and iOS builds
 
 The decisions are in `design.md` section 13. In code:
 
-1. **Colors:** never write a color in a component or in `app.css` outside the token block. Use the tokens (`var(--bg)`, `var(--surface)`, `var(--text)`, `var(--text-muted)`, `var(--border)`, `var(--accent)`, `var(--accent-text)`, `var(--red)`, `var(--green)`, `var(--yellow)`, `var(--purple)`).
+1. **Colors:** never write a color in a component or in `app.css` outside the token block. Use the tokens (`var(--bg)`, `var(--surface)`, `var(--text)`, `var(--text-muted)`, `var(--border)`, `var(--accent)`, `var(--accent-text)`, `var(--red)`, `var(--green)`, `var(--yellow)`, `var(--purple)`), and `var(--c1)` to `var(--c6)` for the six category colors. A category's `colorIndex` (1 to 6) picks which one, so it has the same color in every chart.
 2. **Themes:** a theme is one entry in `frontend/src/lib/theme/themes.ts`. Add one there and it appears in Settings.
 3. **Shape:** 8px radius (`var(--radius)`) for controls and cards, 12px (`var(--radius-large)`) for columns, panels and cards of a page. 1px borders and no shadows.
 4. **Icons:** Lucide, imported one by one from `@lucide/svelte/icons/<name>` so only the icons used ship.

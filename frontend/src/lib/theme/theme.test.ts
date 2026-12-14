@@ -35,6 +35,16 @@ function fakeDevice(isDark: boolean) {
     return { device, change: (matches: boolean) => listener({ matches }) };
 }
 
+/** Returns a built-in theme, and fails the test when it is missing. */
+function themeOf(id: string) {
+    const theme = findTheme(id);
+    if (!theme) {
+        throw new Error(`no theme ${id}`);
+    }
+
+    return theme;
+}
+
 describe("the built-in themes", () => {
     test("have unique IDs", () => {
         const ids = themes.map((theme) => theme.id);
@@ -53,6 +63,40 @@ describe("the built-in themes", () => {
                 expect(value, `${theme.id} ${token}`).toMatch(/^#[0-9a-f]{6}$/);
             }
         }
+    });
+
+    test("use the agreed category colors in light and in dark themes", () => {
+        const light = [
+            "#3b6fd4",
+            "#d98200",
+            "#2e9b6a",
+            "#8a5cc7",
+            "#d6456b",
+            "#0f9aa8",
+        ];
+        const dark = [
+            "#4a85f0",
+            "#d38000",
+            "#2a9f72",
+            "#9b6fe0",
+            "#e0527a",
+            "#1aa3b1",
+        ];
+
+        for (const theme of themes) {
+            const { c1, c2, c3, c4, c5, c6 } = theme.colors;
+
+            expect([c1, c2, c3, c4, c5, c6], theme.id).toEqual(
+                theme.mode === "light" ? light : dark,
+            );
+        }
+    });
+
+    test("expose the category colors as --c1 to --c6", () => {
+        const variables = toCssVariables(themeOf("forest-dark"));
+
+        expect(variables["--c1"]).toBe("#4a85f0");
+        expect(variables["--c6"]).toBe("#1aa3b1");
     });
 
     test("turn into CSS variables", () => {

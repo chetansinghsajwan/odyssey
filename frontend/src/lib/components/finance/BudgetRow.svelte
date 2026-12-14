@@ -1,0 +1,211 @@
+<script lang="ts">
+    import { budgetProgress } from "#lib/finance/budgets.ts";
+    import { categoryColor } from "#lib/finance/category-color.ts";
+    import { finance } from "#lib/finance/current.ts";
+    import { formatInr, parseAmount } from "#lib/finance/money.ts";
+    import { amountToText } from "#lib/finance/tx-form.ts";
+    import type { Budget, Category } from "#lib/finance/types.ts";
+    import BudgetBar from "./BudgetBar.svelte";
+    import CategoryBadge from "./CategoryBadge.svelte";
+
+    let {
+        category,
+        budget,
+        spentMinor,
+    }: { category: Category; budget: Budget | undefined; spentMinor: number } = $props();
+
+    let text = $state("");
+    let message = $state<string | null>(null);
+    let isBusy = $state(false);
+
+    const saved = $derived(budget ? amountToText(budget.amountMinor) : "");
+    const isChanged = $derived(text.trim() !== saved);
+    const progress = $derived(budget ? budgetProgress(spentMinor, budget.amountMinor) : null);
+
+    // Follow the saved amount when it changes from elsewhere, such as after a save.
+    $effect(() => {
+        text = saved;
+    });
+
+    /** Saves the typed amount as this category's monthly budget. */
+    async function save(event: SubmitEvent) {
+        event.preventDefault();
+        message = null;
+
+        const parsed = parseAmount(text);
+        if (!parsed.ok) {
+            message = parsed.message;
+
+            return;
+        }
+
+        if (parsed.minor <= 0) {
+            message = "A budget must be above zero. Use Remove to drop it.";
+
+            return;
+        }
+
+        isBusy = true;
+        const answer = await finance.putBudget(category.id, parsed.minor);
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+        }
+    }
+
+    /** Removes the budget of this category. */
+    async function remove() {
+        message = null;
+        isBusy = true;
+
+        const answer = await finance.deleteBudget(category.id);
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+        }
+    }
+</script>
+
+<li class="row">
+    <div class="who">
+        <CategoryBadge name={category.name} color={categoryColor(category.colorIndex)} size={28} />
+        <span class="name">{category.name}</span>
+    </div>
+
+    <div class="bar">
+        {#if budget}
+            <BudgetBar name={category.name} {spentMinor} budgetMinor={budget.amountMinor} />
+        {:else}
+            <span class="none">
+                No budget. {spentMinor > 0 ? `${formatInr(spentMinor, { decimals: false })} spent.` : ""}
+            </span>
+        {/if}
+    </div>
+
+    <form class="edit" onsubmit={save}>
+        <label class="amount">
+            <span class="sr-only">Monthly budget for {category.name}</span>
+            <span aria-hidden="true">{"₹"}</span>
+            <input
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                bind:value={text}
+            />
+        </label>
+
+        <button class="button" type="submit" disabled={isBusy || !isChanged || text.trim() === ""}>
+            {budget ? "Save" : "Set"}
+        </button>
+
+        {#if budget}
+            <button
+                class="button button-quiet"
+                type="button"
+                disabled={isBusy}
+                onclick={remove}
+            >
+                Remove
+            </button>
+        {/if}
+    </form>
+
+    {#if message}
+        <p class="form-error msg" role="alert">{message}</p>
+    {/if}
+
+    <span class="sr-only" aria-live="polite">
+        {progress ? `${progress.spentPercent}% of the budget used` : ""}
+    </span>
+</li>
+
+<style>
+    .row {
+        display: grid;
+        grid-template-columns: 11rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child {
+        border-bottom: 0;
+    }
+
+    .who {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-width: 0;
+    }
+
+    .name {
+        overflow: hidden;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .none {
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+    }
+
+    .edit {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .amount {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+        color: var(--text-muted);
+    }
+
+    .amount:focus-within {
+        border-color: var(--accent);
+    }
+
+    .amount input {
+        width: 6.5rem;
+        padding: 0.4rem 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .msg {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    @media (max-width: 48rem) {
+        .row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

@@ -1,0 +1,112 @@
+<script lang="ts">
+    import { formatInr } from "#lib/finance/money.ts";
+    import type { CategoryRow, Tooltip } from "#lib/finance/chart-bands.ts";
+    import ChartTip from "./ChartTip.svelte";
+
+    let { rows }: { rows: CategoryRow[] } = $props();
+
+    let active = $state<number | null>(null);
+
+    const largest = $derived(Math.max(1, ...rows.map((row) => row.amountMinor)));
+
+    /** Returns the width of a bar in percent of the track, as a share of the largest category. */
+    function widthOf(row: CategoryRow): number {
+        return Math.round((row.amountMinor / largest) * 1000) / 10;
+    }
+
+    /** Returns the tooltip of a bar. */
+    function tooltipOf(row: CategoryRow): Tooltip {
+        return {
+            title: formatInr(row.amountMinor),
+            lines: [`${row.name}, ${row.sharePercent}% of spending`],
+        };
+    }
+</script>
+
+{#if rows.length === 0}
+    <p class="empty">No spending in this period.</p>
+{/if}
+
+<ul class="cats">
+    {#each rows as row, index (row.key)}
+        <li
+            class="cat"
+            onmouseenter={() => (active = index)}
+            onmouseleave={() => (active = null)}
+        >
+            <span class="name">{row.name}</span>
+            <span class="cell">
+                <span class="track" style:width="{widthOf(row)}%" style:background={row.color}></span>
+
+                {#if active === index}
+                    <ChartTip tooltip={tooltipOf(row)} left="{widthOf(row)}%" bottom="100%" />
+                {/if}
+            </span>
+            <span class="amt">{formatInr(row.amountMinor)}</span>
+            <span class="pct">{row.sharePercent}%</span>
+        </li>
+    {/each}
+</ul>
+
+<style>
+    .cats {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6875rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cat {
+        display: grid;
+        grid-template-columns: 7.25rem minmax(0, 1fr) 5.75rem 2.5rem;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 0.8125rem;
+    }
+
+    .name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cell {
+        position: relative;
+        display: block;
+    }
+
+    .track {
+        display: block;
+        height: 12px;
+        border-radius: 0 4px 4px 0;
+    }
+
+    .amt {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .pct {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-align: right;
+    }
+
+    .empty {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+    }
+
+    @media (max-width: 30rem) {
+        .cat {
+            grid-template-columns: 5.5rem minmax(0, 1fr) 5rem;
+        }
+
+        .pct {
+            display: none;
+        }
+    }
+</style>

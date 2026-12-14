@@ -1,0 +1,110 @@
+<script lang="ts">
+    import { parseAmount } from "#lib/finance/money.ts";
+    import type { TransactionKind } from "#lib/finance/types.ts";
+
+    let {
+        value = $bindable(),
+        kind,
+    }: { value: string; kind: TransactionKind } = $props();
+
+    const parsed = $derived(parseAmount(value));
+    const problem = $derived(value.trim() !== "" && !parsed.ok ? parsed.message : null);
+    const isEmpty = $derived(!parsed.ok || parsed.minor === 0);
+</script>
+
+<div class="field">
+    <label for="tx-amount">Amount</label>
+
+    <div class="amount" class:invalid={problem !== null}>
+        <span class="cur" aria-hidden="true">{"₹"}</span>
+        <input
+            id="tx-amount"
+            class="val"
+            class:empty={isEmpty}
+            class:income={kind === "income"}
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0.00"
+            aria-invalid={problem !== null}
+            aria-describedby={problem ? "tx-amount-problem" : undefined}
+            bind:value
+        />
+        <span class="code">INR</span>
+    </div>
+
+    {#if problem}
+        <p id="tx-amount-problem" class="problem" role="alert">{problem}</p>
+    {/if}
+</div>
+
+<style>
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    label {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    .amount {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+    }
+
+    .amount:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .amount.invalid {
+        border-color: var(--red);
+        box-shadow: 0 0 0 1px var(--red);
+    }
+
+    .cur {
+        color: var(--text-muted);
+        font-size: 1.25rem;
+    }
+
+    .val {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 1.875rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+    }
+
+    .val.empty {
+        color: var(--text-muted);
+    }
+
+    .val.income:not(.empty) {
+        color: var(--green);
+    }
+
+    .code {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    .problem {
+        margin: 0;
+        color: var(--red);
+        font-size: 0.75rem;
+    }
+</style>

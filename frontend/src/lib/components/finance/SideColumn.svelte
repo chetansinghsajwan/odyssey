@@ -1,0 +1,100 @@
+<script lang="ts">
+    import { budgetProgress } from "#lib/finance/budgets.ts";
+    import { finance } from "#lib/finance/current.ts";
+    import { formatMonth } from "#lib/finance/dates.ts";
+    import { spentByCategory } from "#lib/finance/transactions.ts";
+    import BudgetBar from "./BudgetBar.svelte";
+    import MonthSummary from "./MonthSummary.svelte";
+    import UpcomingRecurring from "./UpcomingRecurring.svelte";
+
+    let { today }: { today: string } = $props();
+
+    const spent = $derived(spentByCategory(finance.monthTransactions));
+
+    /** The budgets with this month's spending, the most used first. */
+    const lines = $derived(
+        finance.budgets
+            .map((budget) => ({
+                categoryId: budget.categoryId,
+                name: finance.categoriesById.get(budget.categoryId)?.name ?? "Deleted category",
+                budgetMinor: budget.amountMinor,
+                spentMinor: spent.get(budget.categoryId) ?? 0,
+            }))
+            .sort(
+                (a, b) =>
+                    budgetProgress(b.spentMinor, b.budgetMinor).spentPercent -
+                    budgetProgress(a.spentMinor, a.budgetMinor).spentPercent,
+            ),
+    );
+</script>
+
+<aside class="side" aria-label="Month overview">
+    <section class="card">
+        <h3>{formatMonth(finance.month)}</h3>
+        <MonthSummary transactions={finance.monthTransactions} />
+    </section>
+
+    <section class="card">
+        <h3>Budgets</h3>
+
+        {#if lines.length === 0}
+            <p class="empty">
+                No budgets yet. <a href="/finance/budgets">Set a budget</a> to follow your spending.
+            </p>
+        {/if}
+
+        <div class="bars">
+            {#each lines as line (line.categoryId)}
+                <BudgetBar
+                    name={line.name}
+                    spentMinor={line.spentMinor}
+                    budgetMinor={line.budgetMinor}
+                />
+            {/each}
+        </div>
+    </section>
+
+    <section class="card">
+        <UpcomingRecurring {today} />
+    </section>
+</aside>
+
+<style>
+    .side {
+        display: flex;
+        flex: 0 0 20rem;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+
+    .bars {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .empty {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+    }
+
+    @media (max-width: 48rem) {
+        .side {
+            flex: none;
+        }
+    }
+</style>

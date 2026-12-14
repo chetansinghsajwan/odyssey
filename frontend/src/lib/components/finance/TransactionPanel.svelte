@@ -1,0 +1,544 @@
+<script lang="ts">
+    import FileText from "@lucide/svelte/icons/file-text";
+    import Pencil from "@lucide/svelte/icons/pencil";
+    import Trash from "@lucide/svelte/icons/trash";
+    import X from "@lucide/svelte/icons/x";
+    import { untrack } from "svelte";
+    import { finance } from "#lib/finance/current.ts";
+    import { formatDayWithYear, formatMoment } from "#lib/finance/dates.ts";
+    import { formatInr } from "#lib/finance/money.ts";
+    import { lookOf } from "#lib/finance/category-color.ts";
+    import { frequencyLabel } from "#lib/finance/recurring.ts";
+    import { formatBytes, receiptAccept, receiptProblem } from "#lib/finance/receipt.ts";
+    import { openReceipt } from "#lib/finance/receipt-open.ts";
+    import { accountName, signedAmount } from "#lib/finance/row.ts";
+    import { payeeStats } from "#lib/finance/transactions.ts";
+    import type { Transaction } from "#lib/finance/types.ts";
+    import CategoryBadge from "./CategoryBadge.svelte";
+
+    let {
+        id,
+        onedit,
+        onclose,
+    }: { id: string; onedit: () => void; onclose: () => void } = $props();
+
+    /** A transaction from another month, which the month's list does not hold. */
+    let fetched = $state<Transaction | null>(null);
+    let loadMessage = $state<string | null>(null);
+    let message = $state<string | null>(null);
+    let isBusy = $state(false);
+    let fileInput = $state<HTMLInputElement>();
+
+    const tx = $derived(finance.transactionById(id) ?? (fetched?.id === id ? fetched : null));
+    const rule = $derived(tx?.recurringRuleId ? finance.rulesById.get(tx.recurringRuleId) : undefined);
+    const look = $derived(tx ? lookOf(tx.categoryId, finance.categoriesById) : null);
+    const tagNames = $derived(
+        tx
+            ? tx.tagIds.map((tagId) => finance.tags.find((tag) => tag.id === tagId)?.name ?? "tag")
+            : [],
+    );
+    const stats = $derived(tx ? payeeStats(finance.monthTransactions, tx.payee, tx.kind) : null);
+
+    // Ask the server for a transaction the loaded month does not hold, once the month has loaded.
+    $effect(() => {
+        const wanted = id;
+
+        if (finance.monthState !== "ready" || finance.transactionById(wanted)) {
+            return;
+        }
+
+        if (untrack(() => fetched?.id) === wanted) {
+            return;
+        }
+
+        loadMessage = null;
+
+        void finance.api.getTransaction(wanted).then((answer) => {
+            if (wanted !== id) {
+                return;
+            }
+
+            if (answer.ok) {
+                fetched = answer.data;
+            } else {
+                loadMessage = answer.message;
+            }
+        });
+    });
+
+    /** What kind of transaction it is and with whom, such as `Expense to Swiggy`. */
+    function heading(item: Transaction): string {
+        if (item.kind === "transfer") {
+            return "Transfer";
+        }
+
+        const kind = item.kind === "income" ? "Income" : "Expense";
+        const link = item.kind === "income" ? "from" : "to";
+
+        return item.payee ? `${kind} ${link} ${item.payee}` : kind;
+    }
+
+    /** Asks before deleting, then removes the transaction and closes the panel. */
+    async function remove() {
+        if (!tx || !confirm(`Delete this ${tx.kind} of ${formatInr(tx.amountMinor)}?`)) {
+            return;
+        }
+
+        isBusy = true;
+        message = null;
+
+        const answer = await finance.deleteTransaction(tx.id);
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+
+            return;
+        }
+
+        onclose();
+    }
+
+    /** Opens the receipt in a new tab. */
+    async function open() {
+        if (!tx?.receipt) {
+            return;
+        }
+
+        message = await openReceipt(finance.api, tx.id, tx.receipt.fileName);
+    }
+
+    /** Uploads the chosen file as the transaction's receipt, replacing any it has. */
+    async function replace(event: Event & { currentTarget: HTMLInputElement }) {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+
+        if (!tx || !file) {
+            return;
+        }
+
+        const problem = receiptProblem(file);
+        if (problem) {
+            message = problem;
+
+            return;
+        }
+
+        isBusy = true;
+        message = null;
+
+        const answer = await finance.attachReceipt(tx.id, file);
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+        }
+    }
+
+    /** Removes the receipt after asking. */
+    async function removeReceipt() {
+        if (!tx || !confirm("Remove the receipt from this transaction?")) {
+            return;
+        }
+
+        isBusy = true;
+        message = null;
+
+        const answer = await finance.removeReceipt(tx.id);
+        isBusy = false;
+
+        if (!answer.ok) {
+            message = answer.message;
+        }
+    }
+</script>
+
+<aside class="panel" aria-label="Transaction">
+    <header class="head">
+        <span class="crumb">Transaction</span>
+
+        {#if tx}
+            <button class="button button-quiet small" type="button" onclick={onedit}>
+                <Pencil size={14} aria-hidden="true" />
+                Edit
+            </button>
+        {/if}
+
+        <button class="icon-button flat" type="button" aria-label="Close" onclick={onclose}>
+            <X size={16} aria-hidden="true" />
+        </button>
+    </header>
+
+    {#if loadMessage}
+        <p class="form-error pad" role="alert">{loadMessage}</p>
+    {:else if !tx}
+        <p class="pad muted">Loading…</p>
+    {:else}
+        <div class="body">
+            <div class="top">
+                <span class="hint">{heading(tx)}</span>
+                <span class="big {tx.kind}">{signedAmount(tx)}</span>
+            </div>
+
+            <dl class="meta">
+                <dt>Date</dt>
+                <dd>{formatDayWithYear(tx.occurredOn)}</dd>
+
+                {#if tx.kind === "transfer"}
+                    <dt>From</dt>
+                    <dd>{accountName(tx.accountId, finance.lookup)}</dd>
+                    <dt>To</dt>
+                    <dd>{accountName(tx.toAccountId, finance.lookup)}</dd>
+                {:else}
+                    <dt>Account</dt>
+                    <dd>{accountName(tx.accountId, finance.lookup)}</dd>
+                    <dt>Category</dt>
+                    <dd>
+                        {#if look}
+                            <CategoryBadge name={look.name} color={look.color} size={20} />
+                            {look.name}
+                        {/if}
+                    </dd>
+                {/if}
+
+                {#if tx.payee}
+                    <dt>Payee</dt>
+                    <dd>{tx.payee}</dd>
+                {/if}
+
+                <dt>Tags</dt>
+                <dd>
+                    {#each tagNames as name (name)}
+                        <span class="tag">{name}</span>
+                    {:else}
+                        <span class="muted">None</span>
+                    {/each}
+                </dd>
+
+                <dt>Repeats</dt>
+                <dd>{rule ? frequencyLabel(rule.frequency) : "Does not repeat"}</dd>
+            </dl>
+
+            {#if tx.note}
+                <section class="sec">
+                    <h3>Notes</h3>
+                    <p>{tx.note}</p>
+                </section>
+            {/if}
+
+            <section class="sec">
+                <h3>Receipt</h3>
+
+                {#if tx.receipt}
+                    <div class="file">
+                        <span class="thumb"><FileText size={20} aria-hidden="true" /></span>
+                        <span class="file-text">
+                            <span class="file-name">{tx.receipt.fileName}</span>
+                            <span class="hint">{formatBytes(tx.receipt.sizeBytes)}</span>
+                        </span>
+                        <button class="button button-quiet small" type="button" onclick={open}>
+                            Open
+                        </button>
+                    </div>
+                    <div class="file-actions">
+                        <button
+                            class="link-button"
+                            type="button"
+                            disabled={isBusy}
+                            onclick={() => fileInput?.click()}
+                        >
+                            Replace
+                        </button>
+                        <button
+                            class="link-button"
+                            type="button"
+                            disabled={isBusy}
+                            onclick={removeReceipt}
+                        >
+                            Remove
+                        </button>
+                    </div>
+                {:else}
+                    <p class="muted">No receipt.</p>
+                    <div class="file-actions">
+                        <button
+                            class="link-button"
+                            type="button"
+                            disabled={isBusy}
+                            onclick={() => fileInput?.click()}
+                        >
+                            Attach a receipt
+                        </button>
+                    </div>
+                {/if}
+
+                <input
+                    bind:this={fileInput}
+                    type="file"
+                    accept={receiptAccept}
+                    hidden
+                    onchange={replace}
+                />
+            </section>
+
+            {#if stats && stats.count > 0}
+                <div class="stat">
+                    <span>
+                        {tx.payee} this month
+                        <b>{stats.count} {stats.count === 1 ? "payment" : "payments"}</b>
+                    </span>
+                    <span>Total <b>{formatInr(stats.totalMinor)}</b></span>
+                    <span>Average <b>{formatInr(stats.averageMinor)}</b></span>
+                </div>
+            {/if}
+
+            {#if message}
+                <p class="form-error" role="alert">{message}</p>
+            {/if}
+        </div>
+
+        <footer class="foot">
+            <button class="button button-danger small" type="button" disabled={isBusy} onclick={remove}>
+                <Trash size={14} aria-hidden="true" />
+                Delete
+            </button>
+            <span class="hint end">
+                Added {formatMoment(tx.createdAt)}.
+                {#if tx.updatedAt !== tx.createdAt}
+                    Edited {formatMoment(tx.updatedAt)}.
+                {/if}
+            </span>
+        </footer>
+    {/if}
+</aside>
+
+<style>
+    .panel {
+        display: flex;
+        flex: 0 0 26.5rem;
+        flex-direction: column;
+        align-self: flex-start;
+        max-height: calc(100dvh - 7rem);
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
+        background: var(--surface);
+        animation: slide-in 150ms ease;
+    }
+
+    .head,
+    .foot {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .head {
+        border-bottom: 1px solid var(--border);
+    }
+
+    .foot {
+        border-top: 1px solid var(--border);
+    }
+
+    .crumb {
+        flex: 1;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    .small {
+        padding: 0.3rem 0.625rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+    }
+
+    .flat {
+        border-color: transparent;
+        color: var(--text-muted);
+    }
+
+    .body {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+        overflow-y: auto;
+    }
+
+    .pad {
+        margin: 0;
+        padding: 1rem;
+    }
+
+    .muted,
+    .hint {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    p.muted {
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+
+    .top {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+    }
+
+    .big {
+        font-size: 2rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+    }
+
+    .big.income {
+        color: var(--green);
+    }
+
+    .big.transfer {
+        color: var(--text-muted);
+    }
+
+    .meta {
+        display: grid;
+        grid-template-columns: 5.5rem 1fr;
+        gap: 0.5rem 0.75rem;
+        align-items: center;
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+
+    dt {
+        color: var(--text-muted);
+    }
+
+    dd {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    .tag {
+        padding: 0 0.5rem;
+        border: 1px solid var(--purple);
+        border-radius: 999px;
+        color: var(--purple);
+        font-size: 0.75rem;
+    }
+
+    .sec {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+    }
+
+    .sec h3 {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .sec p {
+        margin: 0;
+        font-size: 0.8125rem;
+        white-space: pre-wrap;
+    }
+
+    .file {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        font-size: 0.8125rem;
+    }
+
+    .thumb {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 3.5rem;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg);
+        color: var(--text-muted);
+    }
+
+    .file-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .file-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-actions {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .stat {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 0.625rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    .stat b {
+        display: block;
+        color: var(--text);
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .end {
+        flex: 1;
+        text-align: right;
+    }
+
+    .form-error {
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+
+    @media (max-width: 48rem) {
+        .panel {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            max-height: none;
+            border: 0;
+            border-radius: 0;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .body {
+            flex: 1;
+        }
+    }
+</style>

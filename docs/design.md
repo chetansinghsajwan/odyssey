@@ -131,6 +131,10 @@ The tables and their columns are not decided yet. These rules are.
 17. **Preset statuses:** a new workspace starts with Backlog, To do, In progress, In review and Done. Backlog and To do are in the to do category, In progress and In review are in the in progress category, and Done is in the done category.
 18. **Working clock:** the workspace has a time zone, and each working weekday has a start time and a number of hours. The clock runs only inside those hours, skipping non-working days, holidays and leaves. For example, 16 hours from Monday 09:00 on 8-hour days ends Tuesday 17:00.
 19. **First task slice:** tasks, statuses and a kanban board, with subtasks, dependencies and the working-day scheduling logic.
+20. **Receipt files:** stored on local disk behind a small storage interface, so object storage can replace the disk later.
+21. **Recurring transactions:** the rule is stored and the upcoming ones are listed. The user confirms each one to turn it into a transaction. There is no background job.
+22. **Transfers:** one row with a from account and a to account. A transfer never counts as income or expense in charts.
+23. **Finance presets:** a new workspace starts with the categories Housing, Groceries, Food and drink, Bills, Entertainment, Transport and Income, and one account named Cash. All are editable.
 
 ## 13. UI design
 
@@ -145,3 +149,5 @@ Colors are decided separately from the rest of the design: they are theme palett
 7. **Motion:** subtle and fast, with none for users who ask for reduced motion.
 8. **Icons:** Lucide line icons.
 9. **Transaction list:** grouped by day, with a daily total on each day and two-line rows. A column beside it shows the month's income, expenses and net, the budgets as progress bars, and the upcoming recurring transactions. Amounts are shown in INR.
+10. **Task pages:** the task list, task view, task edit, task create and gantt chart designs are agreed. The task list groups by status, the view and edit are a side panel, create is a dialog, and the gantt chart shows a task tree, day columns, dependency arrows and zoom by day, week or month.
+11. **Finance pages:** the transaction create and edit dialog, the transaction view panel and two chart views (overview and trends) are agreed. Each chart has a table view, and each category keeps its own color in every chart.
