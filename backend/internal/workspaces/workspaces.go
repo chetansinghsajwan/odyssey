@@ -61,7 +61,7 @@ func ValidateTimeZone(name string) (string, error) {
 }
 
 // CreatePersonal gives a user their own workspace, makes them its member, and fills it with the
-// preset statuses and the default working week. It runs in the caller's transaction, so a failure
+// preset statuses, categories and account, and the default working week. It runs in the caller's transaction, so a failure
 // leaves nothing half made.
 func CreatePersonal(ctx context.Context, tx pgx.Tx, userID uuid.UUID, timeZone string) (Workspace, error) {
 	workspace := Workspace{Name: "Personal", IsPersonal: true, TimeZone: timeZone}
@@ -91,6 +91,11 @@ func CreatePersonal(ctx context.Context, tx pgx.Tx, userID uuid.UUID, timeZone s
 		if err != nil {
 			return Workspace{}, fmt.Errorf("insert the preset status %q: %w", status.name, err)
 		}
+	}
+
+	err = createFinancePresets(ctx, tx, workspace.ID)
+	if err != nil {
+		return Workspace{}, err
 	}
 
 	err = createDefaultWorkingWeek(ctx, tx, workspace.ID)

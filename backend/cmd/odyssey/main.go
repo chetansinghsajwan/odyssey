@@ -17,6 +17,8 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
@@ -51,6 +53,11 @@ func run() error {
 	}
 	defer pool.Close()
 
+	receiptStore, err := receipts.NewDiskStore(cfg.ReceiptsDir)
+	if err != nil {
+		return err
+	}
+
 	httpServer := &http.Server{
 		Addr: fmt.Sprintf(":%d", cfg.Port),
 		Handler: server.New(server.Dependencies{
@@ -58,6 +65,7 @@ func run() error {
 			Accounts:   accounts.New(pool),
 			Workspaces: workspaces.NewStore(pool),
 			Tasks:      tasks.New(pool),
+			Finance:    finance.New(pool, receiptStore),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}

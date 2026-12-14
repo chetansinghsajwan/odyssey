@@ -364,6 +364,475 @@ paths:
           description: The dependency was removed.
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/accounts:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listAccounts
+      summary: List the accounts of a workspace.
+      responses:
+        "200":
+          description: The accounts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createAccount
+      summary: Add an account to a workspace.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: The new account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/accounts/{accountId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/AccountId"
+    put:
+      operationId: updateAccount
+      summary: Replace all of an account's fields.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "200":
+          description: The changed account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteAccount
+      summary: Remove an account. It fails with 409 while transactions or recurring rules use it.
+      responses:
+        "204":
+          description: The account was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/categories:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listCategories
+      summary: List the transaction categories of a workspace.
+      responses:
+        "200":
+          description: The categories.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createCategory
+      summary: Add a category to a workspace.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: The new category.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/categories/{categoryId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/CategoryId"
+    put:
+      operationId: updateCategory
+      summary: Replace all of a category's fields.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "200":
+          description: The changed category.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteCategory
+      summary: Remove a category. Its transactions and recurring rules become uncategorized, and its budget is removed.
+      responses:
+        "204":
+          description: The category was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/transactions:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listTransactions
+      summary: List transactions, newest first, by date and then by creation.
+      parameters:
+        - name: from
+          in: query
+          description: Only transactions on or after this date.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Only transactions on or before this date.
+          schema:
+            type: string
+            format: date
+        - name: accountId
+          in: query
+          description: Only transactions that use this account, as the account or as the transfer target.
+          schema:
+            type: string
+            format: uuid
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: tagId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: kind
+          in: query
+          schema:
+            $ref: "#/components/schemas/TransactionKind"
+        - name: search
+          in: query
+          description: Only transactions whose payee or note contains this text, ignoring case.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The transactions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createTransaction
+      summary: Add a transaction. A repeat makes a recurring rule whose first due date follows this transaction.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: The new transaction.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/transactions/{transactionId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TransactionId"
+    get:
+      operationId: getTransaction
+      summary: Return one transaction.
+      responses:
+        "200":
+          description: The transaction.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+    put:
+      operationId: updateTransaction
+      summary: Replace all of a transaction's fields. The repeat is ignored, because recurring rules are changed through their own paths.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "200":
+          description: The changed transaction.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteTransaction
+      summary: Remove a transaction and its receipt.
+      responses:
+        "204":
+          description: The transaction was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/transactions/{transactionId}/receipt:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TransactionId"
+    get:
+      operationId: getReceipt
+      summary: Download the receipt of a transaction.
+      responses:
+        "200":
+          description: The receipt file, in the type it was uploaded as.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: "#/components/responses/Failure"
+    put:
+      operationId: putReceipt
+      summary: Attach a receipt to a transaction, replacing the one it has. The file is a PDF, a JPEG or a PNG of at most 10 MB.
+      parameters:
+        - name: fileName
+          in: query
+          required: true
+          description: The name of the file, shown to the user.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: The raw file bytes. The server finds the real type from the bytes, so the header only has to be application/octet-stream.
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: The transaction with its receipt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteReceipt
+      summary: Remove the receipt of a transaction.
+      responses:
+        "204":
+          description: The receipt was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/recurring:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listRecurringRules
+      summary: List the recurring rules, the next due first.
+      responses:
+        "200":
+          description: The rules.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecurringRule"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/recurring/{ruleId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/RecurringRuleId"
+    delete:
+      operationId: deleteRecurringRule
+      summary: Stop a recurring rule. Transactions already made from it stay.
+      responses:
+        "204":
+          description: The rule was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/recurring/{ruleId}/confirm:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/RecurringRuleId"
+    post:
+      operationId: confirmRecurringRule
+      summary: Turn the next due occurrence into a transaction and move the rule to its following date.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecurringConfirm"
+      responses:
+        "201":
+          description: The new transaction.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/recurring/{ruleId}/skip:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/RecurringRuleId"
+    post:
+      operationId: skipRecurringRule
+      summary: Skip the next due occurrence without making a transaction, and move the rule to its following date.
+      responses:
+        "200":
+          description: The rule with its new due date.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecurringRule"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/budgets:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listBudgets
+      summary: List the monthly budgets, one per category at most.
+      responses:
+        "200":
+          description: The budgets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Budget"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/budgets/{categoryId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/CategoryId"
+    put:
+      operationId: putBudget
+      summary: Set the monthly budget of a category, adding it or replacing it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetInput"
+      responses:
+        "200":
+          description: The budget.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteBudget
+      summary: Remove the monthly budget of a category.
+      responses:
+        "204":
+          description: The budget was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/finance/report:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: getFinanceReport
+      summary: Total income and expenses over a date range, in buckets of a day or a month. Transfers are left out.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: The first date of the range.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          description: The last date of the range.
+          schema:
+            type: string
+            format: date
+        - name: granularity
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [day, month]
+        - name: currencyCode
+          in: query
+          description: Only transactions in this currency are counted. It defaults to INR.
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: tagId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: One bucket for every day or month in the range, including the empty ones.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinanceReport"
+        default:
+          $ref: "#/components/responses/Failure"
 components:
   securitySchemes:
     bearerAuth:
@@ -401,6 +870,34 @@ components:
         format: uuid
     DependencyId:
       name: dependencyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TransactionId:
+      name: transactionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RecurringRuleId:
+      name: ruleId
       in: path
       required: true
       schema:
@@ -650,3 +1147,264 @@ components:
         lagHours:
           type: number
           format: double
+    AccountKind:
+      type: string
+      enum: [cash, bank, credit_card, wallet]
+    Account:
+      type: object
+      required: [id, name, kind, currencyCode]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: "#/components/schemas/AccountKind"
+        currencyCode:
+          type: string
+          description: The ISO 4217 code, such as INR.
+    AccountInput:
+      type: object
+      required: [name, kind]
+      properties:
+        name:
+          type: string
+        kind:
+          $ref: "#/components/schemas/AccountKind"
+        currencyCode:
+          type: string
+          description: The ISO 4217 code. It defaults to INR.
+    Category:
+      type: object
+      required: [id, name, colorIndex]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        colorIndex:
+          type: integer
+          minimum: 1
+          maximum: 6
+          description: Which of the six chart colors the category uses, in every chart.
+    CategoryInput:
+      type: object
+      required: [name, colorIndex]
+      properties:
+        name:
+          type: string
+        colorIndex:
+          type: integer
+          minimum: 1
+          maximum: 6
+    TransactionKind:
+      type: string
+      enum: [expense, income, transfer]
+    Frequency:
+      type: string
+      enum: [weekly, monthly, yearly]
+    Receipt:
+      type: object
+      required: [fileName, contentType, sizeBytes]
+      properties:
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+    Transaction:
+      type: object
+      required: [id, kind, amountMinor, currencyCode, occurredOn, accountId, payee, note, tagIds, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/TransactionKind"
+        amountMinor:
+          type: integer
+          format: int64
+          description: The amount in minor units, such as paise. It is always above zero, and the kind says which way the money moved.
+        currencyCode:
+          type: string
+          description: The currency of the account.
+        occurredOn:
+          type: string
+          format: date
+        accountId:
+          type: string
+          format: uuid
+          description: The account the money left for an expense or a transfer, or entered for income.
+        toAccountId:
+          type: string
+          format: uuid
+          description: The account a transfer paid into. Only a transfer has it.
+        categoryId:
+          type: string
+          format: uuid
+          description: Missing for a transfer, and for a transaction without a category.
+        payee:
+          type: string
+        note:
+          type: string
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        receipt:
+          $ref: "#/components/schemas/Receipt"
+        recurringRuleId:
+          type: string
+          format: uuid
+          description: The rule this transaction repeats under, when it has one.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransactionInput:
+      type: object
+      required: [kind, amountMinor, occurredOn, accountId]
+      properties:
+        kind:
+          $ref: "#/components/schemas/TransactionKind"
+        amountMinor:
+          type: integer
+          format: int64
+        occurredOn:
+          type: string
+          format: date
+        accountId:
+          type: string
+          format: uuid
+        toAccountId:
+          type: string
+          format: uuid
+          description: Required for a transfer, and not allowed otherwise. It must differ from the account and use the same currency.
+        categoryId:
+          type: string
+          format: uuid
+          description: Not allowed for a transfer.
+        payee:
+          type: string
+        note:
+          type: string
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        repeat:
+          $ref: "#/components/schemas/Frequency"
+    RecurringRule:
+      type: object
+      required: [id, kind, amountMinor, currencyCode, accountId, payee, note, tagIds, frequency, nextDueOn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/TransactionKind"
+        amountMinor:
+          type: integer
+          format: int64
+        currencyCode:
+          type: string
+        accountId:
+          type: string
+          format: uuid
+        toAccountId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        payee:
+          type: string
+        note:
+          type: string
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        frequency:
+          $ref: "#/components/schemas/Frequency"
+        nextDueOn:
+          type: string
+          format: date
+    RecurringConfirm:
+      type: object
+      description: Changes for this one occurrence. Missing fields keep the rule's values.
+      properties:
+        occurredOn:
+          type: string
+          format: date
+        amountMinor:
+          type: integer
+          format: int64
+    Budget:
+      type: object
+      required: [categoryId, amountMinor, currencyCode]
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        amountMinor:
+          type: integer
+          format: int64
+          description: The most to spend in the category each calendar month.
+        currencyCode:
+          type: string
+    BudgetInput:
+      type: object
+      required: [amountMinor]
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+    CategoryExpense:
+      type: object
+      required: [expenseMinor]
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+          description: Missing for expenses without a category.
+        expenseMinor:
+          type: integer
+          format: int64
+    ReportBucket:
+      type: object
+      required: [start, incomeMinor, expenseMinor, expenseByCategory]
+      properties:
+        start:
+          type: string
+          format: date
+          description: The day, or the first day of the month.
+        incomeMinor:
+          type: integer
+          format: int64
+        expenseMinor:
+          type: integer
+          format: int64
+        expenseByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryExpense"
+    FinanceReport:
+      type: object
+      required: [currencyCode, buckets]
+      properties:
+        currencyCode:
+          type: string
+        buckets:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportBucket"

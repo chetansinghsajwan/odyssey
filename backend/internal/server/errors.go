@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 )
 
@@ -41,6 +42,20 @@ func statusOf(kind tasks.Kind) int {
 	return http.StatusInternalServerError
 }
 
+// financeStatusOf returns the HTTP status code for a kind of finance.Error.
+func financeStatusOf(kind finance.ErrorKind) int {
+	switch kind {
+	case finance.KindNotFound:
+		return http.StatusNotFound
+	case finance.KindInvalid:
+		return http.StatusBadRequest
+	case finance.KindConflict:
+		return http.StatusConflict
+	}
+
+	return http.StatusInternalServerError
+}
+
 // writeError answers an error a handler or the session middleware returned. A request that is not
 // signed in gets 401 and an error the user caused gets its own status with the message written for
 // them. Anything else is a server fault: 500, with the cause logged and not shown to the client.
@@ -54,6 +69,13 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var userError *tasks.Error
 	if errors.As(err, &userError) {
 		writeJSONError(w, statusOf(userError.Kind), userError.Message)
+
+		return
+	}
+
+	var financeError *finance.Error
+	if errors.As(err, &financeError) {
+		writeJSONError(w, financeStatusOf(financeError.Kind), financeError.Message)
 
 		return
 	}

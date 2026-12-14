@@ -16,7 +16,14 @@ type Config struct {
 	// DatabaseURL is the connection string of the Postgres database, for example
 	// postgres://user:password@host:5432/odyssey?sslmode=require.
 	DatabaseURL string
+
+	// ReceiptsDir is the directory on local disk where receipt files are kept.
+	ReceiptsDir string
 }
+
+// defaultReceiptsDir is where receipts go when RECEIPTS_DIR is not set. It is under .dev, which
+// git ignores, so a local run never commits a receipt.
+const defaultReceiptsDir = ".dev/receipts"
 
 // Load reads the settings from the environment. It fails when a setting is missing or invalid,
 // because the server must not start on a guessed value.
@@ -36,5 +43,10 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("DATABASE_URL is not set: set it to the Postgres connection string")
 	}
 
-	return Config{Port: port, DatabaseURL: databaseURL}, nil
+	receiptsDir := os.Getenv("RECEIPTS_DIR")
+	if receiptsDir == "" {
+		receiptsDir = defaultReceiptsDir
+	}
+
+	return Config{Port: port, DatabaseURL: databaseURL, ReceiptsDir: receiptsDir}, nil
 }

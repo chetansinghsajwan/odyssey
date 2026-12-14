@@ -7,6 +7,7 @@ import (
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
@@ -31,6 +32,10 @@ type Dependencies struct {
 
 	// Tasks holds the statuses, tags, tasks and dependencies of a workspace.
 	Tasks *tasks.Service
+
+	// Finance holds the accounts, categories, transactions, recurring rules and budgets of a
+	// workspace, and builds its report.
+	Finance *finance.Service
 }
 
 // Server implements every operation of the API. The operations are declared by the generated

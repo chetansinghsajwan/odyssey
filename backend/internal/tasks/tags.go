@@ -65,7 +65,8 @@ func (s *Service) CreateTag(ctx context.Context, workspaceID uuid.UUID, name str
 	return tag, nil
 }
 
-// DeleteTag removes a tag from the workspace and from every task that carries it.
+// DeleteTag removes a tag from the workspace and from every task, transaction and recurring rule
+// that carries it.
 func (s *Service) DeleteTag(ctx context.Context, workspaceID, tagID uuid.UUID) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -88,12 +89,15 @@ func (s *Service) DeleteTag(ctx context.Context, workspaceID, tagID uuid.UUID) e
 		return notFound("The tag does not exist.")
 	}
 
-	_, err = tx.Exec(ctx,
+	for _, statement := range []string{
 		`UPDATE task_tags SET deleted_at = now() WHERE tag_id = $1 AND deleted_at IS NULL`,
-		tagID,
-	)
-	if err != nil {
-		return fmt.Errorf("remove the tag from tasks: %w", err)
+		`UPDATE transaction_tags SET deleted_at = now() WHERE tag_id = $1 AND deleted_at IS NULL`,
+		`UPDATE recurring_rule_tags SET deleted_at = now() WHERE tag_id = $1 AND deleted_at IS NULL`,
+	} {
+		_, err = tx.Exec(ctx, statement, tagID)
+		if err != nil {
+			return fmt.Errorf("remove the tag from what carries it: %w", err)
+		}
 	}
 
 	err = tx.Commit(ctx)

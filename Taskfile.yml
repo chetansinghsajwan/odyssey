@@ -96,6 +96,7 @@ tasks:
     env:
       PORT: "8080"
       DATABASE_URL: "{{.DATABASE_URL}}"
+      RECEIPTS_DIR: "{{.ROOT_DIR}}/.dev/receipts"
     cmds:
       - go run ./cmd/odyssey
   dev-frontend:
