@@ -1,50 +1,134 @@
 name: Apps
-# Builds the Tauri app for the platforms that are not built locally. The builds are unsigned: they
-# prove the app compiles on each platform. Signing and publishing are not set up yet.
+# Builds the Tauri app for every platform. A push to main uploads the installers as run artifacts,
+# and a published release attaches them to the release. A pull request only checks that the app
+# compiles. Installers are signed only where a secret is set (see docs/releasing.md).
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
 permissions:
   contents: read
-# A newer push cancels the older run on a branch, except on main.
+# A newer push cancels the older run on a branch, except on main and on releases.
 concurrency:
   group: apps-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # The address of the Odyssey API the apps talk to. It is a repository variable, not a secret.
+  VITE_API_URL: ${{ vars.API_URL }}
 jobs:
   desktop:
-    name: desktop (${{ matrix.os }})
+    name: desktop (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        include:
+          - name: linux-x64
+            os: ubuntu-24.04
+            args: ""
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            args: ""
+          - name: windows-x64
+            os: windows-latest
+            args: ""
+          - name: macos-universal
+            os: macos-latest
+            args: --target universal-apple-darwin
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      - name: Build the app
-        run: bun run tauri build --no-bundle
-  android:
-    name: android
-    runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
       run:
+        shell: bash
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
+      - name: Check the release tag matches the app version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(jq -r .version src-tauri/tauri.conf.json)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG but src-tauri/tauri.conf.json says version $version."
+            exit 1
+          fi
+      - name: Check the API address is set
+        if: github.event_name == 'release' && env.VITE_API_URL == ''
+        run: |
+          echo "::error::Set the API_URL repository variable. A release app cannot start without it."
+          exit 1
+      - name: Install the Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev \
+            build-essential curl file patchelf
+      - name: Add the macOS Rust targets
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      # A pull request only proves the app compiles, so it skips the slow installer step.
+      - name: Build the app
+        env:
+          BUILD_ARGS: ${{ github.event_name == 'pull_request' && '--no-bundle' || matrix.args }}
+        run: |
+          # BUILD_ARGS is a flag list, so it is split on purpose.
+          # shellcheck disable=SC2086
+          bun run tauri build $BUILD_ARGS
+      - name: Upload the installers
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: odyssey-${{ matrix.name }}
+          path: |
+            frontend/src-tauri/target/**/release/bundle/deb/*.deb
+            frontend/src-tauri/target/**/release/bundle/rpm/*.rpm
+            frontend/src-tauri/target/**/release/bundle/appimage/*.AppImage
+            frontend/src-tauri/target/**/release/bundle/msi/*.msi
+            frontend/src-tauri/target/**/release/bundle/nsis/*.exe
+            frontend/src-tauri/target/**/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'release' && 90 || 14 }}
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
+      - name: Check the release tag matches the app version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(jq -r .version src-tauri/tauri.conf.json)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG but src-tauri/tauri.conf.json says version $version."
+            exit 1
+          fi
+      - name: Check the API address is set
+        if: github.event_name == 'release' && env.VITE_API_URL == ''
+        run: |
+          echo "::error::Set the API_URL repository variable. A release app cannot start without it."
+          exit 1
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Add the Android Rust targets
@@ -54,8 +138,62 @@ jobs:
         run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
       - name: Create the Android project
         run: bun run tauri android init
-      - name: Build the app
+      # A pull request builds one debug target to prove it compiles.
+      - name: Build the app for a pull request
+        if: github.event_name == 'pull_request'
         run: bun run tauri android build --debug --apk --target aarch64
+      # Without a signing key the APK is built in debug mode, which Android still installs. With
+      # one, the release APK is built and signed below.
+      - name: Choose the build type
+        id: mode
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "type=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "type=debug" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the debug APK
+        if: steps.mode.outputs.type == 'debug'
+        run: bun run tauri android build --debug --apk
+      - name: Build the release APK
+        if: steps.mode.outputs.type == 'release'
+        run: bun run tauri android build --apk
+      - name: Collect and sign the APK
+        if: github.event_name != 'pull_request'
+        env:
+          MODE: ${{ steps.mode.outputs.type }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version src-tauri/tauri.conf.json)"
+          mkdir -p ../dist
+          if [ "$MODE" = release ]; then
+            unsigned="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-unsigned.apk' | head -n 1)"
+            apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1)"
+            keystore="$RUNNER_TEMP/release.jks"
+            echo "$KEYSTORE" | base64 -d > "$keystore"
+            "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --out "../dist/Odyssey_${version}_android.apk" "$unsigned"
+            rm -f "$keystore"
+          else
+            apk="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+            cp "$apk" "../dist/Odyssey_${version}_android-debug.apk"
+          fi
+      - name: Upload the APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: odyssey-android
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'release' && 90 || 14 }}
   ios:
     name: ios
     runs-on: macos-latest
@@ -68,6 +206,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Add the iOS Rust targets
@@ -76,5 +216,31 @@ jobs:
         run: brew install xcodegen
       - name: Create the iOS project
         run: bun run tauri ios init
+      # An iPhone installs only apps signed by an Apple developer account, so this proves the app
+      # compiles for iOS and does not make an installer.
       - name: Build the app for the simulator
         run: bun run tauri ios build --debug --target aarch64-sim
+  # A release attaches every installer, with a checksum file, to the release itself.
+  publish:
+    name: publish
+    if: github.event_name == 'release'
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: odyssey-*
+          path: dist
+          merge-multiple: true
+      - name: Attach the installers to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum ./* > SHA256SUMS
+          gh release upload "$TAG" ./* --clobber --repo "$REPO"
