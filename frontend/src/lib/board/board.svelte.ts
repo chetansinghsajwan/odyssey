@@ -4,6 +4,15 @@ import type { components, paths } from "../api/schema";
 /** A board column, such as "In progress". */
 export type Status = components["schemas"]["Status"];
 
+/** Which stage of work a status stands for: not started, under way or finished. */
+export type StatusCategory = components["schemas"]["StatusCategory"];
+
+/** How urgent a task is. */
+export type Priority = components["schemas"]["Priority"];
+
+/** How two tasks are tied: which end of one waits for which end of the other. */
+export type DependencyType = components["schemas"]["DependencyType"];
+
 /** A piece of work. */
 export type Task = components["schemas"]["Task"];
 
@@ -114,47 +123,57 @@ export class Board {
         this.message = null;
 
         try {
-            const workspaces = await this.#client.GET("/workspaces");
-            const workspace = workspaces.data?.[0];
-
-            if (!workspace) {
-                throw new Error(
-                    workspaces.error?.message ?? "the user has no workspace",
-                );
-            }
-
-            const path = { params: { path: { workspaceId: workspace.id } } };
-
-            const [statuses, tasks, tags, dependencies] = await Promise.all([
-                this.#client.GET("/workspaces/{workspaceId}/statuses", path),
-                this.#client.GET("/workspaces/{workspaceId}/tasks", path),
-                this.#client.GET("/workspaces/{workspaceId}/tags", path),
-                this.#client.GET(
-                    "/workspaces/{workspaceId}/dependencies",
-                    path,
-                ),
-            ]);
-
-            if (
-                !statuses.data ||
-                !tasks.data ||
-                !tags.data ||
-                !dependencies.data
-            ) {
-                throw new Error("the workspace could not be read");
-            }
-
-            this.workspace = workspace;
-            this.statuses = statuses.data;
-            this.tasks = tasks.data;
-            this.tags = tags.data;
-            this.dependencies = dependencies.data;
+            await this.#read();
             this.state = "ready";
         } catch (error) {
             console.error("could not load the board", error);
             this.state = "failed";
             this.message = unreachableMessage;
         }
+    }
+
+    /**
+     * Reads everything again without leaving the `ready` state, so the views stay on screen and
+     * an open form keeps what was typed. A failure shows in `message` and keeps the old lists.
+     */
+    async reload(): Promise<void> {
+        try {
+            await this.#read();
+        } catch (error) {
+            console.error("could not reload the board", error);
+            this.message = unreachableMessage;
+        }
+    }
+
+    /** Fetches the workspace and its lists and stores them. It throws when any part fails. */
+    async #read(): Promise<void> {
+        const workspaces = await this.#client.GET("/workspaces");
+        const workspace = workspaces.data?.[0];
+
+        if (!workspace) {
+            throw new Error(
+                workspaces.error?.message ?? "the user has no workspace",
+            );
+        }
+
+        const path = { params: { path: { workspaceId: workspace.id } } };
+
+        const [statuses, tasks, tags, dependencies] = await Promise.all([
+            this.#client.GET("/workspaces/{workspaceId}/statuses", path),
+            this.#client.GET("/workspaces/{workspaceId}/tasks", path),
+            this.#client.GET("/workspaces/{workspaceId}/tags", path),
+            this.#client.GET("/workspaces/{workspaceId}/dependencies", path),
+        ]);
+
+        if (!statuses.data || !tasks.data || !tags.data || !dependencies.data) {
+            throw new Error("the workspace could not be read");
+        }
+
+        this.workspace = workspace;
+        this.statuses = statuses.data;
+        this.tasks = tasks.data;
+        this.tags = tags.data;
+        this.dependencies = dependencies.data;
     }
 
     /** Adds a task. It returns the new task, or null when it fails. */
@@ -205,7 +224,7 @@ export class Board {
         );
 
         if (done) {
-            await this.load();
+            await this.reload();
         }
 
         return done;

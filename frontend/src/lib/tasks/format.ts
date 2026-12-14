@@ -1,0 +1,90 @@
+/** The weekday names, Sunday first, as `Date.getDay` counts them. */
+const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** The month names, January first. */
+const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+];
+
+/** Pads a number to two digits. */
+function pad(value: number): string {
+    return String(value).padStart(2, "0");
+}
+
+/** Formats a timestamp as a short date in the viewer's time zone, such as "Mon 14 Dec". */
+export function formatDay(timestamp: string | undefined): string {
+    if (!timestamp) {
+        return "";
+    }
+
+    const date = new Date(timestamp);
+
+    return `${weekdays[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]}`;
+}
+
+/** Formats a timestamp as a day and time of day, such as "Mon 14 Dec 2026, 9:30". */
+export function formatDayAndTime(timestamp: string | undefined): string {
+    if (!timestamp) {
+        return "";
+    }
+
+    const date = new Date(timestamp);
+
+    return (
+        `${formatDay(timestamp)} ${date.getFullYear()}, ` +
+        `${date.getHours()}:${pad(date.getMinutes())}`
+    );
+}
+
+/** Formats a timestamp as a day and month without a weekday, such as "9 Dec". */
+export function formatShortDate(timestamp: string): string {
+    const date = new Date(timestamp);
+
+    return `${date.getDate()} ${months[date.getMonth()]}`;
+}
+
+/** Formats working hours for a column, such as "12" or "1.5". A missing value is a dash. */
+export function formatHours(hours: number | undefined): string {
+    if (hours === undefined) {
+        return "-";
+    }
+
+    return String(Math.round(hours * 100) / 100);
+}
+
+/** Returns the name of a month, three letters. */
+export function monthName(monthIndex: number): string {
+    return months[monthIndex];
+}
+
+/** Returns the name of a weekday, three letters, with Sunday as 0. */
+export function weekdayName(weekdayIndex: number): string {
+    return weekdays[weekdayIndex];
+}
+
+/** Reports whether two timestamps fall on the same calendar day in the viewer's time zone. */
+export function isSameDay(a: Date, b: Date): boolean {
+    return (
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate()
+    );
+}
+
+/** Describes when something happened for the panel footer: "today" or a short date. */
+export function formatWhen(timestamp: string, now: Date): string {
+    return isSameDay(new Date(timestamp), now)
+        ? "today"
+        : formatShortDate(timestamp);
+}

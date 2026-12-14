@@ -204,6 +204,39 @@ describe("deleteTask", () => {
     });
 });
 
+describe("reload", () => {
+    test("refreshes the lists without leaving the ready state", async () => {
+        let tasks = [makeTask()];
+        const { board } = makeBoard((call) => loadReply(tasks)(call));
+        await board.load();
+
+        const states: string[] = [];
+        tasks = [makeTask(), makeTask({ id: "t2" })];
+        const pending = board.reload();
+        states.push(board.state);
+        await pending;
+        states.push(board.state);
+
+        expect(states).toEqual(["ready", "ready"]);
+        expect(board.tasks).toHaveLength(2);
+    });
+
+    test("keeps the old lists and reports a failure", async () => {
+        let isDown = false;
+        const { board } = makeBoard((call) =>
+            isDown ? { status: 500 } : loadReply([makeTask()])(call),
+        );
+        await board.load();
+
+        isDown = true;
+        await board.reload();
+
+        expect(board.state).toBe("ready");
+        expect(board.tasks).toHaveLength(1);
+        expect(board.message).not.toBeNull();
+    });
+});
+
 describe("dependencies", () => {
     test("add one and remove it", async () => {
         const dependency = {
