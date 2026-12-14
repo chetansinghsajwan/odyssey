@@ -20,6 +20,9 @@ var (
 	// ErrPasswordTooLong means the password is longer than maxPasswordLen.
 	ErrPasswordTooLong = errors.New("the password must have at most 128 characters")
 
+	// ErrInvalidTimeZone means the time zone name is not one the server knows.
+	ErrInvalidTimeZone = errors.New("the time zone is not valid")
+
 	// ErrEmailTaken means an account with this email already exists.
 	ErrEmailTaken = errors.New("an account with this email already exists")
 

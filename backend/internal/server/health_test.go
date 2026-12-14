@@ -29,7 +29,7 @@ func get(t *testing.T, database server.Pinger, path string) *httptest.ResponseRe
 	response := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, path, nil)
 
-	server.New(database, nil).ServeHTTP(response, request)
+	server.New(server.Dependencies{Database: database}).ServeHTTP(response, request)
 
 	return response
 }

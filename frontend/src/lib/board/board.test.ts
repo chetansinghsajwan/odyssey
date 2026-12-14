@@ -1,0 +1,231 @@
+import { describe, expect, test } from "vitest";
+import { createApiClient } from "../api/client";
+import { Board, type Status, type Task } from "./board.svelte";
+
+/** The workspace the fake server serves. */
+const workspace = {
+    id: "w1",
+    name: "Personal",
+    isPersonal: true,
+    timeZone: "Asia/Kolkata",
+};
+
+/** The preset statuses the fake server serves. */
+const statuses: Status[] = [
+    { id: "s-todo", name: "To do", category: "to_do", position: 0 },
+    { id: "s-done", name: "Done", category: "done", position: 1 },
+];
+
+/** Builds a task for the fake server. */
+function makeTask(overrides: Partial<Task> = {}): Task {
+    return {
+        id: "t1",
+        title: "Write the plan",
+        description: "",
+        statusId: "s-todo",
+        priority: "none",
+        isEndPinned: false,
+        tagIds: [],
+        createdAt: "2026-12-14T00:00:00Z",
+        updatedAt: "2026-12-14T00:00:00Z",
+        ...overrides,
+    };
+}
+
+/** One request the fake server received. */
+type Call = { method: string; path: string; body: unknown };
+
+/** A reply to a request: a status and a JSON body. */
+type Reply = { status: number; body?: unknown };
+
+/** Builds a board whose API client talks to a fake server that answers through `reply`. */
+function makeBoard(reply: (call: Call) => Reply) {
+    const calls: Call[] = [];
+
+    const fakeFetch: typeof fetch = async (input) => {
+        const request = input as Request;
+        const text = await request.text();
+        const call = {
+            method: request.method,
+            path: new URL(request.url).pathname,
+            body: text === "" ? undefined : JSON.parse(text),
+        };
+
+        calls.push(call);
+
+        const answer = reply(call);
+
+        return new Response(
+            answer.body === undefined ? null : JSON.stringify(answer.body),
+            {
+                status: answer.status,
+                headers: { "Content-Type": "application/json" },
+            },
+        );
+    };
+
+    return {
+        board: new Board(createApiClient("http://api.test", fakeFetch)),
+        calls,
+    };
+}
+
+/** Answers the four reads a load makes, with the given tasks. */
+function loadReply(tasks: Task[]): (call: Call) => Reply {
+    return (call) => {
+        if (call.path === "/workspaces")
+            return { status: 200, body: [workspace] };
+        if (call.path.endsWith("/statuses"))
+            return { status: 200, body: statuses };
+        if (call.path.endsWith("/tasks")) return { status: 200, body: tasks };
+        return { status: 200, body: [] };
+    };
+}
+
+describe("load", () => {
+    test("reads the workspace, statuses, tasks, tags and dependencies", async () => {
+        const { board } = makeBoard(loadReply([makeTask()]));
+
+        await board.load();
+
+        expect(board.state).toBe("ready");
+        expect(board.workspace?.id).toBe("w1");
+        expect(board.statuses).toHaveLength(2);
+        expect(board.cardsIn("s-todo")).toHaveLength(1);
+        expect(board.cardsIn("s-done")).toHaveLength(0);
+    });
+
+    test("reports a failure when the server cannot be reached", async () => {
+        const board = new Board(
+            createApiClient("http://api.test", async () => {
+                throw new TypeError("network down");
+            }),
+        );
+
+        await board.load();
+
+        expect(board.state).toBe("failed");
+        expect(board.message).toContain("Could not reach the server");
+    });
+});
+
+describe("cards and subtasks", () => {
+    test("show top-level tasks as cards and keep subtasks out of the columns", async () => {
+        const parent = makeTask({ id: "p" });
+        const child = makeTask({ id: "c", parentId: "p" });
+        const { board } = makeBoard(loadReply([parent, child]));
+
+        await board.load();
+
+        expect(board.cardsIn("s-todo").map((task) => task.id)).toEqual(["p"]);
+        expect(board.subtasksOf("p").map((task) => task.id)).toEqual(["c"]);
+    });
+});
+
+describe("createTask and moveTask", () => {
+    test("add the new task to the board", async () => {
+        const created = makeTask({ id: "new", title: "Fresh" });
+        const { board, calls } = makeBoard((call) =>
+            call.method === "POST"
+                ? { status: 201, body: created }
+                : loadReply([])(call),
+        );
+        await board.load();
+
+        const task = await board.createTask({
+            title: "Fresh",
+            statusId: "s-todo",
+        });
+
+        expect(task?.id).toBe("new");
+        expect(board.tasks).toHaveLength(1);
+        expect(calls.at(-1)).toMatchObject({
+            method: "POST",
+            path: "/workspaces/w1/tasks",
+            body: { title: "Fresh", statusId: "s-todo" },
+        });
+    });
+
+    test("move sends the whole task with the new status", async () => {
+        const original = makeTask({ title: "Move me", priority: "high" });
+        const { board, calls } = makeBoard((call) =>
+            call.method === "PUT"
+                ? { status: 200, body: { ...original, statusId: "s-done" } }
+                : loadReply([original])(call),
+        );
+        await board.load();
+
+        await board.moveTask(original, "s-done");
+
+        expect(calls.at(-1)).toMatchObject({
+            method: "PUT",
+            path: "/workspaces/w1/tasks/t1",
+            body: { title: "Move me", priority: "high", statusId: "s-done" },
+        });
+        expect(board.cardsIn("s-done")).toHaveLength(1);
+        expect(board.cardsIn("s-todo")).toHaveLength(0);
+    });
+
+    test("show the server's message when it refuses", async () => {
+        const { board } = makeBoard((call) =>
+            call.method === "POST"
+                ? { status: 400, body: { message: "The task needs a title." } }
+                : loadReply([])(call),
+        );
+        await board.load();
+
+        const task = await board.createTask({ title: "", statusId: "s-todo" });
+
+        expect(task).toBeNull();
+        expect(board.message).toBe("The task needs a title.");
+        expect(board.tasks).toHaveLength(0);
+    });
+});
+
+describe("deleteTask", () => {
+    test("reloads the board after the delete", async () => {
+        let tasks = [makeTask()];
+        const { board, calls } = makeBoard((call) => {
+            if (call.method === "DELETE") {
+                tasks = [];
+
+                return { status: 204 };
+            }
+
+            return loadReply(tasks)(call);
+        });
+        await board.load();
+
+        const done = await board.deleteTask("t1");
+
+        expect(done).toBe(true);
+        expect(board.tasks).toHaveLength(0);
+        expect(calls.some((call) => call.method === "DELETE")).toBe(true);
+    });
+});
+
+describe("dependencies", () => {
+    test("add one and remove it", async () => {
+        const dependency = {
+            id: "d1",
+            predecessorId: "a",
+            successorId: "b",
+            type: "finish_to_start",
+            lagHours: 0,
+        };
+        const { board } = makeBoard((call) => {
+            if (call.method === "POST")
+                return { status: 201, body: dependency };
+            if (call.method === "DELETE") return { status: 204 };
+
+            return loadReply([])(call);
+        });
+        await board.load();
+
+        await board.addDependency({ predecessorId: "a", successorId: "b" });
+        expect(board.dependencies).toHaveLength(1);
+
+        await board.removeDependency("d1");
+        expect(board.dependencies).toHaveLength(0);
+    });
+});

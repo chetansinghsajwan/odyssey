@@ -12,7 +12,9 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/testdb"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
 // newAuthServer returns a handler backed by the test database, and a fresh email no other test uses.
@@ -21,7 +23,14 @@ func newAuthServer(t *testing.T) (http.Handler, string) {
 
 	pool := testdb.Open(t)
 
-	return server.New(pool, accounts.New(pool)), uuid.NewString() + "@example.com"
+	handler := server.New(server.Dependencies{
+		Database:   pool,
+		Accounts:   accounts.New(pool),
+		Workspaces: workspaces.NewStore(pool),
+		Tasks:      tasks.New(pool),
+	})
+
+	return handler, uuid.NewString() + "@example.com"
 }
 
 // send sends a JSON request with an optional bearer token and returns the response.

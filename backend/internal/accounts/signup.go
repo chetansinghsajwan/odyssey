@@ -8,10 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/auth"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
 // The password length limits, counted in characters. The upper limit stops someone from making the
@@ -53,9 +53,9 @@ func checkPassword(password string) error {
 }
 
 // SignUp creates a user with a password sign-in method and a personal workspace, all in one
-// transaction, so a failure leaves nothing half made. It returns ErrEmailTaken when the email is
-// already in use.
-func (s *Service) SignUp(ctx context.Context, email, password, displayName string) (User, error) {
+// transaction, so a failure leaves nothing half made. The workspace takes the given time zone, or
+// UTC when it is empty. It returns ErrEmailTaken when the email is already in use.
+func (s *Service) SignUp(ctx context.Context, email, password, displayName, timeZone string) (User, error) {
 	normalized, err := normalizeEmail(email)
 	if err != nil {
 		return User{}, err
@@ -64,6 +64,11 @@ func (s *Service) SignUp(ctx context.Context, email, password, displayName strin
 	err = checkPassword(password)
 	if err != nil {
 		return User{}, err
+	}
+
+	zone, err := workspaces.ValidateTimeZone(timeZone)
+	if err != nil {
+		return User{}, fmt.Errorf("%w: %w", ErrInvalidTimeZone, err)
 	}
 
 	hash, err := auth.HashPassword(password)
@@ -98,7 +103,7 @@ func (s *Service) SignUp(ctx context.Context, email, password, displayName strin
 		return User{}, signUpError(err, "insert the password identity")
 	}
 
-	err = createPersonalWorkspace(ctx, tx, user)
+	_, err = workspaces.CreatePersonal(ctx, tx, user.ID, zone)
 	if err != nil {
 		return User{}, err
 	}
@@ -109,28 +114,6 @@ func (s *Service) SignUp(ctx context.Context, email, password, displayName strin
 	}
 
 	return user, nil
-}
-
-// createPersonalWorkspace gives a new user their own workspace and makes them its member.
-func createPersonalWorkspace(ctx context.Context, tx pgx.Tx, user User) error {
-	var workspaceID string
-
-	err := tx.QueryRow(ctx,
-		`INSERT INTO workspaces (name, is_personal) VALUES ('Personal', TRUE) RETURNING id`,
-	).Scan(&workspaceID)
-	if err != nil {
-		return fmt.Errorf("insert the personal workspace: %w", err)
-	}
-
-	_, err = tx.Exec(ctx,
-		`INSERT INTO workspace_members (workspace_id, user_id) VALUES ($1, $2)`,
-		workspaceID, user.ID,
-	)
-	if err != nil {
-		return fmt.Errorf("insert the workspace member: %w", err)
-	}
-
-	return nil
 }
 
 // signUpError turns a unique-index violation into ErrEmailTaken and wraps any other error with

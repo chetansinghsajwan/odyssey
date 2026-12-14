@@ -1,0 +1,327 @@
+import type { Client } from "openapi-fetch";
+import type { components, paths } from "../api/schema";
+
+/** A board column, such as "In progress". */
+export type Status = components["schemas"]["Status"];
+
+/** A piece of work. */
+export type Task = components["schemas"]["Task"];
+
+/** The fields a client sends to create a task or replace one. */
+export type TaskInput = components["schemas"]["TaskInput"];
+
+/** A label on tasks. */
+export type Tag = components["schemas"]["Tag"];
+
+/** One task waiting for another. */
+export type Dependency = components["schemas"]["Dependency"];
+
+/** The fields a client sends to create a dependency. */
+export type DependencyInput = components["schemas"]["DependencyInput"];
+
+/** A space that owns tasks. */
+export type Workspace = components["schemas"]["Workspace"];
+
+/** The shape of an API answer: the body on success, or an error with a message. */
+type Answer<T> = { data?: T; error?: components["schemas"]["Error"] };
+
+/** The message shown when a request fails before the server answers. */
+const unreachableMessage =
+    "Could not reach the server. Check your connection and try again.";
+
+/** Returns the fields of a task as the input that would recreate it. */
+export function toInput(task: Task): TaskInput {
+    return {
+        parentId: task.parentId,
+        title: task.title,
+        description: task.description,
+        assigneeId: task.assigneeId,
+        statusId: task.statusId,
+        priority: task.priority,
+        startsAt: task.startsAt,
+        endsAt: task.endsAt,
+        durationHours: task.durationHours,
+        isEndPinned: task.isEndPinned,
+        tagIds: task.tagIds,
+    };
+}
+
+/**
+ * The planning data of the signed-in user's workspace and the actions on it. Components read the
+ * lists and call the methods; every method shows its failure in `message` and does not throw.
+ */
+export class Board {
+    /** The workspace being shown, or null before it loads. */
+    workspace = $state<Workspace | null>(null);
+
+    /** The board columns, in order. */
+    statuses = $state<Status[]>([]);
+
+    /** Every task of the workspace, oldest first. */
+    tasks = $state<Task[]>([]);
+
+    /** The tags of the workspace. */
+    tags = $state<Tag[]>([]);
+
+    /** The dependencies between tasks. */
+    dependencies = $state<Dependency[]>([]);
+
+    /** Where loading is: `idle` before it starts, `ready` once the data is here. */
+    state = $state<"idle" | "loading" | "ready" | "failed">("idle");
+
+    /** The message about the last failed action, or null. */
+    message = $state<string | null>(null);
+
+    /** The API client that requests go through. */
+    readonly #client: Client<paths>;
+
+    /** Creates a board that talks to the API through the client. */
+    constructor(client: Client<paths>) {
+        this.#client = client;
+    }
+
+    /** Returns the top-level tasks in a status, which are the cards of its column. */
+    cardsIn(statusId: string): Task[] {
+        return this.tasks.filter(
+            (task) => task.statusId === statusId && !task.parentId,
+        );
+    }
+
+    /** Returns the direct subtasks of a task. */
+    subtasksOf(taskId: string): Task[] {
+        return this.tasks.filter((task) => task.parentId === taskId);
+    }
+
+    /** Returns a task by its ID, or undefined. */
+    taskById(taskId: string): Task | undefined {
+        return this.tasks.find((task) => task.id === taskId);
+    }
+
+    /** Forgets everything, for when the user signs out. */
+    reset(): void {
+        this.workspace = null;
+        this.statuses = [];
+        this.tasks = [];
+        this.tags = [];
+        this.dependencies = [];
+        this.state = "idle";
+        this.message = null;
+    }
+
+    /** Loads the user's personal workspace and everything in it. */
+    async load(): Promise<void> {
+        this.state = "loading";
+        this.message = null;
+
+        try {
+            const workspaces = await this.#client.GET("/workspaces");
+            const workspace = workspaces.data?.[0];
+
+            if (!workspace) {
+                throw new Error(
+                    workspaces.error?.message ?? "the user has no workspace",
+                );
+            }
+
+            const path = { params: { path: { workspaceId: workspace.id } } };
+
+            const [statuses, tasks, tags, dependencies] = await Promise.all([
+                this.#client.GET("/workspaces/{workspaceId}/statuses", path),
+                this.#client.GET("/workspaces/{workspaceId}/tasks", path),
+                this.#client.GET("/workspaces/{workspaceId}/tags", path),
+                this.#client.GET(
+                    "/workspaces/{workspaceId}/dependencies",
+                    path,
+                ),
+            ]);
+
+            if (
+                !statuses.data ||
+                !tasks.data ||
+                !tags.data ||
+                !dependencies.data
+            ) {
+                throw new Error("the workspace could not be read");
+            }
+
+            this.workspace = workspace;
+            this.statuses = statuses.data;
+            this.tasks = tasks.data;
+            this.tags = tags.data;
+            this.dependencies = dependencies.data;
+            this.state = "ready";
+        } catch (error) {
+            console.error("could not load the board", error);
+            this.state = "failed";
+            this.message = unreachableMessage;
+        }
+    }
+
+    /** Adds a task. It returns the new task, or null when it fails. */
+    async createTask(input: TaskInput): Promise<Task | null> {
+        const task = await this.#run(() =>
+            this.#client.POST("/workspaces/{workspaceId}/tasks", {
+                params: { path: { workspaceId: this.#workspaceId() } },
+                body: input,
+            }),
+        );
+
+        if (task) {
+            this.tasks = [...this.tasks, task];
+        }
+
+        return task;
+    }
+
+    /** Replaces all of a task's fields. It returns the changed task, or null when it fails. */
+    async saveTask(taskId: string, input: TaskInput): Promise<Task | null> {
+        const task = await this.#run(() =>
+            this.#client.PUT("/workspaces/{workspaceId}/tasks/{taskId}", {
+                params: { path: { workspaceId: this.#workspaceId(), taskId } },
+                body: input,
+            }),
+        );
+
+        if (task) {
+            this.tasks = this.tasks.map((existing) =>
+                existing.id === taskId ? task : existing,
+            );
+        }
+
+        return task;
+    }
+
+    /** Moves a task to another status. */
+    moveTask(task: Task, statusId: string): Promise<Task | null> {
+        return this.saveTask(task.id, { ...toInput(task), statusId });
+    }
+
+    /** Removes a task and its subtasks, then reloads the lists they were part of. */
+    async deleteTask(taskId: string): Promise<boolean> {
+        const done = await this.#runEmpty(() =>
+            this.#client.DELETE("/workspaces/{workspaceId}/tasks/{taskId}", {
+                params: { path: { workspaceId: this.#workspaceId(), taskId } },
+            }),
+        );
+
+        if (done) {
+            await this.load();
+        }
+
+        return done;
+    }
+
+    /** Adds a tag. It returns the new tag, or null when it fails. */
+    async createTag(name: string): Promise<Tag | null> {
+        const tag = await this.#run(() =>
+            this.#client.POST("/workspaces/{workspaceId}/tags", {
+                params: { path: { workspaceId: this.#workspaceId() } },
+                body: { name },
+            }),
+        );
+
+        if (tag) {
+            this.tags = [...this.tags, tag];
+        }
+
+        return tag;
+    }
+
+    /** Makes one task wait for another. It returns the dependency, or null when it fails. */
+    async addDependency(input: DependencyInput): Promise<Dependency | null> {
+        const dependency = await this.#run(() =>
+            this.#client.POST("/workspaces/{workspaceId}/dependencies", {
+                params: { path: { workspaceId: this.#workspaceId() } },
+                body: input,
+            }),
+        );
+
+        if (dependency) {
+            this.dependencies = [...this.dependencies, dependency];
+        }
+
+        return dependency;
+    }
+
+    /** Removes a dependency. */
+    async removeDependency(dependencyId: string): Promise<boolean> {
+        const done = await this.#runEmpty(() =>
+            this.#client.DELETE(
+                "/workspaces/{workspaceId}/dependencies/{dependencyId}",
+                {
+                    params: {
+                        path: {
+                            workspaceId: this.#workspaceId(),
+                            dependencyId,
+                        },
+                    },
+                },
+            ),
+        );
+
+        if (done) {
+            this.dependencies = this.dependencies.filter(
+                (dependency) => dependency.id !== dependencyId,
+            );
+        }
+
+        return done;
+    }
+
+    /** Returns the loaded workspace's ID. Actions only run after the board has loaded. */
+    #workspaceId(): string {
+        if (!this.workspace) {
+            throw new Error(
+                "the board has no workspace: load it before acting on it",
+            );
+        }
+
+        return this.workspace.id;
+    }
+
+    /** Runs a request that answers with a body, and returns the body or null on failure. */
+    async #run<T>(request: () => Promise<Answer<T>>): Promise<T | null> {
+        this.message = null;
+
+        try {
+            const { data, error } = await request();
+
+            if (data !== undefined) {
+                return data;
+            }
+
+            this.message = error?.message ?? "Something went wrong. Try again.";
+
+            return null;
+        } catch (error) {
+            console.error("the request failed", error);
+            this.message = unreachableMessage;
+
+            return null;
+        }
+    }
+
+    /** Runs a request that answers with no body, and reports whether it worked. */
+    async #runEmpty(
+        request: () => Promise<{ error?: components["schemas"]["Error"] }>,
+    ): Promise<boolean> {
+        this.message = null;
+
+        try {
+            const { error } = await request();
+
+            if (error) {
+                this.message = error.message;
+
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            console.error("the request failed", error);
+            this.message = unreachableMessage;
+
+            return false;
+        }
+    }
+}

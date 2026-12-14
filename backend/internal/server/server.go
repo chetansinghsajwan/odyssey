@@ -7,6 +7,8 @@ import (
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
 // Pinger checks that the database answers. The connection pool implements it, and tests use a fake.
@@ -15,19 +17,32 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
+// Dependencies are the services the API's handlers use. A test that only needs some routes can
+// leave the others nil.
+type Dependencies struct {
+	// Database is checked by the readiness route.
+	Database Pinger
+
+	// Accounts signs users up and in and checks their sessions.
+	Accounts *accounts.Service
+
+	// Workspaces tells which workspaces a user belongs to.
+	Workspaces *workspaces.Store
+
+	// Tasks holds the statuses, tags, tasks and dependencies of a workspace.
+	Tasks *tasks.Service
+}
+
 // Server implements every operation of the API. The operations are declared by the generated
 // api.StrictServerInterface, which comes from api/openapi.yaml, the source of truth for the API.
 type Server struct {
-	// database is checked by the readiness route.
-	database Pinger
-
-	// accounts signs users up and in and checks their sessions.
-	accounts *accounts.Service
+	// Dependencies are the services the handlers call.
+	Dependencies
 }
 
 // New returns the handler for every route of the API.
-func New(database Pinger, accountsService *accounts.Service) http.Handler {
-	server := Server{database: database, accounts: accountsService}
+func New(dependencies Dependencies) http.Handler {
+	server := Server{Dependencies: dependencies}
 
 	handler := api.NewStrictHandlerWithOptions(
 		server,

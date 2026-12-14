@@ -24,7 +24,7 @@ func TestSignUpThenSignIn(t *testing.T) {
 	service, email := newService(t)
 	ctx := context.Background()
 
-	user, err := service.SignUp(ctx, "  "+email+"  ", "a long enough password", " Ada ")
+	user, err := service.SignUp(ctx, "  "+email+"  ", "a long enough password", " Ada ", "")
 	if err != nil {
 		t.Fatalf("SignUp: %v", err)
 	}
@@ -72,7 +72,7 @@ func TestSignUpRejectsBadInput(t *testing.T) {
 	}
 
 	for _, c := range cases {
-		_, err := service.SignUp(ctx, c.email, c.password, "Ada")
+		_, err := service.SignUp(ctx, c.email, c.password, "Ada", "")
 		if !errors.Is(err, c.want) {
 			t.Errorf("%s: err = %v, want %v", c.name, err, c.want)
 		}
@@ -85,12 +85,12 @@ func TestSignUpRejectsADuplicateEmail(t *testing.T) {
 	service, email := newService(t)
 	ctx := context.Background()
 
-	_, err := service.SignUp(ctx, email, "a long enough password", "Ada")
+	_, err := service.SignUp(ctx, email, "a long enough password", "Ada", "")
 	if err != nil {
 		t.Fatalf("SignUp: %v", err)
 	}
 
-	_, err = service.SignUp(ctx, upper(email), "another long password", "Ada Two")
+	_, err = service.SignUp(ctx, upper(email), "another long password", "Ada Two", "")
 	if !errors.Is(err, accounts.ErrEmailTaken) {
 		t.Fatalf("second SignUp err = %v, want %v", err, accounts.ErrEmailTaken)
 	}
@@ -102,7 +102,7 @@ func TestSignInRejectsWrongCredentials(t *testing.T) {
 	service, email := newService(t)
 	ctx := context.Background()
 
-	_, err := service.SignUp(ctx, email, "a long enough password", "Ada")
+	_, err := service.SignUp(ctx, email, "a long enough password", "Ada", "")
 	if err != nil {
 		t.Fatalf("SignUp: %v", err)
 	}
@@ -129,7 +129,7 @@ func TestSessionLifecycle(t *testing.T) {
 	service, email := newService(t)
 	ctx := context.Background()
 
-	user, err := service.SignUp(ctx, email, "a long enough password", "Ada")
+	user, err := service.SignUp(ctx, email, "a long enough password", "Ada", "")
 	if err != nil {
 		t.Fatalf("SignUp: %v", err)
 	}

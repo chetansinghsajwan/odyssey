@@ -3,11 +3,15 @@ openapi: 3.1.0
 info:
   title: Odyssey API
   version: 0.0.0
+# Every operation needs a session unless it says `security: []`.
+security:
+  - bearerAuth: []
 paths:
   /healthz:
     get:
       operationId: getHealth
       summary: Report that the server is up.
+      security: []
       responses:
         "200":
           description: The server can handle requests.
@@ -19,6 +23,7 @@ paths:
     get:
       operationId: getReady
       summary: Report whether the server and its database are ready for requests.
+      security: []
       responses:
         "200":
           description: The server and the database are ready.
@@ -36,6 +41,7 @@ paths:
     post:
       operationId: signUp
       summary: Create an account with an email and a password, and sign in.
+      security: []
       requestBody:
         required: true
         content:
@@ -50,7 +56,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Session"
         "400":
-          description: The email or the password is not valid.
+          description: The email, the password or the time zone is not valid.
           content:
             application/json:
               schema:
@@ -65,6 +71,7 @@ paths:
     post:
       operationId: signIn
       summary: Sign in with an email and a password.
+      security: []
       requestBody:
         required: true
         content:
@@ -88,23 +95,15 @@ paths:
     post:
       operationId: signOut
       summary: End the current session.
-      security:
-        - bearerAuth: []
       responses:
         "204":
           description: The session ended.
-        "401":
-          description: The request is not signed in.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+        default:
+          $ref: "#/components/responses/Failure"
   /me:
     get:
       operationId: getMe
       summary: Return the signed-in user.
-      security:
-        - bearerAuth: []
       responses:
         "200":
           description: The signed-in user.
@@ -112,18 +111,309 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
-        "401":
-          description: The request is not signed in.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces:
+    get:
+      operationId: listWorkspaces
+      summary: List the workspaces the signed-in user belongs to.
+      responses:
+        "200":
+          description: The workspaces, the personal one first.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/statuses:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listStatuses
+      summary: List the board columns of a workspace.
+      responses:
+        "200":
+          description: The statuses in board order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Status"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createStatus
+      summary: Add a status to a workspace.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusInput"
+      responses:
+        "201":
+          description: The new status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/statuses/{statusId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/StatusId"
+    put:
+      operationId: updateStatus
+      summary: Replace a status's name, category and position.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusInput"
+      responses:
+        "200":
+          description: The changed status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteStatus
+      summary: Remove a status that has no tasks.
+      responses:
+        "204":
+          description: The status was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tags:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listTags
+      summary: List the tags of a workspace.
+      responses:
+        "200":
+          description: The tags in alphabetical order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tag"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createTag
+      summary: Add a tag to a workspace.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagInput"
+      responses:
+        "201":
+          description: The new tag.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tags/{tagId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TagId"
+    delete:
+      operationId: deleteTag
+      summary: Remove a tag from the workspace and from its tasks.
+      responses:
+        "204":
+          description: The tag was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tasks:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listTasks
+      summary: List every task of a workspace, oldest first.
+      responses:
+        "200":
+          description: The tasks.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createTask
+      summary: Add a task to a workspace.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: The new task, with its schedule worked out.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tasks/{taskId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      operationId: getTask
+      summary: Return one task.
+      responses:
+        "200":
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        default:
+          $ref: "#/components/responses/Failure"
+    put:
+      operationId: updateTask
+      summary: Replace all of a task's fields.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "200":
+          description: The changed task, with its schedule worked out.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteTask
+      summary: Remove a task with its subtasks and their dependencies.
+      responses:
+        "204":
+          description: The task was removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/dependencies:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listDependencies
+      summary: List the dependencies between a workspace's tasks.
+      responses:
+        "200":
+          description: The dependencies.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dependency"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createDependency
+      summary: Make one task wait for another.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DependencyInput"
+      responses:
+        "201":
+          description: The new dependency.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dependency"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/dependencies/{dependencyId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/DependencyId"
+    delete:
+      operationId: deleteDependency
+      summary: Remove a dependency.
+      responses:
+        "204":
+          description: The dependency was removed.
+        default:
+          $ref: "#/components/responses/Failure"
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       description: "A session token from sign-up or sign-in, sent as `Authorization: Bearer <token>`."
+  parameters:
+    WorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    StatusId:
+      name: statusId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TagId:
+      name: tagId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DependencyId:
+      name: dependencyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Failure:
+      description: >-
+        The request failed. The status is 400 when the request breaks a rule, 401 when it is not signed in, 404 when what it names does not exist or is not the user's, 409 when it clashes with existing data, and 500 for a server fault.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
     Health:
       type: object
@@ -169,6 +459,10 @@ components:
           type: string
         displayName:
           type: string
+        timeZone:
+          type: string
+          description: >-
+            The IANA time zone of the user, such as Asia/Kolkata. The personal workspace's working week is written in it. It defaults to UTC.
     SignInRequest:
       type: object
       required: [email, password]
@@ -177,3 +471,182 @@ components:
           type: string
         password:
           type: string
+    Workspace:
+      type: object
+      required: [id, name, isPersonal, timeZone]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        isPersonal:
+          type: boolean
+        timeZone:
+          type: string
+    StatusCategory:
+      type: string
+      enum: [to_do, in_progress, done]
+    Status:
+      type: object
+      required: [id, name, category, position]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          $ref: "#/components/schemas/StatusCategory"
+        position:
+          type: integer
+          description: The order of the column on the board, lowest first.
+    StatusInput:
+      type: object
+      required: [name, category, position]
+      properties:
+        name:
+          type: string
+        category:
+          $ref: "#/components/schemas/StatusCategory"
+        position:
+          type: integer
+    Tag:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    TagInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    Priority:
+      type: string
+      enum: [none, low, medium, high, urgent]
+    Task:
+      type: object
+      required: [id, title, description, statusId, priority, isEndPinned, tagIds, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        parentId:
+          type: string
+          format: uuid
+          description: The task this one is a subtask of. Missing for a top-level task.
+        title:
+          type: string
+        description:
+          type: string
+        assigneeId:
+          type: string
+          format: uuid
+        statusId:
+          type: string
+          format: uuid
+        priority:
+          $ref: "#/components/schemas/Priority"
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        durationHours:
+          type: number
+          format: double
+          description: The length of the task in hours of working time.
+        isEndPinned:
+          type: boolean
+          description: >-
+            True when the end was chosen and the duration follows from it. When false, the end follows from the start and the duration.
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TaskInput:
+      type: object
+      required: [title, statusId]
+      properties:
+        parentId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        assigneeId:
+          type: string
+          format: uuid
+        statusId:
+          type: string
+          format: uuid
+        priority:
+          $ref: "#/components/schemas/Priority"
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+          description: Used when isEndPinned is true, or when there is no duration.
+        durationHours:
+          type: number
+          format: double
+          description: When the end is not pinned, the server sets the end from it.
+        isEndPinned:
+          type: boolean
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    DependencyType:
+      type: string
+      enum: [finish_to_start, start_to_start, finish_to_finish, start_to_finish]
+    Dependency:
+      type: object
+      required: [id, predecessorId, successorId, type, lagHours]
+      properties:
+        id:
+          type: string
+          format: uuid
+        predecessorId:
+          type: string
+          format: uuid
+        successorId:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/DependencyType"
+        lagHours:
+          type: number
+          format: double
+    DependencyInput:
+      type: object
+      required: [predecessorId, successorId]
+      properties:
+        predecessorId:
+          type: string
+          format: uuid
+        successorId:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/DependencyType"
+        lagHours:
+          type: number
+          format: double

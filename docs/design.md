@@ -128,3 +128,6 @@ The tables and their columns are not decided yet. These rules are.
 14. **Time entry:** stored as a start and a duration. It may belong to no task.
 15. **Running timer:** a flag on the time entry. A running entry has no duration yet, and the duration is filled when it stops.
 16. **Task duration unit:** stored in hours of working time. The working-week template says how many working hours a day has, so 16 hours is 2 working days. The end skips non-working days, leaves and holidays.
+17. **Preset statuses:** a new workspace starts with Backlog, To do, In progress, In review and Done. Backlog and To do are in the to do category, In progress and In review are in the in progress category, and Done is in the done category.
+18. **Working clock:** the workspace has a time zone, and each working weekday has a start time and a number of hours. The clock runs only inside those hours, skipping non-working days, holidays and leaves. For example, 16 hours from Monday 09:00 on 8-hour days ends Tuesday 17:00.
+19. **First task slice:** tasks, statuses and a kanban board, with subtasks, dependencies and the working-day scheduling logic.

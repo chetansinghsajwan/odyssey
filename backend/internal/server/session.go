@@ -39,7 +39,7 @@ func (s Server) requireSession(next api.StrictHandlerFunc, operationID string) a
 			return nil, errUnauthorized
 		}
 
-		user, err := s.accounts.Authenticate(ctx, token)
+		user, err := s.Accounts.Authenticate(ctx, token)
 		if errors.Is(err, accounts.ErrInvalidSession) {
 			return nil, errUnauthorized
 		}

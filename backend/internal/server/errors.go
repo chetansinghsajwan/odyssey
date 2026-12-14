@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 )
 
 // writeJSONError sends an api.Error body with a status code.
@@ -26,11 +27,33 @@ func writeBadRequest(w http.ResponseWriter, _ *http.Request, err error) {
 	writeJSONError(w, http.StatusBadRequest, err.Error())
 }
 
-// writeError answers an error a handler or the session middleware returned: 401 when the request
-// is not signed in, and 500 for anything else, with the cause logged and not shown to the client.
+// statusOf returns the HTTP status code for a kind of tasks.Error.
+func statusOf(kind tasks.Kind) int {
+	switch kind {
+	case tasks.KindNotFound:
+		return http.StatusNotFound
+	case tasks.KindInvalid:
+		return http.StatusBadRequest
+	case tasks.KindConflict:
+		return http.StatusConflict
+	}
+
+	return http.StatusInternalServerError
+}
+
+// writeError answers an error a handler or the session middleware returned. A request that is not
+// signed in gets 401 and an error the user caused gets its own status with the message written for
+// them. Anything else is a server fault: 500, with the cause logged and not shown to the client.
 func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.Is(err, errUnauthorized) {
 		writeJSONError(w, http.StatusUnauthorized, "Sign in to use this route.")
+
+		return
+	}
+
+	var userError *tasks.Error
+	if errors.As(err, &userError) {
+		writeJSONError(w, statusOf(userError.Kind), userError.Message)
 
 		return
 	}

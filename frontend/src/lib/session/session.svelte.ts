@@ -59,6 +59,11 @@ export class Session {
         this.#storage = storage;
     }
 
+    /** The current session token, which the API client sends with every request, or null. */
+    get token(): string | null {
+        return this.#token;
+    }
+
     /**
      * Checks the stored token with the server, once when the app starts. A token the server
      * rejects is removed, and an unreachable server leaves the status as `unreachable` so the
@@ -100,17 +105,20 @@ export class Session {
     }
 
     /**
-     * Creates an account and signs in. It returns null on success, or the message to show the
-     * user when it fails.
+     * Creates an account and signs in. The browser's time zone becomes the zone of the user's
+     * personal workspace, which its working week is written in. It returns null on success, or the
+     * message to show the user when it fails.
      */
     signUp(
         email: string,
         password: string,
         displayName: string,
     ): Promise<string | null> {
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
         return this.#submit(() =>
             this.#client.POST("/auth/sign-up", {
-                body: { email, password, displayName },
+                body: { email, password, displayName, timeZone },
             }),
         );
     }

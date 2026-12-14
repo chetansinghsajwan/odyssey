@@ -11,11 +11,15 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	// Bundles the time zone database into the binary, so zones load in a minimal container too.
+	_ "time/tzdata"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
 // shutdownTimeout is how long in-flight requests get to finish after a stop signal. Cloud Run
@@ -48,8 +52,13 @@ func run() error {
 	defer pool.Close()
 
 	httpServer := &http.Server{
-		Addr:              fmt.Sprintf(":%d", cfg.Port),
-		Handler:           server.New(pool, accounts.New(pool)),
+		Addr: fmt.Sprintf(":%d", cfg.Port),
+		Handler: server.New(server.Dependencies{
+			Database:   pool,
+			Accounts:   accounts.New(pool),
+			Workspaces: workspaces.NewStore(pool),
+			Tasks:      tasks.New(pool),
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

@@ -5,7 +5,7 @@
     import { page } from "$app/state";
     import favicon from "#lib/assets/favicon.svg";
     import { appName } from "#lib/app-name.ts";
-    import { session } from "#lib/session/current.ts";
+    import { board, session } from "#lib/session/current.ts";
     import type { LayoutProps } from "./$types";
 
     let { children }: LayoutProps = $props();
@@ -29,6 +29,20 @@
             void goto("/");
         }
     });
+
+    // Load the workspace when someone signs in, and forget it when they sign out.
+    $effect(() => {
+        if (session.status === "signed-in") {
+            void board.load();
+        }
+
+        if (session.status === "signed-out") {
+            board.reset();
+        }
+    });
+
+    /** True on the pages that show the board, which need the full width. */
+    const isWidePage = $derived(!publicPaths.includes(page.url.pathname));
 </script>
 
 <svelte:head>
@@ -47,7 +61,7 @@
     {/if}
 </header>
 
-<main class="app-main">
+<main class="app-main" class:wide={isWidePage}>
     {#if session.status === "loading"}
         <p>Loading…</p>
     {:else if session.status === "unreachable"}

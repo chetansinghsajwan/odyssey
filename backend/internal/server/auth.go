@@ -17,7 +17,12 @@ func toAPIUser(user accounts.User) api.User {
 func (s Server) SignUp(ctx context.Context, request api.SignUpRequestObject) (api.SignUpResponseObject, error) {
 	body := request.Body
 
-	user, err := s.accounts.SignUp(ctx, body.Email, body.Password, body.DisplayName)
+	timeZone := ""
+	if body.TimeZone != nil {
+		timeZone = *body.TimeZone
+	}
+
+	user, err := s.Accounts.SignUp(ctx, body.Email, body.Password, body.DisplayName, timeZone)
 	if errors.Is(err, accounts.ErrEmailTaken) {
 		return api.SignUp409JSONResponse{Message: err.Error()}, nil
 	}
@@ -30,7 +35,7 @@ func (s Server) SignUp(ctx context.Context, request api.SignUpRequestObject) (ap
 		return nil, err
 	}
 
-	token, err := s.accounts.StartSession(ctx, user.ID, userAgent(ctx))
+	token, err := s.Accounts.StartSession(ctx, user.ID, userAgent(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -43,14 +48,15 @@ func (s Server) SignUp(ctx context.Context, request api.SignUpRequestObject) (ap
 func isInvalidInput(err error) bool {
 	return errors.Is(err, accounts.ErrInvalidEmail) ||
 		errors.Is(err, accounts.ErrPasswordTooShort) ||
-		errors.Is(err, accounts.ErrPasswordTooLong)
+		errors.Is(err, accounts.ErrPasswordTooLong) ||
+		errors.Is(err, accounts.ErrInvalidTimeZone)
 }
 
 // SignIn checks the email and the password and signs the client in.
 func (s Server) SignIn(ctx context.Context, request api.SignInRequestObject) (api.SignInResponseObject, error) {
 	body := request.Body
 
-	user, err := s.accounts.SignIn(ctx, body.Email, body.Password)
+	user, err := s.Accounts.SignIn(ctx, body.Email, body.Password)
 	if errors.Is(err, accounts.ErrInvalidCredentials) {
 		return api.SignIn401JSONResponse{Message: err.Error()}, nil
 	}
@@ -59,7 +65,7 @@ func (s Server) SignIn(ctx context.Context, request api.SignInRequestObject) (ap
 		return nil, err
 	}
 
-	token, err := s.accounts.StartSession(ctx, user.ID, userAgent(ctx))
+	token, err := s.Accounts.StartSession(ctx, user.ID, userAgent(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +82,7 @@ func (s Server) SignOut(ctx context.Context, _ api.SignOutRequestObject) (api.Si
 		return nil, errors.New("sign-out ran without a session token in the context")
 	}
 
-	err := s.accounts.SignOut(ctx, token)
+	err := s.Accounts.SignOut(ctx, token)
 	if err != nil {
 		return nil, err
 	}
