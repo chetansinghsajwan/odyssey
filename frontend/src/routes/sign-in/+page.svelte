@@ -1,0 +1,48 @@
+<script lang="ts">
+    import { session } from "#lib/session/current.ts";
+
+    let email = $state("");
+    let password = $state("");
+
+    /** The message from the last failed attempt, or null. */
+    let message = $state<string | null>(null);
+
+    /** True while a request is in flight, so the button cannot send it twice. */
+    let busy = $state(false);
+
+    /** Signs in with the typed email and password. */
+    async function submit(event: SubmitEvent) {
+        event.preventDefault();
+
+        busy = true;
+        message = null;
+        message = await session.signIn(email, password);
+        busy = false;
+    }
+</script>
+
+<svelte:head>
+    <title>Sign in · Odyssey</title>
+</svelte:head>
+
+<form class="card" onsubmit={submit}>
+    <h1>Sign in</h1>
+
+    <label class="field">
+        <span>Email</span>
+        <input type="email" autocomplete="email" required bind:value={email} />
+    </label>
+
+    <label class="field">
+        <span>Password</span>
+        <input type="password" autocomplete="current-password" required bind:value={password} />
+    </label>
+
+    {#if message}
+        <p class="form-error" role="alert">{message}</p>
+    {/if}
+
+    <button class="button" type="submit" disabled={busy}>Sign in</button>
+
+    <p class="form-hint">No account yet? <a href="/sign-up">Create one</a>.</p>
+</form>

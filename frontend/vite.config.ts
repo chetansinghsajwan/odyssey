@@ -18,6 +18,16 @@ export default defineConfig({
             adapter: adapter({ fallback: "index.html" }),
         }),
     ],
+    server: {
+        // In development the app calls /api and the dev server forwards it to the backend, so the
+        // browser sees one origin and needs no CORS setup.
+        proxy: {
+            "/api": {
+                target: "http://localhost:8080",
+                rewrite: (path) => path.replace(/^\/api/, ""),
+            },
+        },
+    },
     test: {
         include: ["src/**/*.test.ts"],
     },

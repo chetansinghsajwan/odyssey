@@ -1,6 +1,8 @@
 <script lang="ts">
-    import { appName } from "#lib/app-name.ts";
+    import { session } from "#lib/session/current.ts";
 </script>
 
-<h1>{appName}</h1>
-<p>One stop to manage your life and work.</p>
+{#if session.user}
+    <h1>Welcome, {session.user.displayName}</h1>
+    <p>You are signed in as {session.user.email}. One stop to manage your life and work.</p>
+{/if}

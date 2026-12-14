@@ -138,7 +138,8 @@ tasks:
       - pg_ctl --pgdata={{.DB_DIR}} --wait stop || true
       - rm -rf {{.DB_DIR}}
   migrate:
-    desc: Apply the pending migrations to the local dev database.
+    desc: Apply the pending migrations to the local dev database, starting it if needed.
+    deps: [db-start]
     env: &goose-env
       GOOSE_DRIVER: postgres
       GOOSE_DBSTRING: "{{.DATABASE_URL}}"
