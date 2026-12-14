@@ -6,6 +6,7 @@ import {
     draftToInput,
     newDraft,
     suggestedStart,
+    suggestedStartOn,
     validateDraft,
 } from "./draft";
 
@@ -101,6 +102,12 @@ describe("newDraft and suggestedStart", () => {
         expect(suggestedStart(new Date(2026, 11, 14, 18, 0))).toBe(
             "2026-12-15T09:00",
         );
+    });
+});
+
+describe("suggestedStartOn", () => {
+    test("offers 09:00 on the given day", () => {
+        expect(suggestedStartOn("2026-12-18")).toBe("2026-12-18T09:00");
     });
 });
 

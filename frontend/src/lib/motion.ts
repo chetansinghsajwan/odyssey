@@ -48,3 +48,8 @@ export function arrive(node: Element) {
 export function collapse(node: Element) {
     return slide(node, { duration: ms(quick), easing: cubicOut });
 }
+
+/** A calendar period that fades in when the person moves to another month, week or day. */
+export function period(node: Element) {
+    return fade(node, { duration: ms(quick) });
+}

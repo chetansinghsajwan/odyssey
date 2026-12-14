@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Calendar from "@lucide/svelte/icons/calendar";
     import LogOut from "@lucide/svelte/icons/log-out";
     import Settings from "@lucide/svelte/icons/settings";
     import SquareKanban from "@lucide/svelte/icons/square-kanban";
@@ -10,6 +11,7 @@
     /** The places the sidebar links to. Time is added when it exists. */
     const links = [
         { href: "/", label: "Tasks", icon: SquareKanban },
+        { href: "/calendar", label: "Calendar", icon: Calendar },
         { href: "/finance", label: "Finance", icon: Wallet },
         { href: "/settings", label: "Settings", icon: Settings },
     ];

@@ -8,6 +8,7 @@
         draftToInput,
         newDraft,
         suggestedStart,
+        suggestedStartOn,
         validateDraft,
     } from "#lib/tasks/draft.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
@@ -15,12 +16,15 @@
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskFields from "./TaskFields.svelte";
 
+    /** The day to start the new task on, such as one picked on the calendar. Without it, today. */
+    let { startDate }: { startDate?: string } = $props();
+
     /** Builds the form values a new task starts with. */
     function freshDraft(): TaskDraft {
         return newDraft({
             statusId: defaultNewTaskStatus(board.statuses)?.id ?? "",
             assigneeId: session.user?.id ?? "",
-            startsAt: suggestedStart(new Date()),
+            startsAt: startDate ? suggestedStartOn(startDate) : suggestedStart(new Date()),
         });
     }
 

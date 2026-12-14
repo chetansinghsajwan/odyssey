@@ -45,6 +45,11 @@ export function suggestedStart(now: Date): string {
     return toInputValue(start.toISOString());
 }
 
+/** Returns a start time to offer a task made for a day: 09:00 on that date, as the form shows it. */
+export function suggestedStartOn(date: string): string {
+    return `${date}T${String(suggestedStartHour).padStart(2, "0")}:00`;
+}
+
 /** Returns the form values of an existing task. */
 export function draftFromTask(task: Task): TaskDraft {
     return {
