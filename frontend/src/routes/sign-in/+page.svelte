@@ -1,4 +1,6 @@
 <script lang="ts">
+    import AuthShell from "#lib/components/auth/AuthShell.svelte";
+    import SocialButtons from "#lib/components/auth/SocialButtons.svelte";
     import { session } from "#lib/session/current.ts";
 
     let email = $state("");
@@ -25,24 +27,36 @@
     <title>Sign in - Odyssey</title>
 </svelte:head>
 
-<form class="card" onsubmit={submit}>
-    <h1>Sign in</h1>
+<AuthShell title="Welcome back" lead="Sign in to pick up where you left off.">
+    <form onsubmit={submit}>
+        <label class="field">
+            <span>Email</span>
+            <input type="email" autocomplete="email" required bind:value={email} />
+        </label>
 
-    <label class="field">
-        <span>Email</span>
-        <input type="email" autocomplete="email" required bind:value={email} />
-    </label>
+        <label class="field">
+            <span>Password</span>
+            <input type="password" autocomplete="current-password" required bind:value={password} />
+        </label>
 
-    <label class="field">
-        <span>Password</span>
-        <input type="password" autocomplete="current-password" required bind:value={password} />
-    </label>
+        {#if message}
+            <p class="form-error" role="alert">{message}</p>
+        {/if}
 
-    {#if message}
-        <p class="form-error" role="alert">{message}</p>
-    {/if}
+        <button class="button wide" type="submit" disabled={busy}>Sign in</button>
+    </form>
 
-    <button class="button" type="submit" disabled={busy}>Sign in</button>
+    <SocialButtons />
 
     <p class="form-hint">No account yet? <a href="/sign-up">Create one</a>.</p>
-</form>
+</AuthShell>
+
+<style>
+    .form-hint {
+        text-align: center;
+    }
+
+    .wide {
+        width: 100%;
+    }
+</style>

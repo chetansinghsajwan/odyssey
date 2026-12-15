@@ -1,0 +1,265 @@
+<script lang="ts">
+    import Check from "@lucide/svelte/icons/check";
+    import type { Snippet } from "svelte";
+    import type { AuthStep } from "#lib/auth/steps.ts";
+    import { appName } from "#lib/app-name.ts";
+    import { period } from "#lib/motion.ts";
+    import Logo from "../Logo.svelte";
+
+    let {
+        title,
+        lead,
+        steps = [],
+        current = 0,
+        children,
+    }: {
+        title: string;
+        lead: string;
+        /** The steps listed in the sidebar. Without any, the sidebar shows only the brand. */
+        steps?: AuthStep[];
+        /** The index of the step being shown. */
+        current?: number;
+        children: Snippet;
+    } = $props();
+</script>
+
+<div class="auth">
+    <aside class="side">
+        <span class="auth-brand"><Logo size={28} />{appName}</span>
+
+        {#if steps.length > 0}
+            <span class="progress">Step {current + 1} of {steps.length}</span>
+        {/if}
+
+        <div class="pitch">
+            <p class="tagline">One stop to manage your life and work.</p>
+
+            {#if steps.length > 0}
+                <ol class="steps">
+                    {#each steps as step, index (step.title)}
+                        <li
+                            class="step"
+                            class:done={index < current}
+                            aria-current={index === current ? "step" : undefined}
+                        >
+                            <span class="marker">
+                                {#if index < current}
+                                    <Check size={14} aria-hidden="true" />
+                                {:else}
+                                    {index + 1}
+                                {/if}
+                            </span>
+                            <span class="text">
+                                <span class="step-title">{step.title}</span>
+                                <span class="step-hint">{step.hint}</span>
+                            </span>
+                        </li>
+                    {/each}
+                </ol>
+            {/if}
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="auth-form">
+            {#key title}
+                <header in:period>
+                    <h1>{title}</h1>
+                    <p class="lead">{lead}</p>
+                </header>
+            {/key}
+
+            {@render children()}
+        </div>
+    </main>
+</div>
+
+<style>
+    .auth {
+        display: grid;
+        grid-template-columns: minmax(18rem, 26rem) 1fr;
+        min-height: 100dvh;
+    }
+
+    .side {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        padding: 2rem 2.5rem;
+        background: var(--accent);
+        color: var(--accent-text);
+    }
+
+    .auth-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: var(--text-lg);
+        font-weight: 700;
+    }
+
+    .progress {
+        display: none;
+    }
+
+    .pitch {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .tagline {
+        margin: 0;
+        font-size: var(--text-xl);
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .steps {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .step {
+        position: relative;
+        display: flex;
+        gap: 0.75rem;
+        padding-bottom: 1.5rem;
+        color: color-mix(in srgb, var(--accent-text) 60%, transparent);
+    }
+
+    .step:last-child {
+        padding-bottom: 0;
+    }
+
+    /* The line from one marker down to the next. */
+    .step:not(:last-child)::before {
+        position: absolute;
+        top: 1.875rem;
+        bottom: 0.25rem;
+        left: calc(0.8125rem - 1px);
+        width: 2px;
+        background: color-mix(in srgb, var(--accent-text) 25%, transparent);
+        content: "";
+    }
+
+    .step.done:not(:last-child)::before {
+        background: var(--accent-text);
+    }
+
+    .step[aria-current="step"],
+    .step.done {
+        color: var(--accent-text);
+    }
+
+    .marker {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.625rem;
+        height: 1.625rem;
+        border: 2px solid color-mix(in srgb, var(--accent-text) 40%, transparent);
+        border-radius: 50%;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        transition:
+            background-color var(--motion),
+            border-color var(--motion),
+            color var(--motion);
+    }
+
+    .step[aria-current="step"] .marker {
+        border-color: var(--accent-text);
+        background: var(--accent-text);
+        color: var(--accent);
+    }
+
+    .step.done .marker {
+        border-color: var(--accent-text);
+    }
+
+    .text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        padding-top: 0.125rem;
+    }
+
+    .step-title {
+        font-size: var(--text-md);
+        font-weight: 600;
+    }
+
+    .step-hint {
+        font-size: var(--text-sm);
+    }
+
+    .main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem max(1.5rem, env(safe-area-inset-left));
+    }
+
+    .auth-form {
+        width: min(100%, 34rem);
+    }
+
+    /* The form fills its wider column, so the fields and buttons are larger to match. */
+    .auth-form :global(.field input) {
+        padding: 0.75rem 0.875rem;
+        font-size: var(--text-base);
+    }
+
+    .auth-form :global(.field > span) {
+        font-size: var(--text-md);
+    }
+
+    .auth-form :global(.button) {
+        justify-content: center;
+        padding: 0.75rem 1rem;
+        font-size: var(--text-base);
+    }
+
+    header {
+        text-align: center;
+    }
+
+    h1 {
+        margin: 0 0 0.375rem;
+        font-size: var(--text-2xl);
+    }
+
+    .lead {
+        margin: 0 0 2rem;
+        color: var(--text-muted);
+        font-size: var(--text-base);
+    }
+
+    @media (max-width: 48rem) {
+        .auth {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+        }
+
+        .side {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem max(1.5rem, env(safe-area-inset-left));
+        }
+
+        .progress {
+            display: inline;
+            font-size: var(--text-sm);
+        }
+
+        .pitch {
+            display: none;
+        }
+    }
+</style>

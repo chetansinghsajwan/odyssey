@@ -67,10 +67,7 @@
         </div>
     </main>
 {:else if isPublicPage}
-    <main class="auth-main">
-        <p class="brand">{appName}</p>
-        {@render children()}
-    </main>
+    {@render children()}
 {:else}
     <div class="shell">
         <Sidebar />
