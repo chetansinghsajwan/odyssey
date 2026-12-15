@@ -24,7 +24,7 @@
     import { type IsoDate, todayDate } from "#lib/finance/dates.ts";
     import { parseTxQuery, type TxOpenState, withTxState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
-    import { period } from "#lib/motion.ts";
+    import { leave, period } from "#lib/motion.ts";
     import { board, session } from "#lib/session/current.ts";
     import { isNewTaskShortcut } from "#lib/tasks/keys.ts";
     import { closePanel, openCreateDialog } from "#lib/tasks/navigate.ts";
@@ -64,6 +64,13 @@
     });
 
     const isTimeline = $derived(route.view === "timeline");
+
+    /** Changes with the view, the scale and the period, so the content fades when any of them does. */
+    const viewKey = $derived(
+        isTimeline
+            ? "timeline"
+            : `${route.scale}:${route.scale === "month" ? route.date.slice(0, 7) : route.date}`,
+    );
     const span = $derived(
         isTimeline ? timelineSpan(today, earlierWeeks, windows) : visibleSpan(route.scale, route.date),
     );
@@ -300,28 +307,26 @@
     {/if}
 
     <div class="work">
-        <div class="view">
-            {#if isTimeline}
-                <Timeline
-                    {items}
-                    {span}
-                    {today}
-                    showTransactions={route.layers.transactions}
-                    showTasks={route.layers.tasks}
-                    onearlier={() => earlierWeeks++}
-                    onmore={() => windows++}
-                />
-            {:else}
-                {#key `${route.scale}:${route.scale === "month" ? route.date.slice(0, 7) : route.date}`}
-                    <div class="period" in:period>
-                        {#if route.scale === "month"}
-                            <MonthGrid date={route.date} {items} {today} />
-                        {:else}
-                            <TimeGrid scale={route.scale} date={route.date} {items} {today} />
-                        {/if}
-                    </div>
-                {/key}
-            {/if}
+        <div class="view stage">
+            {#key viewKey}
+                <div class="page" in:period out:leave>
+                    {#if isTimeline}
+                        <Timeline
+                            {items}
+                            {span}
+                            {today}
+                            showTransactions={route.layers.transactions}
+                            showTasks={route.layers.tasks}
+                            onearlier={() => earlierWeeks++}
+                            onmore={() => windows++}
+                        />
+                    {:else if route.scale === "month"}
+                        <MonthGrid date={route.date} {items} {today} />
+                    {:else}
+                        <TimeGrid scale={route.scale} date={route.date} {items} {today} />
+                    {/if}
+                </div>
+            {/key}
         </div>
 
         <TaskSidePanel />

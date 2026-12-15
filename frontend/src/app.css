@@ -24,6 +24,7 @@
     --radius: 8px;
     --radius-large: 12px;
     --motion: 120ms ease;
+    --slide: 160ms cubic-bezier(0.33, 1, 0.68, 1);
     --text-2xs: 0.6875rem;
     --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
@@ -151,6 +152,8 @@ textarea,
     padding: 1rem 0.75rem;
     border-right: 1px solid var(--border);
     background: var(--surface);
+    --highlight: color-mix(in srgb, var(--accent) 16%, transparent);
+    --highlight-radius: var(--radius);
 }
 
 .brand {
@@ -161,6 +164,7 @@ textarea,
 }
 
 .nav-link {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -175,7 +179,6 @@ textarea,
 }
 
 .nav-link[aria-current="page"] {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
     color: var(--accent);
 }
 
@@ -199,9 +202,18 @@ textarea,
     padding: 1rem 1.25rem;
 }
 
-.page-title {
-    margin: 0 0 1rem;
-    font-size: var(--text-lg);
+/*
+ * A page or section that is swapped for another. The old one fades out while the new one fades in,
+ * so both sit in the same grid cell and the layout does not jump.
+ */
+.stage {
+    display: grid;
+    min-width: 0;
+}
+
+.stage > .page {
+    grid-area: 1 / 1;
+    min-width: 0;
 }
 
 .auth-main {

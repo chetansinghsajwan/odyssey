@@ -4,6 +4,7 @@
     import { zooms } from "#lib/gantt/scale.ts";
     import { anyValue } from "#lib/tasks/filters.ts";
     import { orderedStatuses } from "#lib/tasks/status.ts";
+    import Segmented from "../Segmented.svelte";
     import FilterSelect from "../tasks/FilterSelect.svelte";
     import FilterToggle from "../tasks/FilterToggle.svelte";
 
@@ -32,18 +33,13 @@
 
     <button class="button button-quiet today" type="button" onclick={ontoday}>Today</button>
 
-    <div class="zoom" role="group" aria-label="Zoom">
-        {#each zooms as zoom (zoom.value)}
-            <button
-                type="button"
-                class:on={ganttState.zoom === zoom.value}
-                aria-pressed={ganttState.zoom === zoom.value}
-                onclick={() => (ganttState.zoom = zoom.value)}
-            >
-                {zoom.label}
-            </button>
-        {/each}
-    </div>
+    <Segmented
+        tone="soft"
+        options={zooms}
+        value={ganttState.zoom}
+        label="Zoom"
+        onchange={(zoom) => (ganttState.zoom = zoom)}
+    />
 </div>
 
 <style>
@@ -63,36 +59,5 @@
         padding: 0.3125rem 0.625rem;
         font-size: var(--text-sm);
         font-weight: 500;
-    }
-
-    .zoom {
-        display: flex;
-        gap: 2px;
-        padding: 2px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
-    }
-
-    .zoom button {
-        padding: 0.125rem 0.625rem;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
-        cursor: pointer;
-    }
-
-    @media (pointer: coarse) {
-        .zoom button {
-            min-height: 2.25rem;
-        }
-    }
-
-    .zoom button.on {
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
-        color: var(--accent);
-        font-weight: 600;
     }
 </style>

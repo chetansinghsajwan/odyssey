@@ -1,0 +1,22 @@
+/** The areas of the app the sidebar links to. A page outside them is "other". */
+export type Section = "tasks" | "calendar" | "finance" | "settings" | "other";
+
+/** The pages of the Tasks area: the board, the list and the gantt chart. */
+const taskPaths = ["/", "/list", "/gantt"];
+
+/** Returns the area a page belongs to: Tasks has three views and Finance every page under /finance. */
+export function sectionOf(pathname: string): Section {
+    if (taskPaths.includes(pathname)) {
+        return "tasks";
+    }
+
+    if (pathname === "/finance" || pathname.startsWith("/finance/")) {
+        return "finance";
+    }
+
+    if (pathname === "/calendar") {
+        return "calendar";
+    }
+
+    return pathname === "/settings" ? "settings" : "other";
+}

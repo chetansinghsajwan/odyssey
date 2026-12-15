@@ -6,7 +6,8 @@
     import { periodTitle, scales, shiftAnchor } from "#lib/calendar/range.ts";
     import { type CalendarRoute, type CalendarView, todayRoute, withLayer } from "#lib/calendar/route.ts";
     import type { IsoDate } from "#lib/finance/dates.ts";
-    import Segmented from "../finance/Segmented.svelte";
+    import PageHeader from "../PageHeader.svelte";
+    import Segmented from "../Segmented.svelte";
 
     let {
         route,
@@ -20,7 +21,7 @@
         onnew: () => void;
     } = $props();
 
-    const views: { value: CalendarView; label: string }[] = [
+    const viewOptions: { value: CalendarView; label: string }[] = [
         { value: "calendar", label: "Calendar" },
         { value: "timeline", label: "Timeline" },
     ];
@@ -39,23 +40,23 @@
     }
 </script>
 
-<div class="bar">
-    <h1>Calendar</h1>
+<PageHeader title="Calendar">
+    {#snippet views()}
+        <Segmented
+            options={viewOptions}
+            value={route.view}
+            label="View"
+            onchange={(view) => onchange({ ...route, view })}
+        />
+    {/snippet}
 
-    <Segmented
-        options={views}
-        value={route.view}
-        label="View"
-        onchange={(view) => onchange({ ...route, view })}
-    />
-
-    <span class="grow"></span>
-
-    <button class="button add" type="button" onclick={onnew}>
-        <Plus size={16} aria-hidden="true" />
-        New task
-    </button>
-</div>
+    {#snippet actions()}
+        <button class="button" type="button" onclick={onnew}>
+            <Plus size={16} aria-hidden="true" />
+            New task
+        </button>
+    {/snippet}
+</PageHeader>
 
 <div class="bar controls">
     {#if isCalendar}
@@ -109,12 +110,6 @@
         margin-bottom: 0.75rem;
     }
 
-    h1 {
-        margin: 0;
-        margin-right: 0.75rem;
-        font-size: var(--text-lg);
-    }
-
     h2 {
         min-width: 9rem;
         margin: 0 0 0 0.5rem;
@@ -131,8 +126,7 @@
         gap: 0.375rem;
     }
 
-    .today,
-    .add {
+    .today {
         font-size: var(--text-sm);
     }
 

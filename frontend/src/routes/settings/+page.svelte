@@ -1,4 +1,5 @@
 <script lang="ts">
+    import PageHeader from "#lib/components/PageHeader.svelte";
     import { session } from "#lib/session/current.ts";
     import { themeStore } from "#lib/theme/current.ts";
     import { themes, type ThemeMode } from "#lib/theme/themes.ts";
@@ -17,7 +18,7 @@
     <title>Settings - Odyssey</title>
 </svelte:head>
 
-<h1 class="page-title">Settings</h1>
+<PageHeader title="Settings" />
 
 <section class="theme-section">
     <h2>Theme</h2>

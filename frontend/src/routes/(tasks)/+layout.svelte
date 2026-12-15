@@ -2,6 +2,7 @@
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
     import TaskSidePanel from "#lib/components/tasks/TaskSidePanel.svelte";
     import TasksHeader from "#lib/components/tasks/TasksHeader.svelte";
+    import { leave, period } from "#lib/motion.ts";
     import { board } from "#lib/session/current.ts";
     import { isNewTaskShortcut } from "#lib/tasks/keys.ts";
     import { closePanel, openCreateDialog } from "#lib/tasks/navigate.ts";
@@ -46,8 +47,12 @@
     </div>
 {:else}
     <div class="work">
-        <div class="view">
-            {@render children()}
+        <div class="view stage">
+            {#key page.url.pathname}
+                <div class="page" in:period out:leave>
+                    {@render children()}
+                </div>
+            {/key}
         </div>
 
         <TaskSidePanel />

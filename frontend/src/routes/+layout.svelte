@@ -7,6 +7,8 @@
     import favicon from "#lib/assets/favicon.svg";
     import { appName } from "#lib/app-name.ts";
     import Sidebar from "#lib/components/Sidebar.svelte";
+    import { leave, period } from "#lib/motion.ts";
+    import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
     import { applyActiveTheme } from "#lib/theme/current.ts";
     import type { LayoutProps } from "./$types";
@@ -17,6 +19,9 @@
     const publicPaths = ["/sign-in", "/sign-up"];
 
     const isPublicPage = $derived(publicPaths.includes(page.url.pathname));
+
+    /** Moving to another area swaps the page. Moving inside an area keeps it. */
+    const section = $derived(sectionOf(page.url.pathname));
 
     onMount(() => {
         void session.restore();
@@ -72,7 +77,13 @@
     <div class="shell">
         <Sidebar />
         <main class="content">
-            {@render children()}
+            <div class="stage">
+                {#key section}
+                    <div class="page" in:period out:leave>
+                        {@render children()}
+                    </div>
+                {/key}
+            </div>
         </main>
     </div>
 {/if}

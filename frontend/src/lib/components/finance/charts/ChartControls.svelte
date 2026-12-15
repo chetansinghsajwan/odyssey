@@ -4,7 +4,7 @@
     import { finance } from "#lib/finance/current.ts";
     import type { Charts } from "#lib/finance/charts.svelte.ts";
     import type { RangeKind } from "#lib/finance/range.ts";
-    import Segmented from "../Segmented.svelte";
+    import Segmented from "../../Segmented.svelte";
     import SelectChip from "../SelectChip.svelte";
 
     let { charts }: { charts: Charts } = $props();

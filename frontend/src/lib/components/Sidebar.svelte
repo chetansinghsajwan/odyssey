@@ -7,38 +7,30 @@
     import { page } from "$app/state";
     import { appName } from "#lib/app-name.ts";
     import { session } from "#lib/session/current.ts";
+    import { type Section, sectionOf } from "#lib/sections.ts";
+    import SlideHighlight from "./SlideHighlight.svelte";
 
     /** The places the sidebar links to. Time is added when it exists. */
-    const links = [
-        { href: "/", label: "Tasks", icon: SquareKanban },
-        { href: "/calendar", label: "Calendar", icon: Calendar },
-        { href: "/finance", label: "Finance", icon: Wallet },
-        { href: "/settings", label: "Settings", icon: Settings },
+    const links: { href: string; label: string; icon: typeof Calendar; section: Section }[] = [
+        { href: "/", label: "Tasks", icon: SquareKanban, section: "tasks" },
+        { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
+        { href: "/finance", label: "Finance", icon: Wallet, section: "finance" },
+        { href: "/settings", label: "Settings", icon: Settings, section: "settings" },
     ];
 
-    /** The pages of the Tasks area: the board, the list and the gantt chart. */
-    const taskPaths = ["/", "/list", "/gantt"];
-
-    /** A link is current on its own page, Tasks on its three views, and Finance on every page under /finance. */
-    function isCurrent(href: string): boolean {
-        const path = page.url.pathname;
-
-        if (href === "/") {
-            return taskPaths.includes(path);
-        }
-
-        return href === "/finance" ? path === href || path.startsWith(`${href}/`) : path === href;
-    }
+    const current = $derived(sectionOf(page.url.pathname));
 </script>
 
 <nav class="sidebar" aria-label="Main">
+    <SlideHighlight selector='[aria-current="page"]' />
+
     <span class="brand">{appName}</span>
 
     {#each links as link (link.href)}
         <a
             class="nav-link"
             href={link.href}
-            aria-current={isCurrent(link.href) ? "page" : undefined}
+            aria-current={link.section === current ? "page" : undefined}
         >
             <link.icon size={18} aria-hidden="true" />
             {link.label}

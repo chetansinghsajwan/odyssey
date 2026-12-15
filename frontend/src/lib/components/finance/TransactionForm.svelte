@@ -11,7 +11,7 @@
     import type { Transaction, TransactionKind } from "#lib/finance/types.ts";
     import AmountField from "./AmountField.svelte";
     import ReceiptField from "./ReceiptField.svelte";
-    import Segmented from "./Segmented.svelte";
+    import Segmented from "../Segmented.svelte";
     import TagField from "./TagField.svelte";
 
     let {

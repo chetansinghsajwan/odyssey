@@ -5,6 +5,7 @@
     import FinanceHeader from "#lib/components/finance/FinanceHeader.svelte";
     import TransactionDialog from "#lib/components/finance/TransactionDialog.svelte";
     import { finance } from "#lib/finance/current.ts";
+    import { leave, period } from "#lib/motion.ts";
     import { showTransaction } from "#lib/finance/navigate.ts";
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
@@ -101,7 +102,13 @@
     {:else if finance.state !== "ready"}
         <p class="muted">Loading…</p>
     {:else}
-        {@render children()}
+        <div class="stage">
+            {#key page.url.pathname}
+                <div class="page" in:period out:leave>
+                    {@render children()}
+                </div>
+            {/key}
+        </div>
 
         {#if open.mode === "new"}
             <TransactionDialog onclose={closeDialog} ondone={onSaved} ondelete={closeDialog} />

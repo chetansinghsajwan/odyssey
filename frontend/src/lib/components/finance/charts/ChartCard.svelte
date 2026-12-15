@@ -2,7 +2,7 @@
     import type { Snippet } from "svelte";
     import type { TableData } from "#lib/finance/chart-tables.ts";
     import DataTable from "./DataTable.svelte";
-    import Segmented from "../Segmented.svelte";
+    import Segmented from "../../Segmented.svelte";
 
     let {
         title,

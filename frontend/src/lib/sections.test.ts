@@ -1,0 +1,28 @@
+import { describe, expect, test } from "vitest";
+import { sectionOf } from "./sections.ts";
+
+describe("sectionOf", () => {
+    test("puts the board, list and gantt chart in Tasks", () => {
+        expect(["/", "/list", "/gantt"].map(sectionOf)).toEqual([
+            "tasks",
+            "tasks",
+            "tasks",
+        ]);
+    });
+
+    test("puts every page under /finance in Finance", () => {
+        expect(
+            ["/finance", "/finance/charts", "/finance/manage"].map(sectionOf),
+        ).toEqual(["finance", "finance", "finance"]);
+    });
+
+    test("names the calendar and settings", () => {
+        expect(sectionOf("/calendar")).toBe("calendar");
+        expect(sectionOf("/settings")).toBe("settings");
+    });
+
+    test("does not match a path that only starts with a name", () => {
+        expect(sectionOf("/financex")).toBe("other");
+        expect(sectionOf("/sign-in")).toBe("other");
+    });
+});
