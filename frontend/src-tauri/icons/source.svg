@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+    <title>Odyssey app icon</title>
+    <rect width="1024" height="1024" fill="#14213d" />
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+        <rect width="64" height="64" fill="white" />
+        <path d="M10 54L54 10" stroke="black" stroke-width="6" stroke-linecap="round" />
+    </mask>
+    <g transform="translate(192 192) scale(10)" fill="none" stroke="#ffffff" stroke-linecap="round">
+        <circle cx="32" cy="32" r="23" stroke-width="9" mask="url(#cut)" />
+        <path d="M18 46L46 18" stroke-width="3" />
+    </g>
+</svg>
