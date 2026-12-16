@@ -47,9 +47,14 @@ const (
 )
 
 // ValidateTimeZone checks that a name is a time zone the server knows. An empty name means UTC.
+// "Local" is refused, because it means the server's own zone and not a place.
 func ValidateTimeZone(name string) (string, error) {
 	if name == "" {
 		return "UTC", nil
+	}
+
+	if name == "Local" {
+		return "", fmt.Errorf("%q is not a known time zone", name)
 	}
 
 	_, err := time.LoadLocation(name)

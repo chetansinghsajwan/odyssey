@@ -5,13 +5,16 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
 
 // transactionQuery selects the transactions of a workspace with the IDs of their tags and their
-// receipt. Its arguments are the workspace, an optional transaction ID, the date range, the
-// account, category and tag, the kind and the search text; a NULL argument does not filter.
+// receipt. Its arguments are the workspace, an optional list of transaction IDs, the date range,
+// the account, category and tag, the kind, the search text and the most rows to return; a NULL
+// argument does not filter or limit.
 const transactionQuery = `
 SELECT t.id, t.kind::text, t.amount_minor, a.currency_code, t.occurred_on, t.account_id,
 	t.to_account_id, t.category_id, t.payee, t.note, r.id, t.created_at, t.updated_at,
@@ -23,7 +26,7 @@ LEFT JOIN recurring_rules AS r ON r.id = t.recurring_rule_id AND r.deleted_at IS
 LEFT JOIN receipts AS rc ON rc.transaction_id = t.id AND rc.deleted_at IS NULL
 LEFT JOIN transaction_tags AS tt ON tt.transaction_id = t.id AND tt.deleted_at IS NULL
 WHERE t.workspace_id = $1 AND t.deleted_at IS NULL
-	AND ($2::uuid IS NULL OR t.id = $2)
+	AND ($2::uuid[] IS NULL OR t.id = ANY($2))
 	AND ($3::date IS NULL OR t.occurred_on >= $3)
 	AND ($4::date IS NULL OR t.occurred_on <= $4)
 	AND ($5::uuid IS NULL OR t.account_id = $5 OR t.to_account_id = $5)
@@ -36,7 +39,12 @@ WHERE t.workspace_id = $1 AND t.deleted_at IS NULL
 	AND ($9::text IS NULL
 		OR strpos(lower(t.payee), lower($9)) > 0 OR strpos(lower(t.note), lower($9)) > 0)
 GROUP BY t.id, a.currency_code, r.id, rc.id
-ORDER BY t.occurred_on DESC, t.created_at DESC, t.id DESC`
+ORDER BY t.occurred_on DESC, t.created_at DESC, t.id DESC
+LIMIT $10`
+
+// maxListedTransactions is the most transactions one list returns, newest first. The rest are
+// left out: a narrower date range reaches them.
+const maxListedTransactions = 5000
 
 // scanTransaction reads one row of transactionQuery.
 func scanTransaction(row pgx.Row) (Transaction, error) {
@@ -71,9 +79,40 @@ func scanTransaction(row pgx.Row) (Transaction, error) {
 	return transaction, nil
 }
 
+// queryTransactions runs transactionQuery and reads every row.
+func queryTransactions(ctx context.Context, q dbx.Querier, args ...any) ([]Transaction, error) {
+	rows, err := q.Query(ctx, transactionQuery, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	transactions := []Transaction{}
+
+	for rows.Next() {
+		transaction, err := scanTransaction(rows)
+		if err != nil {
+			return nil, fmt.Errorf("read a transaction: %w", err)
+		}
+
+		transactions = append(transactions, transaction)
+	}
+
+	return transactions, rows.Err()
+}
+
 // ListTransactions returns the workspace's transactions that match the filter, newest date first
-// and, within a date, the last created first.
+// and, within a date, the last created first. It returns at most maxListedTransactions.
 func (s *Service) ListTransactions(ctx context.Context, workspaceID uuid.UUID, filter TransactionFilter) ([]Transaction, error) {
+	if filter.From.IsZero() || filter.To.IsZero() {
+		return nil, invalid("The list needs a from date and a to date.")
+	}
+
+	from, to := dateOnly(filter.From), dateOnly(filter.To)
+	if to.Before(from) {
+		return nil, invalid("The to date must not be before the from date.")
+	}
+
 	var kind *string
 
 	if filter.Kind != "" {
@@ -91,26 +130,9 @@ func (s *Service) ListTransactions(ctx context.Context, workspaceID uuid.UUID, f
 		search = &text
 	}
 
-	rows, err := s.pool.Query(ctx, transactionQuery,
-		workspaceID, nil, filter.From, filter.To, filter.AccountID, filter.CategoryID, filter.TagID, kind, search,
+	transactions, err := queryTransactions(ctx, s.pool,
+		workspaceID, nil, from, to, filter.AccountID, filter.CategoryID, filter.TagID, kind, search, maxListedTransactions,
 	)
-	if err != nil {
-		return nil, fmt.Errorf("list the transactions: %w", err)
-	}
-	defer rows.Close()
-
-	transactions := []Transaction{}
-
-	for rows.Next() {
-		transaction, err := scanTransaction(rows)
-		if err != nil {
-			return nil, fmt.Errorf("read a transaction: %w", err)
-		}
-
-		transactions = append(transactions, transaction)
-	}
-
-	err = rows.Err()
 	if err != nil {
 		return nil, fmt.Errorf("list the transactions: %w", err)
 	}
@@ -118,18 +140,40 @@ func (s *Service) ListTransactions(ctx context.Context, workspaceID uuid.UUID, f
 	return transactions, nil
 }
 
+// readTransactions returns the transactions of the workspace with the given IDs, in the order of
+// the IDs, in one query. It returns a not-found error naming the first ID that is not a
+// transaction of the workspace.
+func readTransactions(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, ids []uuid.UUID) ([]Transaction, error) {
+	found, err := queryTransactions(ctx, q, workspaceID, dbx.UUIDStrings(ids), nil, nil, nil, nil, nil, nil, nil, nil)
+	if err != nil {
+		return nil, fmt.Errorf("read the transactions: %w", err)
+	}
+
+	byID := make(map[uuid.UUID]Transaction, len(found))
+	for _, transaction := range found {
+		byID[transaction.ID] = transaction
+	}
+
+	ordered := make([]Transaction, len(ids))
+
+	for i, id := range ids {
+		transaction, ok := byID[id]
+		if !ok {
+			return nil, notFound("The transaction %s does not exist.", id)
+		}
+
+		ordered[i] = transaction
+	}
+
+	return ordered, nil
+}
+
 // GetTransaction returns one transaction of the workspace.
 func (s *Service) GetTransaction(ctx context.Context, workspaceID, transactionID uuid.UUID) (Transaction, error) {
-	transaction, err := scanTransaction(s.pool.QueryRow(ctx, transactionQuery,
-		workspaceID, transactionID, nil, nil, nil, nil, nil, nil, nil,
-	))
-	if isNoRows(err) {
-		return Transaction{}, notFound("The transaction does not exist.")
-	}
-
+	found, err := readTransactions(ctx, s.pool, workspaceID, []uuid.UUID{transactionID})
 	if err != nil {
-		return Transaction{}, fmt.Errorf("get the transaction: %w", err)
+		return Transaction{}, err
 	}
 
-	return transaction, nil
+	return found[0], nil
 }

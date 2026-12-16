@@ -11,6 +11,7 @@
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import { session } from "#lib/session/current.ts";
+    import { isTypingTarget } from "#lib/tasks/keys.ts";
     import type { LayoutProps } from "./$types";
 
     let { children }: LayoutProps = $props();
@@ -18,14 +19,10 @@
     const open = $derived(parseTxQuery(page.url.searchParams));
     const isTransactionsPage = $derived(page.url.pathname.replace(/\/$/, "") === "/finance");
 
-    // Load the finance data once someone is signed in, and forget it when they sign out.
+    // Load the finance data once someone is signed in. Signing out forgets it, in the root layout.
     $effect(() => {
         if (session.status === "signed-in" && untrack(() => finance.state) === "idle") {
             void finance.load();
-        }
-
-        if (session.status === "signed-out") {
-            finance.reset();
         }
     });
 
@@ -45,14 +42,6 @@
         show(isTransactionsPage ? { mode: "view", id: tx.id } : { mode: "none" }, true);
     }
 
-    /** Returns true when the key press is going into a field, where letters are text. */
-    function isTyping(target: EventTarget | null): boolean {
-        return (
-            target instanceof HTMLElement &&
-            (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-        );
-    }
-
     /** N opens a new transaction when not typing, and Esc closes the panel. */
     function onkeydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
@@ -65,7 +54,7 @@
             return;
         }
 
-        if (event.key === "n" && open.mode === "none" && !isTyping(event.target)) {
+        if (event.key === "n" && open.mode === "none" && !isTypingTarget(event.target)) {
             event.preventDefault();
             show({ mode: "new" });
 

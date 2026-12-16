@@ -20,6 +20,9 @@ const (
 
 	// userAgentKey holds the request's User-Agent header.
 	userAgentKey
+
+	// clientAddressKey holds the address the request came from, for rate limiting.
+	clientAddressKey
 )
 
 // currentUser returns the signed-in user of a request. It reports false on a public route, where
@@ -41,6 +44,13 @@ func currentToken(ctx context.Context) (string, bool) {
 // userAgent returns the request's User-Agent header, which names the device a session starts on.
 func userAgent(ctx context.Context) string {
 	value, _ := ctx.Value(userAgentKey).(string)
+
+	return value
+}
+
+// clientAddress returns the address the request came from, which keys the rate limits.
+func clientAddress(ctx context.Context) string {
+	value, _ := ctx.Value(clientAddressKey).(string)
 
 	return value
 }

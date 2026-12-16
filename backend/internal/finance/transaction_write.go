@@ -3,6 +3,9 @@ package finance
 import (
 	"context"
 	"fmt"
+	"time"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -11,10 +14,7 @@ import (
 // CreateTransaction adds a transaction to the workspace. With a repeat it also makes a recurring
 // rule whose first due date follows the transaction's date, and links the two.
 func (s *Service) CreateTransaction(ctx context.Context, workspaceID uuid.UUID, in TransactionInput) (Transaction, error) {
-	in, err := s.checkTransactionInput(ctx, workspaceID, in)
-	if err != nil {
-		return Transaction{}, err
-	}
+	in.ExpectedUpdatedAt = nil
 
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -23,6 +23,11 @@ func (s *Service) CreateTransaction(ctx context.Context, workspaceID uuid.UUID, 
 
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	in, err = checkTransactionInput(ctx, tx, workspaceID, in)
+	if err != nil {
+		return Transaction{}, err
+	}
 
 	var ruleID *uuid.UUID
 
@@ -64,14 +69,10 @@ func (s *Service) CreateTransaction(ctx context.Context, workspaceID uuid.UUID, 
 
 // UpdateTransaction replaces all of a transaction's fields. The repeat is ignored: a recurring
 // rule is changed through its own operations, and the transaction keeps its link to the rule and
-// its receipt.
+// its receipt. When the input has ExpectedUpdatedAt and the stored UpdatedAt differs, someone
+// else changed the transaction first: it returns a conflict error and changes nothing.
 func (s *Service) UpdateTransaction(ctx context.Context, workspaceID, transactionID uuid.UUID, in TransactionInput) (Transaction, error) {
 	in.Repeat = ""
-
-	in, err := s.checkTransactionInput(ctx, workspaceID, in)
-	if err != nil {
-		return Transaction{}, err
-	}
 
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -80,6 +81,18 @@ func (s *Service) UpdateTransaction(ctx context.Context, workspaceID, transactio
 
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	if in.ExpectedUpdatedAt != nil {
+		err = checkNotChanged(ctx, tx, workspaceID, transactionID, *in.ExpectedUpdatedAt)
+		if err != nil {
+			return Transaction{}, err
+		}
+	}
+
+	in, err = checkTransactionInput(ctx, tx, workspaceID, in)
+	if err != nil {
+		return Transaction{}, err
+	}
 
 	err = updateTransactionRow(ctx, tx, workspaceID, transactionID, in)
 	if err != nil {
@@ -94,6 +107,33 @@ func (s *Service) UpdateTransaction(ctx context.Context, workspaceID, transactio
 	return s.GetTransaction(ctx, workspaceID, transactionID)
 }
 
+// checkNotChanged locks a transaction's row until the database transaction ends and returns a
+// conflict error when its UpdatedAt is not the expected one. The database keeps microseconds, so
+// both sides are compared at that precision.
+func checkNotChanged(ctx context.Context, tx pgx.Tx, workspaceID, transactionID uuid.UUID, expected time.Time) error {
+	var stored time.Time
+
+	err := tx.QueryRow(ctx,
+		`SELECT updated_at FROM transactions
+		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+		FOR UPDATE`,
+		transactionID, workspaceID,
+	).Scan(&stored)
+	if dbx.IsNoRows(err) {
+		return notFound("The transaction does not exist.")
+	}
+
+	if err != nil {
+		return fmt.Errorf("lock the transaction: %w", err)
+	}
+
+	if !stored.Truncate(time.Microsecond).Equal(expected.Truncate(time.Microsecond)) {
+		return conflict("The transaction was changed by someone else. Reload it and try again.")
+	}
+
+	return nil
+}
+
 // updateTransactionRow writes a checked transaction input, with its tags, over the transaction's
 // row inside the database transaction. It leaves the recurring rule link and the receipt alone.
 // UpdateTransaction and the bulk update share it, so both write a transaction the same way.
@@ -106,7 +146,7 @@ func updateTransactionRow(ctx context.Context, tx pgx.Tx, workspaceID, transacti
 		transactionID, workspaceID, in.Kind, in.AmountMinor, in.OccurredOn, in.AccountID,
 		in.ToAccountID, in.CategoryID, in.Payee, in.Note,
 	).Scan(&transactionID)
-	if isNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return notFound("The transaction does not exist.")
 	}
 
@@ -147,7 +187,7 @@ func (s *Service) DeleteTransaction(ctx context.Context, workspaceID, transactio
 // only after the database transaction commits. It returns a not-found error unless every ID is a
 // transaction of the workspace. DeleteTransaction and the bulk delete share it.
 func deleteTransactions(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, transactionIDs []uuid.UUID) ([]uuid.UUID, error) {
-	ids := uuidStrings(transactionIDs)
+	ids := dbx.UUIDStrings(transactionIDs)
 
 	result, err := tx.Exec(ctx,
 		`UPDATE transactions SET deleted_at = now()

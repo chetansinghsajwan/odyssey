@@ -55,5 +55,4 @@ export type Tag = components["schemas"]["Tag"];
 /** The size of a report bucket. */
 export type Granularity = "day" | "month";
 
-/** The outcome of an action: its value on success, or the message to show the user. */
-export type Outcome<T> = { ok: true; data: T } | { ok: false; message: string };
+export type { Outcome } from "../api/request";

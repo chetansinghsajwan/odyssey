@@ -2,35 +2,25 @@ package tasks
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"strings"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
-
-// uniqueViolation is the Postgres error code for breaking a unique index.
-const uniqueViolation = "23505"
 
 // statusCategories are the categories a status can have.
 var statusCategories = map[string]bool{"to_do": true, "in_progress": true, "done": true}
 
-// isUniqueViolation reports whether an error is a unique-index violation.
-func isUniqueViolation(err error) bool {
-	var pgErr *pgconn.PgError
-
-	return errors.As(err, &pgErr) && pgErr.Code == uniqueViolation
-}
-
 // checkStatusInput validates a status and returns it with the name trimmed.
 func checkStatusInput(in StatusInput) (StatusInput, error) {
-	in.Name = strings.TrimSpace(in.Name)
-
-	if in.Name == "" {
-		return in, invalid("The status needs a name.")
+	name, err := checkText(in.Name, "status name", maxNameLength)
+	if err != nil {
+		return in, err
 	}
+
+	in.Name = name
 
 	if !statusCategories[in.Category] {
 		return in, invalid("The category must be to_do, in_progress or done.")
@@ -88,7 +78,7 @@ func (s *Service) CreateStatus(ctx context.Context, workspaceID uuid.UUID, in St
 		VALUES ($1, $2, $3::status_category, $4) RETURNING id`,
 		workspaceID, status.Name, status.Category, status.Position,
 	).Scan(&status.ID)
-	if isUniqueViolation(err) {
+	if dbx.IsUniqueViolation(err) {
 		return Status{}, conflict("A status named %q already exists.", status.Name)
 	}
 
@@ -108,58 +98,66 @@ func (s *Service) UpdateStatus(ctx context.Context, workspaceID, statusID uuid.U
 
 	status := Status{ID: statusID, Name: in.Name, Category: in.Category, Position: in.Position}
 
-	err = s.pool.QueryRow(ctx,
-		`UPDATE statuses SET name = $3, category = $4::status_category, position = $5
-		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
-		RETURNING id`,
-		statusID, workspaceID, status.Name, status.Category, status.Position,
-	).Scan(&status.ID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return Status{}, notFound("The status does not exist.")
-	}
+	err = s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		err := tx.QueryRow(ctx,
+			`UPDATE statuses SET name = $3, category = $4::status_category, position = $5
+			WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+			RETURNING id`,
+			statusID, workspaceID, status.Name, status.Category, status.Position,
+		).Scan(&status.ID)
+		if dbx.IsNoRows(err) {
+			return notFound("The status does not exist.")
+		}
 
-	if isUniqueViolation(err) {
-		return Status{}, conflict("A status named %q already exists.", status.Name)
-	}
+		if dbx.IsUniqueViolation(err) {
+			return conflict("A status named %q already exists.", status.Name)
+		}
 
+		if err != nil {
+			return fmt.Errorf("update the status: %w", err)
+		}
+
+		return nil
+	})
 	if err != nil {
-		return Status{}, fmt.Errorf("update the status: %w", err)
+		return Status{}, err
 	}
 
 	return status, nil
 }
 
 // DeleteStatus removes a status. A status that still has tasks cannot be removed, because those
-// tasks would have no column.
+// tasks would have no column. The check and the delete run in one transaction under the workspace
+// lock, so a task cannot be created in the status in between.
 func (s *Service) DeleteStatus(ctx context.Context, workspaceID, statusID uuid.UUID) error {
-	var inUse bool
+	return s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		inUse, err := dbx.Exists(ctx, tx,
+			`SELECT EXISTS (
+				SELECT 1 FROM tasks WHERE status_id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+			)`,
+			statusID, workspaceID,
+		)
+		if err != nil {
+			return fmt.Errorf("check the status is unused: %w", err)
+		}
 
-	err := s.pool.QueryRow(ctx,
-		`SELECT EXISTS (
-			SELECT 1 FROM tasks WHERE status_id = $1 AND workspace_id = $2 AND deleted_at IS NULL
-		)`,
-		statusID, workspaceID,
-	).Scan(&inUse)
-	if err != nil {
-		return fmt.Errorf("check the status is unused: %w", err)
-	}
+		if inUse {
+			return conflict("The status still has tasks. Move them to another status first.")
+		}
 
-	if inUse {
-		return conflict("The status still has tasks. Move them to another status first.")
-	}
+		tag, err := tx.Exec(ctx,
+			`UPDATE statuses SET deleted_at = now()
+			WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL`,
+			statusID, workspaceID,
+		)
+		if err != nil {
+			return fmt.Errorf("delete the status: %w", err)
+		}
 
-	tag, err := s.pool.Exec(ctx,
-		`UPDATE statuses SET deleted_at = now()
-		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL`,
-		statusID, workspaceID,
-	)
-	if err != nil {
-		return fmt.Errorf("delete the status: %w", err)
-	}
+		if tag.RowsAffected() == 0 {
+			return notFound("The status does not exist.")
+		}
 
-	if tag.RowsAffected() == 0 {
-		return notFound("The status does not exist.")
-	}
-
-	return nil
+		return nil
+	})
 }

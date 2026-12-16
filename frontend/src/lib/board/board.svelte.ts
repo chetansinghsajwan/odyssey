@@ -1,4 +1,6 @@
 import type { Client } from "openapi-fetch";
+import { staleMessage, unreachableMessage } from "../api/errors";
+import { type Answer, type Outcome, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
 
 /** A board column, such as "In progress". */
@@ -34,14 +36,10 @@ export type DependencyInput = components["schemas"]["DependencyInput"];
 /** A space that owns tasks. */
 export type Workspace = components["schemas"]["Workspace"];
 
-/** The shape of an API answer: the body on success, or an error with a message. */
-type Answer<T> = { data?: T; error?: components["schemas"]["Error"] };
-
-/** The message shown when a request fails before the server answers. */
-const unreachableMessage =
-    "Could not reach the server. Check your connection and try again.";
-
-/** Returns the fields of a task as the input that would recreate it. */
+/**
+ * Returns the fields of a task as the input that replaces it. It carries the task's `updatedAt`
+ * as `expectedUpdatedAt`, so the server refuses the change when someone else changed the task.
+ */
 export function toInput(task: Task): TaskInput {
     return {
         parentId: task.parentId,
@@ -55,6 +53,7 @@ export function toInput(task: Task): TaskInput {
         durationHours: task.durationHours,
         isEndPinned: task.isEndPinned,
         tagIds: task.tagIds,
+        expectedUpdatedAt: task.updatedAt,
     };
 }
 
@@ -87,6 +86,9 @@ export class Board {
     /** The API client that requests go through. */
     readonly #client: Client<paths>;
 
+    /** Counts the reads, so an answer that arrives after a newer read or a reset is dropped. */
+    #latest = 0;
+
     /** Creates a board that talks to the API through the client. */
     constructor(client: Client<paths>) {
         this.#client = client;
@@ -111,6 +113,7 @@ export class Board {
 
     /** Forgets everything, for when the user signs out. */
     reset(): void {
+        this.#latest++;
         this.workspace = null;
         this.statuses = [];
         this.tasks = [];
@@ -122,13 +125,18 @@ export class Board {
 
     /** Loads the user's personal workspace and everything in it. */
     async load(): Promise<void> {
+        const request = ++this.#latest;
+
         this.state = "loading";
         this.message = null;
 
         try {
-            await this.#read();
-            this.state = "ready";
+            await this.#read(request);
         } catch (error) {
+            if (request !== this.#latest) {
+                return;
+            }
+
             console.error("could not load the board", error);
             this.state = "failed";
             this.message = unreachableMessage;
@@ -140,17 +148,31 @@ export class Board {
      * an open form keeps what was typed. A failure shows in `message` and keeps the old lists.
      */
     async reload(): Promise<void> {
+        const request = ++this.#latest;
+
         try {
-            await this.#read();
+            await this.#read(request);
         } catch (error) {
+            if (request !== this.#latest) {
+                return;
+            }
+
             console.error("could not reload the board", error);
             this.message = unreachableMessage;
         }
     }
 
-    /** Fetches the workspace and its lists and stores them. It throws when any part fails. */
-    async #read(): Promise<void> {
+    /**
+     * Fetches the workspace and its lists and stores them, and the board is `ready`. It throws
+     * when any part fails. It stores nothing when a newer read or a reset overtook this one.
+     */
+    async #read(request: number): Promise<void> {
         const workspaces = await this.#client.GET("/workspaces");
+
+        if (request !== this.#latest) {
+            return;
+        }
+
         const workspace = workspaces.data?.[0];
 
         if (!workspace) {
@@ -168,6 +190,10 @@ export class Board {
             this.#client.GET("/workspaces/{workspaceId}/dependencies", path),
         ]);
 
+        if (request !== this.#latest) {
+            return;
+        }
+
         if (!statuses.data || !tasks.data || !tags.data || !dependencies.data) {
             throw new Error("the workspace could not be read");
         }
@@ -177,6 +203,7 @@ export class Board {
         this.tasks = tasks.data;
         this.tags = tags.data;
         this.dependencies = dependencies.data;
+        this.state = "ready";
     }
 
     /** Adds a task. It returns the new task, or null when it fails. */
@@ -189,28 +216,49 @@ export class Board {
         );
 
         if (task) {
-            this.tasks = [...this.tasks, task];
+            // A reload may have brought the task in while the create was on its way.
+            this.tasks = this.tasks.some((existing) => existing.id === task.id)
+                ? this.tasks.map((existing) =>
+                      existing.id === task.id ? task : existing,
+                  )
+                : [...this.tasks, task];
         }
 
         return task;
     }
 
-    /** Replaces all of a task's fields. It returns the changed task, or null when it fails. */
+    /**
+     * Replaces all of a task's fields. It returns the changed task, or null when it fails. When
+     * the server says the task was changed elsewhere, the board is read again before it returns.
+     */
     async saveTask(taskId: string, input: TaskInput): Promise<Task | null> {
-        const task = await this.#run(() =>
-            this.#client.PUT("/workspaces/{workspaceId}/tasks/{taskId}", {
-                params: { path: { workspaceId: this.#workspaceId(), taskId } },
-                body: input,
-            }),
+        this.message = null;
+
+        const answer = this.#note(
+            await send(() =>
+                this.#client.PUT("/workspaces/{workspaceId}/tasks/{taskId}", {
+                    params: {
+                        path: { workspaceId: this.#workspaceId(), taskId },
+                    },
+                    body: input,
+                }),
+            ),
         );
 
-        if (task) {
-            this.tasks = this.tasks.map((existing) =>
-                existing.id === taskId ? task : existing,
-            );
+        if (!answer.ok) {
+            if (answer.status === 409 && input.expectedUpdatedAt) {
+                this.message = staleMessage;
+                await this.reload();
+            }
+
+            return null;
         }
 
-        return task;
+        this.tasks = this.tasks.map((existing) =>
+            existing.id === taskId ? answer.data : existing,
+        );
+
+        return answer.data;
     }
 
     /** Moves a task to another status. */
@@ -345,45 +393,24 @@ export class Board {
     async #run<T>(request: () => Promise<Answer<T>>): Promise<T | null> {
         this.message = null;
 
-        try {
-            const { data, error } = await request();
+        const answer = this.#note(await send(request));
 
-            if (data !== undefined) {
-                return data;
-            }
-
-            this.message = error?.message ?? "Something went wrong. Try again.";
-
-            return null;
-        } catch (error) {
-            console.error("the request failed", error);
-            this.message = unreachableMessage;
-
-            return null;
-        }
+        return answer.ok ? answer.data : null;
     }
 
     /** Runs a request that answers with no body, and reports whether it worked. */
-    async #runEmpty(
-        request: () => Promise<{ error?: components["schemas"]["Error"] }>,
-    ): Promise<boolean> {
+    async #runEmpty(request: () => Promise<Answer<unknown>>): Promise<boolean> {
         this.message = null;
 
-        try {
-            const { error } = await request();
+        return this.#note(await sendEmpty(request)).ok;
+    }
 
-            if (error) {
-                this.message = error.message;
-
-                return false;
-            }
-
-            return true;
-        } catch (error) {
-            console.error("the request failed", error);
-            this.message = unreachableMessage;
-
-            return false;
+    /** Puts the message of a failed outcome in `message`, and returns the outcome. */
+    #note<T>(answer: Outcome<T>): Outcome<T> {
+        if (!answer.ok) {
+            this.message = answer.message;
         }
+
+        return answer;
     }
 }

@@ -1,3 +1,5 @@
+import { pad } from "../pad";
+
 /**
  * Calendar dates as plain `YYYY-MM-DD` strings, and months as `YYYY-MM`. A transaction happens on a
  * day, not at a moment, so these are never turned into a time zone aware value: the arithmetic
@@ -48,11 +50,6 @@ const monthLongNames = [
     "November",
     "December",
 ];
-
-/** Pads a number to the given number of digits. */
-function pad(value: number, width = 2): string {
-    return String(value).padStart(width, "0");
-}
 
 /** Returns the number of days in a month, with the month as 1 to 12. */
 export function daysInMonth(year: number, month: number): number {

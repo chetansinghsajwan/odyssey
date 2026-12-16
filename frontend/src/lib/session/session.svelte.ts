@@ -1,4 +1,5 @@
 import type { Client } from "openapi-fetch";
+import { unreachableMessage } from "../api/errors";
 import type { components, paths } from "../api/schema";
 import type { TokenStorage } from "./storage";
 
@@ -23,10 +24,6 @@ export type SessionStatus =
     | "signed-out"
     | "signed-in"
     | "unreachable";
-
-/** The message shown when a request fails before the server answers. */
-const unreachableMessage =
-    "Could not reach the server. Check your connection and try again.";
 
 /** Builds the Authorization header for a session token. */
 function bearer(token: string) {
@@ -153,6 +150,16 @@ export class Session {
                 "could not tell the server about the sign-out",
                 error,
             );
+        }
+    }
+
+    /**
+     * Ends the session after the server refused the token it was sent. It does nothing when that
+     * token is no longer the current one, such as a late answer for a user who signed out and in.
+     */
+    expire(token: string): void {
+        if (this.#token === token) {
+            this.#end();
         }
     }
 

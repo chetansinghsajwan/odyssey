@@ -1,5 +1,6 @@
 import type { Priority, Task, TaskInput } from "../board/board.svelte";
 import { fromInputValue, toInputValue } from "../board/dates";
+import { pad } from "../pad";
 
 /**
  * The text fields of the task form, as the inputs hold them. Every value is a string or a list
@@ -47,7 +48,7 @@ export function suggestedStart(now: Date): string {
 
 /** Returns a start time to offer a task made for a day: 09:00 on that date, as the form shows it. */
 export function suggestedStartOn(date: string): string {
-    return `${date}T${String(suggestedStartHour).padStart(2, "0")}:00`;
+    return `${date}T${pad(suggestedStartHour)}:00`;
 }
 
 /** Returns the form values of an existing task. */
@@ -122,6 +123,7 @@ export function draftToInput(draft: TaskDraft, original?: Task): TaskInput {
         priority: draft.priority,
         startsAt: fromInputValue(draft.startsAt),
         tagIds: draft.tagIds,
+        expectedUpdatedAt: original?.updatedAt,
     };
 
     const keepsPin =

@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
@@ -16,6 +17,11 @@ func toAPIUser(user accounts.User) api.User {
 // SignUp creates an account and signs the client in.
 func (s Server) SignUp(ctx context.Context, request api.SignUpRequestObject) (api.SignUpResponseObject, error) {
 	body := request.Body
+
+	err := s.limits.allow(ctx, body.Email)
+	if err != nil {
+		return nil, err
+	}
 
 	timeZone := ""
 	if body.TimeZone != nil {
@@ -43,6 +49,26 @@ func (s Server) SignUp(ctx context.Context, request api.SignUpRequestObject) (ap
 	return api.SignUp201JSONResponse{User: toAPIUser(user), Token: token}, nil
 }
 
+// maxLimitKeyLen is the most characters of an email that count towards its rate limit key, so a
+// huge email cannot fill the limiter's memory.
+const maxLimitKeyLen = 320
+
+// allow counts a sign-in or sign-up attempt against the client address and the email, and returns
+// errTooManyRequests when either has made too many. It runs before any password is hashed and
+// before sign-up says whether an email is taken.
+func (l *authLimits) allow(ctx context.Context, email string) error {
+	key := strings.ToLower(strings.TrimSpace(email))
+	if len(key) > maxLimitKeyLen {
+		key = key[:maxLimitKeyLen]
+	}
+
+	if !l.byAddress.Allow(clientAddress(ctx)) || !l.byEmail.Allow(key) {
+		return errTooManyRequests
+	}
+
+	return nil
+}
+
 // isInvalidInput reports whether an error means the email or the password the user typed is not
 // acceptable, which is a 400 and not a server fault.
 func isInvalidInput(err error) bool {
@@ -55,6 +81,11 @@ func isInvalidInput(err error) bool {
 // SignIn checks the email and the password and signs the client in.
 func (s Server) SignIn(ctx context.Context, request api.SignInRequestObject) (api.SignInResponseObject, error) {
 	body := request.Body
+
+	err := s.limits.allow(ctx, body.Email)
+	if err != nil {
+		return nil, err
+	}
 
 	user, err := s.Accounts.SignIn(ctx, body.Email, body.Password)
 	if errors.Is(err, accounts.ErrInvalidCredentials) {

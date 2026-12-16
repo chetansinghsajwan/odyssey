@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 // dependencyTypes are the values a dependency's type can have.
@@ -52,7 +55,9 @@ func (s *Service) ListDependencies(ctx context.Context, workspaceID uuid.UUID) (
 }
 
 // CreateDependency makes one task wait for another. Both tasks must be in the workspace, and the
-// dependency must not close a loop, because tasks that wait for each other can never start.
+// dependency must not close a loop, because tasks that wait for each other can never start. The
+// checks and the insert run in one transaction under the workspace lock, so two dependencies
+// that would close a loop together cannot both be added.
 func (s *Service) CreateDependency(ctx context.Context, workspaceID uuid.UUID, in DependencyInput) (Dependency, error) {
 	if in.Type == "" {
 		in.Type = "finish_to_start"
@@ -66,41 +71,9 @@ func (s *Service) CreateDependency(ctx context.Context, workspaceID uuid.UUID, i
 		return Dependency{}, invalid("A task cannot depend on itself.")
 	}
 
-	for _, taskID := range []uuid.UUID{in.PredecessorID, in.SuccessorID} {
-		found, err := s.exists(ctx,
-			`SELECT EXISTS (
-				SELECT 1 FROM tasks WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
-			)`,
-			taskID, workspaceID,
-		)
-		if err != nil {
-			return Dependency{}, err
-		}
-
-		if !found {
-			return Dependency{}, invalid("Both tasks must exist in this workspace.")
-		}
-	}
-
-	// A loop appears when the predecessor already waits, directly or not, for the successor.
-	loops, err := s.exists(ctx,
-		`WITH RECURSIVE waiting AS (
-			SELECT successor_id AS id FROM task_dependencies
-			WHERE predecessor_id = $1 AND deleted_at IS NULL
-			UNION
-			SELECT d.successor_id FROM task_dependencies AS d
-			INNER JOIN waiting AS w ON d.predecessor_id = w.id
-			WHERE d.deleted_at IS NULL
-		)
-		SELECT EXISTS (SELECT 1 FROM waiting WHERE id = $2)`,
-		in.SuccessorID, in.PredecessorID,
-	)
+	err := checkHours(in.LagHours, -maxHours, "lag")
 	if err != nil {
 		return Dependency{}, err
-	}
-
-	if loops {
-		return Dependency{}, invalid("That dependency would make the tasks wait for each other in a loop.")
 	}
 
 	dependency := Dependency{
@@ -110,18 +83,57 @@ func (s *Service) CreateDependency(ctx context.Context, workspaceID uuid.UUID, i
 		LagHours:      in.LagHours,
 	}
 
-	err = s.pool.QueryRow(ctx,
-		`INSERT INTO task_dependencies (workspace_id, predecessor_id, successor_id, type, lag_hours)
-		VALUES ($1, $2, $3, $4::dependency_type, $5)
-		RETURNING id`,
-		workspaceID, dependency.PredecessorID, dependency.SuccessorID, dependency.Type, dependency.LagHours,
-	).Scan(&dependency.ID)
-	if isUniqueViolation(err) {
-		return Dependency{}, conflict("That dependency already exists.")
-	}
+	err = s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		for _, taskID := range []uuid.UUID{in.PredecessorID, in.SuccessorID} {
+			found, err := taskExists(ctx, tx, workspaceID, taskID)
+			if err != nil {
+				return err
+			}
 
+			if !found {
+				return invalid("Both tasks must exist in this workspace.")
+			}
+		}
+
+		// A loop appears when the predecessor already waits, directly or not, for the successor.
+		loops, err := dbx.Exists(ctx, tx,
+			`WITH RECURSIVE waiting AS (
+				SELECT successor_id AS id FROM task_dependencies
+				WHERE predecessor_id = $1 AND deleted_at IS NULL
+				UNION
+				SELECT d.successor_id FROM task_dependencies AS d
+				INNER JOIN waiting AS w ON d.predecessor_id = w.id
+				WHERE d.deleted_at IS NULL
+			)
+			SELECT EXISTS (SELECT 1 FROM waiting WHERE id = $2)`,
+			in.SuccessorID, in.PredecessorID,
+		)
+		if err != nil {
+			return err
+		}
+
+		if loops {
+			return invalid("That dependency would make the tasks wait for each other in a loop.")
+		}
+
+		err = tx.QueryRow(ctx,
+			`INSERT INTO task_dependencies (workspace_id, predecessor_id, successor_id, type, lag_hours)
+			VALUES ($1, $2, $3, $4::dependency_type, $5)
+			RETURNING id`,
+			workspaceID, dependency.PredecessorID, dependency.SuccessorID, dependency.Type, dependency.LagHours,
+		).Scan(&dependency.ID)
+		if dbx.IsUniqueViolation(err) {
+			return conflict("That dependency already exists.")
+		}
+
+		if err != nil {
+			return fmt.Errorf("insert the dependency: %w", err)
+		}
+
+		return nil
+	})
 	if err != nil {
-		return Dependency{}, fmt.Errorf("insert the dependency: %w", err)
+		return Dependency{}, err
 	}
 
 	return dependency, nil

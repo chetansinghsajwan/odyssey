@@ -99,4 +99,56 @@ describe("saveTransaction", () => {
             false,
         );
     });
+
+    test("an edit sends the updatedAt of the copy the user opened", async () => {
+        const { finance, calls } = makeFinance((call) =>
+            call.method === "PUT"
+                ? {
+                      status: 200,
+                      body: makeTx({ occurredOn: input.occurredOn }),
+                  }
+                : loadReply([])(call),
+        );
+
+        await finance.load();
+        await saveTransaction(
+            finance,
+            { mode: "edit", id: "t1", updatedAt: "2026-12-13T10:00:00Z" },
+            input,
+            { file: null, removeExisting: false },
+        );
+
+        expect(JSON.parse(calls.at(-1)?.body ?? "").expectedUpdatedAt).toBe(
+            "2026-12-13T10:00:00Z",
+        );
+    });
+});
+
+describe("saveTransaction precision", () => {
+    test("echoes the updatedAt string unchanged, microseconds included", async () => {
+        const { finance, calls } = makeFinance((call) =>
+            call.method === "PUT"
+                ? {
+                      status: 200,
+                      body: makeTx({ occurredOn: input.occurredOn }),
+                  }
+                : loadReply([])(call),
+        );
+
+        await finance.load();
+        await saveTransaction(
+            finance,
+            {
+                mode: "edit",
+                id: "t1",
+                updatedAt: "2026-12-13T10:00:00.654321Z",
+            },
+            input,
+            { file: null, removeExisting: false },
+        );
+
+        expect(JSON.parse(calls.at(-1)?.body ?? "").expectedUpdatedAt).toBe(
+            "2026-12-13T10:00:00.654321Z",
+        );
+    });
 });

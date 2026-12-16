@@ -194,6 +194,10 @@ type TaskInput struct {
 
 	// TagIDs are the tags to put on the task.
 	TagIDs []uuid.UUID
+
+	// ExpectedUpdatedAt is the UpdatedAt of the task the client edited. An update fails with a
+	// conflict when the stored task changed since. Nil skips the check, and a create ignores it.
+	ExpectedUpdatedAt *time.Time
 }
 
 // Dependency says one task waits for another.

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -17,6 +19,11 @@ type ConfirmInput struct {
 
 	// AmountMinor is the amount of the transaction. It defaults to the rule's amount.
 	AmountMinor *int64
+
+	// ExpectedDueOn is the due date the client saw. When the rule is due on another date, because
+	// it was already confirmed or skipped, the confirm fails with a conflict and changes nothing.
+	// Nil skips the check.
+	ExpectedDueOn *time.Time
 }
 
 // ruleStep is what moving a rule on needs: where it is and how it repeats.
@@ -29,20 +36,27 @@ type ruleStep struct {
 
 	// nextDueOn is the occurrence being confirmed or skipped.
 	nextDueOn time.Time
+
+	// accountIDs are the account of the rule and, for a transfer, its target.
+	accountIDs []uuid.UUID
 }
 
 // lockRule reads a rule's schedule and locks the row until the transaction ends, so two
 // confirmations of the same occurrence cannot both go through.
 func lockRule(ctx context.Context, tx pgx.Tx, workspaceID, ruleID uuid.UUID) (ruleStep, error) {
-	var step ruleStep
+	var (
+		step        ruleStep
+		accountID   uuid.UUID
+		toAccountID *uuid.UUID
+	)
 
 	err := tx.QueryRow(ctx,
-		`SELECT frequency::text, anchor_on, next_due_on FROM recurring_rules
+		`SELECT frequency::text, anchor_on, next_due_on, account_id, to_account_id FROM recurring_rules
 		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
 		FOR UPDATE`,
 		ruleID, workspaceID,
-	).Scan(&step.frequency, &step.anchorOn, &step.nextDueOn)
-	if isNoRows(err) {
+	).Scan(&step.frequency, &step.anchorOn, &step.nextDueOn, &accountID, &toAccountID)
+	if dbx.IsNoRows(err) {
 		return ruleStep{}, notFound("The recurring rule does not exist.")
 	}
 
@@ -50,7 +64,23 @@ func lockRule(ctx context.Context, tx pgx.Tx, workspaceID, ruleID uuid.UUID) (ru
 		return ruleStep{}, fmt.Errorf("lock the recurring rule: %w", err)
 	}
 
+	step.accountIDs = []uuid.UUID{accountID}
+	if toAccountID != nil {
+		step.accountIDs = append(step.accountIDs, *toAccountID)
+	}
+
 	return step, nil
+}
+
+// checkDueOn returns a conflict error when the client expected the rule to be due on another date
+// than it is, which means the occurrence it saw was already confirmed or skipped. A nil date
+// skips the check.
+func checkDueOn(step ruleStep, expected *time.Time) error {
+	if expected != nil && !dateOnly(*expected).Equal(step.nextDueOn) {
+		return conflict("The rule is no longer due on %s. Reload it and try again.", dateOnly(*expected).Format("2006-01-02"))
+	}
+
+	return nil
 }
 
 // advanceRule moves a rule to the occurrence after the one it was on.
@@ -97,6 +127,18 @@ func (s *Service) ConfirmRecurringRule(ctx context.Context, workspaceID, ruleID 
 		return Transaction{}, err
 	}
 
+	err = checkDueOn(step, in.ExpectedDueOn)
+	if err != nil {
+		return Transaction{}, err
+	}
+
+	// The accounts stay locked until the commit, so none is deleted while the transaction is
+	// written for it.
+	_, err = lockAccounts(ctx, tx, workspaceID, step.accountIDs)
+	if err != nil {
+		return Transaction{}, err
+	}
+
 	var transactionID uuid.UUID
 
 	err = tx.QueryRow(ctx,
@@ -136,8 +178,10 @@ func (s *Service) ConfirmRecurringRule(ctx context.Context, workspaceID, ruleID 
 	return s.GetTransaction(ctx, workspaceID, transactionID)
 }
 
-// SkipRecurringRule moves a rule past its next due occurrence without making a transaction.
-func (s *Service) SkipRecurringRule(ctx context.Context, workspaceID, ruleID uuid.UUID) (RecurringRule, error) {
+// SkipRecurringRule moves a rule past its next due occurrence without making a transaction. When
+// expectedDueOn is set and the rule is due on another date, it returns a conflict error and
+// changes nothing.
+func (s *Service) SkipRecurringRule(ctx context.Context, workspaceID, ruleID uuid.UUID, expectedDueOn *time.Time) (RecurringRule, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return RecurringRule{}, fmt.Errorf("begin the rule skip: %w", err)
@@ -147,6 +191,11 @@ func (s *Service) SkipRecurringRule(ctx context.Context, workspaceID, ruleID uui
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	step, err := lockRule(ctx, tx, workspaceID, ruleID)
+	if err != nil {
+		return RecurringRule{}, err
+	}
+
+	err = checkDueOn(step, expectedDueOn)
 	if err != nil {
 		return RecurringRule{}, err
 	}

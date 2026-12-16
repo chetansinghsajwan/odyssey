@@ -13,10 +13,29 @@ import (
 
 // dummyPasswordHash is a valid hash of a password nobody has. Signing in with an unknown email
 // verifies against it, so that case takes as long as a wrong password and the response time does
-// not reveal which emails have accounts. It is made on first use.
-var dummyPasswordHash = sync.OnceValues(func() (string, error) {
-	return auth.HashPassword("a password that no account has")
-})
+// not reveal which emails have accounts. It is made on first use, and a failed attempt, such as
+// auth.ErrBusy, is not kept, so the next call tries again.
+var dummyHash struct {
+	mu    sync.Mutex
+	value string
+}
+
+// dummyPasswordHash returns the dummy hash, making it when it does not exist yet.
+func dummyPasswordHash() (string, error) {
+	dummyHash.mu.Lock()
+	defer dummyHash.mu.Unlock()
+
+	if dummyHash.value == "" {
+		hash, err := auth.HashPassword("a password that no account has")
+		if err != nil {
+			return "", err
+		}
+
+		dummyHash.value = hash
+	}
+
+	return dummyHash.value, nil
+}
 
 // SignIn checks an email and a password and returns the user. It returns ErrInvalidCredentials
 // for an unknown email and for a wrong password, without saying which.

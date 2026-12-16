@@ -123,23 +123,6 @@ export function dayPositionOf(range: DayRange, time: Date): number {
     return dayIndexOf(range, time) + Math.min(1, Math.max(0, fraction));
 }
 
-/** Returns the time at a position on the range. It reverses `dayPositionOf` inside the working day. */
-export function timeAtDayPosition(range: DayRange, position: number): Date {
-    const day = Math.floor(position);
-    const fraction = position - day;
-    const minutes = Math.round(
-        (workDayStartHour + fraction * workDayHours) * 60,
-    );
-
-    return new Date(
-        range.start.getFullYear(),
-        range.start.getMonth(),
-        range.start.getDate() + day,
-        0,
-        minutes,
-    );
-}
-
 /** Returns the pixel position of a time on the chart. */
 export function xOfTime(range: DayRange, time: Date, dayWidth: number): number {
     return dayPositionOf(range, time) * dayWidth;

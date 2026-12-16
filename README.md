@@ -19,4 +19,12 @@ task dev-backend     # the API on port 8080
 task dev-frontend    # the app on port 5173, which forwards /api to the backend
 ```
 
+The backend reads `PORT`, `DATABASE_URL` and `RECEIPTS_DIR`, and these optional settings:
+
+- `CORS_ORIGINS`: comma-separated origins of web pages that may call the API, added to the Tauri app origins that are always allowed. No wildcard.
+- `POOL_MAX_CONNS`: the most database connections, default twice the CPU count and at least 10.
+- `TRUSTED_PROXY`: `true` when a proxy sets `X-Forwarded-For`, so sign-in rate limits use the client address from it. Leave it unset otherwise, because a client can fake the header.
+
+In production `RECEIPTS_DIR` must be a persistent volume, because receipts are files on that disk and an object store is not built yet.
+
 Run `task` to list every task. `task check`, `task test` and `task scan` are what CI runs.

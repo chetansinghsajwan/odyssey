@@ -1,4 +1,5 @@
 import { type IsoDate, todayDate } from "../finance/dates";
+import { pad } from "../pad";
 
 /** The minutes in a day. A time of day is a count of minutes after local midnight. */
 export const minutesPerDay = 24 * 60;
@@ -44,5 +45,5 @@ export function formatMinute(minute: number): string {
     const hours = Math.floor(minute / 60);
     const minutes = minute % 60;
 
-    return `${hours}:${String(minutes).padStart(2, "0")}`;
+    return `${hours}:${pad(minutes)}`;
 }

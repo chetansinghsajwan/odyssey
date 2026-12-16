@@ -9,6 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
@@ -78,8 +80,9 @@ func (s *Service) PutReceipt(ctx context.Context, workspaceID, transactionID uui
 }
 
 // replaceReceiptRow soft-deletes the receipt row a transaction has and inserts the new one under
-// the key, in one database transaction. It returns the keys of the replaced rows, whose files the
-// caller removes.
+// the key, in one database transaction. It first locks the transaction row, so two uploads for
+// one transaction run one after the other and a deleted transaction is found inside the
+// transaction. It returns the keys of the replaced rows, whose files the caller removes.
 func (s *Service) replaceReceiptRow(ctx context.Context, workspaceID, transactionID, key uuid.UUID, fileName string, file receipts.File) ([]uuid.UUID, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -88,6 +91,20 @@ func (s *Service) replaceReceiptRow(ctx context.Context, workspaceID, transactio
 
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	var locked uuid.UUID
+
+	err = tx.QueryRow(ctx,
+		`SELECT id FROM transactions WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+		transactionID, workspaceID,
+	).Scan(&locked)
+	if dbx.IsNoRows(err) {
+		return nil, notFound("The transaction does not exist.")
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("lock the transaction: %w", err)
+	}
 
 	rows, err := tx.Query(ctx,
 		`UPDATE receipts SET deleted_at = now()
@@ -108,6 +125,10 @@ func (s *Service) replaceReceiptRow(ctx context.Context, workspaceID, transactio
 		VALUES ($1, $2, $3, $4, $5, $6)`,
 		key, workspaceID, transactionID, fileName, file.ContentType, len(file.Content),
 	)
+	if dbx.IsUniqueViolation(err) {
+		return nil, conflict("The receipt of this transaction was changed by someone else. Try again.")
+	}
+
 	if err != nil {
 		return nil, fmt.Errorf("insert the receipt: %w", err)
 	}
@@ -132,7 +153,7 @@ func (s *Service) GetReceipt(ctx context.Context, workspaceID, transactionID uui
 		WHERE transaction_id = $1 AND workspace_id = $2 AND deleted_at IS NULL`,
 		transactionID, workspaceID,
 	).Scan(&key, &receipt.FileName, &receipt.ContentType, &receipt.SizeBytes)
-	if isNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return ReceiptFile{}, notFound("The transaction has no receipt.")
 	}
 
@@ -171,6 +192,27 @@ func (s *Service) DeleteReceipt(ctx context.Context, workspaceID, transactionID 
 	s.removeReceiptFiles(ctx, keys)
 
 	return nil
+}
+
+// LiveReceiptKeys returns the keys of the receipts that have a live row, for the sweep of the
+// files that no row points at.
+func (s *Service) LiveReceiptKeys(ctx context.Context) (map[uuid.UUID]bool, error) {
+	rows, err := s.pool.Query(ctx, `SELECT id FROM receipts WHERE deleted_at IS NULL`)
+	if err != nil {
+		return nil, fmt.Errorf("list the live receipts: %w", err)
+	}
+
+	keys, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	if err != nil {
+		return nil, fmt.Errorf("read the live receipts: %w", err)
+	}
+
+	live := make(map[uuid.UUID]bool, len(keys))
+	for _, key := range keys {
+		live[key] = true
+	}
+
+	return live, nil
 }
 
 // removeReceiptFiles deletes the files of receipts whose rows are already gone. A failure is

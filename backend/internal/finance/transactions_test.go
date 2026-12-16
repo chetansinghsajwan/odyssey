@@ -134,7 +134,7 @@ func TestTransfer(t *testing.T) {
 
 	// The transfer shows under both accounts.
 	for _, account := range []uuid.UUID{f.cash.ID, bank.ID} {
-		list, err := f.service.ListTransactions(context.Background(), f.workspaceID, finance.TransactionFilter{AccountID: &account})
+		list, err := f.service.ListTransactions(context.Background(), f.workspaceID, everything(finance.TransactionFilter{AccountID: &account}))
 		if err != nil || len(list) != 1 || list[0].ID != transfer.ID {
 			t.Errorf("list for account %s = %d rows, %v, want the transfer", account, len(list), err)
 		}
@@ -169,7 +169,7 @@ func TestListTransactionsFilters(t *testing.T) {
 	// Created later on the same date, so it comes before the cab.
 	later := f.mustCreate(t, f.expense(100, date(2026, time.December, 9)))
 
-	all, err := f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{})
+	all, err := f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,9 +193,9 @@ func TestListTransactionsFilters(t *testing.T) {
 		filter finance.TransactionFilter
 		want   []uuid.UUID
 	}{
-		{"from", finance.TransactionFilter{From: &from}, []uuid.UUID{later.ID, salary.ID, cabTx.ID}},
-		{"to", finance.TransactionFilter{To: &from}, []uuid.UUID{lunchTx.ID}},
-		{"from and to", finance.TransactionFilter{From: &from, To: &to}, []uuid.UUID{later.ID, salary.ID, cabTx.ID}},
+		{"from", finance.TransactionFilter{From: from}, []uuid.UUID{later.ID, salary.ID, cabTx.ID}},
+		{"to", finance.TransactionFilter{To: from}, []uuid.UUID{lunchTx.ID}},
+		{"from and to", finance.TransactionFilter{From: from, To: to}, []uuid.UUID{later.ID, salary.ID, cabTx.ID}},
 		{"account", finance.TransactionFilter{AccountID: &bank.ID}, []uuid.UUID{salary.ID, cabTx.ID}},
 		{"category", finance.TransactionFilter{CategoryID: &food}, []uuid.UUID{lunchTx.ID}},
 		{"tag", finance.TransactionFilter{TagID: &tag.ID}, []uuid.UUID{lunchTx.ID}},
@@ -207,7 +207,7 @@ func TestListTransactionsFilters(t *testing.T) {
 	}
 
 	for _, c := range cases {
-		got, err := f.service.ListTransactions(ctx, f.workspaceID, c.filter)
+		got, err := f.service.ListTransactions(ctx, f.workspaceID, everything(c.filter))
 		if err != nil {
 			t.Errorf("%s: %v", c.name, err)
 
@@ -227,7 +227,7 @@ func TestListTransactionsFilters(t *testing.T) {
 		}
 	}
 
-	_, err = f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{Kind: "gift"})
+	_, err = f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{Kind: "gift"}))
 	wantKind(t, "unknown kind filter", err, finance.KindInvalid)
 }
 
@@ -308,7 +308,7 @@ func TestOtherWorkspaceIsolation(t *testing.T) {
 	_, err = mine.service.CreateTransaction(ctx, mine.workspaceID, in)
 	wantKind(t, "use their category", err, finance.KindInvalid)
 
-	list, err := mine.service.ListTransactions(ctx, mine.workspaceID, finance.TransactionFilter{})
+	list, err := mine.service.ListTransactions(ctx, mine.workspaceID, everything(finance.TransactionFilter{}))
 	if err != nil || len(list) != 0 {
 		t.Errorf("my list = %d rows, %v, want none", len(list), err)
 	}

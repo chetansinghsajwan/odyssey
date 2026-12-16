@@ -1,11 +1,7 @@
 package finance
 
 import (
-	"errors"
 	"fmt"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // ErrorKind says what went wrong in an Error, so the caller can pick a status code.
@@ -51,19 +47,4 @@ func invalid(format string, args ...any) *Error {
 // conflict returns a KindConflict error.
 func conflict(format string, args ...any) *Error {
 	return &Error{Kind: KindConflict, Message: fmt.Sprintf(format, args...)}
-}
-
-// uniqueViolation is the Postgres error code for breaking a unique index.
-const uniqueViolation = "23505"
-
-// isUniqueViolation reports whether an error is a unique-index violation.
-func isUniqueViolation(err error) bool {
-	var pgErr *pgconn.PgError
-
-	return errors.As(err, &pgErr) && pgErr.Code == uniqueViolation
-}
-
-// isNoRows reports whether a single-row query found nothing.
-func isNoRows(err error) bool {
-	return errors.Is(err, pgx.ErrNoRows)
 }

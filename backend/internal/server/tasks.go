@@ -38,6 +38,8 @@ func toTaskInput(body *api.TaskInput) tasks.TaskInput {
 		StartsAt:      body.StartsAt,
 		EndsAt:        body.EndsAt,
 		DurationHours: body.DurationHours,
+
+		ExpectedUpdatedAt: body.ExpectedUpdatedAt,
 	}
 
 	if body.Description != nil {

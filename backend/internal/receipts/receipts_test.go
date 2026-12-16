@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -154,5 +155,57 @@ func TestDiskStoreLeavesNoTemporaryFiles(t *testing.T) {
 		}
 
 		t.Fatalf("directory holds %s, want only %s", strings.Join(names, ", "), key)
+	}
+}
+
+// TestSweepDeletesOldOrphans checks that a sweep removes only the files that are old and have no
+// live row.
+func TestSweepDeletesOldOrphans(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+
+	store, err := receipts.NewDiskStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	liveKey, oldOrphan, youngOrphan := uuid.New(), uuid.New(), uuid.New()
+
+	for _, key := range []uuid.UUID{liveKey, oldOrphan, youngOrphan} {
+		err = store.Save(ctx, key, pdfBytes)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// A file that is not a key is left alone.
+	err = os.WriteFile(filepath.Join(dir, ".upload-keep"), pdfBytes, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	week := time.Now().Add(-7 * 24 * time.Hour)
+
+	for _, key := range []uuid.UUID{liveKey, oldOrphan} {
+		err = os.Chtimes(filepath.Join(dir, key.String()), week, week)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	live := func(context.Context) (map[uuid.UUID]bool, error) {
+		return map[uuid.UUID]bool{liveKey: true}, nil
+	}
+
+	count, err := receipts.Sweep(ctx, store, live, receipts.OrphanAge)
+	if err != nil || count != 1 {
+		t.Fatalf("Sweep = %d, %v, want 1", count, err)
+	}
+
+	for key, wantFound := range map[uuid.UUID]bool{liveKey: true, oldOrphan: false, youngOrphan: true} {
+		_, err = os.Stat(filepath.Join(dir, key.String()))
+		if (err == nil) != wantFound {
+			t.Errorf("file %s present = %v, want %v", key, err == nil, wantFound)
+		}
 	}
 }

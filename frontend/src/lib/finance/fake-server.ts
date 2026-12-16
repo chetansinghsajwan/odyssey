@@ -15,8 +15,15 @@ export type Call = {
 /** A reply: a status and a JSON body, or raw bytes with a content type. */
 export type Reply = { status: number; body?: unknown; bytes?: Blob };
 
-/** Builds a store whose API client talks to a fake server that answers through `reply`. */
-export function makeFinance(reply: (call: Call) => Reply) {
+/**
+ * Builds a store whose API client talks to a fake server that answers through `reply`. A request
+ * waits for the promise `gate` returns for it first, so a test can hold requests back and let
+ * them finish later.
+ */
+export function makeFinance(
+    reply: (call: Call) => Reply,
+    gate?: (call: Call) => Promise<unknown> | undefined,
+) {
     const calls: Call[] = [];
 
     const fakeFetch: typeof fetch = async (input) => {
@@ -30,6 +37,8 @@ export function makeFinance(reply: (call: Call) => Reply) {
         };
 
         calls.push(call);
+
+        await gate?.(call);
 
         const answer = reply(call);
 

@@ -7,7 +7,6 @@ import {
     dayWidths,
     headerCells,
     isWeekendDay,
-    timeAtDayPosition,
     xOfTime,
 } from "./scale";
 
@@ -35,7 +34,7 @@ describe("buildRange", () => {
     });
 });
 
-describe("dayPositionOf and timeAtDayPosition", () => {
+describe("dayPositionOf and xOfTime", () => {
     const range = buildRange([], at(16));
 
     test("puts 09:00 at the start of a day and 17:00 at the end", () => {
@@ -51,14 +50,6 @@ describe("dayPositionOf and timeAtDayPosition", () => {
 
         expect(dayPositionOf(range, at(16, 7))).toBe(day);
         expect(dayPositionOf(range, at(16, 20))).toBe(day + 1);
-    });
-
-    test("reverses a position inside the working day", () => {
-        const position = dayPositionOf(range, at(16, 11, 30));
-
-        expect(timeAtDayPosition(range, position).getTime()).toBe(
-            at(16, 11, 30).getTime(),
-        );
     });
 
     test("turns a position into pixels", () => {

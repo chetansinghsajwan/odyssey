@@ -240,3 +240,14 @@ describe("movedTask", () => {
         expect(moved.title).toBe("Write the plan");
     });
 });
+
+describe("expectedUpdatedAt precision", () => {
+    test("a move echoes the updatedAt string unchanged, microseconds included", () => {
+        const task = makeTask({ updatedAt: "2026-12-01T00:00:00.123456Z" });
+
+        expect(
+            rescheduleInput(task, { dayDelta: 1, minuteDelta: 0 })
+                ?.expectedUpdatedAt,
+        ).toBe("2026-12-01T00:00:00.123456Z");
+    });
+});

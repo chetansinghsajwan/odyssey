@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -193,6 +194,51 @@ func TestTaskApiErrors(t *testing.T) {
 
 		if response.Code >= 400 && !strings.Contains(response.Body.String(), `"message"`) {
 			t.Errorf("%s: body = %q, want an error message", c.name, response.Body.String())
+		}
+	}
+}
+
+// TestTaskApiStaleUpdateAndLimits checks that an update with an old updatedAt answers 409 and
+// changes nothing, and that a title or duration beyond the limits answers 400.
+func TestTaskApiStaleUpdateAndLimits(t *testing.T) {
+	handler, email := newAuthServer(t)
+	m := signUpMember(t, handler, email)
+
+	status := m.statuses["To do"].String()
+
+	response := send(t, handler, http.MethodPost, m.workspace+"/tasks", `{"title":"first","statusId":"`+status+`"}`, m.token)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("create status = %d (body %q)", response.Code, response.Body.String())
+	}
+
+	created := decode[api.Task](t, response)
+	path := m.workspace + "/tasks/" + created.Id.String()
+	stamp := created.UpdatedAt.Format(time.RFC3339Nano)
+
+	response = send(t, handler, http.MethodPut, path, `{"title":"second","statusId":"`+status+`","expectedUpdatedAt":"`+stamp+`"}`, m.token)
+	if response.Code != http.StatusOK {
+		t.Fatalf("update with the current updatedAt: status = %d (body %q)", response.Code, response.Body.String())
+	}
+
+	response = send(t, handler, http.MethodPut, path, `{"title":"stale","statusId":"`+status+`","expectedUpdatedAt":"`+stamp+`"}`, m.token)
+	if response.Code != http.StatusConflict {
+		t.Errorf("stale update: status = %d, want 409 (body %q)", response.Code, response.Body.String())
+	}
+
+	response = send(t, handler, http.MethodGet, path, "", m.token)
+	if got := decode[api.Task](t, response); got.Title != "second" {
+		t.Errorf("title after the stale update = %q, want second", got.Title)
+	}
+
+	longTitle := strings.Repeat("a", 301)
+
+	for name, body := range map[string]string{
+		"long title":    `{"title":"` + longTitle + `","statusId":"` + status + `"}`,
+		"huge duration": `{"title":"x","statusId":"` + status + `","durationHours":1e30}`,
+	} {
+		response = send(t, handler, http.MethodPost, m.workspace+"/tasks", body, m.token)
+		if response.Code != http.StatusBadRequest {
+			t.Errorf("%s: status = %d, want 400 (body %q)", name, response.Code, response.Body.String())
 		}
 	}
 }

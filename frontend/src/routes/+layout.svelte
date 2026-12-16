@@ -7,12 +7,14 @@
     import { page } from "$app/state";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import favicon from "#lib/assets/favicon.svg";
+    import { unreachableMessage } from "#lib/api/errors.ts";
     import { appName } from "#lib/app-name.ts";
     import Sidebar from "#lib/components/Sidebar.svelte";
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
     import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
+    import { forgetUser } from "#lib/session/forget.ts";
     import { applyActiveTheme } from "#lib/theme/current.ts";
     import type { LayoutProps } from "./$types";
 
@@ -46,14 +48,14 @@
         }
     });
 
-    // Load the workspace when someone signs in, and forget it when they sign out.
+    // Load the workspace when someone signs in, and forget the user's data when they sign out.
     $effect(() => {
         if (session.status === "signed-in") {
             void board.load();
         }
 
         if (session.status === "signed-out") {
-            board.reset();
+            forgetUser();
         }
     });
 </script>
@@ -68,9 +70,7 @@
 {:else if session.status === "unreachable"}
     <main class="auth-main">
         <div class="card">
-            <p class="form-error">
-                Could not reach the server. Check your connection and try again.
-            </p>
+            <p class="form-error">{unreachableMessage}</p>
             <button class="button" onclick={() => session.restore()}>Try again</button>
         </div>
     </main>

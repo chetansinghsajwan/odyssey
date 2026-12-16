@@ -49,6 +49,8 @@ func toTransactionInput(body *api.TransactionInput) finance.TransactionInput {
 		AccountID:   body.AccountId,
 		ToAccountID: body.ToAccountId,
 		CategoryID:  body.CategoryId,
+
+		ExpectedUpdatedAt: body.ExpectedUpdatedAt,
 	}
 
 	if body.Payee != nil {
@@ -73,17 +75,11 @@ func toTransactionInput(body *api.TransactionInput) finance.TransactionInput {
 // toTransactionFilter converts the query parameters of the list to the service's filter.
 func toTransactionFilter(params api.ListTransactionsParams) finance.TransactionFilter {
 	filter := finance.TransactionFilter{
+		From:       params.From.Time,
+		To:         params.To.Time,
 		AccountID:  params.AccountId,
 		CategoryID: params.CategoryId,
 		TagID:      params.TagId,
-	}
-
-	if params.From != nil {
-		filter.From = &params.From.Time
-	}
-
-	if params.To != nil {
-		filter.To = &params.To.Time
 	}
 
 	if params.Kind != nil {

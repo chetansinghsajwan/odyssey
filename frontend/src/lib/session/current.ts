@@ -3,6 +3,7 @@ import { Board } from "../board/board.svelte";
 import { apiBaseUrl } from "../config";
 import { Session } from "./session.svelte";
 import { browserTokenStorage } from "./storage";
+import { endOnUnauthorized } from "./unauthorized";
 
 /** The API client the app uses. It sends the session token with every request. */
 export const apiClient = createApiClient(apiBaseUrl());
@@ -24,3 +25,5 @@ apiClient.use({
         return request;
     },
 });
+
+apiClient.use(endOnUnauthorized(session));

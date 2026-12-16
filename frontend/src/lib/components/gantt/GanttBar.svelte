@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { BarBox } from "#lib/gantt/arrows.ts";
     import type { DragMode } from "#lib/gantt/drag.ts";
-    import { snapToQuarterDay } from "#lib/gantt/drag.ts";
+    import { snapDrag } from "#lib/gantt/drag.ts";
     import { rowHeight } from "#lib/gantt/rows.ts";
     import type { StatusTone } from "#lib/tasks/status.ts";
     import { toneColor } from "#lib/tasks/status.ts";
@@ -41,7 +41,7 @@
 
     const color = $derived(toneColor(tone));
     const snappedDeltaX = $derived(
-        drag ? snapToQuarterDay(drag.deltaX / dayWidth) * dayWidth : 0,
+        drag ? snapDrag(drag.mode, drag.deltaX / dayWidth) * dayWidth : 0,
     );
     const left = $derived(box.left + (drag?.mode === "move" ? snappedDeltaX : 0));
     const width = $derived(

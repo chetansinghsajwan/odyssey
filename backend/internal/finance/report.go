@@ -3,7 +3,9 @@ package finance
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"time"
 
@@ -81,7 +83,8 @@ type reportRow struct {
 
 // GetReport totals the income and expense of the workspace over a range. Transfers are not
 // counted, because they only move money between accounts. Only transactions in the requested
-// currency are counted, since amounts in different currencies cannot be added.
+// currency are counted, since amounts in different currencies cannot be added. A total that does
+// not fit a 64-bit integer is an error, never a wrapped number.
 func (s *Service) GetReport(ctx context.Context, workspaceID uuid.UUID, query ReportQuery) (Report, error) {
 	currencyCode, err := normalizeCurrencyCode(query.CurrencyCode)
 	if err != nil {
@@ -98,7 +101,12 @@ func (s *Service) GetReport(ctx context.Context, workspaceID uuid.UUID, query Re
 		return Report{}, err
 	}
 
-	return Report{CurrencyCode: currencyCode, Buckets: fillBuckets(starts, rows)}, nil
+	buckets, err := fillBuckets(starts, rows)
+	if err != nil {
+		return Report{}, err
+	}
+
+	return Report{CurrencyCode: currencyCode, Buckets: buckets}, nil
 }
 
 // reportRows reads the totals of the report from the database, one per bucket, kind and category.
@@ -108,6 +116,10 @@ func (s *Service) reportRows(ctx context.Context, workspaceID uuid.UUID, query R
 		bucketExpression = "date_trunc('month', t.occurred_on::timestamp)::date"
 	}
 
+	// The join does not look at the account's deleted_at, as the transaction reads do not: a live
+	// transaction never uses a deleted account, because an account in use cannot be deleted, and
+	// the join is only there for the account's currency.
+	//
 	// The expression is one of two constants above, never user input.
 	rows, err := s.pool.Query(ctx,
 		`SELECT `+bucketExpression+` AS bucket, t.kind::text, t.category_id, sum(t.amount_minor)::bigint
@@ -151,9 +163,19 @@ func (s *Service) reportRows(ctx context.Context, workspaceID uuid.UUID, query R
 	return totals, nil
 }
 
+// addMinor returns a + b for two amounts that are not negative, or an error when the sum does not
+// fit an int64.
+func addMinor(a, b int64) (int64, error) {
+	if b > math.MaxInt64-a {
+		return 0, errors.New("a report total is too large to add up")
+	}
+
+	return a + b, nil
+}
+
 // fillBuckets makes one bucket for every start and puts the totals in them. A start with no
 // total stays an empty bucket.
-func fillBuckets(starts []time.Time, totals []reportRow) []ReportBucket {
+func fillBuckets(starts []time.Time, totals []reportRow) ([]ReportBucket, error) {
 	buckets := make([]ReportBucket, len(starts))
 	indexByStart := make(map[time.Time]int, len(starts))
 
@@ -169,12 +191,22 @@ func fillBuckets(starts []time.Time, totals []reportRow) []ReportBucket {
 		}
 
 		if total.kind == Income {
-			buckets[i].IncomeMinor += total.totalMinor
+			sum, err := addMinor(buckets[i].IncomeMinor, total.totalMinor)
+			if err != nil {
+				return nil, err
+			}
+
+			buckets[i].IncomeMinor = sum
 
 			continue
 		}
 
-		buckets[i].ExpenseMinor += total.totalMinor
+		sum, err := addMinor(buckets[i].ExpenseMinor, total.totalMinor)
+		if err != nil {
+			return nil, err
+		}
+
+		buckets[i].ExpenseMinor = sum
 		buckets[i].ExpenseByCategory = append(buckets[i].ExpenseByCategory,
 			CategoryExpense{CategoryID: total.categoryID, ExpenseMinor: total.totalMinor})
 	}
@@ -183,7 +215,7 @@ func fillBuckets(starts []time.Time, totals []reportRow) []ReportBucket {
 		sortCategoryExpenses(buckets[i].ExpenseByCategory)
 	}
 
-	return buckets
+	return buckets, nil
 }
 
 // sortCategoryExpenses puts the largest expense first. Ties and the uncategorized entry go in a

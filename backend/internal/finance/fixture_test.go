@@ -132,3 +132,17 @@ func wantKind(t *testing.T, label string, err error, kind finance.ErrorKind) {
 		t.Errorf("%s: err = %v, want a finance.Error of kind %d", label, err, kind)
 	}
 }
+
+// everything gives a filter the date range that covers every date the tests use, unless it has
+// a range of its own. The list needs a range.
+func everything(filter finance.TransactionFilter) finance.TransactionFilter {
+	if filter.From.IsZero() {
+		filter.From = date(2000, time.January, 1)
+	}
+
+	if filter.To.IsZero() {
+		filter.To = date(2100, time.January, 1)
+	}
+
+	return filter
+}

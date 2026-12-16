@@ -8,6 +8,7 @@
     import type { Task } from "#lib/board/board.svelte.ts";
     import { board } from "#lib/session/current.ts";
     import { isDone } from "#lib/tasks/status.ts";
+    import { dayOf, groupToday } from "#lib/tasks/today.ts";
 
     let now = $state(new Date());
 
@@ -25,19 +26,11 @@
     });
 
     const today = $derived(todayDate(now));
-    const dayOf = (timestamp: string | undefined) => (timestamp ? todayDate(new Date(timestamp)) : undefined);
 
-    /** Tasks that ended before today and are still open. */
-    const overdue = $derived(
-        board.tasks.filter((task) => !isDone(task, board.statuses) && (dayOf(task.endsAt) ?? today) < today),
-    );
-
-    /** Tasks that start or end today, earliest first, with the done ones kept so the day shows progress. */
-    const planned = $derived(
-        board.tasks
-            .filter((task) => !overdue.includes(task) && (dayOf(task.startsAt) === today || dayOf(task.endsAt) === today))
-            .sort((a, b) => (a.startsAt ?? a.endsAt ?? "").localeCompare(b.startsAt ?? b.endsAt ?? "")),
-    );
+    /** Overdue tasks are the ones the other views call overdue, and the rest start or end today. */
+    const groups = $derived(groupToday(board.tasks, board.statuses, now));
+    const overdue = $derived(groups.overdue);
+    const planned = $derived(groups.planned);
 
     type Stop = { kind: "task"; task: Task; late: boolean } | { kind: "now" };
 

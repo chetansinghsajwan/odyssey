@@ -610,12 +610,14 @@ paths:
       parameters:
         - name: from
           in: query
+          required: true
           description: Only transactions on or after this date.
           schema:
             type: string
             format: date
         - name: to
           in: query
+          required: true
           description: Only transactions on or before this date.
           schema:
             type: string
@@ -873,6 +875,11 @@ paths:
     post:
       operationId: skipRecurringRule
       summary: Skip the next due occurrence without making a transaction, and move the rule to its following date.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecurringSkip"
       responses:
         "200":
           description: The rule with its new due date.
@@ -1106,10 +1113,13 @@ components:
       properties:
         email:
           type: string
+          maxLength: 254
         password:
           type: string
+          maxLength: 256
         displayName:
           type: string
+          maxLength: 100
         timeZone:
           type: string
           description: >-
@@ -1120,8 +1130,10 @@ components:
       properties:
         email:
           type: string
+          maxLength: 254
         password:
           type: string
+          maxLength: 256
     Workspace:
       type: object
       required: [id, name, isPersonal, timeZone]
@@ -1158,6 +1170,7 @@ components:
       properties:
         name:
           type: string
+          maxLength: 100
         category:
           $ref: "#/components/schemas/StatusCategory"
         position:
@@ -1177,6 +1190,7 @@ components:
       properties:
         name:
           type: string
+          maxLength: 100
     Priority:
       type: string
       enum: [none, low, medium, high, urgent]
@@ -1237,8 +1251,10 @@ components:
           format: uuid
         title:
           type: string
+          maxLength: 300
         description:
           type: string
+          maxLength: 20000
         assigneeId:
           type: string
           format: uuid
@@ -1257,14 +1273,21 @@ components:
         durationHours:
           type: number
           format: double
+          minimum: 0
+          maximum: 999999.99
           description: When the end is not pinned, the server sets the end from it.
         isEndPinned:
           type: boolean
         tagIds:
           type: array
+          maxItems: 50
           items:
             type: string
             format: uuid
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: The updatedAt of the task the client edited. When it differs from the stored one the server answers 409 and changes nothing.
     BulkDelete:
       type: object
       required: [ids]
@@ -1380,6 +1403,8 @@ components:
         lagHours:
           type: number
           format: double
+          minimum: -999999.99
+          maximum: 999999.99
     DependencyInput:
       type: object
       required: [predecessorId, successorId]
@@ -1395,6 +1420,8 @@ components:
         lagHours:
           type: number
           format: double
+          minimum: -999999.99
+          maximum: 999999.99
     Comment:
       type: object
       required: [id, taskId, authorId, authorName, body, createdAt, updatedAt]
@@ -1451,6 +1478,7 @@ components:
       properties:
         name:
           type: string
+          maxLength: 100
         kind:
           $ref: "#/components/schemas/AccountKind"
         currencyCode:
@@ -1476,6 +1504,7 @@ components:
       properties:
         name:
           type: string
+          maxLength: 100
         colorIndex:
           type: integer
           minimum: 1
@@ -1574,15 +1603,22 @@ components:
           description: Not allowed for a transfer.
         payee:
           type: string
+          maxLength: 200
         note:
           type: string
+          maxLength: 5000
         tagIds:
           type: array
+          maxItems: 50
           items:
             type: string
             format: uuid
         repeat:
           $ref: "#/components/schemas/Frequency"
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: The updatedAt of the transaction the client edited. When it differs from the stored one the server answers 409 and changes nothing. Ignored on create.
     RecurringRule:
       type: object
       required: [id, kind, amountMinor, currencyCode, accountId, payee, note, tagIds, frequency, nextDueOn]
@@ -1630,6 +1666,17 @@ components:
         amountMinor:
           type: integer
           format: int64
+        expectedDueOn:
+          type: string
+          format: date
+          description: The due date the client saw. When the rule is due on another date the server answers 409 and changes nothing.
+    RecurringSkip:
+      type: object
+      properties:
+        expectedDueOn:
+          type: string
+          format: date
+          description: The due date the client saw. When the rule is due on another date the server answers 409 and changes nothing.
     Budget:
       type: object
       required: [categoryId, amountMinor, currencyCode]

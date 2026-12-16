@@ -124,15 +124,21 @@ type TransactionInput struct {
 
 	// Repeat makes a recurring rule when it is set, on create only. Empty means no repeat.
 	Repeat Frequency
+
+	// ExpectedUpdatedAt is the UpdatedAt of the transaction the client edited, on update only.
+	// When it is set and the stored value differs, the update fails with a conflict and changes
+	// nothing. Nil skips the check.
+	ExpectedUpdatedAt *time.Time
 }
 
-// TransactionFilter narrows a list of transactions. A zero field does not filter.
+// TransactionFilter narrows a list of transactions. The date range is required; a zero optional
+// field does not filter.
 type TransactionFilter struct {
 	// From keeps only transactions on or after this date.
-	From *time.Time
+	From time.Time
 
-	// To keeps only transactions on or before this date.
-	To *time.Time
+	// To keeps only transactions on or before this date. It must not be before From.
+	To time.Time
 
 	// AccountID keeps only transactions that use the account, as the account or as the transfer
 	// target.

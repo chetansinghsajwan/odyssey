@@ -25,6 +25,9 @@
     let baseline = $state(untrack(() => draftFromTask(task)));
     let draft = $state(untrack(() => draftFromTask(task)));
 
+    /** The `updatedAt` the save expects: the opened task's, until a refused save reloads the task. */
+    let expectedUpdatedAt = $state(untrack(() => task.updatedAt));
+
     /** The message about the last failed save, or null. */
     let errorMessage = $state<string | null>(null);
 
@@ -58,11 +61,13 @@
         isSaving = true;
         board.message = null;
 
-        const saved = await board.saveTask(task.id, draftToInput(draft, task));
+        const saved = await board.saveTask(task.id, { ...draftToInput(draft, task), expectedUpdatedAt });
 
         isSaving = false;
 
         if (!saved) {
+            // A refusal reloads the task, so a second try replaces the newer copy on purpose.
+            expectedUpdatedAt = board.taskById(task.id)?.updatedAt ?? expectedUpdatedAt;
             errorMessage = board.message ?? "The task could not be saved. Try again.";
 
             return;

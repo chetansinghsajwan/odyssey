@@ -215,6 +215,38 @@ func TestBulkUpdateTasksMovesTheSchedule(t *testing.T) {
 	}
 }
 
+// TestBulkMovingAPinnedTaskOverAWeekendKeepsItsDuration checks that a task with a pinned end keeps
+// its length in working time when its start moves over a weekend: the end follows the working
+// calendar and does not shift by the days between.
+func TestBulkMovingAPinnedTaskOverAWeekendKeepsItsDuration(t *testing.T) {
+	f := newFixture(t)
+
+	// Monday 14 December 09:00 to Tuesday 15 December 17:00 is 16 working hours.
+	start, end := kolkata(t, 14, 9), kolkata(t, 15, 17)
+
+	in := f.input("pinned")
+	in.StartsAt, in.EndsAt, in.IsEndPinned = &start, &end, true
+	task := f.mustCreate(t, in)
+
+	if task.DurationHours == nil || *task.DurationHours != 16 {
+		t.Fatalf("duration before the move = %v, want 16", task.DurationHours)
+	}
+
+	// Friday 18 December: 8 hours that day and 8 on Monday 21 December.
+	friday := kolkata(t, 18, 9)
+
+	updated, err := f.service.BulkUpdateTasks(context.Background(), f.workspaceID, taskIDs(task), tasks.BulkTaskChanges{StartsAt: &friday})
+	if err != nil {
+		t.Fatalf("BulkUpdateTasks: %v", err)
+	}
+
+	got := updated[0]
+	if got.DurationHours == nil || *got.DurationHours != 16 || !got.IsEndPinned ||
+		got.EndsAt == nil || !got.EndsAt.Equal(kolkata(t, 21, 17)) {
+		t.Errorf("moved task = %+v, want 16 hours, still pinned, ending Monday 21 December 17:00", got)
+	}
+}
+
 // TestBulkUpdateTasksIsAllOrNothing checks that a missing task, or a task that breaks a rule, leaves
 // every other task as it was.
 func TestBulkUpdateTasksIsAllOrNothing(t *testing.T) {

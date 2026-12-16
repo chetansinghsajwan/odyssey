@@ -208,3 +208,42 @@ func TestTransactionDeleteRemovesTheReceiptFile(t *testing.T) {
 		t.Errorf("files = %v, want none after the transaction went", f.storedFiles(t))
 	}
 }
+
+// TestConcurrentReceiptUploads checks that uploads to one transaction at the same time all
+// succeed one after the other, leaving one live row and one file, and no server error.
+func TestConcurrentReceiptUploads(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	transaction := f.mustCreate(t, f.expense(100, date(2026, time.December, 1)))
+
+	const uploads = 8
+
+	errs := make(chan error, uploads)
+
+	for range uploads {
+		go func() {
+			_, err := f.service.PutReceipt(ctx, f.workspaceID, transaction.ID, "bill.pdf", bytes.NewReader(pdfFile))
+			errs <- err
+		}()
+	}
+
+	for range uploads {
+		err := <-errs
+		if err != nil {
+			t.Errorf("PutReceipt: %v", err)
+		}
+	}
+
+	if len(f.storedFiles(t)) != 1 {
+		t.Errorf("files = %v, want one", f.storedFiles(t))
+	}
+
+	live, err := f.service.LiveReceiptKeys(ctx)
+	if err != nil {
+		t.Fatalf("LiveReceiptKeys: %v", err)
+	}
+
+	if !live[uuid.MustParse(f.storedFiles(t)[0])] {
+		t.Error("the stored file has no live receipt row")
+	}
+}

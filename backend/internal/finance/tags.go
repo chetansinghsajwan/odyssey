@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -42,7 +44,7 @@ var (
 // setTags makes the tags of a row exactly the given ones: it removes the others and adds the
 // missing ones.
 func setTags(ctx context.Context, tx pgx.Tx, link tagLink, ownerID uuid.UUID, tagIDs []uuid.UUID) error {
-	ids := uuidStrings(uniqueIDs(tagIDs))
+	ids := dbx.UUIDStrings(dbx.UniqueIDs(tagIDs))
 
 	_, err := tx.Exec(ctx, link.removeOthers, ownerID, ids)
 	if err != nil {

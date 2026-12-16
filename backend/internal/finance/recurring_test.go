@@ -110,7 +110,7 @@ func TestConfirmClampsAtMonthEnd(t *testing.T) {
 		t.Fatalf("rules = %+v, %v, want next due 31 May 2027", rules, err)
 	}
 
-	list, err := f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{})
+	list, err := f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{}))
 	if err != nil || len(list) != 4 {
 		t.Errorf("transactions = %d, %v, want the original and three confirmed", len(list), err)
 	}
@@ -149,12 +149,12 @@ func TestSkipAdvancesWithoutATransaction(t *testing.T) {
 
 	rule := *f.mustCreate(t, f.repeating(date(2027, time.January, 15), finance.Yearly)).RecurringRuleID
 
-	skipped, err := f.service.SkipRecurringRule(ctx, f.workspaceID, rule)
+	skipped, err := f.service.SkipRecurringRule(ctx, f.workspaceID, rule, nil)
 	if err != nil || !skipped.NextDueOn.Equal(date(2029, time.January, 15)) {
 		t.Fatalf("SkipRecurringRule = %+v, %v, want due 15 January 2029", skipped, err)
 	}
 
-	list, err := f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{})
+	list, err := f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{}))
 	if err != nil || len(list) != 1 {
 		t.Errorf("transactions = %d, %v, want only the original", len(list), err)
 	}
@@ -182,7 +182,7 @@ func TestRuleDeleteKeepsTransactions(t *testing.T) {
 	_, err = f.service.ConfirmRecurringRule(ctx, f.workspaceID, rule, finance.ConfirmInput{})
 	wantKind(t, "confirm stopped", err, finance.KindNotFound)
 
-	_, err = f.service.SkipRecurringRule(ctx, f.workspaceID, rule)
+	_, err = f.service.SkipRecurringRule(ctx, f.workspaceID, rule, nil)
 	wantKind(t, "skip stopped", err, finance.KindNotFound)
 
 	err = f.service.DeleteRecurringRule(ctx, f.workspaceID, rule)
@@ -194,7 +194,7 @@ func TestRuleDeleteKeepsTransactions(t *testing.T) {
 	_, err = f.service.ConfirmRecurringRule(ctx, f.workspaceID, foreign, finance.ConfirmInput{})
 	wantKind(t, "confirm foreign", err, finance.KindNotFound)
 
-	_, err = f.service.SkipRecurringRule(ctx, f.workspaceID, foreign)
+	_, err = f.service.SkipRecurringRule(ctx, f.workspaceID, foreign, nil)
 	wantKind(t, "skip foreign", err, finance.KindNotFound)
 
 	err = f.service.DeleteRecurringRule(ctx, f.workspaceID, foreign)

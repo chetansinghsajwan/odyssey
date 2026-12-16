@@ -20,6 +20,14 @@ class ListState {
     /** The keys of the groups that are collapsed. */
     readonly collapsedGroups = new SvelteSet<string>();
 
+    /** Goes back to the starting view, for when the user signs out. */
+    reset(): void {
+        this.filter = emptyFilter();
+        this.groupBy = "status";
+        this.sortBy = "start";
+        this.collapsedGroups.clear();
+    }
+
     /** Collapses a group, or expands it when it is collapsed. */
     toggleGroup(key: string): void {
         if (this.collapsedGroups.has(key)) {

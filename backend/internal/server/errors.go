@@ -5,11 +5,21 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/auth"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 )
+
+// errTooManyRequests means a client or an email made too many sign-in or sign-up attempts.
+// writeError turns it into a 429 response.
+var errTooManyRequests = errors.New("too many requests")
+
+// retryAfterSeconds is the Retry-After value sent with a 429 or a 503, in seconds.
+const retryAfterSeconds = 30
 
 // writeJSONError sends an api.Error body with a status code.
 func writeJSONError(w http.ResponseWriter, status int, message string) {
@@ -24,7 +34,15 @@ func writeJSONError(w http.ResponseWriter, status int, message string) {
 }
 
 // writeBadRequest answers a request whose body or parameters the generated code could not read.
+// A body over the size limit gets 413.
 func writeBadRequest(w http.ResponseWriter, _ *http.Request, err error) {
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		writeJSONError(w, http.StatusRequestEntityTooLarge, "The request body is too large.")
+
+		return
+	}
+
 	writeJSONError(w, http.StatusBadRequest, err.Error())
 }
 
@@ -64,6 +82,26 @@ func financeStatusOf(kind finance.ErrorKind) int {
 func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.Is(err, errUnauthorized) {
 		writeJSONError(w, http.StatusUnauthorized, "Sign in to use this route.")
+
+		return
+	}
+
+	if errors.Is(err, errTooManyRequests) {
+		w.Header().Set("Retry-After", strconv.Itoa(retryAfterSeconds))
+		writeJSONError(w, http.StatusTooManyRequests, "Too many attempts. Wait a moment and try again.")
+
+		return
+	}
+
+	if errors.Is(err, auth.ErrBusy) {
+		w.Header().Set("Retry-After", strconv.Itoa(retryAfterSeconds))
+		writeJSONError(w, http.StatusServiceUnavailable, "The server is busy. Try again in a moment.")
+
+		return
+	}
+
+	if errors.Is(err, receipts.ErrNotFound) {
+		writeJSONError(w, http.StatusNotFound, "The receipt file is missing.")
 
 		return
 	}

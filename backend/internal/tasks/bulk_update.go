@@ -6,7 +6,12 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/schedule"
 )
 
 // BulkTaskChanges are the fields a bulk update sets on every task it names. A field that is left
@@ -69,14 +74,9 @@ func checkBulkTaskChanges(changes BulkTaskChanges) error {
 
 // checkBulkTaskReferences checks, once for the whole batch, that the status, assignee and tags the
 // changes name belong to the workspace.
-func (s *Service) checkBulkTaskReferences(ctx context.Context, workspaceID uuid.UUID, changes BulkTaskChanges) error {
+func checkBulkTaskReferences(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, changes BulkTaskChanges) error {
 	if changes.StatusID != nil {
-		found, err := s.exists(ctx,
-			`SELECT EXISTS (
-				SELECT 1 FROM statuses WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
-			)`,
-			*changes.StatusID, workspaceID,
-		)
+		found, err := statusExists(ctx, q, workspaceID, *changes.StatusID)
 		if err != nil {
 			return err
 		}
@@ -86,19 +86,22 @@ func (s *Service) checkBulkTaskReferences(ctx context.Context, workspaceID uuid.
 		}
 	}
 
-	err := s.checkAssignee(ctx, workspaceID, changes.AssigneeID)
+	err := checkAssignee(ctx, q, workspaceID, changes.AssigneeID)
 	if err != nil {
 		return err
 	}
 
-	return s.checkTags(ctx, workspaceID, append(append([]uuid.UUID{}, changes.AddTagIDs...), changes.RemoveTagIDs...))
+	return checkTags(ctx, q, workspaceID, append(append([]uuid.UUID{}, changes.AddTagIDs...), changes.RemoveTagIDs...))
 }
 
 // BulkUpdateTasks applies the changes to many tasks in one database transaction and returns the
-// changed tasks in the order of the IDs. Each task is checked and written as UpdateTask would
-// check and write it with the changes laid over its current fields. It is all or nothing: when
-// any ID is not a task of the workspace, or any task would break a rule, nothing changes, and the
-// error names the task.
+// changed tasks in the order of the IDs. Each task is written as UpdateTask would write it with
+// the changes laid over its current fields. It is all or nothing: when any ID is not a task of the
+// workspace, or any task would break a rule, nothing changes, and the error names the task.
+//
+// What the changes name (status, assignee, tags) is checked once. The other fields and the parent
+// are the task's own and stay as they are, so they are not checked again. The calendars the new
+// schedules need are read once per assignee.
 func (s *Service) BulkUpdateTasks(ctx context.Context, workspaceID uuid.UUID, ids []uuid.UUID, changes BulkTaskChanges) ([]Task, error) {
 	err := checkBulkIDs(ids)
 	if err != nil {
@@ -110,18 +113,27 @@ func (s *Service) BulkUpdateTasks(ctx context.Context, workspaceID uuid.UUID, id
 		return nil, err
 	}
 
-	err = s.checkBulkTaskReferences(ctx, workspaceID, changes)
+	var updated []Task
+
+	err = s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		list, err := bulkUpdateTasks(ctx, tx, workspaceID, ids, changes)
+		updated = list
+
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("begin the bulk task update: %w", err)
-	}
+	return updated, nil
+}
 
-	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
-	defer func() { _ = tx.Rollback(ctx) }()
+// bulkUpdateTasks does the work of BulkUpdateTasks inside the transaction.
+func bulkUpdateTasks(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, ids []uuid.UUID, changes BulkTaskChanges) ([]Task, error) {
+	err := checkBulkTaskReferences(ctx, tx, workspaceID, changes)
+	if err != nil {
+		return nil, err
+	}
 
 	err = lockTasks(ctx, tx, workspaceID, ids)
 	if err != nil {
@@ -131,6 +143,7 @@ func (s *Service) BulkUpdateTasks(ctx context.Context, workspaceID uuid.UUID, id
 	// A task's end only needs working out again when its start or its assignee, whose calendar
 	// sets the working hours, changes.
 	reschedule := changes.StartsAt != nil || changes.AssigneeID != nil || changes.ClearAssignee
+	cache := newCalendars(tx, workspaceID)
 
 	for _, id := range ids {
 		current, err := scanTask(tx.QueryRow(ctx, taskQuery, workspaceID, id))
@@ -138,9 +151,17 @@ func (s *Service) BulkUpdateTasks(ctx context.Context, workspaceID uuid.UUID, id
 			return nil, fmt.Errorf("read the task %s: %w", id, err)
 		}
 
-		in, err := s.checkTaskInput(ctx, workspaceID, &id, bulkTaskInput(current, changes))
+		in := bulkTaskInput(current, changes)
+
+		if len(in.TagIDs) > maxTaskTags {
+			err = invalid("A task has at most %d tags.", maxTaskTags)
+		}
+
 		if err == nil && reschedule {
-			err = s.applySchedule(ctx, workspaceID, &in)
+			err = keepPinnedDuration(ctx, cache, current, &in)
+			if err == nil {
+				err = applySchedule(ctx, cache, &in)
+			}
 		}
 
 		if err == nil {
@@ -163,12 +184,35 @@ func (s *Service) BulkUpdateTasks(ctx context.Context, workspaceID uuid.UUID, id
 		updated = append(updated, task)
 	}
 
-	err = tx.Commit(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("commit the bulk task update: %w", err)
+	return updated, nil
+}
+
+// keepPinnedDuration works out the end of a task whose pinned end moveStart cleared. The task
+// keeps its length in working time, so the end is that much working time after the new start, and
+// the end stays pinned. A pinned task that had no end to begin with is broken and left alone, so
+// applySchedule rejects it.
+func keepPinnedDuration(ctx context.Context, cache *calendars, current Task, in *TaskInput) error {
+	if !in.IsEndPinned || in.EndsAt != nil || current.EndsAt == nil || in.StartsAt == nil || in.DurationHours == nil {
+		return nil
 	}
 
-	return updated, nil
+	calendar, err := cache.get(ctx, in.AssigneeID)
+	if err != nil {
+		return err
+	}
+
+	end, err := calendar.EndFrom(*in.StartsAt, hoursToDuration(*in.DurationHours))
+	if errors.Is(err, schedule.ErrNoWorkingTime) {
+		return invalid("There is no working time to schedule the task on. Check the working week.")
+	}
+
+	if err != nil {
+		return fmt.Errorf("find the end of the task: %w", err)
+	}
+
+	in.EndsAt = &end
+
+	return nil
 }
 
 // bulkTaskInput lays the changes over a task's current fields, giving the full input an update
@@ -211,14 +255,15 @@ func bulkTaskInput(task Task, changes BulkTaskChanges) TaskInput {
 	return in
 }
 
-// moveStart gives the input a new start and moves the end with it. A task whose end follows from
-// its duration gets its end worked out again from the new start, so its end is cleared here. A
-// task with a pinned end, or one with no duration, keeps its length by moving the end by the
-// same amount as the start.
+// moveStart gives the input a new start and moves the end with it. A task with a duration gets its
+// end worked out again from the new start, so its end is cleared here: applySchedule does it for
+// a task whose end follows from the duration, and keepPinnedDuration for one with a pinned end, so
+// both keep their length in working time. A task with no duration keeps its length by moving the
+// end by the same amount as the start.
 func moveStart(in *TaskInput, task Task, start time.Time) {
 	in.StartsAt = &start
 
-	if !task.IsEndPinned && task.DurationHours != nil {
+	if task.DurationHours != nil {
 		in.EndsAt = nil
 
 		return
@@ -242,7 +287,7 @@ func changeTags(current, add, remove []uuid.UUID) []uuid.UUID {
 
 	result := make([]uuid.UUID, 0, len(current)+len(add))
 
-	for _, id := range uniqueIDs(append(append([]uuid.UUID{}, current...), add...)) {
+	for _, id := range dbx.UniqueIDs(append(append([]uuid.UUID{}, current...), add...)) {
 		if !removed[id] {
 			result = append(result, id)
 		}

@@ -184,7 +184,11 @@
 
         if (move) {
             event.preventDefault();
-            void actions.moveTask(item.task, move, item.key);
+
+            // Holding the key down would send a save for every repeat.
+            if (!event.repeat) {
+                void actions.moveTask(item.task, move, item.key);
+            }
         }
     }
 </script>

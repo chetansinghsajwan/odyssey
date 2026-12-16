@@ -8,10 +8,18 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Connect opens a connection pool and checks that the database answers, so a wrong connection
-// string fails at startup and not on the first request. The caller closes the pool.
-func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
-	pool, err := pgxpool.New(ctx, databaseURL)
+// Connect opens a connection pool of at most maxConns connections and checks that the database
+// answers, so a wrong connection string fails at startup and not on the first request. The
+// caller closes the pool.
+func Connect(ctx context.Context, databaseURL string, maxConns int32) (*pgxpool.Pool, error) {
+	poolConfig, err := pgxpool.ParseConfig(databaseURL)
+	if err != nil {
+		return nil, fmt.Errorf("read the database URL: %w", err)
+	}
+
+	poolConfig.MaxConns = maxConns
+
+	pool, err := pgxpool.NewWithConfig(ctx, poolConfig)
 	if err != nil {
 		return nil, fmt.Errorf("open the database pool: %w", err)
 	}

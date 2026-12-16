@@ -1,3 +1,5 @@
+import { pad } from "../pad";
+
 /** The weekday names, Sunday first, as `Date.getDay` counts them. */
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -16,11 +18,6 @@ const months = [
     "Nov",
     "Dec",
 ];
-
-/** Pads a number to two digits. */
-function pad(value: number): string {
-    return String(value).padStart(2, "0");
-}
 
 /** Formats a timestamp as a short date in the viewer's time zone, such as "Mon 14 Dec". */
 export function formatDay(timestamp: string | undefined): string {

@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -97,7 +99,7 @@ func lockTransactions(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, ids
 		`SELECT id FROM transactions
 		WHERE workspace_id = $1 AND deleted_at IS NULL AND id = ANY($2::uuid[])
 		ORDER BY id FOR UPDATE`,
-		workspaceID, uuidStrings(ids),
+		workspaceID, dbx.UUIDStrings(ids),
 	)
 	if err != nil {
 		return fmt.Errorf("lock the transactions: %w", err)
@@ -142,11 +144,6 @@ func (s *Service) BulkUpdateTransactions(ctx context.Context, workspaceID uuid.U
 		return nil, err
 	}
 
-	err = s.checkBulkTransactionReferences(ctx, workspaceID, changes)
-	if err != nil {
-		return nil, err
-	}
-
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("begin the bulk transaction update: %w", err)
@@ -155,26 +152,36 @@ func (s *Service) BulkUpdateTransactions(ctx context.Context, workspaceID uuid.U
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
 
+	// Everything below uses the database transaction and never the pool, so a request holds one
+	// connection however many rows it changes.
+	err = checkBulkTransactionReferences(ctx, tx, workspaceID, changes)
+	if err != nil {
+		return nil, err
+	}
+
 	err = lockTransactions(ctx, tx, workspaceID, ids)
 	if err != nil {
 		return nil, err
 	}
 
-	for _, id := range ids {
-		current, err := scanTransaction(tx.QueryRow(ctx, transactionQuery,
-			workspaceID, id, nil, nil, nil, nil, nil, nil, nil,
-		))
-		if err != nil {
-			return nil, fmt.Errorf("read the transaction %s: %w", id, err)
-		}
+	currents, err := readTransactions(ctx, tx, workspaceID, ids)
+	if err != nil {
+		return nil, err
+	}
 
+	currencies, err := lockAccounts(ctx, tx, workspaceID, bulkAccountIDs(currents, changes))
+	if err != nil {
+		return nil, err
+	}
+
+	for _, current := range currents {
 		in, err := bulkTransactionInput(current, changes)
 		if err == nil {
-			in, err = s.checkTransactionInput(ctx, workspaceID, in)
+			err = checkBulkTransactionRow(in, currencies)
 		}
 
 		if err == nil {
-			err = updateTransactionRow(ctx, tx, workspaceID, id, in)
+			err = updateTransactionRow(ctx, tx, workspaceID, current.ID, in)
 		}
 
 		if err != nil {
@@ -182,17 +189,9 @@ func (s *Service) BulkUpdateTransactions(ctx context.Context, workspaceID uuid.U
 		}
 	}
 
-	updated := make([]Transaction, 0, len(ids))
-
-	for _, id := range ids {
-		transaction, err := scanTransaction(tx.QueryRow(ctx, transactionQuery,
-			workspaceID, id, nil, nil, nil, nil, nil, nil, nil,
-		))
-		if err != nil {
-			return nil, fmt.Errorf("read the updated transaction %s: %w", id, err)
-		}
-
-		updated = append(updated, transaction)
+	updated, err := readTransactions(ctx, tx, workspaceID, ids)
+	if err != nil {
+		return nil, err
 	}
 
 	err = tx.Commit(ctx)
@@ -203,22 +202,57 @@ func (s *Service) BulkUpdateTransactions(ctx context.Context, workspaceID uuid.U
 	return updated, nil
 }
 
-// checkBulkTransactionReferences checks, once for the whole batch, that the category, account and
-// tags the changes name belong to the workspace.
-func (s *Service) checkBulkTransactionReferences(ctx context.Context, workspaceID uuid.UUID, changes BulkTransactionChanges) error {
-	err := s.checkCategory(ctx, workspaceID, changes.CategoryID)
+// checkBulkTransactionReferences checks, once for the whole batch, that the category and tags the
+// changes name belong to the workspace. The account is checked with the accounts of the rows.
+func checkBulkTransactionReferences(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, changes BulkTransactionChanges) error {
+	err := checkCategory(ctx, q, workspaceID, changes.CategoryID)
 	if err != nil {
 		return err
 	}
 
+	return checkTags(ctx, q, workspaceID, append(append([]uuid.UUID{}, changes.AddTagIDs...), changes.RemoveTagIDs...))
+}
+
+// bulkAccountIDs returns the IDs of every account the rows and the changes use, each once.
+func bulkAccountIDs(transactions []Transaction, changes BulkTransactionChanges) []uuid.UUID {
+	var ids []uuid.UUID
+
 	if changes.AccountID != nil {
-		_, err = s.accountCurrency(ctx, workspaceID, *changes.AccountID)
-		if err != nil {
-			return err
+		ids = append(ids, *changes.AccountID)
+	}
+
+	for _, transaction := range transactions {
+		ids = append(ids, transaction.AccountID)
+
+		if transaction.ToAccountID != nil {
+			ids = append(ids, *transaction.ToAccountID)
 		}
 	}
 
-	return s.checkTags(ctx, workspaceID, append(append([]uuid.UUID{}, changes.AddTagIDs...), changes.RemoveTagIDs...))
+	return dbx.UniqueIDs(ids)
+}
+
+// checkBulkTransactionRow checks one changed transaction against the rules that depend on the row:
+// the shape of its accounts and category, the currency of a transfer and the size of its amount
+// and tag list. The references the changes name were checked once for the whole batch, and the
+// text of the row is not changed in bulk. The map holds the currency of every account in use.
+func checkBulkTransactionRow(in TransactionInput, currencies map[uuid.UUID]string) error {
+	err := checkAmount(in.AmountMinor)
+	if err != nil {
+		return err
+	}
+
+	err = checkTagCount(in.TagIDs)
+	if err != nil {
+		return err
+	}
+
+	err = checkTransactionShape(in)
+	if err != nil {
+		return err
+	}
+
+	return checkTransactionCurrencies(in, currencies)
 }
 
 // bulkTransactionInput lays the changes over a transaction's current fields, giving the full input
@@ -265,7 +299,7 @@ func changeTags(current, add, remove []uuid.UUID) []uuid.UUID {
 
 	result := make([]uuid.UUID, 0, len(current)+len(add))
 
-	for _, id := range uniqueIDs(append(append([]uuid.UUID{}, current...), add...)) {
+	for _, id := range dbx.UniqueIDs(append(append([]uuid.UUID{}, current...), add...)) {
 		if !removed[id] {
 			result = append(result, id)
 		}

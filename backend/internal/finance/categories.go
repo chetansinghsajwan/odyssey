@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 )
 
@@ -34,6 +36,11 @@ func checkCategoryInput(in CategoryInput) (CategoryInput, error) {
 	in.Name = strings.TrimSpace(in.Name)
 	if in.Name == "" {
 		return in, invalid("The category needs a name.")
+	}
+
+	err := checkLength("category name", in.Name, maxNameLength)
+	if err != nil {
+		return in, err
 	}
 
 	if in.ColorIndex < 1 || in.ColorIndex > 6 {
@@ -91,7 +98,7 @@ func (s *Service) CreateCategory(ctx context.Context, workspaceID uuid.UUID, in 
 		`INSERT INTO categories (workspace_id, name, color_index) VALUES ($1, $2, $3) RETURNING id`,
 		workspaceID, category.Name, category.ColorIndex,
 	).Scan(&category.ID)
-	if isUniqueViolation(err) {
+	if dbx.IsUniqueViolation(err) {
 		return Category{}, conflict("A category named %q already exists.", category.Name)
 	}
 
@@ -117,11 +124,11 @@ func (s *Service) UpdateCategory(ctx context.Context, workspaceID, categoryID uu
 		RETURNING id`,
 		categoryID, workspaceID, category.Name, category.ColorIndex,
 	).Scan(&category.ID)
-	if isNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return Category{}, notFound("The category does not exist.")
 	}
 
-	if isUniqueViolation(err) {
+	if dbx.IsUniqueViolation(err) {
 		return Category{}, conflict("A category named %q already exists.", category.Name)
 	}
 

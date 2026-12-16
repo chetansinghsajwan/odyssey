@@ -16,6 +16,21 @@ export default defineConfig({
             // A single-page app: every route falls back to index.html and the browser does the routing.
             // The same build is served on the web and wrapped by the Tauri shell.
             adapter: adapter({ fallback: "index.html" }),
+
+            // The build is static, so SvelteKit writes this policy into index.html as a <meta> tag
+            // and adds the hash of its own inline start-up script. The API address is only known
+            // at run time, hence https: and localhost in connect-src. Svelte's transitions set
+            // style attributes, which need 'unsafe-inline'.
+            csp: {
+                mode: "hash",
+                directives: {
+                    "default-src": ["self"],
+                    "connect-src": ["self", "https:", "http://localhost:*"],
+                    "style-src": ["self", "unsafe-inline"],
+                    "img-src": ["self", "data:", "blob:"],
+                    "font-src": ["self", "data:"],
+                },
+            },
         }),
     ],
     server: {

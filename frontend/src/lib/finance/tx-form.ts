@@ -1,3 +1,4 @@
+import { pad } from "../pad";
 import { type IsoDate, isIsoDate } from "./dates";
 import { parseAmount } from "./money";
 import type {
@@ -55,9 +56,7 @@ export function amountToText(amountMinor: number): string {
     const rupees = Math.floor(amountMinor / 100);
     const paise = amountMinor % 100;
 
-    return paise === 0
-        ? String(rupees)
-        : `${rupees}.${String(paise).padStart(2, "0")}`;
+    return paise === 0 ? String(rupees) : `${rupees}.${pad(paise)}`;
 }
 
 /** Fills the form from a transaction that is being edited. */

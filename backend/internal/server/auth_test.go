@@ -178,3 +178,35 @@ func TestSignInWrongPassword(t *testing.T) {
 		t.Fatalf("body = %q, want no token", response.Body.String())
 	}
 }
+
+// TestSignInIsRateLimitedPerEmail checks that the attempts on one email stop with 429 after the
+// burst, and that another email from the same client still gets through.
+func TestSignInIsRateLimitedPerEmail(t *testing.T) {
+	handler, email := newAuthServer(t)
+	body := `{"email":"` + email + `","password":"the wrong password"}`
+
+	for i := range 5 {
+		response := send(t, handler, http.MethodPost, "/auth/sign-in", body, "")
+		if response.Code != http.StatusUnauthorized {
+			t.Fatalf("attempt %d status = %d, want 401", i+1, response.Code)
+		}
+	}
+
+	response := send(t, handler, http.MethodPost, "/auth/sign-in", body, "")
+	if response.Code != http.StatusTooManyRequests || response.Header().Get("Retry-After") == "" {
+		t.Fatalf("sixth attempt status = %d, headers %v, want 429 with Retry-After", response.Code, response.Header())
+	}
+
+	// The email is counted without its case or its spaces.
+	response = send(t, handler, http.MethodPost, "/auth/sign-up",
+		`{"email":" `+strings.ToUpper(email)+`","password":"a long enough password","displayName":"Ada"}`, "")
+	if response.Code != http.StatusTooManyRequests {
+		t.Errorf("sign-up on the limited email status = %d, want 429", response.Code)
+	}
+
+	response = send(t, handler, http.MethodPost, "/auth/sign-in",
+		`{"email":"`+uuid.NewString()+`@example.com","password":"the wrong password"}`, "")
+	if response.Code != http.StatusUnauthorized {
+		t.Errorf("another email status = %d, want 401", response.Code)
+	}
+}

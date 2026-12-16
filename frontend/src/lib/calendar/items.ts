@@ -198,11 +198,6 @@ export function dueItems(
         });
 }
 
-/** Returns the first day an item is on. */
-export function itemStart(item: CalendarItem): IsoDate {
-    return item.kind === "task" ? item.startDate : item.date;
-}
-
 /** Reports whether an item is on a day. A task is on every day from its start to its end. */
 export function isOnDay(item: CalendarItem, date: IsoDate): boolean {
     if (item.kind === "task") {

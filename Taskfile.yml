@@ -83,7 +83,7 @@ tasks:
       TEST_DATABASE_URL: "{{.TEST_DATABASE_URL}}"
     cmds:
       - task: migrate-test
-      - go test ./...
+      - go test -race ./...
   test-frontend:
     desc: Run the frontend tests.
     dir: frontend

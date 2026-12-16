@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 )
 
@@ -62,7 +64,7 @@ func (s *Service) PutBudget(ctx context.Context, workspaceID, categoryID uuid.UU
 		return Budget{}, err
 	}
 
-	found, err := s.exists(ctx,
+	found, err := dbx.Exists(ctx, s.pool,
 		`SELECT EXISTS (
 			SELECT 1 FROM categories WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
 		)`,

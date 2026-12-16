@@ -2,12 +2,14 @@ package server_test
 
 import (
 	"bytes"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -191,7 +193,7 @@ func TestFinanceTransactionsFlow(t *testing.T) {
 	query := func(raw string) []api.Transaction {
 		t.Helper()
 
-		return decode[[]api.Transaction](t, wantStatus(t, "list "+raw, send(t, fs.handler, http.MethodGet, m.workspace+"/transactions?"+raw, "", m.token), http.StatusOK))
+		return decode[[]api.Transaction](t, wantStatus(t, "list "+raw, send(t, fs.handler, http.MethodGet, m.workspace+"/transactions?"+withRange(raw), "", m.token), http.StatusOK))
 	}
 
 	if all := query(""); len(all) != 2 || all[0].Kind != "transfer" {
@@ -218,7 +220,9 @@ func TestFinanceTransactionsFlow(t *testing.T) {
 		}
 	}
 
-	wantStatus(t, "bad kind filter", send(t, fs.handler, http.MethodGet, m.workspace+"/transactions?kind=gift", "", m.token), http.StatusBadRequest)
+	wantStatus(t, "bad kind filter", send(t, fs.handler, http.MethodGet, m.workspace+"/transactions?"+withRange("kind=gift"), "", m.token), http.StatusBadRequest)
+	wantStatus(t, "no range", send(t, fs.handler, http.MethodGet, m.workspace+"/transactions", "", m.token), http.StatusBadRequest)
+	wantStatus(t, "backwards range", send(t, fs.handler, http.MethodGet, m.workspace+"/transactions?from=2026-12-02&to=2026-12-01", "", m.token), http.StatusBadRequest)
 
 	// An account that transactions use cannot be removed.
 	wantMessage(t, "delete used account", send(t, fs.handler, http.MethodDelete, m.workspace+"/accounts/"+cash.Id.String(), "", m.token),
@@ -253,7 +257,7 @@ func TestFinanceIsolationAndAuth(t *testing.T) {
 	routes := []struct{ method, path string }{
 		{http.MethodGet, "/accounts"},
 		{http.MethodGet, "/categories"},
-		{http.MethodGet, "/transactions"},
+		{http.MethodGet, "/transactions?from=2026-12-01&to=2026-12-02"},
 		{http.MethodGet, "/recurring"},
 		{http.MethodGet, "/budgets"},
 		{http.MethodGet, "/finance/report?from=2026-12-01&to=2026-12-02&granularity=day"},
@@ -274,6 +278,25 @@ func TestFinanceIsolationAndAuth(t *testing.T) {
 	wantStatus(t, "stranger delete", send(t, fs.handler, http.MethodDelete, stranger.workspace+"/transactions/"+created.Id.String(), "", stranger.token), http.StatusNotFound)
 	wantStatus(t, "stranger delete account", send(t, fs.handler, http.MethodDelete, stranger.workspace+"/accounts/"+cash.Id.String(), "", stranger.token), http.StatusNotFound)
 	wantStatus(t, "stranger put budget", send(t, fs.handler, http.MethodPut, stranger.workspace+"/budgets/"+uuid.NewString(), `{"amountMinor":5}`, stranger.token), http.StatusNotFound)
+}
+
+// withRange adds a date range that covers every date the tests use to a list query, unless the
+// query has its own from or to. The list needs both.
+func withRange(raw string) string {
+	values, err := url.ParseQuery(raw)
+	if err != nil {
+		panic(err)
+	}
+
+	if !values.Has("from") {
+		values.Set("from", "2000-01-01")
+	}
+
+	if !values.Has("to") {
+		values.Set("to", "2100-01-01")
+	}
+
+	return values.Encode()
 }
 
 // TestFinanceRecurringFlow checks create with repeat, list, confirm with and without a body, skip
@@ -457,4 +480,40 @@ func TestFinanceReceipts(t *testing.T) {
 	if files() != 0 {
 		t.Errorf("files after the transaction went = %d, want 0", files())
 	}
+}
+
+// TestFinanceConflicts checks the 409 answers: an update with a stale updatedAt, and a confirm or
+// skip of an occurrence that is no longer due.
+func TestFinanceConflicts(t *testing.T) {
+	fs := newFinanceServer(t)
+	m := signUpMember(t, fs.handler, fs.email)
+	cash := decode[[]api.Account](t, send(t, fs.handler, http.MethodGet, m.workspace+"/accounts", "", m.token))[0]
+
+	body := `{"kind":"expense","amountMinor":100,"occurredOn":"2027-01-31","accountId":"` + cash.Id.String() + `","repeat":"monthly"}`
+	created := decode[api.Transaction](t, wantStatus(t, "create", send(t, fs.handler, http.MethodPost, m.workspace+"/transactions", body, m.token), http.StatusCreated))
+	path := m.workspace + "/transactions/" + created.Id.String()
+
+	update := func(amount int, updatedAt time.Time) *httptest.ResponseRecorder {
+		return send(t, fs.handler, http.MethodPut, path,
+			fmt.Sprintf(`{"kind":"expense","amountMinor":%d,"occurredOn":"2027-01-31","accountId":%q,"expectedUpdatedAt":%q}`,
+				amount, cash.Id, updatedAt.Format(time.RFC3339Nano)), m.token)
+	}
+
+	updated := decode[api.Transaction](t, wantStatus(t, "update with the current time", update(200, created.UpdatedAt), http.StatusOK))
+
+	wantStatus(t, "update with a stale time", update(300, created.UpdatedAt), http.StatusConflict)
+
+	got := decode[api.Transaction](t, send(t, fs.handler, http.MethodGet, path, "", m.token))
+	if got.AmountMinor != 200 || !got.UpdatedAt.Equal(updated.UpdatedAt) {
+		t.Errorf("transaction = %+v, want it as the first update left it", got)
+	}
+
+	rules := decode[[]api.RecurringRule](t, send(t, fs.handler, http.MethodGet, m.workspace+"/recurring", "", m.token))
+	rule := m.workspace + "/recurring/" + rules[0].Id.String()
+	due := `{"expectedDueOn":"` + rules[0].NextDueOn.Format("2006-01-02") + `"}`
+
+	wantStatus(t, "confirm", send(t, fs.handler, http.MethodPost, rule+"/confirm", due, m.token), http.StatusCreated)
+	wantStatus(t, "confirm again", send(t, fs.handler, http.MethodPost, rule+"/confirm", due, m.token), http.StatusConflict)
+	wantStatus(t, "skip a confirmed occurrence", send(t, fs.handler, http.MethodPost, rule+"/skip", due, m.token), http.StatusConflict)
+	wantStatus(t, "skip without a body", send(t, fs.handler, http.MethodPost, rule+"/skip", "", m.token), http.StatusOK)
 }

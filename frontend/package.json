@@ -34,7 +34,6 @@
         "@fontsource-variable/literata": "^5.3.1",
         "@fontsource-variable/source-sans-3": "^5.3.2",
         "@lucide/svelte": "^1.88.0",
-        "@tauri-apps/api": "^2.13.0",
         "openapi-fetch": "^0.17.0"
     }
 }

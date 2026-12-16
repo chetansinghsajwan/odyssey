@@ -7,39 +7,60 @@ import (
 	"math"
 	"time"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/schedule"
 )
 
-// loadCalendar builds the working calendar for work done by an assignee in a workspace. It uses the
-// assignee's own working week when they have one and the workspace's default week otherwise, the
-// workspace's holidays, and the assignee's leaves. With no assignee it uses the default week and
-// no leaves.
-func (s *Service) loadCalendar(ctx context.Context, workspaceID uuid.UUID, assigneeID *uuid.UUID) (schedule.Calendar, error) {
-	var zone string
+// calendars loads the working calendars of a workspace and keeps them, so a request that
+// schedules many tasks reads the time zone, the holidays and each assignee's week and leaves once.
+// It reads through q, which is the transaction of the request.
+type calendars struct {
+	// q is where the calendars are read from.
+	q dbx.Querier
 
-	err := s.pool.QueryRow(ctx,
-		`SELECT time_zone FROM workspaces WHERE id = $1 AND deleted_at IS NULL`,
-		workspaceID,
-	).Scan(&zone)
-	if err != nil {
-		return schedule.Calendar{}, fmt.Errorf("read the workspace time zone: %w", err)
+	// workspaceID is the workspace the calendars belong to.
+	workspaceID uuid.UUID
+
+	// location is the workspace's time zone, or nil before it is loaded.
+	location *time.Location
+
+	// holidays are the workspace's holidays, or nil before they are loaded.
+	holidays map[schedule.Date]bool
+
+	// byAssignee holds the calendars loaded so far. The key is the assignee, and uuid.Nil is the
+	// calendar of a task with no assignee.
+	byAssignee map[uuid.UUID]schedule.Calendar
+}
+
+// newCalendars returns an empty cache that reads from q.
+func newCalendars(q dbx.Querier, workspaceID uuid.UUID) *calendars {
+	return &calendars{q: q, workspaceID: workspaceID, byAssignee: map[uuid.UUID]schedule.Calendar{}}
+}
+
+// get returns the working calendar for work done by an assignee. It uses the assignee's own working
+// week when they have one and the workspace's default week otherwise, the workspace's holidays,
+// and the assignee's leaves. With no assignee it uses the default week and no leaves.
+func (c *calendars) get(ctx context.Context, assigneeID *uuid.UUID) (schedule.Calendar, error) {
+	key := uuid.Nil
+	if assigneeID != nil {
+		key = *assigneeID
 	}
 
-	location, err := time.LoadLocation(zone)
-	if err != nil {
-		return schedule.Calendar{}, fmt.Errorf("load the time zone %q of workspace %s: %w", zone, workspaceID, err)
+	calendar, ok := c.byAssignee[key]
+	if ok {
+		return calendar, nil
 	}
 
-	week, err := s.loadWeek(ctx, workspaceID, assigneeID)
+	err := c.loadShared(ctx)
 	if err != nil {
 		return schedule.Calendar{}, err
 	}
 
-	holidays, err := s.loadHolidays(ctx, workspaceID)
+	week, err := c.loadWeek(ctx, assigneeID)
 	if err != nil {
 		return schedule.Calendar{}, err
 	}
@@ -47,19 +68,54 @@ func (s *Service) loadCalendar(ctx context.Context, workspaceID uuid.UUID, assig
 	var leaves []schedule.Interval
 
 	if assigneeID != nil {
-		leaves, err = s.loadLeaves(ctx, workspaceID, *assigneeID)
+		leaves, err = c.loadLeaves(ctx, *assigneeID)
 		if err != nil {
 			return schedule.Calendar{}, err
 		}
 	}
 
-	return schedule.Calendar{Location: location, Week: week, Holidays: holidays, Leaves: leaves}, nil
+	calendar = schedule.Calendar{Location: c.location, Week: week, Holidays: c.holidays, Leaves: leaves}
+	c.byAssignee[key] = calendar
+
+	return calendar, nil
+}
+
+// loadShared reads the time zone and the holidays, which every calendar of the workspace shares.
+func (c *calendars) loadShared(ctx context.Context) error {
+	if c.location != nil {
+		return nil
+	}
+
+	var zone string
+
+	err := c.q.QueryRow(ctx,
+		`SELECT time_zone FROM workspaces WHERE id = $1 AND deleted_at IS NULL`,
+		c.workspaceID,
+	).Scan(&zone)
+	if err != nil {
+		return fmt.Errorf("read the workspace time zone: %w", err)
+	}
+
+	location, err := time.LoadLocation(zone)
+	if err != nil {
+		return fmt.Errorf("load the time zone %q of workspace %s: %w", zone, c.workspaceID, err)
+	}
+
+	holidays, err := c.loadHolidays(ctx)
+	if err != nil {
+		return err
+	}
+
+	c.location = location
+	c.holidays = holidays
+
+	return nil
 }
 
 // loadWeek reads the working week of the assignee, falling back to the workspace default.
-func (s *Service) loadWeek(ctx context.Context, workspaceID uuid.UUID, assigneeID *uuid.UUID) (map[time.Weekday]schedule.WorkingDay, error) {
+func (c *calendars) loadWeek(ctx context.Context, assigneeID *uuid.UUID) (map[time.Weekday]schedule.WorkingDay, error) {
 	if assigneeID != nil {
-		week, err := s.readWeek(ctx, workspaceID, assigneeID)
+		week, err := c.readWeek(ctx, assigneeID)
 		if err != nil {
 			return nil, err
 		}
@@ -69,19 +125,19 @@ func (s *Service) loadWeek(ctx context.Context, workspaceID uuid.UUID, assigneeI
 		}
 	}
 
-	return s.readWeek(ctx, workspaceID, nil)
+	return c.readWeek(ctx, nil)
 }
 
 // readWeek reads one working week: a member's override when userID is set, the workspace default
 // when it is nil.
-func (s *Service) readWeek(ctx context.Context, workspaceID uuid.UUID, userID *uuid.UUID) (map[time.Weekday]schedule.WorkingDay, error) {
-	rows, err := s.pool.Query(ctx,
+func (c *calendars) readWeek(ctx context.Context, userID *uuid.UUID) (map[time.Weekday]schedule.WorkingDay, error) {
+	rows, err := c.q.Query(ctx,
 		`SELECT d.weekday, d.start_time, d.working_hours::float8
 		FROM working_weeks AS w
 		INNER JOIN working_week_days AS d ON d.working_week_id = w.id
 		WHERE w.workspace_id = $1 AND w.user_id IS NOT DISTINCT FROM $2
 			AND w.deleted_at IS NULL AND d.deleted_at IS NULL`,
-		workspaceID, userID,
+		c.workspaceID, userID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("read the working week: %w", err)
@@ -117,10 +173,10 @@ func (s *Service) readWeek(ctx context.Context, workspaceID uuid.UUID, userID *u
 }
 
 // loadHolidays reads the workspace's holidays as dates.
-func (s *Service) loadHolidays(ctx context.Context, workspaceID uuid.UUID) (map[schedule.Date]bool, error) {
-	rows, err := s.pool.Query(ctx,
+func (c *calendars) loadHolidays(ctx context.Context) (map[schedule.Date]bool, error) {
+	rows, err := c.q.Query(ctx,
 		`SELECT holiday_date FROM holidays WHERE workspace_id = $1 AND deleted_at IS NULL`,
-		workspaceID,
+		c.workspaceID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("read the holidays: %w", err)
@@ -149,11 +205,11 @@ func (s *Service) loadHolidays(ctx context.Context, workspaceID uuid.UUID) (map[
 }
 
 // loadLeaves reads a user's leaves in a workspace.
-func (s *Service) loadLeaves(ctx context.Context, workspaceID, userID uuid.UUID) ([]schedule.Interval, error) {
-	rows, err := s.pool.Query(ctx,
+func (c *calendars) loadLeaves(ctx context.Context, userID uuid.UUID) ([]schedule.Interval, error) {
+	rows, err := c.q.Query(ctx,
 		`SELECT starts_at, ends_at FROM leaves
 		WHERE workspace_id = $1 AND user_id = $2 AND deleted_at IS NULL`,
-		workspaceID, userID,
+		c.workspaceID, userID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("read the leaves: %w", err)
@@ -185,7 +241,7 @@ func (s *Service) loadLeaves(ctx context.Context, workspaceID, userID uuid.UUID)
 // pinned, the duration is the working time from the start to the end. When it is not, and there
 // is a duration, the end is the moment that much working time after the start. A task with no
 // start is stored as given.
-func (s *Service) applySchedule(ctx context.Context, workspaceID uuid.UUID, in *TaskInput) error {
+func applySchedule(ctx context.Context, cache *calendars, in *TaskInput) error {
 	if in.StartsAt == nil {
 		return nil
 	}
@@ -198,16 +254,12 @@ func (s *Service) applySchedule(ctx context.Context, workspaceID uuid.UUID, in *
 		return invalid("The end must not be before the start.")
 	}
 
-	if in.DurationHours != nil && *in.DurationHours < 0 {
-		return invalid("The duration must not be negative.")
-	}
-
 	pinned := in.IsEndPinned && in.EndsAt != nil
 	if !pinned && in.DurationHours == nil {
 		return nil
 	}
 
-	calendar, err := s.loadCalendar(ctx, workspaceID, in.AssigneeID)
+	calendar, err := cache.get(ctx, in.AssigneeID)
 	if err != nil {
 		return err
 	}
@@ -239,8 +291,11 @@ func (s *Service) applySchedule(ctx context.Context, workspaceID uuid.UUID, in *
 	return nil
 }
 
-// hoursToDuration converts hours of working time to a Duration, rounded to the second.
+// hoursToDuration converts hours of working time to a Duration, rounded to the second. Hours
+// beyond what the database stores are cut to that, so the conversion never overflows a Duration.
 func hoursToDuration(hours float64) time.Duration {
+	hours = math.Max(-maxHours, math.Min(maxHours, hours))
+
 	return time.Duration(math.Round(hours*3600)) * time.Second
 }
 
@@ -248,9 +303,4 @@ func hoursToDuration(hours float64) time.Duration {
 // database column stores.
 func durationToHours(duration time.Duration) float64 {
 	return math.Round(duration.Hours()*100) / 100
-}
-
-// pgNoRows reports whether an error is "no rows", which a query that must find one row returns.
-func pgNoRows(err error) bool {
-	return errors.Is(err, pgx.ErrNoRows)
 }

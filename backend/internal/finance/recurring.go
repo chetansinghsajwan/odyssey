@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -116,7 +118,7 @@ func (s *Service) ListRecurringRules(ctx context.Context, workspaceID uuid.UUID)
 // getRule returns one recurring rule of the workspace.
 func (s *Service) getRule(ctx context.Context, workspaceID, ruleID uuid.UUID) (RecurringRule, error) {
 	rule, err := scanRule(s.pool.QueryRow(ctx, ruleQuery, workspaceID, ruleID))
-	if isNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return RecurringRule{}, notFound("The recurring rule does not exist.")
 	}
 

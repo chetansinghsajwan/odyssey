@@ -381,7 +381,7 @@ func TestBulkDeleteTransactions(t *testing.T) {
 
 	wantKind(t, "missing ID", f.service.BulkDeleteTransactions(ctx, f.workspaceID, []uuid.UUID{a.ID, uuid.New()}), finance.KindNotFound)
 
-	list, err := f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{})
+	list, err := f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{}))
 	if err != nil || len(list) != 3 || len(f.storedFiles(t)) != 3 {
 		t.Fatalf("after a refused delete: %d transactions, %d files, %v, want 3 and 3", len(list), len(f.storedFiles(t)), err)
 	}
@@ -391,7 +391,7 @@ func TestBulkDeleteTransactions(t *testing.T) {
 		t.Fatalf("BulkDeleteTransactions: %v", err)
 	}
 
-	list, err = f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{})
+	list, err = f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{}))
 	if err != nil || len(list) != 1 || list[0].ID != kept.ID {
 		t.Fatalf("transactions after delete = %v, %v, want only the kept one", list, err)
 	}
@@ -400,7 +400,7 @@ func TestBulkDeleteTransactions(t *testing.T) {
 		t.Errorf("files = %v, want only the kept transaction's receipt", files)
 	}
 
-	withTag, err := f.service.ListTransactions(ctx, f.workspaceID, finance.TransactionFilter{TagID: &tag})
+	withTag, err := f.service.ListTransactions(ctx, f.workspaceID, everything(finance.TransactionFilter{TagID: &tag}))
 	if err != nil || len(withTag) != 0 {
 		t.Errorf("transactions with the tag = %v, %v, want none", withTag, err)
 	}

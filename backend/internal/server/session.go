@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"strings"
 
@@ -29,6 +30,7 @@ var publicOperations = map[string]bool{
 func (s Server) requireSession(next api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		ctx = context.WithValue(ctx, userAgentKey, r.UserAgent())
+		ctx = context.WithValue(ctx, clientAddressKey, requestAddress(r, s.TrustedProxy))
 
 		if publicOperations[operationID] {
 			return next(ctx, w, r, request)
@@ -64,4 +66,27 @@ func bearerToken(r *http.Request) (string, bool) {
 	}
 
 	return token, true
+}
+
+// requestAddress returns the address a request came from. Behind a trusted proxy it is the
+// left-most entry of X-Forwarded-For, and otherwise the address of the connection.
+//
+// shortcut: an IPv6 client is counted by its full address, not its /64 network, so a client with
+// a whole network can rotate addresses past the limit. Group by prefix when that matters.
+func requestAddress(r *http.Request, trustedProxy bool) string {
+	if trustedProxy {
+		first, _, _ := strings.Cut(r.Header.Get("X-Forwarded-For"), ",")
+
+		first = strings.TrimSpace(first)
+		if first != "" {
+			return first
+		}
+	}
+
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+
+	return host
 }

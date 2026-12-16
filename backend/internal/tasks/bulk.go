@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -45,7 +47,7 @@ func lockTasks(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, ids []uuid
 		`SELECT id FROM tasks
 		WHERE workspace_id = $1 AND deleted_at IS NULL AND id = ANY($2::uuid[])
 		ORDER BY id FOR UPDATE`,
-		workspaceID, uuidStrings(ids),
+		workspaceID, dbx.UUIDStrings(ids),
 	)
 	if err != nil {
 		return fmt.Errorf("lock the tasks: %w", err)
@@ -83,28 +85,12 @@ func (s *Service) BulkDeleteTasks(ctx context.Context, workspaceID uuid.UUID, id
 		return err
 	}
 
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return fmt.Errorf("begin the bulk task delete: %w", err)
-	}
+	return s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		err := lockTasks(ctx, tx, workspaceID, ids)
+		if err != nil {
+			return err
+		}
 
-	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	err = lockTasks(ctx, tx, workspaceID, ids)
-	if err != nil {
-		return err
-	}
-
-	err = deleteTasks(ctx, tx, workspaceID, ids)
-	if err != nil {
-		return err
-	}
-
-	err = tx.Commit(ctx)
-	if err != nil {
-		return fmt.Errorf("commit the bulk task delete: %w", err)
-	}
-
-	return nil
+		return deleteTasks(ctx, tx, workspaceID, ids)
+	})
 }

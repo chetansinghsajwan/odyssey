@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -22,9 +23,42 @@ const (
 	argonSaltLen   = 16
 )
 
+// MaxConcurrentHashes is how many argon2 computations run at once. Each one holds about 19 MiB
+// and a CPU, so more than a few at a time would starve the instance of memory.
+const MaxConcurrentHashes = 4
+
+// ErrBusy means every hashing slot is taken, so the caller should try again in a moment.
+var ErrBusy = errors.New("the server is busy hashing passwords")
+
+// hashSlots holds one token for each argon2 computation that runs now.
+var hashSlots = make(chan struct{}, MaxConcurrentHashes)
+
+// acquireHashSlot takes a hashing slot without waiting. It reports false when none is free, and
+// the caller must call releaseHashSlot after a true.
+func acquireHashSlot() bool {
+	select {
+	case hashSlots <- struct{}{}:
+		return true
+	default:
+		return false
+	}
+}
+
+// releaseHashSlot frees a slot taken by acquireHashSlot.
+func releaseHashSlot() {
+	<-hashSlots
+}
+
 // HashPassword hashes a password with argon2id and a random salt. The result is a self-describing
-// PHC string, so the cost settings can change later and old hashes still verify.
+// PHC string, so the cost settings can change later and old hashes still verify. It returns
+// ErrBusy when too many hashes are running already.
 func HashPassword(password string) (string, error) {
+	if !acquireHashSlot() {
+		return "", ErrBusy
+	}
+
+	defer releaseHashSlot()
+
 	salt := make([]byte, argonSaltLen)
 
 	_, err := rand.Read(salt)
@@ -47,7 +81,7 @@ func HashPassword(password string) (string, error) {
 
 // VerifyPassword reports whether the password matches a hash made by HashPassword. It returns an
 // error when the hash is malformed, which means the stored data is bad and not that the password
-// is wrong.
+// is wrong. It returns ErrBusy when too many hashes are running already.
 func VerifyPassword(password, encodedHash string) (bool, error) {
 	parts := strings.Split(encodedHash, "$")
 	if len(parts) != 6 || parts[1] != "argon2id" {
@@ -79,6 +113,12 @@ func VerifyPassword(password, encodedHash string) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("password hash has a bad key: %w", err)
 	}
+
+	if !acquireHashSlot() {
+		return false, ErrBusy
+	}
+
+	defer releaseHashSlot()
 
 	got := argon2.IDKey([]byte(password), salt, passes, memoryKiB, lanes, uint32(len(want)))
 

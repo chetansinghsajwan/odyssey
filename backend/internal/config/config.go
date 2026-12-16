@@ -5,7 +5,9 @@ package config
 import (
 	"fmt"
 	"os"
+	"runtime"
 	"strconv"
+	"strings"
 )
 
 // Config holds the settings the server needs to start.
@@ -19,7 +21,22 @@ type Config struct {
 
 	// ReceiptsDir is the directory on local disk where receipt files are kept.
 	ReceiptsDir string
+
+	// PoolMaxConns is the most connections the database pool opens.
+	PoolMaxConns int32
+
+	// CORSOrigins are the origins whose browser pages may call the API: the Tauri app origins and
+	// the ones listed in CORS_ORIGINS.
+	CORSOrigins []string
+
+	// TrustedProxy is true when the server runs behind a proxy that sets X-Forwarded-For, so the
+	// client address comes from that header and not from the connection.
+	TrustedProxy bool
 }
+
+// tauriOrigins are the origins the Tauri app's web view calls from, on each platform. They are
+// always allowed.
+var tauriOrigins = []string{"tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"}
 
 // defaultReceiptsDir is where receipts go when RECEIPTS_DIR is not set. It is under .dev, which
 // git ignores, so a local run never commits a receipt.
@@ -48,5 +65,68 @@ func Load() (Config, error) {
 		receiptsDir = defaultReceiptsDir
 	}
 
-	return Config{Port: port, DatabaseURL: databaseURL, ReceiptsDir: receiptsDir}, nil
+	poolMaxConns, err := loadPoolMaxConns()
+	if err != nil {
+		return Config{}, err
+	}
+
+	corsOrigins, err := loadCORSOrigins()
+	if err != nil {
+		return Config{}, err
+	}
+
+	trustedProxy := false
+
+	rawTrustedProxy := os.Getenv("TRUSTED_PROXY")
+	if rawTrustedProxy != "" {
+		trustedProxy, err = strconv.ParseBool(rawTrustedProxy)
+		if err != nil {
+			return Config{}, fmt.Errorf("TRUSTED_PROXY is %q: it must be true or false", rawTrustedProxy)
+		}
+	}
+
+	return Config{
+		Port:         port,
+		DatabaseURL:  databaseURL,
+		ReceiptsDir:  receiptsDir,
+		PoolMaxConns: poolMaxConns,
+		CORSOrigins:  corsOrigins,
+		TrustedProxy: trustedProxy,
+	}, nil
+}
+
+// loadPoolMaxConns reads POOL_MAX_CONNS, which defaults to twice the CPU count and at least 10.
+func loadPoolMaxConns() (int32, error) {
+	raw := os.Getenv("POOL_MAX_CONNS")
+	if raw == "" {
+		return int32(max(10, 2*runtime.NumCPU())), nil
+	}
+
+	value, err := strconv.ParseInt(raw, 10, 32)
+	if err != nil || value < 1 {
+		return 0, fmt.Errorf("POOL_MAX_CONNS is %q: it must be a whole number of at least 1", raw)
+	}
+
+	return int32(value), nil
+}
+
+// loadCORSOrigins returns the Tauri origins plus the comma-separated origins in CORS_ORIGINS. A
+// wildcard is refused, because the API must only answer origins it was told about.
+func loadCORSOrigins() ([]string, error) {
+	origins := append([]string(nil), tauriOrigins...)
+
+	for origin := range strings.SplitSeq(os.Getenv("CORS_ORIGINS"), ",") {
+		origin = strings.TrimRight(strings.TrimSpace(origin), "/")
+		if origin == "" {
+			continue
+		}
+
+		if strings.Contains(origin, "*") {
+			return nil, fmt.Errorf("CORS_ORIGINS has %q: list each origin, a wildcard is not allowed", origin)
+		}
+
+		origins = append(origins, origin)
+	}
+
+	return origins, nil
 }

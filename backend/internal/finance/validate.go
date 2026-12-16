@@ -5,10 +5,25 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode/utf8"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
 
 	"github.com/google/uuid"
 )
 
+// The longest texts and the longest tag list the service accepts. The API schema has the same
+// limits. Lengths count characters, not bytes.
+const (
+	maxNameLength  = 100
+	maxPayeeLength = 200
+	maxNoteLength  = 5000
+	maxTagIDs      = 50
+)
+
+// dbx.Querier is what the checks need from the database: a connection pool, or a database transaction
+// that already holds a connection. A method that runs inside a transaction must pass the
+// transaction, never the pool, or it needs a second connection and can starve a small pool.
 // currencyCodePattern matches an ISO 4217 code written in capitals, such as INR.
 var currencyCodePattern = regexp.MustCompile(`^[A-Z]{3}$`)
 
@@ -40,25 +55,23 @@ func checkAmount(amountMinor int64) error {
 	return nil
 }
 
-// exists runs a query that returns one boolean, and returns it.
-func (s *Service) exists(ctx context.Context, query string, args ...any) (bool, error) {
-	var found bool
-
-	err := s.pool.QueryRow(ctx, query, args...).Scan(&found)
-	if err != nil {
-		return false, fmt.Errorf("check a row exists: %w", err)
+// checkLength checks that a text is at most max characters long. The label names the field in the
+// message.
+func checkLength(label, text string, max int) error {
+	if utf8.RuneCountInString(text) > max {
+		return invalid("The %s must be at most %d characters.", label, max)
 	}
 
-	return found, nil
+	return nil
 }
 
 // checkCategory checks that a category belongs to the workspace. A nil category is fine.
-func (s *Service) checkCategory(ctx context.Context, workspaceID uuid.UUID, categoryID *uuid.UUID) error {
+func checkCategory(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, categoryID *uuid.UUID) error {
 	if categoryID == nil {
 		return nil
 	}
 
-	found, err := s.exists(ctx,
+	found, err := dbx.Exists(ctx, q,
 		`SELECT EXISTS (
 			SELECT 1 FROM categories WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
 		)`,
@@ -76,52 +89,27 @@ func (s *Service) checkCategory(ctx context.Context, workspaceID uuid.UUID, cate
 }
 
 // checkTags checks that every tag exists in the workspace.
-func (s *Service) checkTags(ctx context.Context, workspaceID uuid.UUID, tagIDs []uuid.UUID) error {
+func checkTags(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, tagIDs []uuid.UUID) error {
 	if len(tagIDs) == 0 {
 		return nil
 	}
 
 	var found int
 
-	err := s.pool.QueryRow(ctx,
+	err := q.QueryRow(ctx,
 		`SELECT count(*) FROM tags
 		WHERE workspace_id = $1 AND deleted_at IS NULL AND id = ANY($2::uuid[])`,
-		workspaceID, uuidStrings(tagIDs),
+		workspaceID, dbx.UUIDStrings(tagIDs),
 	).Scan(&found)
 	if err != nil {
 		return fmt.Errorf("check the tags: %w", err)
 	}
 
-	if found != len(uniqueIDs(tagIDs)) {
+	if found != len(dbx.UniqueIDs(tagIDs)) {
 		return invalid("A tag does not exist in this workspace.")
 	}
 
 	return nil
-}
-
-// uuidStrings returns the IDs as strings, which is how they are passed as a Postgres uuid array.
-func uuidStrings(ids []uuid.UUID) []string {
-	texts := make([]string, len(ids))
-	for i, id := range ids {
-		texts[i] = id.String()
-	}
-
-	return texts
-}
-
-// uniqueIDs returns the IDs with duplicates removed, in their first-seen order.
-func uniqueIDs(ids []uuid.UUID) []uuid.UUID {
-	seen := make(map[uuid.UUID]bool, len(ids))
-	unique := make([]uuid.UUID, 0, len(ids))
-
-	for _, id := range ids {
-		if !seen[id] {
-			seen[id] = true
-			unique = append(unique, id)
-		}
-	}
-
-	return unique
 }
 
 // parseUUIDs turns the text of a Postgres uuid array back into IDs.

@@ -3,6 +3,9 @@ package tasks
 import (
 	"context"
 	"fmt"
+	"time"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -80,7 +83,7 @@ func (s *Service) ListTasks(ctx context.Context, workspaceID uuid.UUID) ([]Task,
 // GetTask returns one task of the workspace.
 func (s *Service) GetTask(ctx context.Context, workspaceID, taskID uuid.UUID) (Task, error) {
 	task, err := scanTask(s.pool.QueryRow(ctx, taskQuery, workspaceID, taskID))
-	if pgNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return Task{}, notFound("The task does not exist.")
 	}
 
@@ -92,85 +95,120 @@ func (s *Service) GetTask(ctx context.Context, workspaceID, taskID uuid.UUID) (T
 }
 
 // CreateTask adds a task to the workspace and works out the part of its schedule that follows
-// from the rest.
+// from the rest. The checks and the insert run in one transaction under the workspace lock.
 func (s *Service) CreateTask(ctx context.Context, workspaceID uuid.UUID, in TaskInput) (Task, error) {
-	in, err := s.checkTaskInput(ctx, workspaceID, nil, in)
+	var task Task
+
+	err := s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		checked, err := checkTaskInput(ctx, tx, workspaceID, nil, in)
+		if err != nil {
+			return err
+		}
+
+		err = applySchedule(ctx, newCalendars(tx, workspaceID), &checked)
+		if err != nil {
+			return err
+		}
+
+		var taskID uuid.UUID
+
+		err = tx.QueryRow(ctx,
+			`INSERT INTO tasks (workspace_id, parent_id, title, description, assignee_id, status_id,
+				priority, starts_at, ends_at, duration_hours, is_end_pinned)
+			VALUES ($1, $2, $3, $4, $5, $6, $7::task_priority, $8, $9, $10, $11)
+			RETURNING id`,
+			workspaceID, checked.ParentID, checked.Title, checked.Description, checked.AssigneeID,
+			checked.StatusID, checked.Priority, checked.StartsAt, checked.EndsAt, checked.DurationHours,
+			checked.IsEndPinned,
+		).Scan(&taskID)
+		if err != nil {
+			return fmt.Errorf("insert the task: %w", err)
+		}
+
+		err = setTaskTags(ctx, tx, taskID, checked.TagIDs)
+		if err != nil {
+			return err
+		}
+
+		task, err = scanTask(tx.QueryRow(ctx, taskQuery, workspaceID, taskID))
+		if err != nil {
+			return fmt.Errorf("read the new task: %w", err)
+		}
+
+		return nil
+	})
 	if err != nil {
 		return Task{}, err
 	}
 
-	err = s.applySchedule(ctx, workspaceID, &in)
-	if err != nil {
-		return Task{}, err
-	}
-
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return Task{}, fmt.Errorf("begin the task insert: %w", err)
-	}
-
-	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	var taskID uuid.UUID
-
-	err = tx.QueryRow(ctx,
-		`INSERT INTO tasks (workspace_id, parent_id, title, description, assignee_id, status_id,
-			priority, starts_at, ends_at, duration_hours, is_end_pinned)
-		VALUES ($1, $2, $3, $4, $5, $6, $7::task_priority, $8, $9, $10, $11)
-		RETURNING id`,
-		workspaceID, in.ParentID, in.Title, in.Description, in.AssigneeID, in.StatusID,
-		in.Priority, in.StartsAt, in.EndsAt, in.DurationHours, in.IsEndPinned,
-	).Scan(&taskID)
-	if err != nil {
-		return Task{}, fmt.Errorf("insert the task: %w", err)
-	}
-
-	err = setTaskTags(ctx, tx, taskID, in.TagIDs)
-	if err != nil {
-		return Task{}, err
-	}
-
-	err = tx.Commit(ctx)
-	if err != nil {
-		return Task{}, fmt.Errorf("commit the task insert: %w", err)
-	}
-
-	return s.GetTask(ctx, workspaceID, taskID)
+	return task, nil
 }
 
 // UpdateTask replaces all of a task's fields and works out the part of its schedule that follows
-// from the rest.
+// from the rest. The checks and the update run in one transaction under the workspace lock. When
+// the input carries ExpectedUpdatedAt and the stored task changed since, nothing is written and
+// the error is a conflict.
 func (s *Service) UpdateTask(ctx context.Context, workspaceID, taskID uuid.UUID, in TaskInput) (Task, error) {
-	in, err := s.checkTaskInput(ctx, workspaceID, &taskID, in)
+	var task Task
+
+	err := s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		err := checkExpectedUpdatedAt(ctx, tx, workspaceID, taskID, in.ExpectedUpdatedAt)
+		if err != nil {
+			return err
+		}
+
+		checked, err := checkTaskInput(ctx, tx, workspaceID, &taskID, in)
+		if err != nil {
+			return err
+		}
+
+		err = applySchedule(ctx, newCalendars(tx, workspaceID), &checked)
+		if err != nil {
+			return err
+		}
+
+		err = updateTaskRow(ctx, tx, workspaceID, taskID, checked)
+		if err != nil {
+			return err
+		}
+
+		task, err = scanTask(tx.QueryRow(ctx, taskQuery, workspaceID, taskID))
+		if err != nil {
+			return fmt.Errorf("read the updated task: %w", err)
+		}
+
+		return nil
+	})
 	if err != nil {
 		return Task{}, err
 	}
 
-	err = s.applySchedule(ctx, workspaceID, &in)
-	if err != nil {
-		return Task{}, err
+	return task, nil
+}
+
+// checkExpectedUpdatedAt locks the task's row and, when the client sent the updatedAt it edited,
+// returns a conflict error if the stored one differs. The times are compared to the microsecond,
+// which is all Postgres keeps. With no expected time it only checks the task exists.
+func checkExpectedUpdatedAt(ctx context.Context, tx pgx.Tx, workspaceID, taskID uuid.UUID, expected *time.Time) error {
+	var stored time.Time
+
+	err := tx.QueryRow(ctx,
+		`SELECT updated_at FROM tasks WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+		taskID, workspaceID,
+	).Scan(&stored)
+	if dbx.IsNoRows(err) {
+		return notFound("The task does not exist.")
 	}
 
-	tx, err := s.pool.Begin(ctx)
 	if err != nil {
-		return Task{}, fmt.Errorf("begin the task update: %w", err)
+		return fmt.Errorf("read the task before the update: %w", err)
 	}
 
-	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	err = updateTaskRow(ctx, tx, workspaceID, taskID, in)
-	if err != nil {
-		return Task{}, err
+	if expected != nil && !stored.Truncate(time.Microsecond).Equal(expected.Truncate(time.Microsecond)) {
+		return conflict("The task was changed by someone else. Reload it and try again.")
 	}
 
-	err = tx.Commit(ctx)
-	if err != nil {
-		return Task{}, fmt.Errorf("commit the task update: %w", err)
-	}
-
-	return s.GetTask(ctx, workspaceID, taskID)
+	return nil
 }
 
 // updateTaskRow writes a checked task input, with its tags, over the task's row inside the
@@ -185,7 +223,7 @@ func updateTaskRow(ctx context.Context, tx pgx.Tx, workspaceID, taskID uuid.UUID
 		taskID, workspaceID, in.ParentID, in.Title, in.Description, in.AssigneeID,
 		in.StatusID, in.Priority, in.StartsAt, in.EndsAt, in.DurationHours, in.IsEndPinned,
 	).Scan(&taskID)
-	if pgNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return notFound("The task does not exist.")
 	}
 
@@ -199,25 +237,9 @@ func updateTaskRow(ctx context.Context, tx pgx.Tx, workspaceID, taskID uuid.UUID
 // DeleteTask removes a task together with its subtasks, and the dependencies, tag links,
 // external links and comments of all of them.
 func (s *Service) DeleteTask(ctx context.Context, workspaceID, taskID uuid.UUID) error {
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return fmt.Errorf("begin the task delete: %w", err)
-	}
-
-	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	err = deleteTasks(ctx, tx, workspaceID, []uuid.UUID{taskID})
-	if err != nil {
-		return err
-	}
-
-	err = tx.Commit(ctx)
-	if err != nil {
-		return fmt.Errorf("commit the task delete: %w", err)
-	}
-
-	return nil
+	return s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		return deleteTasks(ctx, tx, workspaceID, []uuid.UUID{taskID})
+	})
 }
 
 // deleteTasks removes the tasks with their subtasks, and the dependencies, tag links, external
@@ -233,7 +255,7 @@ func deleteTasks(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, taskIDs 
 			WHERE t.deleted_at IS NULL
 		)
 		UPDATE tasks SET deleted_at = now() WHERE id IN (SELECT id FROM subtree) RETURNING id::text`,
-		uuidStrings(taskIDs), workspaceID,
+		dbx.UUIDStrings(taskIDs), workspaceID,
 	)
 	if err != nil {
 		return fmt.Errorf("delete the task and its subtasks: %w", err)
@@ -267,7 +289,7 @@ func deleteTasks(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, taskIDs 
 // setTaskTags makes the tags on a task exactly the given ones: it removes the others and adds the
 // missing ones.
 func setTaskTags(ctx context.Context, tx pgx.Tx, taskID uuid.UUID, tagIDs []uuid.UUID) error {
-	ids := uuidStrings(uniqueIDs(tagIDs))
+	ids := dbx.UUIDStrings(dbx.UniqueIDs(tagIDs))
 
 	_, err := tx.Exec(ctx,
 		`UPDATE task_tags SET deleted_at = now()

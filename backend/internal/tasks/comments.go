@@ -7,6 +7,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -77,12 +79,7 @@ func checkCommentBody(body string) (string, error) {
 
 // checkTaskExists checks that the task belongs to the workspace and is not deleted.
 func (s *Service) checkTaskExists(ctx context.Context, workspaceID, taskID uuid.UUID) error {
-	found, err := s.exists(ctx,
-		`SELECT EXISTS (
-			SELECT 1 FROM tasks WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
-		)`,
-		taskID, workspaceID,
-	)
+	found, err := taskExists(ctx, s.pool, workspaceID, taskID)
 	if err != nil {
 		return err
 	}
@@ -129,7 +126,7 @@ func (s *Service) ListComments(ctx context.Context, workspaceID, taskID uuid.UUI
 // getComment returns one comment on a task.
 func (s *Service) getComment(ctx context.Context, workspaceID, taskID, commentID uuid.UUID) (Comment, error) {
 	comment, err := scanComment(s.pool.QueryRow(ctx, commentQuery, workspaceID, taskID, commentID))
-	if pgNoRows(err) {
+	if dbx.IsNoRows(err) {
 		return Comment{}, notFound("The comment does not exist.")
 	}
 

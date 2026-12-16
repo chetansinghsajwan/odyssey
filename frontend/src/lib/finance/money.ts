@@ -1,3 +1,5 @@
+import { pad } from "../pad";
+
 /**
  * Money is an integer count of minor units (paise for INR). It is never a float, so adding and
  * comparing amounts is exact. This module turns minor units into text for the screen and the text
@@ -70,7 +72,7 @@ export function formatInr(minor: number, options: FormatOptions = {}): string {
 
     let text = groupIndian(String(rupees));
     if (decimals) {
-        text += `.${String(paise).padStart(2, "0")}`;
+        text += `.${pad(paise)}`;
     }
 
     const isNegative = minor < 0 && magnitude > 0;

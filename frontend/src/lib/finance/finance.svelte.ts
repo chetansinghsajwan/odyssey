@@ -1,4 +1,5 @@
 import type { Client } from "openapi-fetch";
+import { staleMessage } from "../api/errors";
 import type { paths } from "../api/schema";
 import { FinanceApi, type ReportQuery } from "./api";
 import {
@@ -109,6 +110,15 @@ export class Finance {
     /** The calls to the API. */
     readonly api: FinanceApi;
 
+    /** Counts the loads of the lists, so an answer that arrives after a newer load or a reset is dropped. */
+    #loads = 0;
+
+    /** Counts the loads of the month, for the same reason. */
+    #monthLoads = 0;
+
+    /** Counts the loads of the rules, for the same reason. */
+    #ruleLoads = 0;
+
     /** Creates a store that talks to the API through the client. */
     constructor(client: Client<paths>) {
         this.api = new FinanceApi(client);
@@ -116,6 +126,9 @@ export class Finance {
 
     /** Forgets everything, for when the user signs out. */
     reset(): void {
+        this.#loads++;
+        this.#monthLoads++;
+        this.#ruleLoads++;
         this.api.workspaceId = null;
         this.accounts = [];
         this.categories = [];
@@ -133,10 +146,17 @@ export class Finance {
 
     /** Loads the workspace's finance lists and the current month's transactions. */
     async load(): Promise<void> {
+        const request = ++this.#loads;
+
         this.state = "loading";
         this.message = null;
 
         const workspace = await this.api.findWorkspaceId();
+
+        if (request !== this.#loads) {
+            return;
+        }
+
         if (!workspace.ok) {
             this.#failLoad(workspace.message);
 
@@ -152,6 +172,10 @@ export class Finance {
             this.api.listBudgets(),
             this.api.listRecurringRules(),
         ]);
+
+        if (request !== this.#loads) {
+            return;
+        }
 
         if (
             !accounts.ok ||
@@ -186,6 +210,7 @@ export class Finance {
     /** Loads the transactions of the month being looked at. */
     async loadMonth(): Promise<void> {
         const month = this.month;
+        const request = ++this.#monthLoads;
 
         this.monthState = "loading";
         this.monthMessage = null;
@@ -195,8 +220,8 @@ export class Finance {
             monthEnd(month),
         );
 
-        // The user may have moved to another month while this one loaded.
-        if (month !== this.month) {
+        // The user may have moved to another month, or signed out, while this one loaded.
+        if (request !== this.#monthLoads) {
             return;
         }
 
@@ -266,6 +291,14 @@ export class Finance {
         const answer = await this.api.updateTransaction(id, input);
         if (answer.ok) {
             this.#store(answer.data);
+
+            return answer;
+        }
+
+        if (answer.status === 409 && input.expectedUpdatedAt) {
+            await this.loadMonth();
+
+            return { ok: false, message: staleMessage };
         }
 
         return answer;
@@ -341,9 +374,13 @@ export class Finance {
         ruleId: string,
         changes: RecurringConfirm = {},
     ): Promise<Outcome<Transaction>> {
-        const answer = await this.api.confirmRecurringRule(ruleId, changes);
+        const expectedDueOn = this.rulesById.get(ruleId)?.nextDueOn;
+        const answer = await this.api.confirmRecurringRule(ruleId, {
+            expectedDueOn,
+            ...changes,
+        });
         if (!answer.ok) {
-            return answer;
+            return this.#staleRules(answer, expectedDueOn);
         }
 
         this.#store(answer.data);
@@ -354,17 +391,25 @@ export class Finance {
 
     /** Skips the next due occurrence of a rule. */
     async skipRule(ruleId: string): Promise<Outcome<RecurringRule>> {
-        const answer = await this.api.skipRecurringRule(ruleId);
-        if (answer.ok) {
-            await this.reloadRules();
+        const expectedDueOn = this.rulesById.get(ruleId)?.nextDueOn;
+        const answer = await this.api.skipRecurringRule(ruleId, expectedDueOn);
+        if (!answer.ok) {
+            return this.#staleRules(answer, expectedDueOn);
         }
+
+        await this.reloadRules();
 
         return answer;
     }
 
     /** Loads the recurring rules again. */
     async reloadRules(): Promise<void> {
+        const request = ++this.#ruleLoads;
         const answer = await this.api.listRecurringRules();
+
+        if (request !== this.#ruleLoads) {
+            return;
+        }
 
         if (!answer.ok) {
             this.notice = `Could not refresh the repeating transactions: ${answer.message}`;
@@ -546,6 +591,23 @@ export class Finance {
         }
 
         this.monthTransactions = insertNewest(rest, tx);
+    }
+
+    /**
+     * Returns a failed answer for a rule. When the server says the rule is due on another date
+     * than the one sent, the rules are loaded again and the message says so.
+     */
+    async #staleRules<T>(
+        answer: Extract<Outcome<T>, { ok: false }>,
+        expectedDueOn: string | undefined,
+    ): Promise<Outcome<T>> {
+        if (answer.status !== 409 || !expectedDueOn) {
+            return answer;
+        }
+
+        await this.reloadRules();
+
+        return { ok: false, message: staleMessage };
     }
 
     /** Records a failed load. */

@@ -811,6 +811,11 @@ export interface components {
             durationHours?: number;
             isEndPinned?: boolean;
             tagIds?: string[];
+            /**
+             * Format: date-time
+             * @description The updatedAt of the task the client edited. When it differs from the stored one the server answers 409 and changes nothing.
+             */
+            expectedUpdatedAt?: string;
         };
         BulkDelete: {
             ids: string[];
@@ -1000,6 +1005,11 @@ export interface components {
             note?: string;
             tagIds?: string[];
             repeat?: components["schemas"]["Frequency"];
+            /**
+             * Format: date-time
+             * @description The updatedAt of the transaction the client edited. When it differs from the stored one the server answers 409 and changes nothing. Ignored on create.
+             */
+            expectedUpdatedAt?: string;
         };
         RecurringRule: {
             /** Format: uuid */
@@ -1027,6 +1037,18 @@ export interface components {
             occurredOn?: string;
             /** Format: int64 */
             amountMinor?: number;
+            /**
+             * Format: date
+             * @description The due date the client saw. When the rule is due on another date the server answers 409 and changes nothing.
+             */
+            expectedDueOn?: string;
+        };
+        RecurringSkip: {
+            /**
+             * Format: date
+             * @description The due date the client saw. When the rule is due on another date the server answers 409 and changes nothing.
+             */
+            expectedDueOn?: string;
         };
         Budget: {
             /** Format: uuid */
@@ -2008,11 +2030,11 @@ export interface operations {
     };
     listTransactions: {
         parameters: {
-            query?: {
+            query: {
                 /** @description Only transactions on or after this date. */
-                from?: string;
+                from: string;
                 /** @description Only transactions on or before this date. */
-                to?: string;
+                to: string;
                 /** @description Only transactions that use this account, as the account or as the transfer target. */
                 accountId?: string;
                 categoryId?: string;
@@ -2357,7 +2379,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RecurringSkip"];
+            };
+        };
         responses: {
             /** @description The rule with its new due date. */
             200: {

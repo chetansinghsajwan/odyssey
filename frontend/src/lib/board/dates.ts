@@ -1,7 +1,4 @@
-/** Pads a number to two digits. */
-function pad(value: number): string {
-    return String(value).padStart(2, "0");
-}
+import { pad } from "../pad";
 
 /**
  * Converts a timestamp from the API to the text a `datetime-local` input shows, in the browser's

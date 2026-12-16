@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"time"
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
@@ -78,6 +79,10 @@ func (s Server) ConfirmRecurringRule(ctx context.Context, request api.ConfirmRec
 		if request.Body.OccurredOn != nil {
 			in.OccurredOn = &request.Body.OccurredOn.Time
 		}
+
+		if request.Body.ExpectedDueOn != nil {
+			in.ExpectedDueOn = &request.Body.ExpectedDueOn.Time
+		}
 	}
 
 	transaction, err := s.Finance.ConfirmRecurringRule(ctx, request.WorkspaceId, request.RuleId, in)
@@ -88,14 +93,22 @@ func (s Server) ConfirmRecurringRule(ctx context.Context, request api.ConfirmRec
 	return api.ConfirmRecurringRule201JSONResponse(toAPITransaction(transaction)), nil
 }
 
-// SkipRecurringRule moves a rule past its next due occurrence without making a transaction.
+// SkipRecurringRule moves a rule past its next due occurrence without making a transaction. The
+// body is optional: with expectedDueOn the skip fails with 409 when the rule is due on another
+// date.
 func (s Server) SkipRecurringRule(ctx context.Context, request api.SkipRecurringRuleRequestObject) (api.SkipRecurringRuleResponseObject, error) {
 	err := s.authorize(ctx, request.WorkspaceId)
 	if err != nil {
 		return nil, err
 	}
 
-	rule, err := s.Finance.SkipRecurringRule(ctx, request.WorkspaceId, request.RuleId)
+	var expectedDueOn *time.Time
+
+	if request.Body != nil && request.Body.ExpectedDueOn != nil {
+		expectedDueOn = &request.Body.ExpectedDueOn.Time
+	}
+
+	rule, err := s.Finance.SkipRecurringRule(ctx, request.WorkspaceId, request.RuleId, expectedDueOn)
 	if err != nil {
 		return nil, err
 	}

@@ -370,8 +370,11 @@ type Receipt struct {
 
 // RecurringConfirm Changes for this one occurrence. Missing fields keep the rule's values.
 type RecurringConfirm struct {
-	AmountMinor *int64              `json:"amountMinor,omitempty"`
-	OccurredOn  *openapi_types.Date `json:"occurredOn,omitempty"`
+	AmountMinor *int64 `json:"amountMinor,omitempty"`
+
+	// ExpectedDueOn The due date the client saw. When the rule is due on another date the server answers 409 and changes nothing.
+	ExpectedDueOn *openapi_types.Date `json:"expectedDueOn,omitempty"`
+	OccurredOn    *openapi_types.Date `json:"occurredOn,omitempty"`
 }
 
 // RecurringRule defines model for RecurringRule.
@@ -388,6 +391,12 @@ type RecurringRule struct {
 	Payee        string               `json:"payee"`
 	TagIds       []openapi_types.UUID `json:"tagIds"`
 	ToAccountId  *openapi_types.UUID  `json:"toAccountId,omitempty"`
+}
+
+// RecurringSkip defines model for RecurringSkip.
+type RecurringSkip struct {
+	// ExpectedDueOn The due date the client saw. When the rule is due on another date the server answers 409 and changes nothing.
+	ExpectedDueOn *openapi_types.Date `json:"expectedDueOn,omitempty"`
 }
 
 // ReportBucket defines model for ReportBucket.
@@ -487,14 +496,17 @@ type TaskInput struct {
 	DurationHours *float64 `json:"durationHours,omitempty"`
 
 	// EndsAt Used when isEndPinned is true, or when there is no duration.
-	EndsAt      *time.Time            `json:"endsAt,omitempty"`
-	IsEndPinned *bool                 `json:"isEndPinned,omitempty"`
-	ParentId    *openapi_types.UUID   `json:"parentId,omitempty"`
-	Priority    *Priority             `json:"priority,omitempty"`
-	StartsAt    *time.Time            `json:"startsAt,omitempty"`
-	StatusId    openapi_types.UUID    `json:"statusId"`
-	TagIds      *[]openapi_types.UUID `json:"tagIds,omitempty"`
-	Title       string                `json:"title"`
+	EndsAt *time.Time `json:"endsAt,omitempty"`
+
+	// ExpectedUpdatedAt The updatedAt of the task the client edited. When it differs from the stored one the server answers 409 and changes nothing.
+	ExpectedUpdatedAt *time.Time            `json:"expectedUpdatedAt,omitempty"`
+	IsEndPinned       *bool                 `json:"isEndPinned,omitempty"`
+	ParentId          *openapi_types.UUID   `json:"parentId,omitempty"`
+	Priority          *Priority             `json:"priority,omitempty"`
+	StartsAt          *time.Time            `json:"startsAt,omitempty"`
+	StatusId          openapi_types.UUID    `json:"statusId"`
+	TagIds            *[]openapi_types.UUID `json:"tagIds,omitempty"`
+	Title             string                `json:"title"`
 }
 
 // Transaction defines model for Transaction.
@@ -533,13 +545,16 @@ type TransactionInput struct {
 	AmountMinor int64              `json:"amountMinor"`
 
 	// CategoryId Not allowed for a transfer.
-	CategoryId *openapi_types.UUID   `json:"categoryId,omitempty"`
-	Kind       TransactionKind       `json:"kind"`
-	Note       *string               `json:"note,omitempty"`
-	OccurredOn openapi_types.Date    `json:"occurredOn"`
-	Payee      *string               `json:"payee,omitempty"`
-	Repeat     *Frequency            `json:"repeat,omitempty"`
-	TagIds     *[]openapi_types.UUID `json:"tagIds,omitempty"`
+	CategoryId *openapi_types.UUID `json:"categoryId,omitempty"`
+
+	// ExpectedUpdatedAt The updatedAt of the transaction the client edited. When it differs from the stored one the server answers 409 and changes nothing. Ignored on create.
+	ExpectedUpdatedAt *time.Time            `json:"expectedUpdatedAt,omitempty"`
+	Kind              TransactionKind       `json:"kind"`
+	Note              *string               `json:"note,omitempty"`
+	OccurredOn        openapi_types.Date    `json:"occurredOn"`
+	Payee             *string               `json:"payee,omitempty"`
+	Repeat            *Frequency            `json:"repeat,omitempty"`
+	TagIds            *[]openapi_types.UUID `json:"tagIds,omitempty"`
 
 	// ToAccountId Required for a transfer, and not allowed otherwise. It must differ from the account and use the same currency.
 	ToAccountId *openapi_types.UUID `json:"toAccountId,omitempty"`
@@ -617,10 +632,10 @@ type GetFinanceReportParamsGranularity string
 // ListTransactionsParams defines parameters for ListTransactions.
 type ListTransactionsParams struct {
 	// From Only transactions on or after this date.
-	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+	From openapi_types.Date `form:"from" json:"from"`
 
 	// To Only transactions on or before this date.
-	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+	To openapi_types.Date `form:"to" json:"to"`
 
 	// AccountId Only transactions that use this account, as the account or as the transfer target.
 	AccountId  *openapi_types.UUID `form:"accountId,omitempty" json:"accountId,omitempty"`
@@ -664,6 +679,9 @@ type CreateDependencyJSONRequestBody = DependencyInput
 
 // ConfirmRecurringRuleJSONRequestBody defines body for ConfirmRecurringRule for application/json ContentType.
 type ConfirmRecurringRuleJSONRequestBody = RecurringConfirm
+
+// SkipRecurringRuleJSONRequestBody defines body for SkipRecurringRule for application/json ContentType.
+type SkipRecurringRuleJSONRequestBody = RecurringSkip
 
 // CreateStatusJSONRequestBody defines body for CreateStatus for application/json ContentType.
 type CreateStatusJSONRequestBody = StatusInput
@@ -2236,9 +2254,9 @@ func (siw *ServerInterfaceWrapper) ListTransactions(w http.ResponseWriter, r *ht
 	// Parameter object where we will unmarshal all parameters from the context
 	var params ListTransactionsParams
 
-	// ------------- Optional query parameter "from" -------------
+	// ------------- Required query parameter "from" -------------
 
-	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
 	if err != nil {
 		var requiredError *runtime.RequiredParameterError
 		if errors.As(err, &requiredError) {
@@ -2249,9 +2267,9 @@ func (siw *ServerInterfaceWrapper) ListTransactions(w http.ResponseWriter, r *ht
 		return
 	}
 
-	// ------------- Optional query parameter "to" -------------
+	// ------------- Required query parameter "to" -------------
 
-	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
 	if err != nil {
 		var requiredError *runtime.RequiredParameterError
 		if errors.As(err, &requiredError) {
@@ -3764,6 +3782,7 @@ func (response ConfirmRecurringRuledefaultJSONResponse) VisitConfirmRecurringRul
 type SkipRecurringRuleRequestObject struct {
 	WorkspaceId WorkspaceId     `json:"workspaceId"`
 	RuleId      RecurringRuleId `json:"ruleId"`
+	Body        *SkipRecurringRuleJSONRequestBody
 }
 
 type SkipRecurringRuleResponseObject interface {
@@ -5851,6 +5870,16 @@ func (sh *strictHandler) SkipRecurringRule(w http.ResponseWriter, r *http.Reques
 
 	request.WorkspaceId = workspaceId
 	request.RuleId = ruleId
+
+	var body SkipRecurringRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+			return
+		}
+	} else {
+		request.Body = &body
+	}
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.SkipRecurringRule(ctx, request.(SkipRecurringRuleRequestObject))

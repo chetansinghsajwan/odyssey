@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -29,6 +30,15 @@ var (
 	ErrNotFound = errors.New("the receipt file does not exist")
 )
 
+// Stored is a file in a Store.
+type Stored struct {
+	// Key is the key the file is stored under.
+	Key uuid.UUID
+
+	// ModTime is when the file was last written.
+	ModTime time.Time
+}
+
 // Store saves, reads and removes receipt files by key. The key is an ID the caller generates, never
 // a name the user chose, so no key can point outside the store.
 type Store interface {
@@ -43,4 +53,7 @@ type Store interface {
 	// Delete removes the file under the key. Removing a file that is already gone is not an
 	// error, so a delete can be repeated.
 	Delete(ctx context.Context, key uuid.UUID) error
+
+	// List returns every file in the store, so a sweep can find the ones no row points at.
+	List(ctx context.Context) ([]Stored, error)
 }

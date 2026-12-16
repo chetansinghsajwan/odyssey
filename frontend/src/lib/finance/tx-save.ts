@@ -10,8 +10,13 @@ export type ReceiptChange = {
     removeExisting: boolean;
 };
 
-/** Which save to make: a new transaction, or a replacement of an existing one. */
-export type SaveTarget = { mode: "create" } | { mode: "edit"; id: string };
+/**
+ * Which save to make: a new transaction, or a replacement of an existing one. An edit carries the
+ * `updatedAt` the user's copy has, so the server can tell when someone else changed it.
+ */
+export type SaveTarget =
+    | { mode: "create" }
+    | { mode: "edit"; id: string; updatedAt: string };
 
 /**
  * The result of a save. When the transaction is saved but its receipt is not, `ok` is still true
@@ -35,7 +40,10 @@ export async function saveTransaction(
     const saved =
         target.mode === "create"
             ? await finance.createTransaction(input)
-            : await finance.updateTransaction(target.id, input);
+            : await finance.updateTransaction(target.id, {
+                  ...input,
+                  expectedUpdatedAt: target.updatedAt,
+              });
 
     if (!saved.ok) {
         return { ok: false, message: saved.message };

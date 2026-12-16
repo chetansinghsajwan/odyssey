@@ -1,3 +1,4 @@
+import { pad } from "../pad";
 import {
     addMonths,
     daysBetween,
@@ -173,7 +174,7 @@ export function previousSpan(
         parseDate(range.to).day,
         parseDate(monthEnd(previous)).day,
     );
-    const to = `${previous}-${String(lastDay).padStart(2, "0")}`;
+    const to = `${previous}-${pad(lastDay)}`;
     const from = monthStart(previous);
 
     return {

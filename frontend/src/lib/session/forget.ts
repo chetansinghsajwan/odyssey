@@ -1,0 +1,19 @@
+import { finance } from "../finance/current";
+import { ganttState } from "../gantt/state.svelte";
+import { taskSelection, transactionSelection } from "../selection/current";
+import { listState } from "../tasks/list-state.svelte";
+import { board } from "./current";
+
+/**
+ * Forgets everything the app holds for the signed-out user, so the next person to sign in on the
+ * device starts clean. The calendar's transactions and the comments of a task belong to their
+ * page and panel, which are gone once the app is on the sign-in page.
+ */
+export function forgetUser(): void {
+    board.reset();
+    finance.reset();
+    taskSelection.clear();
+    transactionSelection.clear();
+    ganttState.reset();
+    listState.reset();
+}

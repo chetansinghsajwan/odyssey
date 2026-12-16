@@ -93,14 +93,13 @@
     const dueRule = $derived(dueRuleId ? finance.rulesById.get(dueRuleId) : undefined);
     const isLayersOff = $derived(!route.layers.tasks && !route.layers.transactions);
 
-    // Load the finance data once someone is signed in, and forget it when they sign out.
+    // Load the finance data once someone is signed in. Signing out forgets it, in the root layout.
     $effect(() => {
         if (session.status === "signed-in" && untrack(() => finance.state) === "idle") {
             void finance.load();
         }
 
         if (session.status === "signed-out") {
-            finance.reset();
             data.reset();
         }
     });

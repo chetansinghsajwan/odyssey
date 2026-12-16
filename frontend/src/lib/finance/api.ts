@@ -1,5 +1,7 @@
 import type { Client } from "openapi-fetch";
-import type { components, paths } from "../api/schema";
+import { unreachableMessage } from "../api/errors";
+import { failureMessage, send, sendEmpty } from "../api/request";
+import type { paths } from "../api/schema";
 import type {
     Account,
     AccountInput,
@@ -16,17 +18,6 @@ import type {
     Transaction,
     TransactionInput,
 } from "./types";
-
-/** The shape of an API answer, which the typed client returns for every request. */
-type Answer<T> = {
-    data?: T;
-    error?: components["schemas"]["Error"];
-    response: Response;
-};
-
-/** The message shown when a request fails before the server answers. */
-const unreachableMessage =
-    "Could not reach the server. Check your connection and try again.";
 
 /** What a report is asked for. */
 export type ReportQuery = {
@@ -56,7 +47,7 @@ export class FinanceApi {
 
     /** Finds the user's personal workspace, which owns the finance data. */
     async findWorkspaceId(): Promise<Outcome<string>> {
-        const answer = await this.#run(() => this.#client.GET("/workspaces"));
+        const answer = await send(() => this.#client.GET("/workspaces"));
         if (!answer.ok) {
             return answer;
         }
@@ -71,7 +62,7 @@ export class FinanceApi {
 
     /** Lists the accounts. */
     listAccounts(): Promise<Outcome<Account[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET(
                 "/workspaces/{workspaceId}/accounts",
                 this.#path(),
@@ -81,7 +72,7 @@ export class FinanceApi {
 
     /** Adds an account. */
     createAccount(input: AccountInput): Promise<Outcome<Account>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.POST("/workspaces/{workspaceId}/accounts", {
                 ...this.#path(),
                 body: input,
@@ -91,7 +82,7 @@ export class FinanceApi {
 
     /** Replaces all fields of an account. */
     updateAccount(id: string, input: AccountInput): Promise<Outcome<Account>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.PUT("/workspaces/{workspaceId}/accounts/{accountId}", {
                 params: {
                     path: { workspaceId: this.#workspace(), accountId: id },
@@ -103,7 +94,7 @@ export class FinanceApi {
 
     /** Removes an account. The server answers 409 while transactions use it. */
     deleteAccount(id: string): Promise<Outcome<null>> {
-        return this.#runEmpty(() =>
+        return sendEmpty(() =>
             this.#client.DELETE(
                 "/workspaces/{workspaceId}/accounts/{accountId}",
                 {
@@ -117,7 +108,7 @@ export class FinanceApi {
 
     /** Lists the categories. */
     listCategories(): Promise<Outcome<Category[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET(
                 "/workspaces/{workspaceId}/categories",
                 this.#path(),
@@ -127,7 +118,7 @@ export class FinanceApi {
 
     /** Adds a category. */
     createCategory(input: CategoryInput): Promise<Outcome<Category>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.POST("/workspaces/{workspaceId}/categories", {
                 ...this.#path(),
                 body: input,
@@ -140,7 +131,7 @@ export class FinanceApi {
         id: string,
         input: CategoryInput,
     ): Promise<Outcome<Category>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.PUT(
                 "/workspaces/{workspaceId}/categories/{categoryId}",
                 {
@@ -158,7 +149,7 @@ export class FinanceApi {
 
     /** Removes a category. Its transactions become uncategorized and its budget goes. */
     deleteCategory(id: string): Promise<Outcome<null>> {
-        return this.#runEmpty(() =>
+        return sendEmpty(() =>
             this.#client.DELETE(
                 "/workspaces/{workspaceId}/categories/{categoryId}",
                 {
@@ -175,14 +166,14 @@ export class FinanceApi {
 
     /** Lists the tags. */
     listTags(): Promise<Outcome<Tag[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET("/workspaces/{workspaceId}/tags", this.#path()),
         );
     }
 
     /** Adds a tag. */
     createTag(name: string): Promise<Outcome<Tag>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.POST("/workspaces/{workspaceId}/tags", {
                 ...this.#path(),
                 body: { name },
@@ -192,7 +183,7 @@ export class FinanceApi {
 
     /** Lists the monthly budgets. */
     listBudgets(): Promise<Outcome<Budget[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET("/workspaces/{workspaceId}/budgets", this.#path()),
         );
     }
@@ -202,7 +193,7 @@ export class FinanceApi {
         categoryId: string,
         amountMinor: number,
     ): Promise<Outcome<Budget>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.PUT("/workspaces/{workspaceId}/budgets/{categoryId}", {
                 params: {
                     path: { workspaceId: this.#workspace(), categoryId },
@@ -214,7 +205,7 @@ export class FinanceApi {
 
     /** Removes the monthly budget of a category. */
     deleteBudget(categoryId: string): Promise<Outcome<null>> {
-        return this.#runEmpty(() =>
+        return sendEmpty(() =>
             this.#client.DELETE(
                 "/workspaces/{workspaceId}/budgets/{categoryId}",
                 {
@@ -228,7 +219,7 @@ export class FinanceApi {
 
     /** Lists the recurring rules, the next due first. */
     listRecurringRules(): Promise<Outcome<RecurringRule[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET(
                 "/workspaces/{workspaceId}/recurring",
                 this.#path(),
@@ -241,7 +232,7 @@ export class FinanceApi {
         ruleId: string,
         changes: RecurringConfirm = {},
     ): Promise<Outcome<Transaction>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.POST(
                 "/workspaces/{workspaceId}/recurring/{ruleId}/confirm",
                 {
@@ -254,15 +245,22 @@ export class FinanceApi {
         );
     }
 
-    /** Skips the next due occurrence of a rule. */
-    skipRecurringRule(ruleId: string): Promise<Outcome<RecurringRule>> {
-        return this.#run(() =>
+    /**
+     * Skips the next due occurrence of a rule. The server refuses with 409 when the rule is due
+     * on another date than `expectedDueOn`.
+     */
+    skipRecurringRule(
+        ruleId: string,
+        expectedDueOn?: string,
+    ): Promise<Outcome<RecurringRule>> {
+        return send(() =>
             this.#client.POST(
                 "/workspaces/{workspaceId}/recurring/{ruleId}/skip",
                 {
                     params: {
                         path: { workspaceId: this.#workspace(), ruleId },
                     },
+                    body: { expectedDueOn },
                 },
             ),
         );
@@ -273,7 +271,7 @@ export class FinanceApi {
         from: string,
         to: string,
     ): Promise<Outcome<Transaction[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET("/workspaces/{workspaceId}/transactions", {
                 params: {
                     path: { workspaceId: this.#workspace() },
@@ -285,7 +283,7 @@ export class FinanceApi {
 
     /** Returns one transaction. */
     getTransaction(id: string): Promise<Outcome<Transaction>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET(
                 "/workspaces/{workspaceId}/transactions/{transactionId}",
                 {
@@ -302,7 +300,7 @@ export class FinanceApi {
 
     /** Adds a transaction, and a recurring rule when the input repeats. */
     createTransaction(input: TransactionInput): Promise<Outcome<Transaction>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.POST("/workspaces/{workspaceId}/transactions", {
                 ...this.#path(),
                 body: input,
@@ -315,7 +313,7 @@ export class FinanceApi {
         id: string,
         input: TransactionInput,
     ): Promise<Outcome<Transaction>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.PUT(
                 "/workspaces/{workspaceId}/transactions/{transactionId}",
                 {
@@ -336,7 +334,7 @@ export class FinanceApi {
         ids: string[],
         changes: BulkTransactionChanges,
     ): Promise<Outcome<Transaction[]>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.POST(
                 "/workspaces/{workspaceId}/transactions/bulk-update",
                 { ...this.#path(), body: { ids, changes } },
@@ -346,7 +344,7 @@ export class FinanceApi {
 
     /** Removes many transactions and their receipts, all or nothing. */
     bulkDeleteTransactions(ids: string[]): Promise<Outcome<null>> {
-        return this.#runEmpty(() =>
+        return sendEmpty(() =>
             this.#client.POST(
                 "/workspaces/{workspaceId}/transactions/bulk-delete",
                 { ...this.#path(), body: { ids } },
@@ -356,7 +354,7 @@ export class FinanceApi {
 
     /** Removes a transaction and its receipt. */
     deleteTransaction(id: string): Promise<Outcome<null>> {
-        return this.#runEmpty(() =>
+        return sendEmpty(() =>
             this.#client.DELETE(
                 "/workspaces/{workspaceId}/transactions/{transactionId}",
                 {
@@ -377,7 +375,7 @@ export class FinanceApi {
      * bytes. It is not JSON, and the file's name travels in the query.
      */
     putReceipt(id: string, file: File): Promise<Outcome<Transaction>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.PUT(
                 "/workspaces/{workspaceId}/transactions/{transactionId}/receipt",
                 {
@@ -399,7 +397,7 @@ export class FinanceApi {
 
     /** Removes the receipt of a transaction. */
     deleteReceipt(id: string): Promise<Outcome<null>> {
-        return this.#runEmpty(() =>
+        return sendEmpty(() =>
             this.#client.DELETE(
                 "/workspaces/{workspaceId}/transactions/{transactionId}/receipt",
                 {
@@ -452,7 +450,7 @@ export class FinanceApi {
 
     /** Totals income and expenses over a range, in buckets of a day or a month. */
     getReport(query: ReportQuery): Promise<Outcome<FinanceReport>> {
-        return this.#run(() =>
+        return send(() =>
             this.#client.GET("/workspaces/{workspaceId}/finance/report", {
                 params: {
                     path: { workspaceId: this.#workspace() },
@@ -481,51 +479,4 @@ export class FinanceApi {
     #path() {
         return { params: { path: { workspaceId: this.#workspace() } } };
     }
-
-    /** Sends a request and turns its answer into an outcome with the body. */
-    async #run<T>(request: () => Promise<Answer<T>>): Promise<Outcome<T>> {
-        try {
-            const { data, error, response } = await request();
-
-            if (data !== undefined) {
-                return { ok: true, data };
-            }
-
-            return {
-                ok: false,
-                message: error?.message ?? failureMessage(response),
-            };
-        } catch (error) {
-            console.error("the request failed", error);
-
-            return { ok: false, message: unreachableMessage };
-        }
-    }
-
-    /** Sends a request whose success has no body, such as a delete. */
-    async #runEmpty(
-        request: () => Promise<Answer<unknown>>,
-    ): Promise<Outcome<null>> {
-        try {
-            const { error, response } = await request();
-
-            if (response.ok) {
-                return { ok: true, data: null };
-            }
-
-            return {
-                ok: false,
-                message: error?.message ?? failureMessage(response),
-            };
-        } catch (error) {
-            console.error("the request failed", error);
-
-            return { ok: false, message: unreachableMessage };
-        }
-    }
-}
-
-/** Describes a failed answer that came without an error message. */
-function failureMessage(response: Response): string {
-    return `The server answered ${response.status}. Try again.`;
 }

@@ -15,9 +15,11 @@ import (
 // defaultCurrencyCode is the currency of an account or a report that does not name one.
 const defaultCurrencyCode = "INR"
 
-// maxAmountMinor is the largest amount a transaction, rule or budget can have, so sums of many
-// rows cannot overflow a 64-bit integer. The migration has the same limit.
-const maxAmountMinor = 1_000_000_000_000_000
+// maxAmountMinor is the largest amount a transaction, rule or budget can have: 10^13 minor units,
+// or 100 billion rupees. A sum of rows overflows a 64-bit integer only past 10^13 times the number
+// of rows, which is about 922,000 rows in one report bucket. The report checks its own additions
+// and fails instead of wrapping. The migration has the same limit.
+const maxAmountMinor = 10_000_000_000_000
 
 // Service reads and changes a workspace's accounts, categories, transactions, recurring rules and
 // budgets, and builds its report.

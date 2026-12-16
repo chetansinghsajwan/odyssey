@@ -89,7 +89,7 @@ func TestBulkTransactionApi(t *testing.T) {
 
 	wantStatus(t, "delete", send(t, fs.handler, http.MethodPost, deletePath, `{"ids":`+idsJSON(a.Id, b.Id)+`}`, m.token), http.StatusNoContent)
 
-	list := decode[[]api.Transaction](t, send(t, fs.handler, http.MethodGet, m.workspace+"/transactions", "", m.token))
+	list := decode[[]api.Transaction](t, send(t, fs.handler, http.MethodGet, m.workspace+"/transactions?from=2000-01-01&to=2100-01-01", "", m.token))
 	if len(list) != 1 || list[0].Id != moved.Id {
 		t.Fatalf("transactions after the delete = %+v, want only the transfer", list)
 	}

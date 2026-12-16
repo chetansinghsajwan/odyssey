@@ -1,4 +1,5 @@
 import type { IsoDate } from "#lib/finance/dates.ts";
+import { pad } from "#lib/pad.ts";
 
 /** The time a day gets when someone picks a date and has not chosen a time. */
 export const defaultTime = "09:00";
@@ -28,7 +29,5 @@ export function joinDateTime({ date, hour, minute }: DateTimeParts): string {
 
 /** Returns the two-digit numbers from 0 to one less than the count: `00`, `01` and so on. */
 export function twoDigits(count: number): string[] {
-    return Array.from({ length: count }, (_, index) =>
-        String(index).padStart(2, "0"),
-    );
+    return Array.from({ length: count }, (_, index) => pad(index));
 }

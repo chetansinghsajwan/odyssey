@@ -28,6 +28,16 @@ import (
 // gives a container 10 seconds after SIGTERM, so this stays below that.
 const shutdownTimeout = 8 * time.Second
 
+// The connection timeouts of the HTTP server. The read and write timeouts cover a whole request
+// and response, so they are generous enough for a receipt of 10 MB on a slow phone connection.
+// Ordinary requests get a shorter deadline inside the handler.
+const (
+	readTimeout       = 2 * time.Minute
+	writeTimeout      = 2 * time.Minute
+	idleTimeout       = 2 * time.Minute
+	readHeaderTimeout = 5 * time.Second
+)
+
 // main loads the settings and runs the server, exiting with an error message when it fails.
 func main() {
 	err := run()
@@ -47,7 +57,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := database.Connect(ctx, cfg.DatabaseURL)
+	pool, err := database.Connect(ctx, cfg.DatabaseURL, cfg.PoolMaxConns)
 	if err != nil {
 		return err
 	}
@@ -58,16 +68,27 @@ func run() error {
 		return err
 	}
 
+	accountService := accounts.New(pool)
+	financeService := finance.New(pool, receiptStore)
+
+	go accountService.RunSessionPurge(ctx)
+	go sweepReceipts(ctx, receiptStore, financeService)
+
 	httpServer := &http.Server{
 		Addr: fmt.Sprintf(":%d", cfg.Port),
 		Handler: server.New(server.Dependencies{
-			Database:   pool,
-			Accounts:   accounts.New(pool),
-			Workspaces: workspaces.NewStore(pool),
-			Tasks:      tasks.New(pool),
-			Finance:    finance.New(pool, receiptStore),
+			Database:     pool,
+			Accounts:     accountService,
+			Workspaces:   workspaces.NewStore(pool),
+			Tasks:        tasks.New(pool),
+			Finance:      financeService,
+			CORSOrigins:  cfg.CORSOrigins,
+			TrustedProxy: cfg.TrustedProxy,
 		}),
-		ReadHeaderTimeout: 5 * time.Second,
+		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
+		IdleTimeout:       idleTimeout,
 	}
 
 	serveErr := make(chan error, 1)
@@ -93,4 +114,17 @@ func run() error {
 	}
 
 	return nil
+}
+
+// sweepReceipts deletes the receipt files that no live receipt row points at and logs how many.
+// It runs once at startup, in the background, so a large directory does not delay the server.
+func sweepReceipts(ctx context.Context, store receipts.Store, service *finance.Service) {
+	count, err := receipts.Sweep(ctx, store, service.LiveReceiptKeys, receipts.OrphanAge)
+	if err != nil {
+		slog.Error("sweep the receipt files", "error", err)
+
+		return
+	}
+
+	slog.Info("swept the receipt files", "deleted", count)
 }

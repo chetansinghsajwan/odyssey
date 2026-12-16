@@ -52,6 +52,9 @@
     let removeReceipt = $state(false);
     let message = $state<string | null>(null);
     let isSaving = $state(false);
+
+    /** The `updatedAt` the next save expects: the opened copy's, until a refused save reloads it. */
+    let seenUpdatedAt = $state<string>();
     let form = $state<HTMLFormElement>();
 
     const mode = $derived(tx ? "edit" : "create");
@@ -84,7 +87,7 @@
 
         const result = await saveTransaction(
             finance,
-            tx ? { mode: "edit", id: tx.id } : { mode: "create" },
+            tx ? { mode: "edit", id: tx.id, updatedAt: seenUpdatedAt ?? tx.updatedAt } : { mode: "create" },
             built.input,
             { file: receiptFile, removeExisting: removeReceipt },
         );
@@ -93,6 +96,9 @@
 
         if (!result.ok) {
             message = result.message;
+
+            // A refusal reloads the month, so a second try replaces the newer copy on purpose.
+            seenUpdatedAt = tx ? finance.transactionById(tx.id)?.updatedAt : undefined;
 
             return;
         }

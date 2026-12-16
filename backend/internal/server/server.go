@@ -4,10 +4,12 @@ package server
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/ratelimit"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
@@ -36,6 +38,32 @@ type Dependencies struct {
 	// Finance holds the accounts, categories, transactions, recurring rules and budgets of a
 	// workspace, and builds its report.
 	Finance *finance.Service
+
+	// CORSOrigins are the origins whose browser pages may call the API. Without any, no page
+	// from another origin can.
+	CORSOrigins []string
+
+	// TrustedProxy is true when a proxy in front of the server sets X-Forwarded-For, so the
+	// client address for rate limiting is read from it and not from the connection.
+	TrustedProxy bool
+}
+
+// authLimits are the sign-in and sign-up attempts one client address and one email may make. The
+// numbers allow a person who mistypes, and stop a script from trying passwords.
+type authLimits struct {
+	// byAddress limits attempts from one client address: 10 at once, then one every 6 seconds.
+	byAddress *ratelimit.Limiter
+
+	// byEmail limits attempts on one email: 5 at once, then one every 12 seconds.
+	byEmail *ratelimit.Limiter
+}
+
+// newAuthLimits returns limits with no attempts counted yet.
+func newAuthLimits() *authLimits {
+	return &authLimits{
+		byAddress: ratelimit.New(10, 6*time.Second),
+		byEmail:   ratelimit.New(5, 12*time.Second),
+	}
 }
 
 // Server implements every operation of the API. The operations are declared by the generated
@@ -43,11 +71,14 @@ type Dependencies struct {
 type Server struct {
 	// Dependencies are the services the handlers call.
 	Dependencies
+
+	// limits count the sign-in and sign-up attempts.
+	limits *authLimits
 }
 
 // New returns the handler for every route of the API.
 func New(dependencies Dependencies) http.Handler {
-	server := Server{Dependencies: dependencies}
+	server := Server{Dependencies: dependencies, limits: newAuthLimits()}
 
 	handler := api.NewStrictHandlerWithOptions(
 		server,
@@ -58,5 +89,7 @@ func New(dependencies Dependencies) http.Handler {
 		},
 	)
 
-	return api.HandlerFromMux(handler, http.NewServeMux())
+	routes := api.HandlerFromMux(handler, http.NewServeMux())
+
+	return withCORS(dependencies.CORSOrigins, limitRequests(routes))
 }

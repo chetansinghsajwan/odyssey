@@ -38,8 +38,15 @@ type Call = { method: string; path: string; body: unknown };
 /** A reply to a request: a status and a JSON body. */
 type Reply = { status: number; body?: unknown };
 
-/** Builds a board whose API client talks to a fake server that answers through `reply`. */
-function makeBoard(reply: (call: Call) => Reply) {
+/**
+ * Builds a board whose API client talks to a fake server that answers through `reply`. A request
+ * waits for the promise `gate` returns for it first, so a test can hold requests back and let
+ * them finish later.
+ */
+function makeBoard(
+    reply: (call: Call) => Reply,
+    gate?: (call: Call) => Promise<unknown> | undefined,
+) {
     const calls: Call[] = [];
 
     const fakeFetch: typeof fetch = async (input) => {
@@ -52,6 +59,8 @@ function makeBoard(reply: (call: Call) => Reply) {
         };
 
         calls.push(call);
+
+        await gate?.(call);
 
         const answer = reply(call);
 
@@ -337,5 +346,151 @@ describe("dependencies", () => {
 
         await board.removeDependency("d1");
         expect(board.dependencies).toHaveLength(0);
+    });
+});
+
+/** Returns a promise and the function that settles it. */
+function deferred() {
+    let release!: () => void;
+    const promise = new Promise<void>((resolve) => (release = resolve));
+
+    return { promise, release };
+}
+
+describe("loads that are overtaken", () => {
+    test("a load that finishes after a reset leaves the board empty", async () => {
+        const hold = deferred();
+        const { board } = makeBoard(
+            loadReply([makeTask()]),
+            () => hold.promise,
+        );
+
+        const pending = board.load();
+
+        board.reset();
+        hold.release();
+        await pending;
+
+        expect(board.state).toBe("idle");
+        expect(board.tasks).toEqual([]);
+        expect(board.workspace).toBeNull();
+    });
+
+    test("an older reload that finishes last does not overwrite a newer one", async () => {
+        const hold = deferred();
+        let reads = 0;
+        let held = 0;
+        const { board } = makeBoard(
+            (call) => {
+                if (call.path.endsWith("/tasks")) {
+                    // The held older reload reaches this read after the newer one.
+                    reads++;
+
+                    return {
+                        status: 200,
+                        body:
+                            reads === 1
+                                ? [makeTask({ title: "New" })]
+                                : [makeTask({ title: "Old" })],
+                    };
+                }
+
+                return loadReply([])(call);
+            },
+            // Only the first workspaces read is held back.
+            (call) =>
+                call.path === "/workspaces" && held++ === 0
+                    ? hold.promise
+                    : undefined,
+        );
+
+        const older = board.reload();
+        const newer = board.reload();
+
+        await newer;
+        hold.release();
+        await older;
+
+        expect(board.tasks.map((task) => task.title)).toEqual(["New"]);
+    });
+});
+
+describe("createTask while a reload runs", () => {
+    test("does not list a task twice when a reload already has it", async () => {
+        const created = makeTask({ id: "new" });
+        const { board } = makeBoard((call) =>
+            call.method === "POST"
+                ? { status: 201, body: created }
+                : loadReply([created])(call),
+        );
+        await board.load();
+
+        await board.createTask({ title: "Fresh", statusId: "s-todo" });
+
+        expect(board.tasks.map((task) => task.id)).toEqual(["new"]);
+    });
+});
+
+describe("expectedUpdatedAt", () => {
+    test("a move sends the updatedAt the board holds, and the saved task replaces it", async () => {
+        const original = makeTask({ updatedAt: "2026-12-14T08:00:00Z" });
+        const saved = {
+            ...original,
+            statusId: "s-done",
+            updatedAt: "2026-12-14T09:00:00Z",
+        };
+        const { board, calls } = makeBoard((call) =>
+            call.method === "PUT"
+                ? { status: 200, body: saved }
+                : loadReply([original])(call),
+        );
+        await board.load();
+
+        await board.moveTask(original, "s-done");
+
+        expect(calls.at(-1)?.body).toMatchObject({
+            expectedUpdatedAt: "2026-12-14T08:00:00Z",
+        });
+        expect(board.taskById("t1")?.updatedAt).toBe("2026-12-14T09:00:00Z");
+    });
+
+    test("a 409 reloads the board and shows the changed-elsewhere message", async () => {
+        const stale = makeTask({ updatedAt: "2026-12-14T08:00:00Z" });
+        const fresh = makeTask({
+            title: "Edited by someone",
+            updatedAt: "2026-12-14T09:30:00Z",
+        });
+        let tasks = [stale];
+        const { board } = makeBoard((call) =>
+            call.method === "PUT"
+                ? { status: 409, body: { message: "The task changed." } }
+                : loadReply(tasks)(call),
+        );
+        await board.load();
+
+        tasks = [fresh];
+        const saved = await board.moveTask(stale, "s-done");
+
+        expect(saved).toBeNull();
+        expect(board.message).toBe("This was changed elsewhere. Reloaded.");
+        expect(board.taskById("t1")?.title).toBe("Edited by someone");
+    });
+});
+
+describe("expectedUpdatedAt precision", () => {
+    test("echoes the updatedAt string unchanged, microseconds included", async () => {
+        const original = makeTask({ updatedAt: "2026-12-14T08:00:00.123456Z" });
+        const { board, calls } = makeBoard((call) =>
+            call.method === "PUT"
+                ? { status: 200, body: original }
+                : loadReply([original])(call),
+        );
+        await board.load();
+
+        await board.moveTask(board.tasks[0], "s-done");
+
+        expect(calls.at(-1)?.body).toMatchObject({
+            expectedUpdatedAt: "2026-12-14T08:00:00.123456Z",
+        });
     });
 });

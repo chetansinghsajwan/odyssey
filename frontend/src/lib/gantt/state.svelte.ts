@@ -16,6 +16,13 @@ class GanttState {
     /** The IDs of the tasks whose sub-tasks are hidden. */
     readonly collapsedTaskIds = new SvelteSet<string>();
 
+    /** Goes back to the starting view, for when the user signs out. */
+    reset(): void {
+        this.zoom = "day";
+        this.filter = emptyFilter();
+        this.collapsedTaskIds.clear();
+    }
+
     /** Hides the sub-tasks of a task, or shows them again. */
     toggleTask(taskId: string): void {
         if (this.collapsedTaskIds.has(taskId)) {

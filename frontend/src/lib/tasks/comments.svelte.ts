@@ -1,4 +1,5 @@
 import type { Client } from "openapi-fetch";
+import { type Answer, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
 
 /** A comment on a task, with the display name of its author. */
@@ -6,17 +7,6 @@ export type Comment = components["schemas"]["Comment"];
 
 /** The most characters a comment can have. The server refuses more. */
 export const maxCommentLength = 4000;
-
-/** The message shown when a request fails before the server answers. */
-const unreachableMessage =
-    "Could not reach the server. Check your connection and try again.";
-
-/** The shape of an API answer: the body on success, or an error with a message. */
-type Answer<T> = {
-    data?: T;
-    error?: components["schemas"]["Error"];
-    response: Response;
-};
 
 /**
  * Checks a comment's text before it is sent. It returns the message to show, or null when the text
@@ -222,51 +212,25 @@ export class TaskComments {
 
     /** Sends a request and returns its body, or null after putting the failure in `message`. */
     async #run<T>(request: () => Promise<Answer<T>>): Promise<T | null> {
-        try {
-            const { data, error, response } = await request();
+        const answer = await send(request);
 
-            if (data !== undefined) {
-                return data;
-            }
-
-            this.message = failureMessage(error, response);
-
-            return null;
-        } catch (error) {
-            console.error("the comments request failed", error);
-            this.message = unreachableMessage;
-
-            return null;
+        if (answer.ok) {
+            return answer.data;
         }
+
+        this.message = answer.message;
+
+        return null;
     }
 
     /** Sends a request whose success has no body, and tells whether it worked. */
     async #runEmpty(request: () => Promise<Answer<unknown>>): Promise<boolean> {
-        try {
-            const { error, response } = await request();
+        const answer = await sendEmpty(request);
 
-            if (response.ok) {
-                return true;
-            }
-
-            this.message = failureMessage(error, response);
-
-            return false;
-        } catch (error) {
-            console.error("the comments request failed", error);
-            this.message = unreachableMessage;
-
-            return false;
+        if (!answer.ok) {
+            this.message = answer.message;
         }
-    }
-}
 
-/** Returns the server's message for a failed answer, or a plain one when it sent none. */
-function failureMessage(
-    error: components["schemas"]["Error"] | undefined,
-    response: Response,
-): string {
-    return (
-        error?.message ?? `The server answered ${response.status}. Try again.`
-    );
+        return answer.ok;
+    }
 }
