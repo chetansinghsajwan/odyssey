@@ -41,22 +41,35 @@
 </section>
 
 <style>
+    /* Each day is a stop: a ring on the line, with its transactions hanging off it. */
     .day {
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
+        margin-left: 0.4rem;
+        padding-left: 1.25rem;
+        border-left: 1.5px solid var(--border);
     }
 
     header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.4rem 0.875rem;
-        border-bottom: 1px solid var(--border);
-        background: color-mix(in srgb, var(--text) 4%, transparent);
+        position: relative;
+        padding: 0.5rem 0.875rem 0.5rem 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
+    }
+
+    header::before {
+        position: absolute;
+        top: 50%;
+        left: calc(-1.25rem - 0.75px - 5.5px);
+        width: 11px;
+        height: 11px;
+        margin-top: -5.5px;
+        box-sizing: border-box;
+        border: 2px solid var(--text);
+        border-radius: 50%;
+        background: var(--bg);
+        content: "";
     }
 
     .item {
@@ -70,7 +83,8 @@
     h3 {
         margin: 0;
         color: var(--text);
-        font-size: var(--text-sm);
+        font-family: var(--font-display);
+        font-size: var(--text-base);
     }
 
     .total {

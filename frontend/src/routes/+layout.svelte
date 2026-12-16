@@ -1,5 +1,6 @@
 <script lang="ts">
-    import "@fontsource-variable/ibm-plex-sans/wght.css";
+    import "@fontsource-variable/source-sans-3/wght.css";
+    import "@fontsource-variable/literata/wght.css";
     import "../app.css";
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
@@ -39,7 +40,7 @@
         }
 
         if (session.status === "signed-in" && isPublicPage) {
-            void goto("/");
+            void goto("/today");
         }
     });
 

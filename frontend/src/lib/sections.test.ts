@@ -16,7 +16,8 @@ describe("sectionOf", () => {
         ).toEqual(["finance", "finance", "finance"]);
     });
 
-    test("names the calendar and settings", () => {
+    test("names today, the calendar and settings", () => {
+        expect(sectionOf("/today")).toBe("today");
         expect(sectionOf("/calendar")).toBe("calendar");
         expect(sectionOf("/settings")).toBe("settings");
     });

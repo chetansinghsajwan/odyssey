@@ -1,4 +1,5 @@
 <script lang="ts">
+    import CalendarCheck from "@lucide/svelte/icons/calendar-check";
     import Calendar from "@lucide/svelte/icons/calendar";
     import LogOut from "@lucide/svelte/icons/log-out";
     import Settings from "@lucide/svelte/icons/settings";
@@ -8,10 +9,12 @@
     import { appName } from "#lib/app-name.ts";
     import { session } from "#lib/session/current.ts";
     import { type Section, sectionOf } from "#lib/sections.ts";
+    import Logo from "./Logo.svelte";
     import SlideHighlight from "./SlideHighlight.svelte";
 
     /** The places the sidebar links to. Time is added when it exists. */
     const links: { href: string; label: string; icon: typeof Calendar; section: Section }[] = [
+        { href: "/today", label: "Today", icon: CalendarCheck, section: "today" },
         { href: "/", label: "Tasks", icon: SquareKanban, section: "tasks" },
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
         { href: "/finance", label: "Finance", icon: Wallet, section: "finance" },
@@ -24,7 +27,7 @@
 <nav class="sidebar" aria-label="Main">
     <SlideHighlight selector='[aria-current="page"]' />
 
-    <span class="brand">{appName}</span>
+    <span class="brand"><Logo size={22} />{appName}</span>
 
     {#each links as link (link.href)}
         <a

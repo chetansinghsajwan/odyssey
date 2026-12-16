@@ -201,7 +201,7 @@
     }
 
     .cell.today .number {
-        background: var(--accent);
+        background: var(--now);
         color: var(--accent-text);
         font-weight: 700;
     }

@@ -75,10 +75,8 @@
         --list-columns: 1.75rem minmax(0, 1fr) 6rem 4rem 7.5rem 6rem 6rem 3rem;
         --list-columns-compact: minmax(0, 1fr) 1.75rem 5.25rem;
 
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
-        overflow: hidden;
+        border: 0;
+        background: transparent;
     }
 
     .scroll {
@@ -125,13 +123,15 @@
         align-items: center;
         gap: 0.5rem;
         width: 100%;
-        height: 2.125rem;
+        height: 3rem;
+        margin: 0;
         padding: 0 1rem;
         border: 0;
-        border-bottom: 1px solid var(--border);
-        background: color-mix(in srgb, var(--text) 4%, transparent);
+        border-radius: 0;
+        background: transparent;
         color: var(--text);
-        font-size: var(--text-sm);
+        font-family: var(--font-display);
+        font-size: var(--text-base);
         font-weight: 600;
         text-align: left;
         cursor: pointer;

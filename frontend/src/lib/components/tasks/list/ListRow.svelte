@@ -93,9 +93,11 @@
         {/if}
     </span>
 
-    <span class="priority" style:color={task.priority === "none" ? "var(--text-muted)" : priorityColor(task.priority)}>
-        <Flag size={14} aria-hidden="true" />
-        {task.priority === "none" ? "None" : priorityName(task.priority)}
+    <span class="priority" style:color={priorityColor(task.priority)}>
+        {#if task.priority !== "none"}
+            <Flag size={14} aria-hidden="true" />
+            {priorityName(task.priority)}
+        {/if}
     </span>
 
     <span class="who"><Avatar {assignee} /></span>
@@ -113,6 +115,7 @@
 
 <style>
     .row {
+        position: relative;
         display: grid;
         grid-template-columns: var(--list-columns);
         align-items: center;
@@ -121,6 +124,17 @@
         padding: 0 1rem;
         border-bottom: 1px solid var(--border);
         cursor: pointer;
+    }
+
+    /* The line the rings sit on. Compact rows have no ring, so no line. */
+    .row:not(.compact)::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(1.5rem - 0.75px);
+        width: 1.5px;
+        background: var(--border);
+        content: "";
     }
 
     .row:hover {
@@ -139,8 +153,16 @@
     }
 
     .row.compact.selected {
+        position: relative;
         background: color-mix(in srgb, var(--accent) 12%, transparent);
-        box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .row.compact.selected::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 3px;
+        background: var(--accent);
+        content: "";
     }
 
     .row.compact .priority,

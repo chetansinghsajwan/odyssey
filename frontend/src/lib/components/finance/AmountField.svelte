@@ -62,12 +62,14 @@
 
     .amount:focus-within {
         border-color: var(--accent);
-        box-shadow: 0 0 0 1px var(--accent);
+        outline: 1px solid var(--accent);
+        outline-offset: 0;
     }
 
     .amount.invalid {
         border-color: var(--red);
-        box-shadow: 0 0 0 1px var(--red);
+        outline: 1px solid var(--red);
+        outline-offset: 0;
     }
 
     .cur {

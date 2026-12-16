@@ -86,12 +86,13 @@
         flex-direction: column;
         gap: 2.5rem;
         padding: 2rem 2.5rem;
-        background: var(--accent);
-        color: var(--accent-text);
+        background: var(--text);
+        color: var(--bg);
     }
 
     .auth-brand {
         display: flex;
+        font-family: var(--font-display);
         align-items: center;
         gap: 0.625rem;
         font-size: var(--text-lg);
@@ -110,6 +111,7 @@
 
     .tagline {
         margin: 0;
+        font-family: var(--font-display);
         font-size: var(--text-xl);
         font-weight: 600;
         line-height: 1.25;
@@ -128,7 +130,7 @@
         display: flex;
         gap: 0.75rem;
         padding-bottom: 1.5rem;
-        color: color-mix(in srgb, var(--accent-text) 60%, transparent);
+        color: color-mix(in srgb, var(--bg) 60%, transparent);
     }
 
     .step:last-child {
@@ -142,17 +144,17 @@
         bottom: 0.25rem;
         left: calc(0.8125rem - 1px);
         width: 2px;
-        background: color-mix(in srgb, var(--accent-text) 25%, transparent);
+        background: color-mix(in srgb, var(--bg) 25%, transparent);
         content: "";
     }
 
     .step.done:not(:last-child)::before {
-        background: var(--accent-text);
+        background: var(--bg);
     }
 
     .step[aria-current="step"],
     .step.done {
-        color: var(--accent-text);
+        color: var(--bg);
     }
 
     .marker {
@@ -162,7 +164,7 @@
         justify-content: center;
         width: 1.625rem;
         height: 1.625rem;
-        border: 2px solid color-mix(in srgb, var(--accent-text) 40%, transparent);
+        border: 2px solid color-mix(in srgb, var(--bg) 40%, transparent);
         border-radius: 50%;
         font-size: var(--text-xs);
         font-weight: 600;
@@ -173,13 +175,13 @@
     }
 
     .step[aria-current="step"] .marker {
-        border-color: var(--accent-text);
-        background: var(--accent-text);
-        color: var(--accent);
+        border-color: var(--bg);
+        background: var(--bg);
+        color: var(--text);
     }
 
     .step.done .marker {
-        border-color: var(--accent-text);
+        border-color: var(--bg);
     }
 
     .text {

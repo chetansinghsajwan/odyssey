@@ -60,8 +60,16 @@
     }
 
     .tx.selected {
+        position: relative;
         background: color-mix(in srgb, var(--accent) 12%, transparent);
-        box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .tx.selected::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 3px;
+        background: var(--accent);
+        content: "";
     }
 
     .text {

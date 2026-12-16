@@ -1,19 +1,20 @@
 /*
- * Colors are tokens. The values below are the default Ink and amber themes, so the first paint is
- * right before any script runs. The app then writes the active theme's tokens onto :root
- * (src/lib/theme), which is how a picked theme replaces these.
+ * Colors are tokens. The values below are the default Tide themes, so the first paint is right
+ * before any script runs. The app then writes the active theme's tokens onto :root (src/lib/theme),
+ * which is how a picked theme replaces these.
  */
 :root {
-    --bg: #f6f5f1;
-    --surface: #ffffff;
-    --text: #1b2236;
-    --text-muted: #667085;
-    --border: #dcdde3;
-    --accent: #14213d;
+    --bg: #e9efec;
+    --surface: #f8faf9;
+    --text: #0c2b35;
+    --text-muted: #4f6b6f;
+    --border: #cbd8d4;
+    --accent: #145f5e;
     --accent-text: #ffffff;
+    --now: #d4501a;
     --red: #b3261e;
-    --green: #2e7d32;
-    --yellow: #b26a00;
+    --green: #2d7a4b;
+    --yellow: #9a5d00;
     --purple: #6a4fb3;
     --c1: #3b6fd4;
     --c2: #d98200;
@@ -21,33 +22,36 @@
     --c4: #8a5cc7;
     --c5: #d6456b;
     --c6: #0f9aa8;
-    --radius: 8px;
-    --radius-large: 12px;
+    --radius: 6px;
+    --radius-large: 10px;
     --motion: 120ms ease;
     --slide: 160ms cubic-bezier(0.33, 1, 0.68, 1);
-    --text-2xs: 0.6875rem;
-    --text-xs: 0.75rem;
-    --text-sm: 0.8125rem;
-    --text-md: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: 1.25rem;
-    --text-xl: 1.5rem;
-    --text-2xl: 2rem;
+    --font-body: "Source Sans 3 Variable", system-ui, sans-serif;
+    --font-display: "Literata Variable", Georgia, serif;
+    --text-2xs: 0.75rem;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-base: 1.125rem;
+    --text-lg: 1.375rem;
+    --text-xl: 1.875rem;
+    --text-2xl: 2.75rem;
     color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #10141f;
-        --surface: #1a2030;
-        --text: #eceff5;
-        --text-muted: #9aa4b8;
-        --border: #2b3347;
-        --accent: #fca311;
-        --accent-text: #11151f;
+        --bg: #0a1f27;
+        --surface: #12313c;
+        --text: #e4eeec;
+        --text-muted: #93aeb0;
+        --border: #234652;
+        --accent: #5cc8c0;
+        --accent-text: #06232a;
+        --now: #ff7a45;
         --red: #ff8a80;
-        --green: #7cd992;
-        --yellow: #ffcf5c;
+        --green: #7fd9a0;
+        --yellow: #ffd166;
         --purple: #c3a6ff;
         --c1: #4a85f0;
         --c2: #d38000;
@@ -67,7 +71,9 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "IBM Plex Sans Variable", system-ui, sans-serif;
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
     line-height: 1.5;
 }
 
@@ -91,6 +97,12 @@ h1,
 h2,
 h3 {
     line-height: 1.25;
+}
+
+h1,
+h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
 }
 
 /*
@@ -144,34 +156,72 @@ textarea,
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 0.25rem;
     position: sticky;
     top: 0;
     width: 13rem;
     height: 100dvh;
-    padding: 1rem 0.75rem;
+    padding: 1.5rem 1rem 1rem 1.25rem;
     border-right: 1px solid var(--border);
-    background: var(--surface);
-    --highlight: color-mix(in srgb, var(--accent) 16%, transparent);
+    --highlight: transparent;
     --highlight-radius: var(--radius);
 }
 
 .brand {
-    padding: 0.25rem 0.625rem 0.875rem;
-    color: var(--accent);
-    font-size: var(--text-base);
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0 1.75rem;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
 }
 
+/* The links are stops on a route: a ring for each, joined by a line. The current stop is filled. */
 .nav-link {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.5rem 0.625rem;
-    border-radius: var(--radius);
+    padding: 0.75rem 0 0.75rem 1.75rem;
     color: var(--text-muted);
     text-decoration: none;
+}
+
+.nav-link > svg {
+    display: none;
+}
+
+.nav-link::before {
+    position: absolute;
+    top: 50%;
+    left: 0.1875rem;
+    z-index: 1;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    margin-top: -0.40625rem;
+    box-sizing: border-box;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    background: var(--bg);
+    content: "";
+    transition:
+        background-color var(--motion),
+        border-color var(--motion);
+}
+
+.nav-link::after {
+    position: absolute;
+    top: calc(50% + 0.40625rem);
+    left: calc(0.1875rem + 0.40625rem - 0.75px);
+    width: 1.5px;
+    height: calc(100% - 0.8125rem);
+    background: var(--border);
+    content: "";
+}
+
+.nav-link:last-of-type::after {
+    display: none;
 }
 
 .nav-link:hover {
@@ -179,7 +229,13 @@ textarea,
 }
 
 .nav-link[aria-current="page"] {
-    color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.nav-link[aria-current="page"]::before {
+    border-color: var(--now);
+    background: var(--now);
 }
 
 .sidebar-spacer {
@@ -199,7 +255,7 @@ textarea,
 .content {
     flex: 1;
     min-width: 0;
-    padding: 1rem 1.25rem;
+    padding: 1.5rem 2rem;
 }
 
 /*
@@ -250,12 +306,26 @@ textarea,
         display: none;
     }
 
+    .sidebar {
+        --highlight: color-mix(in srgb, var(--now) 14%, transparent);
+        background: var(--bg);
+    }
+
     .nav-link {
         flex: 1;
         flex-direction: column;
         gap: 0.125rem;
         padding: 0.375rem 0;
         font-size: var(--text-xs);
+    }
+
+    .nav-link > svg {
+        display: block;
+    }
+
+    .nav-link::before,
+    .nav-link::after {
+        display: none;
     }
 
     .content {
@@ -397,9 +467,9 @@ textarea,
     width: 1rem;
     height: 1rem;
     padding: 0;
-    border: 1.5px solid var(--border);
-    border-radius: 5px;
-    background: transparent;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+    background: var(--surface);
     color: var(--accent-text);
     cursor: pointer;
 }
@@ -467,21 +537,22 @@ textarea,
 
 .column {
     flex: 0 0 15rem;
-    padding: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-large);
-    background: var(--surface);
+    padding: 0.75rem 0 0;
+    border: 0;
+    border-top: 2px solid var(--text);
+    border-radius: 0;
+    background: transparent;
 }
 
 .column.drag-target {
-    border-color: var(--accent);
+    border-color: var(--now);
 }
 
 .column-title {
     display: flex;
     justify-content: space-between;
     margin: 0 0 0.75rem;
-    font-size: var(--text-md);
+    font-size: var(--text-base);
 }
 
 .column-count {
@@ -514,7 +585,7 @@ textarea,
     padding: 0.625rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--bg);
+    background: var(--surface);
     color: var(--text);
     text-align: left;
     cursor: pointer;

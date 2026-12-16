@@ -24,6 +24,9 @@ export type ThemeColors = {
     /** Text on top of the accent color. */
     accentText: string;
 
+    /** The present: the "now" marker and the current stop. Falls back to the accent. */
+    now?: string;
+
     /** Urgent and high priority, errors and delete. */
     red: string;
 
@@ -71,6 +74,56 @@ export type Theme = {
  */
 export const themes: Theme[] = [
     {
+        id: "tide-light",
+        name: "Tide",
+        mode: "light",
+        colors: {
+            bg: "#e9efec",
+            surface: "#f8faf9",
+            text: "#0c2b35",
+            textMuted: "#4f6b6f",
+            border: "#cbd8d4",
+            accent: "#145f5e",
+            accentText: "#ffffff",
+            now: "#d4501a",
+            red: "#b3261e",
+            green: "#2d7a4b",
+            yellow: "#9a5d00",
+            purple: "#6a4fb3",
+            c1: "#3b6fd4",
+            c2: "#d98200",
+            c3: "#2e9b6a",
+            c4: "#8a5cc7",
+            c5: "#d6456b",
+            c6: "#0f9aa8",
+        },
+    },
+    {
+        id: "tide-dark",
+        name: "Tide, deep water",
+        mode: "dark",
+        colors: {
+            bg: "#0a1f27",
+            surface: "#12313c",
+            text: "#e4eeec",
+            textMuted: "#93aeb0",
+            border: "#234652",
+            accent: "#5cc8c0",
+            accentText: "#06232a",
+            now: "#ff7a45",
+            red: "#ff8a80",
+            green: "#7fd9a0",
+            yellow: "#ffd166",
+            purple: "#c3a6ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
+        },
+    },
+    {
         id: "ink-light",
         name: "Ink and amber",
         mode: "light",
@@ -84,7 +137,7 @@ export const themes: Theme[] = [
             accentText: "#ffffff",
             red: "#b3261e",
             green: "#2e7d32",
-            yellow: "#b26a00",
+            yellow: "#a05f00",
             purple: "#6a4fb3",
             c1: "#3b6fd4",
             c2: "#d98200",
@@ -203,8 +256,8 @@ export const themes: Theme[] = [
             accent: "#2f7d4f",
             accentText: "#ffffff",
             red: "#b3261e",
-            green: "#3b8f5c",
-            yellow: "#a86a00",
+            green: "#337c50",
+            yellow: "#9b6200",
             purple: "#6a4fb3",
             c1: "#3b6fd4",
             c2: "#d98200",
@@ -248,11 +301,11 @@ export const themes: Theme[] = [
             text: "#2a211b",
             textMuted: "#7a6a5c",
             border: "#e4d6c3",
-            accent: "#c2552d",
+            accent: "#b24e29",
             accentText: "#ffffff",
             red: "#a63a2a",
-            green: "#4a7c3a",
-            yellow: "#a6700d",
+            green: "#487838",
+            yellow: "#92630b",
             purple: "#7a4fa0",
             c1: "#3b6fd4",
             c2: "#d98200",
@@ -290,8 +343,8 @@ export const themes: Theme[] = [
 
 /** The theme used for each device setting when the user has not picked one. */
 export const defaultThemeIds: Record<ThemeMode, string> = {
-    light: "ink-light",
-    dark: "ink-dark",
+    light: "tide-light",
+    dark: "tide-dark",
 };
 
 /** Returns a theme by its ID, or undefined when there is none. */
@@ -316,6 +369,7 @@ export function toCssVariables(theme: Theme): Record<string, string> {
         "--border": colors.border,
         "--accent": colors.accent,
         "--accent-text": colors.accentText,
+        "--now": colors.now ?? colors.accent,
         "--red": colors.red,
         "--green": colors.green,
         "--yellow": colors.yellow,

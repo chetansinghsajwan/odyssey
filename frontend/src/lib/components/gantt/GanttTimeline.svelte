@@ -184,7 +184,7 @@
         bottom: 0;
         z-index: 4;
         width: 2px;
-        background: var(--accent);
+        background: var(--now);
         pointer-events: none;
     }
 
@@ -194,7 +194,7 @@
         z-index: 5;
         padding: 0 0.3125rem;
         border-radius: 4px;
-        background: var(--accent);
+        background: var(--now);
         color: var(--accent-text);
         font-size: var(--text-2xs);
         font-weight: 700;

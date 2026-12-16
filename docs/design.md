@@ -139,14 +139,14 @@ The tables and their columns are not decided yet. These rules are.
 
 ## 13. UI design
 
-Colors are decided separately from the rest of the design: they are theme palettes. The original Ink and amber palette is better than the editor palettes tried, and palettes designed for coding, such as Ayu Dark, are not used.
+Colors are decided separately from the rest of the design: they are theme palettes. Tide is the default palette. Ink and amber, the original palette, is still built in. It is better than the editor palettes tried, and palettes designed for coding, such as Ayu Dark, are not used.
 
-1. **Navigation:** a left sidebar for the domains (tasks, time, finance and later settings), with the content to its right. On phones it becomes a bottom tab bar.
+1. **Navigation:** a left sidebar for the domains (today, tasks, calendar, finance and settings), with the content to its right. The sidebar is a route: each domain is a stop, a ring on a vertical line, and the current stop is filled. On phones it becomes a bottom tab bar.
 2. **Density:** comfortable.
-3. **Shape:** soft corners (8px radius) and thin 1px borders, with no shadows.
-4. **Typography:** one font bundled with the app, so every platform shows the same type. It is not the system font stack.
+3. **Shape:** soft corners (6px radius for controls, 10px for panels) and thin 1px borders, with no shadows.
+4. **Typography:** two fonts bundled with the app, so every platform shows the same type. Literata, a serif, is for page titles, dates and group headings. Source Sans 3 is for the interface and the data, and has a plain zero, so amounts stay clean. It is not the system font stack.
 5. **Task detail:** a side panel beside the board on wide screens, and a full-screen sheet on phones.
-6. **Themes:** built-in palettes, picked in settings. The app follows the device's light or dark setting by default. Every color in the app comes from the theme's tokens. The built-in themes are Ink and amber (the default) in light and in four dark variations (deep navy, soft navy, charcoal and ink black), Forest in light and dark, and Warm paper in light and dark. The default dark theme is the opposite of the default light theme (Ink and amber, in its deep navy variation).
+6. **Themes:** built-in palettes, picked in settings. The app follows the device's light or dark setting by default. Every color in the app comes from the theme's tokens. The built-in themes are Tide (the default) in light and in dark (deep water), Ink and amber in light and in four dark variations (deep navy, soft navy, charcoal and ink black), Forest in light and dark, and Warm paper in light and dark. Tide's accent is teal, and its orange "now" color marks the present: the current stop, today in the calendar and the gantt chart, and the now marker on Today.
 7. **Motion:** subtle and fast, with none for users who ask for reduced motion.
 8. **Icons:** Lucide line icons.
 9. **Transaction list:** grouped by day, with a daily total on each day and two-line rows. A column beside it shows the month's income, expenses and net, the budgets as progress bars, and the upcoming recurring transactions. Amounts are shown in INR.
@@ -154,3 +154,4 @@ Colors are decided separately from the rest of the design: they are theme palett
 11. **Finance pages:** the transaction create and edit dialog, the transaction view panel and two chart views (overview and trends) are agreed. Each chart has a table view, and each category keeps its own color in every chart.
 12. **Calendar and timeline:** one Calendar page in the sidebar shows tasks and transactions together, with a toggle for each. The next due recurring transactions are shown too. The calendar has month, week and day views, and dragging a task to another day reschedules it. The timeline is a day-by-day agenda, a vertical list grouped by day.
 13. **Sign-up and sign-in:** a sidebar beside the form, as in the Untitled UI multi-step form and fintech onboarding references. The sidebar shows the brand, the tagline and the sign-up steps. The form is on the right. Sign-up has two steps: name and email, then password. Sign-in uses the same layout without steps. Both offer continue with Google, Apple, Microsoft and GitHub. These are placeholders for now and are not connected to a backend.
+14. **Today:** the first page after signing in. It shows the date and one vertical line with the day's tasks on the left and the day's money on the right: overdue and planned tasks around a now marker, and the transactions of the day. Below it a line says how many tasks start tomorrow. Open tasks are open rings, done tasks are filled, and transactions are diamonds.
