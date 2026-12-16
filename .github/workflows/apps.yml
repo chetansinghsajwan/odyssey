@@ -241,7 +241,11 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
           REPO: ${{ github.repository }}
         run: |
-          cd dist
+          # The artifacts keep the build folders (release/..., universal-apple-darwin/...), so the
+          # files are moved into one flat folder.
+          mkdir out
+          find dist -type f -exec mv -t out {} +
+          cd out
           sha256sum ./* > SHA256SUMS
           gh release upload "$TAG" ./* --clobber --repo "$REPO"
   # A push to main replaces the rolling `latest` pre-release, so there is one stable download link
@@ -266,7 +270,9 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          cd dist
+          mkdir out
+          find dist -type f -exec mv -t out {} +
+          cd out
           sha256sum ./* > SHA256SUMS
           gh release delete latest --cleanup-tag --yes --repo "$REPO" || true
           gh release create latest ./* --repo "$REPO" --target "$SHA" --prerelease \
