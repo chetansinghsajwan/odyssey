@@ -9,6 +9,8 @@
     import { buildInput, type TxFields } from "#lib/finance/tx-form.ts";
     import { saveTransaction } from "#lib/finance/tx-save.ts";
     import type { Transaction, TransactionKind } from "#lib/finance/types.ts";
+    import DatePicker from "../DatePicker.svelte";
+    import Select from "../Select.svelte";
     import AmountField from "./AmountField.svelte";
     import ReceiptField from "./ReceiptField.svelte";
     import Segmented from "../Segmented.svelte";
@@ -34,6 +36,16 @@
     // The form is made for one transaction, so it keeps its own copy of the starting fields.
     // svelte-ignore state_referenced_locally
     let fields = $state<TxFields>({ ...initial });
+
+    const accountOptions = $derived(finance.accounts.map((account) => ({ value: account.id, label: account.name })));
+    const toAccountOptions = $derived([
+        { value: "", label: "Choose an account" },
+        ...accountOptions.filter((account) => account.value !== fields.accountId),
+    ]);
+    const categoryOptions = $derived([
+        { value: "", label: "No category" },
+        ...finance.categories.map((category) => ({ value: category.id, label: category.name })),
+    ]);
     // svelte-ignore state_referenced_locally
     let receiptFile = $state<File | null>(null);
     let removeReceipt = $state(false);
@@ -146,28 +158,19 @@
         <div class="row">
             <label class="field">
                 <span>Date</span>
-                <input type="date" required bind:value={fields.date} />
+                <DatePicker required bind:value={fields.date} />
             </label>
 
             <label class="field">
                 <span>{fields.kind === "transfer" ? "From account" : "Account"}</span>
-                <select bind:value={fields.accountId}>
-                    {#each finance.accounts as account (account.id)}
-                        <option value={account.id}>{account.name}</option>
-                    {/each}
-                </select>
+<Select options={accountOptions} bind:value={fields.accountId} />
             </label>
         </div>
 
         {#if fields.kind === "transfer"}
             <label class="field">
                 <span>To account</span>
-                <select bind:value={fields.toAccountId}>
-                    <option value="">Choose an account</option>
-                    {#each finance.accounts.filter((a) => a.id !== fields.accountId) as account (account.id)}
-                        <option value={account.id}>{account.name}</option>
-                    {/each}
-                </select>
+<Select options={toAccountOptions} bind:value={fields.toAccountId} />
             </label>
         {/if}
 
@@ -175,12 +178,7 @@
             {#if fields.kind !== "transfer"}
                 <label class="field">
                     <span>Category</span>
-                    <select bind:value={fields.categoryId}>
-                        <option value="">No category</option>
-                        {#each finance.categories as category (category.id)}
-                            <option value={category.id}>{category.name}</option>
-                        {/each}
-                    </select>
+                    <Select options={categoryOptions} bind:value={fields.categoryId} />
                 </label>
             {/if}
 
@@ -216,11 +214,7 @@
             {:else}
                 <label class="field">
                     <span>Repeats</span>
-                    <select bind:value={fields.repeat}>
-                        {#each repeatChoices as choice (choice.value)}
-                            <option value={choice.value}>{choice.label}</option>
-                        {/each}
-                    </select>
+                    <Select options={repeatChoices} bind:value={fields.repeat} />
                 </label>
                 <p class="hint">Pick monthly, weekly or yearly for rent, bills and salary.</p>
             {/if}

@@ -3,6 +3,7 @@
     import Trash from "@lucide/svelte/icons/trash";
     import { finance } from "#lib/finance/current.ts";
     import type { Account, AccountKind } from "#lib/finance/types.ts";
+    import Select from "../Select.svelte";
     import { accountKindLabel, accountKinds } from "./manage-kinds";
 
     let { account }: { account: Account } = $props();
@@ -76,11 +77,7 @@
             </label>
             <label class="field">
                 <span>Kind</span>
-                <select bind:value={kind}>
-                    {#each accountKinds as option (option.value)}
-                        <option value={option.value}>{option.label}</option>
-                    {/each}
-                </select>
+                <Select options={accountKinds} bind:value={kind} />
             </label>
             <button class="button" type="submit" disabled={isBusy}>Save account</button>
             <button class="button button-quiet" type="button" onclick={() => (isEditing = false)}>

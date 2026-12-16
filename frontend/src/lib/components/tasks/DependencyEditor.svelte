@@ -1,6 +1,7 @@
 <script lang="ts">
     import Plus from "@lucide/svelte/icons/plus";
     import X from "@lucide/svelte/icons/x";
+    import Select from "#lib/components/Select.svelte";
     import { board } from "#lib/session/current.ts";
     import type { DependencyType, Task } from "#lib/board/board.svelte.ts";
     import {
@@ -24,6 +25,15 @@
 
     const lines = $derived(dependencyLinesOf(task.id, board.dependencies));
     const otherTasks = $derived(board.tasks.filter((other) => other.id !== task.id));
+
+    const directions: { value: DependencyDirection; label: string }[] = [
+        { value: "waits-for", label: "Waits for" },
+        { value: "blocks", label: "Blocks" },
+    ];
+    const taskOptions = $derived([
+        { value: "", label: "Choose a task" },
+        ...otherTasks.map((other) => ({ value: other.id, label: other.title })),
+    ]);
 
     /** Adds the dependency that is filled in. */
     async function add(event: SubmitEvent) {
@@ -83,21 +93,9 @@
     {/each}
 
     <form class="add" onsubmit={add}>
-        <select aria-label="Direction" bind:value={direction}>
-            <option value="waits-for">Waits for</option>
-            <option value="blocks">Blocks</option>
-        </select>
-        <select class="task" aria-label="Task to link" bind:value={otherTaskId}>
-            <option value="">Choose a task</option>
-            {#each otherTasks as other (other.id)}
-                <option value={other.id}>{other.title}</option>
-            {/each}
-        </select>
-        <select aria-label="Dependency type" bind:value={type}>
-            {#each dependencyTypes as entry (entry.value)}
-                <option value={entry.value}>{entry.label}</option>
-            {/each}
-        </select>
+        <Select variant="compact" label="Direction" options={directions} bind:value={direction} />
+        <Select variant="compact" grow label="Task to link" options={taskOptions} bind:value={otherTaskId} />
+        <Select variant="compact" label="Dependency type" options={dependencyTypes} bind:value={type} />
         <label class="lag">
             <input type="number" step="0.5" aria-label="Lag in hours" bind:value={lagHours} />
             h
@@ -165,7 +163,6 @@
         border-radius: var(--radius);
     }
 
-    select,
     .lag input {
         padding: 0.3125rem 0.5rem;
         border: 1px solid var(--border);
@@ -173,11 +170,6 @@
         background: var(--bg);
         color: var(--text);
         font-size: var(--text-sm);
-    }
-
-    .task {
-        flex: 1 1 8rem;
-        min-width: 0;
     }
 
     .lag {

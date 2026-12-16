@@ -5,6 +5,8 @@
     import { priorityName, priorityOrder } from "#lib/tasks/grouping.ts";
     import { orderedStatuses } from "#lib/tasks/status.ts";
     import { descendantIds } from "#lib/tasks/tree.ts";
+    import DateTimePicker from "../DateTimePicker.svelte";
+    import Select from "../Select.svelte";
     import TagsField from "./TagsField.svelte";
 
     let {
@@ -42,6 +44,20 @@
         draft.assigneeId !== "" && draft.assigneeId !== viewer?.id,
     );
 
+    const statusOptions = $derived(statuses.map((status) => ({ value: status.id, label: status.name })));
+    const priorityOptions = [...priorityOrder]
+        .reverse()
+        .map((priority) => ({ value: priority, label: priority === "none" ? "None" : priorityName(priority) }));
+    const assigneeOptions = $derived([
+        { value: "", label: "Unassigned" },
+        ...(viewer ? [{ value: viewer.id, label: `${viewer.displayName} (me)` }] : []),
+        ...(hasOtherAssignee ? [{ value: draft.assigneeId, label: "Someone else" }] : []),
+    ]);
+    const parentOptions = $derived([
+        { value: "", label: "None" },
+        ...parentChoices.map((task) => ({ value: task.id, label: task.title })),
+    ]);
+
     $effect(() => {
         if (shouldFocusTitle) {
             titleInput?.focus();
@@ -63,45 +79,22 @@
     <div class="grid">
         <label class="field">
             <span>Status</span>
-            <select bind:value={draft.statusId}>
-                {#each statuses as status (status.id)}
-                    <option value={status.id}>{status.name}</option>
-                {/each}
-            </select>
+            <Select options={statusOptions} bind:value={draft.statusId} />
         </label>
 
         <label class="field">
             <span>Priority</span>
-            <select bind:value={draft.priority}>
-                {#each [...priorityOrder].reverse() as priority (priority)}
-                    <option value={priority}>
-                        {priority === "none" ? "None" : priorityName(priority)}
-                    </option>
-                {/each}
-            </select>
+            <Select options={priorityOptions} bind:value={draft.priority} />
         </label>
 
         <label class="field">
             <span>Assignee</span>
-            <select bind:value={draft.assigneeId}>
-                <option value="">Unassigned</option>
-                {#if viewer}
-                    <option value={viewer.id}>{viewer.displayName} (me)</option>
-                {/if}
-                {#if hasOtherAssignee}
-                    <option value={draft.assigneeId}>Someone else</option>
-                {/if}
-            </select>
+            <Select options={assigneeOptions} bind:value={draft.assigneeId} />
         </label>
 
         <label class="field">
             <span>Parent task</span>
-            <select bind:value={draft.parentId}>
-                <option value="">None</option>
-                {#each parentChoices as task (task.id)}
-                    <option value={task.id}>{task.title}</option>
-                {/each}
-            </select>
+            <Select options={parentOptions} bind:value={draft.parentId} />
         </label>
     </div>
 
@@ -113,7 +106,7 @@
     <div class="schedule">
         <label class="field">
             <span>Starts</span>
-            <input type="datetime-local" bind:value={draft.startsAt} />
+            <DateTimePicker label="Starts" bind:value={draft.startsAt} />
         </label>
 
         <label class="field">

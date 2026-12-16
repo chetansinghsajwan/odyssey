@@ -4,6 +4,7 @@
     import { finance } from "#lib/finance/current.ts";
     import type { Charts } from "#lib/finance/charts.svelte.ts";
     import type { RangeKind } from "#lib/finance/range.ts";
+    import DatePicker from "../../DatePicker.svelte";
     import Segmented from "../../Segmented.svelte";
     import SelectChip from "../SelectChip.svelte";
 
@@ -51,28 +52,28 @@
     />
 
     {#if isCustom}
-        <label class="date">
+        <div class="date">
             From
-            <input
-                type="date"
-                value={charts.choice.customFrom}
-                max={charts.choice.customTo}
-                onchange={(event) =>
-                    event.currentTarget.value &&
-                    charts.setCustom(event.currentTarget.value, charts.choice.customTo)}
-            />
-        </label>
-        <label class="date">
+            <span class="picker">
+                <DatePicker
+                    label="From"
+                    required
+                    max={charts.choice.customTo}
+                    bind:value={() => charts.choice.customFrom, (from) => from && charts.setCustom(from, charts.choice.customTo)}
+                />
+            </span>
+        </div>
+        <div class="date">
             To
-            <input
-                type="date"
-                value={charts.choice.customTo}
-                min={charts.choice.customFrom}
-                onchange={(event) =>
-                    event.currentTarget.value &&
-                    charts.setCustom(charts.choice.customFrom, event.currentTarget.value)}
-            />
-        </label>
+            <span class="picker">
+                <DatePicker
+                    label="To"
+                    required
+                    min={charts.choice.customFrom}
+                    bind:value={() => charts.choice.customTo, (to) => to && charts.setCustom(charts.choice.customFrom, to)}
+                />
+            </span>
+        </div>
     {/if}
 
     <span class="grow"></span>
@@ -130,12 +131,7 @@
         font-size: var(--text-xs);
     }
 
-    .date input {
-        padding: 0.25rem 0.5rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
-        color: var(--text);
-        font-size: var(--text-sm);
+    .picker {
+        width: 11rem;
     }
 </style>

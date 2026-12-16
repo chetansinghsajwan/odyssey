@@ -2,6 +2,7 @@
     import Plus from "@lucide/svelte/icons/plus";
     import { finance } from "#lib/finance/current.ts";
     import type { AccountKind } from "#lib/finance/types.ts";
+    import Select from "../Select.svelte";
     import AccountRow from "./AccountRow.svelte";
     import { accountKinds } from "./manage-kinds";
 
@@ -53,11 +54,7 @@
         </label>
         <label class="field kind">
             <span>Kind</span>
-            <select bind:value={kind}>
-                {#each accountKinds as option (option.value)}
-                    <option value={option.value}>{option.label}</option>
-                {/each}
-            </select>
+            <Select options={accountKinds} bind:value={kind} />
         </label>
         <button class="button" type="submit" disabled={isBusy}>
             <Plus size={14} aria-hidden="true" />
