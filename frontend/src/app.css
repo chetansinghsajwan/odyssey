@@ -505,6 +505,12 @@ input[type="checkbox"]:checked::after {
     cursor: pointer;
 }
 
+/* Source Sans sets its letters high in the line box, so an icon centered in the button looks low. */
+.button > svg {
+    position: relative;
+    top: -0.08em;
+}
+
 .button:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }

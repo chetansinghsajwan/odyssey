@@ -42,9 +42,9 @@
         flex: 0 0 28.75rem;
         flex-direction: column;
         position: sticky;
-        top: 0;
+        top: 4.25rem;
         width: 28.75rem;
-        max-height: calc(100dvh - 2rem);
+        max-height: calc(100dvh - 5.25rem);
         padding: 0;
         overflow: hidden;
     }

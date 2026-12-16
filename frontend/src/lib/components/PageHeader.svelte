@@ -29,12 +29,22 @@
 </header>
 
 <style>
+    /*
+     * The header stays at the top of the screen while the page scrolls under it. It covers the
+     * page's top padding (1.5rem) and sticks 0.75rem above the screen's edge, so it keeps 0.75rem of
+     * room above the title.
+     */
     .bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 0.75rem;
-        margin-bottom: 0.75rem;
+        position: sticky;
+        top: -0.75rem;
+        z-index: 4;
+        margin: -1.5rem 0 0;
+        padding: 1.5rem 0 0.75rem;
+        background: var(--bg);
     }
 
     /* The same width on every page keeps the switch in the same place. */
