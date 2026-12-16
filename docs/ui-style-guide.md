@@ -1,0 +1,125 @@
+# UI style guide
+
+How Odyssey looks and behaves. `design.md` records what the owner decided, `style-guide.md` covers code style, and this file is the source of truth for the visual and interaction rules that a change to the UI must follow. If a rule here and the code disagree, fix whichever is wrong in the same change.
+
+## 1. Principles
+
+1. **One bold idea:** the route. A ring on a line marks a stop: a sidebar link, a day of transactions, a group of tasks, a task in the list. Everything else stays quiet.
+2. **Scope gives context:** inside a dialog, panel or form the buttons are icons, because the scope says what they act on. Outside a scope the words stay.
+3. **Say it once:** one close button per dialog, one name per action in every place it appears, one way to do each thing.
+4. **Soft and flat:** 1px borders and no shadows. Depth comes from the page, surface and border tokens.
+5. **Fast and calm:** motion answers an action, eases out and takes under 200ms. Nothing moves on its own.
+
+## 2. Color
+
+1. **Tokens only:** never write a color in a component or in `app.css` outside the token block. Use the tokens below. The only exception is a provider logo, such as the Google mark, which keeps its brand colors.
+2. **Themes:** a theme is one entry in `frontend/src/lib/theme/themes.ts` and appears in Settings by itself. The app follows the device's light or dark setting. Tide is the default, in light and in dark (deep water). Ink and amber, Forest and Warm paper are built in too.
+3. **Text contrast:** text and icons must reach 4.5:1 against the page and surface colors in every theme, in both modes. Check a new color before adding it.
+4. **Categories:** `--c1` to `--c6` are the six category colors. A category's `colorIndex` picks one, so it has the same color in every chart.
+
+| Token           | Tide light | Tide dark | Use                                                                   |
+| --------------- | ---------- | --------- | --------------------------------------------------------------------- |
+| `--bg`          | `#e9efec`  | `#0a1f27` | The page and the input backgrounds                                    |
+| `--surface`     | `#f8faf9`  | `#12313c` | Panels, dialogs, rows and the sidebar bar on phones                   |
+| `--text`        | `#0c2b35`  | `#e4eeec` | Text and the outline of rings                                         |
+| `--text-muted`  | `#4f6b6f`  | `#93aeb0` | Secondary text and idle icons                                         |
+| `--border`      | `#cbd8d4`  | `#234652` | Every 1px line                                                        |
+| `--accent`      | `#145f5e`  | `#5cc8c0` | Confirm buttons, the selected toggle, focus rings and selection       |
+| `--accent-text` | `#ffffff`  | `#06232a` | Text and icons on the accent color                                    |
+| `--now`         | `#d4501a`  | `#ff7a45` | The present and nothing else: the current stop, today, the now marker |
+| `--red`         | `#b3261e`  | `#ff8a80` | Errors, delete, urgent and high priority, overdue                     |
+| `--green`       | `#2d7a4b`  | `#7fd9a0` | Done, income                                                          |
+| `--yellow`      | `#9a5d00`  | `#ffd166` | Medium priority and warnings                                          |
+| `--purple`      | `#6a4fb3`  | `#c3a6ff` | Tags                                                                  |
+
+## 3. Type
+
+1. **Two fonts**, both variable and bundled, imported once in `routes/+layout.svelte`. Literata is the display face (`var(--font-display)`) for page titles, group and day headings, the brand and big figures. Source Sans 3 is the body face (`var(--font-body)`) for everything else. Never name another family in a component.
+2. **Plain zero:** pick a font with a plain zero. Amounts are everywhere, and a slashed or dotted zero makes them noisy.
+3. **Scale:** sizes come from `--text-2xs` (12px), `--text-xs` (13px), `--text-sm` (14px), `--text-md` (16px, the body), `--text-base` (18px), `--text-lg` (22px), `--text-xl` (30px) and `--text-2xl` (44px). Never write a rem or px size in a component.
+4. **Case:** labels, headings and buttons are in sentence case, never all caps. Do not put an eyebrow label above a heading.
+5. **Numbers:** `font-variant-numeric: tabular-nums` is on for the whole body, so columns of amounts and dates line up.
+6. **Lines:** keep body text under about 70 characters a line.
+7. **Centering in a circle:** capitals and digits sit high in Source Sans, so wrap the few characters in a circle (initials, step numbers, day numbers) in `<span class="cap">`.
+
+## 4. Shape and space
+
+1. **Radius:** 6px (`--radius`) for controls, 10px (`--radius-large`) for panels and dialogs. Pills, dots, avatars and rings are fully round.
+2. **Borders:** 1px in `--border`. A ring or a route line is 1.5px.
+3. **No shadows:** a selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`.
+4. **Page padding:** 1.5rem top and bottom and 2rem at the sides, with room under the content for the phone bar.
+5. **Breakpoint:** one, at `48rem`. Below it the layout is the phone layout.
+
+## 5. Layout and navigation
+
+1. **Shell:** on a wide screen a 13rem sidebar on the left and the page to its right. The sidebar is a route: a ring per page on a vertical line, with the current page filled in `--now`.
+2. **Hide and show:** a `<` button in the sidebar header hides it, and a `>` button at the top left of the page shows it again. The choice is kept on the device.
+3. **Phone bar:** below the breakpoint the sidebar becomes a bottom bar of five icons with no labels and no border. A soft pill (9% of `--text`) slides behind the current one. The names stay in the markup for screen readers.
+4. **Page header:** the title, then the switch between the views of the page, then the page's actions. The one page-level action is a filled `.button` with an icon and words, such as Add task.
+5. **Side panel:** a task or transaction opens in a panel beside the list on a wide screen and in a full-screen sheet on a phone.
+6. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
+7. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
+
+## 6. Components
+
+### 6.1 Buttons
+
+1. **Words:** a filled `.button` for a page-level action, `.button-quiet` for a secondary one and `.button-danger` for a destructive one. Sign-in and sign-up buttons, "Try again" and "Today" keep their words.
+2. **Icons:** inside a dialog, panel, form or inline editor use `IconButton`, a 20px icon in a 2.25rem square. `kind="primary"` is filled with the accent and is for confirm and save, `kind="danger"` is outlined in red and is for delete, and the default is outlined and is for cancel, close, edit, add and skip.
+3. **Icons used:** a check confirms and saves, an X cancels and closes, a pencil edits, a trash can deletes, a plus adds and a skip arrow skips. All come from Lucide, imported one by one from `@lucide/svelte/icons/<name>`.
+4. **Name:** every `IconButton` has a `label`, which is both the accessible name and the tooltip, with the shortcut after it, such as "Create task (Ctrl+Enter)".
+5. **Touch:** on a coarse pointer every button is at least 2.5rem high.
+6. **Disabled:** 60% opacity and the progress cursor.
+
+### 6.2 Fields
+
+1. **Text fields** use `.field`: a muted label above, then the input in `--bg` with a 1px border. Focus draws a 1px accent border and outline.
+2. **Dropdowns** use `Select`, which keeps the native picker on phones. A `field` dropdown fills a form row, a `compact` one sits in a toolbar, and a `chip` is a small pill with a caption, used for filters and in the bulk bar.
+3. **Dates** use `DatePicker` and `DateTimePicker`. The time drops under the date when the row is narrow.
+4. **Checkboxes:** every checkbox is a ring, filled with the accent and ticked when checked. `input[type="checkbox"]` is styled globally, and the touch checkboxes that pick rows for a bulk edit (`.pick`) are rings too. Never use a native or a square checkbox.
+5. **Errors:** a message in `--red` under the form, with `role="alert"`, saying what went wrong and how to fix it.
+
+### 6.3 Lists and rows
+
+1. **Task list:** rows hang off a vertical line, each with a ring that ticks the task done. Groups have a serif heading with a dot and a count.
+2. **Transactions:** each day is a stop with a serif heading and the day's total, and its rows hang off the line. Amounts are right-aligned, and income is green.
+3. **Board:** a column has a 2px rule on top and no card around it. Cards are surface-colored with a 1px border.
+4. **Badges:** pills with a 1px border. Priority uses red for urgent and high and yellow for medium. Tags are purple.
+5. **Avatars:** a round circle with the initials, in the accent color for you and purple for others. An unassigned task shows a dashed empty circle.
+6. **Empty and loading:** an empty list says what to do next, such as "Add a task". Loading says "Loading…".
+
+### 6.4 Bulk selection
+
+1. **Picking:** Ctrl or Cmd-click toggles a row and shift-click picks a range. On a touch screen every row has a ring checkbox. Once something is picked a plain click toggles too.
+2. **Look:** a picked row has a 12% accent background, and a picked board card an accent border and outline.
+3. **Bar:** a bar floats at the bottom of the content with a 1px border, a clear button first, then "N tasks selected" and the changes as chip dropdowns. Delete asks for confirmation with a red check and a cross. Escape clears the selection.
+4. **State:** `src/lib/selection` holds one `Selection` for tasks and one for transactions.
+
+## 7. Motion
+
+1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
+2. **Always ease out:** use `var(--motion)` (120ms) for color and border and `var(--slide)` (160ms) for movement in CSS, and `cubicOut` in Svelte transitions. Never `linear` or the default `ease`.
+3. **Helpers:** use `panel`, `dialog`, `backdrop`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
+4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
+5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
+
+## 8. Writing
+
+1. **Plain verbs:** buttons and labels say what happens, in sentence case, such as "Create task", not "Submit".
+2. **One name:** an action keeps the same name in every place, so a button that says "Delete task" produces a message that says "Deleted".
+3. **Errors:** say what went wrong and how to fix it, in the interface's voice and without an apology.
+4. **Empty states:** point to the next step.
+5. **No decoration:** no emoji, no exclamation marks, no filler such as "Please" or "Oops".
+
+## 9. Accessibility and responsive
+
+1. **Focus:** every control shows a 2px accent outline on keyboard focus, offset by 2px.
+2. **Names:** every icon-only control has an accessible name, and every dialog has a title that names it.
+3. **Keyboard:** N adds an item on the task and finance pages, Escape closes or clears, Ctrl+Enter confirms a form, and rows open with Enter.
+4. **Touch:** targets are at least 2.5rem on a coarse pointer, and shift-click features have a checkbox alternative.
+5. **Phones:** check every change at 390px wide. Nothing scrolls sideways except a table that says it does.
+
+## 10. Money, dates and places
+
+1. **Rupees:** amounts are in INR with lakh grouping, such as `₹ 1,85,000.00`, and the minus sign is a true minus.
+2. **Dates:** days read like `Wed 16 Dec`, and times use 24 hours, such as `14:30`.
