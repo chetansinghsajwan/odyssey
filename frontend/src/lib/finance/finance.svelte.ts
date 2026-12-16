@@ -21,6 +21,7 @@ import type {
     Account,
     AccountInput,
     Budget,
+    BulkTransactionChanges,
     Category,
     CategoryInput,
     FinanceReport,
@@ -276,6 +277,35 @@ export class Finance {
         if (answer.ok) {
             this.monthTransactions = this.monthTransactions.filter(
                 (tx) => tx.id !== id,
+            );
+        }
+
+        return answer;
+    }
+
+    /** Changes the same fields of many transactions. Nothing changes when it fails. */
+    async bulkUpdateTransactions(
+        ids: string[],
+        changes: BulkTransactionChanges,
+    ): Promise<Outcome<Transaction[]>> {
+        const answer = await this.api.bulkUpdateTransactions(ids, changes);
+        if (answer.ok) {
+            for (const tx of answer.data) {
+                this.#store(tx);
+            }
+        }
+
+        return answer;
+    }
+
+    /** Removes many transactions. Nothing is removed when it fails. */
+    async bulkDeleteTransactions(ids: string[]): Promise<Outcome<null>> {
+        const answer = await this.api.bulkDeleteTransactions(ids);
+        if (answer.ok) {
+            const gone = new Set(ids);
+
+            this.monthTransactions = this.monthTransactions.filter(
+                (tx) => !gone.has(tx.id),
             );
         }
 

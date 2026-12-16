@@ -17,6 +17,7 @@
 
 <script lang="ts">
     import { flip } from "svelte/animate";
+    import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
     import TaskCard from "#lib/components/TaskCard.svelte";
     import type { Status, Task } from "#lib/board/board.svelte.ts";
@@ -54,7 +55,22 @@
         const taskId = event.dataTransfer?.getData("text/plain");
         const task = taskId ? board.taskById(taskId) : undefined;
 
-        if (task && task.statusId !== status.id) {
+        if (!task) {
+            return;
+        }
+
+        // Dropping one of the picked cards moves all of them.
+        if (taskSelection.has(task.id) && taskSelection.size > 1) {
+            const moving = taskSelection.ids.filter((id) => board.taskById(id)?.statusId !== status.id);
+
+            if (moving.length > 0) {
+                await board.bulkUpdateTasks(moving, { statusId: status.id });
+            }
+
+            return;
+        }
+
+        if (task.statusId !== status.id) {
             await board.moveTask(task, status.id);
         }
     }

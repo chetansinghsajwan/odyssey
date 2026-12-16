@@ -4,6 +4,7 @@ import type {
     Account,
     AccountInput,
     Budget,
+    BulkTransactionChanges,
     Category,
     CategoryInput,
     FinanceReport,
@@ -326,6 +327,29 @@ export class FinanceApi {
                     },
                     body: input,
                 },
+            ),
+        );
+    }
+
+    /** Changes the same fields of many transactions, all or nothing. */
+    bulkUpdateTransactions(
+        ids: string[],
+        changes: BulkTransactionChanges,
+    ): Promise<Outcome<Transaction[]>> {
+        return this.#run(() =>
+            this.#client.POST(
+                "/workspaces/{workspaceId}/transactions/bulk-update",
+                { ...this.#path(), body: { ids, changes } },
+            ),
+        );
+    }
+
+    /** Removes many transactions and their receipts, all or nothing. */
+    bulkDeleteTransactions(ids: string[]): Promise<Outcome<null>> {
+        return this.#runEmpty(() =>
+            this.#client.POST(
+                "/workspaces/{workspaceId}/transactions/bulk-delete",
+                { ...this.#path(), body: { ids } },
             ),
         );
     }

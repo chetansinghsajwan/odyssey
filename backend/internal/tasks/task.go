@@ -160,24 +160,7 @@ func (s *Service) UpdateTask(ctx context.Context, workspaceID, taskID uuid.UUID,
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	err = tx.QueryRow(ctx,
-		`UPDATE tasks SET parent_id = $3, title = $4, description = $5, assignee_id = $6,
-			status_id = $7, priority = $8::task_priority, starts_at = $9, ends_at = $10,
-			duration_hours = $11, is_end_pinned = $12
-		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
-		RETURNING id`,
-		taskID, workspaceID, in.ParentID, in.Title, in.Description, in.AssigneeID,
-		in.StatusID, in.Priority, in.StartsAt, in.EndsAt, in.DurationHours, in.IsEndPinned,
-	).Scan(&taskID)
-	if pgNoRows(err) {
-		return Task{}, notFound("The task does not exist.")
-	}
-
-	if err != nil {
-		return Task{}, fmt.Errorf("update the task: %w", err)
-	}
-
-	err = setTaskTags(ctx, tx, taskID, in.TagIDs)
+	err = updateTaskRow(ctx, tx, workspaceID, taskID, in)
 	if err != nil {
 		return Task{}, err
 	}
@@ -188,6 +171,29 @@ func (s *Service) UpdateTask(ctx context.Context, workspaceID, taskID uuid.UUID,
 	}
 
 	return s.GetTask(ctx, workspaceID, taskID)
+}
+
+// updateTaskRow writes a checked task input, with its tags, over the task's row inside the
+// transaction. UpdateTask and the bulk update share it, so both write a task the same way.
+func updateTaskRow(ctx context.Context, tx pgx.Tx, workspaceID, taskID uuid.UUID, in TaskInput) error {
+	err := tx.QueryRow(ctx,
+		`UPDATE tasks SET parent_id = $3, title = $4, description = $5, assignee_id = $6,
+			status_id = $7, priority = $8::task_priority, starts_at = $9, ends_at = $10,
+			duration_hours = $11, is_end_pinned = $12
+		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+		RETURNING id`,
+		taskID, workspaceID, in.ParentID, in.Title, in.Description, in.AssigneeID,
+		in.StatusID, in.Priority, in.StartsAt, in.EndsAt, in.DurationHours, in.IsEndPinned,
+	).Scan(&taskID)
+	if pgNoRows(err) {
+		return notFound("The task does not exist.")
+	}
+
+	if err != nil {
+		return fmt.Errorf("update the task: %w", err)
+	}
+
+	return setTaskTags(ctx, tx, taskID, in.TagIDs)
 }
 
 // DeleteTask removes a task together with its subtasks, and the dependencies, tag links,
@@ -201,16 +207,33 @@ func (s *Service) DeleteTask(ctx context.Context, workspaceID, taskID uuid.UUID)
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
 
+	err = deleteTasks(ctx, tx, workspaceID, []uuid.UUID{taskID})
+	if err != nil {
+		return err
+	}
+
+	err = tx.Commit(ctx)
+	if err != nil {
+		return fmt.Errorf("commit the task delete: %w", err)
+	}
+
+	return nil
+}
+
+// deleteTasks removes the tasks with their subtasks, and the dependencies, tag links, external
+// links and comments of all of them, inside the transaction. It returns a not-found error when
+// none of the tasks exists in the workspace. DeleteTask and the bulk delete share it.
+func deleteTasks(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, taskIDs []uuid.UUID) error {
 	rows, err := tx.Query(ctx,
 		`WITH RECURSIVE subtree AS (
-			SELECT id FROM tasks WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+			SELECT id FROM tasks WHERE id = ANY($1::uuid[]) AND workspace_id = $2 AND deleted_at IS NULL
 			UNION
 			SELECT t.id FROM tasks AS t
 			INNER JOIN subtree AS s ON t.parent_id = s.id
 			WHERE t.deleted_at IS NULL
 		)
 		UPDATE tasks SET deleted_at = now() WHERE id IN (SELECT id FROM subtree) RETURNING id::text`,
-		taskID, workspaceID,
+		uuidStrings(taskIDs), workspaceID,
 	)
 	if err != nil {
 		return fmt.Errorf("delete the task and its subtasks: %w", err)
@@ -236,11 +259,6 @@ func (s *Service) DeleteTask(ctx context.Context, workspaceID, taskID uuid.UUID)
 		if err != nil {
 			return fmt.Errorf("delete what belongs to the deleted tasks: %w", err)
 		}
-	}
-
-	err = tx.Commit(ctx)
-	if err != nil {
-		return fmt.Errorf("commit the task delete: %w", err)
 	}
 
 	return nil

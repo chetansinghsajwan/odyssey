@@ -224,6 +224,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/tasks/bulk-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the same fields of many tasks at once, all or nothing. A task whose schedule cannot hold the change fails the whole call. */
+        post: operations["bulkUpdateTasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/tasks/bulk-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove many tasks at once, all or nothing. */
+        post: operations["bulkDeleteTasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/tasks/{taskId}": {
         parameters: {
             query?: never;
@@ -425,6 +463,44 @@ export interface paths {
         put?: never;
         /** Add a transaction. A repeat makes a recurring rule whose first due date follows this transaction. */
         post: operations["createTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/transactions/bulk-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the same fields of many transactions at once, all or nothing. */
+        post: operations["bulkUpdateTransactions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/transactions/bulk-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove many transactions at once, all or nothing. */
+        post: operations["bulkDeleteTransactions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -735,6 +811,51 @@ export interface components {
             durationHours?: number;
             isEndPinned?: boolean;
             tagIds?: string[];
+        };
+        BulkDelete: {
+            ids: string[];
+        };
+        BulkTaskUpdate: {
+            ids: string[];
+            changes: components["schemas"]["BulkTaskChanges"];
+        };
+        /** @description The fields to change. A field that is left out stays as it is, and at least one must be given. */
+        BulkTaskChanges: {
+            /** Format: uuid */
+            statusId?: string;
+            priority?: components["schemas"]["Priority"];
+            /** Format: uuid */
+            assigneeId?: string;
+            /** @description Remove the assignee. It cannot be combined with `assigneeId`. */
+            clearAssignee?: boolean;
+            /**
+             * Format: date-time
+             * @description The new start. Each task keeps its duration, so its end moves with it.
+             */
+            startsAt?: string;
+            addTagIds?: string[];
+            removeTagIds?: string[];
+        };
+        BulkTransactionUpdate: {
+            ids: string[];
+            changes: components["schemas"]["BulkTransactionChanges"];
+        };
+        /** @description The fields to change. A field that is left out stays as it is, and at least one must be given. */
+        BulkTransactionChanges: {
+            /**
+             * Format: uuid
+             * @description Not allowed for a transfer.
+             */
+            categoryId?: string;
+            /** @description Remove the category. It cannot be combined with `categoryId`. */
+            clearCategory?: boolean;
+            /**
+             * Format: uuid
+             * @description The new account. A transfer must keep two different accounts of one currency.
+             */
+            accountId?: string;
+            addTagIds?: string[];
+            removeTagIds?: string[];
         };
         /** @enum {string} */
         DependencyType: "finish_to_start" | "start_to_start" | "finish_to_finish" | "start_to_finish";
@@ -1383,6 +1504,58 @@ export interface operations {
             default: components["responses"]["Failure"];
         };
     };
+    bulkUpdateTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkTaskUpdate"];
+            };
+        };
+        responses: {
+            /** @description The changed tasks, in the order of the ids. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    bulkDeleteTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkDelete"];
+            };
+        };
+        responses: {
+            /** @description The tasks were removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
     getTask: {
         parameters: {
             query?: never;
@@ -1891,6 +2064,58 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Transaction"];
                 };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    bulkUpdateTransactions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkTransactionUpdate"];
+            };
+        };
+        responses: {
+            /** @description The changed transactions, in the order of the ids. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transaction"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    bulkDeleteTransactions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkDelete"];
+            };
+        };
+        responses: {
+            /** @description The transactions were removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Failure"];
         };

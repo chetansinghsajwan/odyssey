@@ -608,6 +608,12 @@ textarea,
     border-color: var(--accent);
 }
 
+.task-card.picked {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
 .task-title {
     font-weight: 600;
     overflow-wrap: anywhere;

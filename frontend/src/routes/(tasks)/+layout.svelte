@@ -1,8 +1,11 @@
 <script lang="ts">
+    import BulkTaskBar from "#lib/components/tasks/BulkTaskBar.svelte";
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
     import TaskSidePanel from "#lib/components/tasks/TaskSidePanel.svelte";
     import TasksHeader from "#lib/components/tasks/TasksHeader.svelte";
+    import { onDestroy } from "svelte";
     import { leave, period } from "#lib/motion.ts";
+    import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
     import { isNewTaskShortcut } from "#lib/tasks/keys.ts";
     import { closePanel, openCreateDialog } from "#lib/tasks/navigate.ts";
@@ -14,9 +17,21 @@
 
     const panel = $derived(parsePanel(page.url.searchParams));
 
+    // A task that was removed is not picked any more.
+    $effect(() => taskSelection.keep(board.tasks.map((task) => task.id)));
+
+    onDestroy(() => taskSelection.clear());
+
     /** Handles the page-wide keys: N opens the create dialog, Escape closes the panel or dialog. */
     function onkeydown(event: KeyboardEvent) {
         if (board.state !== "ready" || event.defaultPrevented) {
+            return;
+        }
+
+        if (event.key === "Escape" && taskSelection.size > 0) {
+            event.preventDefault();
+            taskSelection.clear();
+
             return;
         }
 
@@ -60,6 +75,10 @@
 
     {#if panel.kind === "new"}
         <CreateDialog />
+    {/if}
+
+    {#if taskSelection.size > 0}
+        <BulkTaskBar />
     {/if}
 {/if}
 

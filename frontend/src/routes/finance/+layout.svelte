@@ -6,6 +6,7 @@
     import TransactionDialog from "#lib/components/finance/TransactionDialog.svelte";
     import { finance } from "#lib/finance/current.ts";
     import { leave, period } from "#lib/motion.ts";
+    import { transactionSelection } from "#lib/selection/current.ts";
     import { showTransaction } from "#lib/finance/navigate.ts";
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
@@ -55,6 +56,12 @@
     /** N opens a new transaction when not typing, and Esc closes the panel. */
     function onkeydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+
+        if (event.key === "Escape" && transactionSelection.size > 0) {
+            transactionSelection.clear();
+
             return;
         }
 

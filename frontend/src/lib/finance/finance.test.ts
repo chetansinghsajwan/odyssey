@@ -129,6 +129,82 @@ describe("transactions", () => {
     });
 });
 
+describe("bulk edits", () => {
+    test("bulkUpdateTransactions stores every changed transaction", async () => {
+        const month = currentMonth();
+        const changed = [
+            makeTx({ id: "t1", categoryId: "c2", occurredOn: `${month}-05` }),
+            makeTx({ id: "t2", categoryId: "c2", occurredOn: `${month}-06` }),
+        ];
+        const { finance, calls } = makeFinance((call) =>
+            call.path.endsWith("/transactions/bulk-update")
+                ? { status: 200, body: changed }
+                : loadReply([
+                      makeTx({ id: "t1", occurredOn: `${month}-05` }),
+                      makeTx({ id: "t2", occurredOn: `${month}-06` }),
+                      makeTx({ id: "t3", occurredOn: `${month}-07` }),
+                  ])(call),
+        );
+        await finance.load();
+
+        const answer = await finance.bulkUpdateTransactions(["t1", "t2"], {
+            categoryId: "c2",
+        });
+
+        expect(answer.ok).toBe(true);
+        expect(JSON.parse(calls.at(-1)?.body ?? "{}")).toEqual({
+            ids: ["t1", "t2"],
+            changes: { categoryId: "c2" },
+        });
+        expect(
+            finance.monthTransactions.map((tx) => tx.categoryId).toSorted(),
+        ).toEqual(["c2", "c2", undefined]);
+    });
+
+    test("bulkUpdateTransactions returns the server's message and changes nothing when it is refused", async () => {
+        const month = currentMonth();
+        const { finance } = makeFinance((call) =>
+            call.path.endsWith("/transactions/bulk-update")
+                ? {
+                      status: 400,
+                      body: { message: "A transfer has no category." },
+                  }
+                : loadReply([makeTx({ id: "t1", occurredOn: `${month}-05` })])(
+                      call,
+                  ),
+        );
+        await finance.load();
+
+        const answer = await finance.bulkUpdateTransactions(["t1"], {
+            categoryId: "c2",
+        });
+
+        expect(answer).toEqual({
+            ok: false,
+            message: "A transfer has no category.",
+        });
+        expect(finance.monthTransactions[0]?.categoryId).toBeUndefined();
+    });
+
+    test("bulkDeleteTransactions removes the deleted ones from the month", async () => {
+        const month = currentMonth();
+        const { finance } = makeFinance((call) =>
+            call.path.endsWith("/transactions/bulk-delete")
+                ? { status: 204 }
+                : loadReply([
+                      makeTx({ id: "t1", occurredOn: `${month}-05` }),
+                      makeTx({ id: "t2", occurredOn: `${month}-06` }),
+                  ])(call),
+        );
+        await finance.load();
+
+        const answer = await finance.bulkDeleteTransactions(["t1"]);
+
+        expect(answer.ok).toBe(true);
+        expect(finance.monthTransactions.map((tx) => tx.id)).toEqual(["t2"]);
+    });
+});
+
 describe("receipts", () => {
     test("uploads the raw bytes as an octet stream with the name in the query", async () => {
         const month = currentMonth();

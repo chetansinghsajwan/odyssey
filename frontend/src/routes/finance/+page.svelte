@@ -2,6 +2,7 @@
     import { flip } from "svelte/animate";
     import { page } from "$app/state";
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
+    import BulkTransactionBar from "#lib/components/finance/BulkTransactionBar.svelte";
     import DayGroup from "#lib/components/finance/DayGroup.svelte";
     import SideColumn from "#lib/components/finance/SideColumn.svelte";
     import TransactionFilters from "#lib/components/finance/TransactionFilters.svelte";
@@ -13,6 +14,8 @@
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import { ms, quick } from "#lib/motion.ts";
+    import { transactionSelection } from "#lib/selection/current.ts";
+    import { onDestroy } from "svelte";
 
     const today = todayDate();
 
@@ -23,6 +26,21 @@
     /** Moves to another open state by changing the page address. */
     function show(state: TxOpenState, replace = false) {
         void showTransaction(state, replace);
+    }
+
+    /** The ids of the transactions on screen, in order, which a shift-click range runs through. */
+    const order = $derived(groups.flatMap((group) => group.transactions.map((tx) => tx.id)));
+
+    // A transaction that is filtered out or removed is not picked any more.
+    $effect(() => transactionSelection.keep(order));
+
+    onDestroy(() => transactionSelection.clear());
+
+    /** A click picks the transaction when the selection takes it, and opens it otherwise. */
+    function clickTransaction(tx: Transaction, event: MouseEvent) {
+        if (!transactionSelection.click(event, tx.id, order)) {
+            openTransaction(tx);
+        }
     }
 
     /** Opens a transaction in the side panel. */
@@ -57,10 +75,14 @@
 
         {#each groups as group (group.date)}
             <div animate:flip={{ duration: ms(quick) }}>
-                <DayGroup {group} {today} {selectedId} onopen={openTransaction} />
+                <DayGroup {group} {today} {selectedId} onopen={clickTransaction} />
             </div>
         {/each}
     </section>
+
+    {#if transactionSelection.size > 0}
+        <BulkTransactionBar />
+    {/if}
 
     {#if selectedId}
         <TransactionPanel

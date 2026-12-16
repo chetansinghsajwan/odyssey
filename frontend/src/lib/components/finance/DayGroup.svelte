@@ -16,7 +16,7 @@
         group: DayGroup;
         today: string;
         selectedId: string | null;
-        onopen: (tx: Transaction) => void;
+        onopen: (tx: Transaction, event: MouseEvent) => void;
     } = $props();
 
     const total = $derived(dayTotal(group));

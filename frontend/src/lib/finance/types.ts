@@ -24,6 +24,10 @@ export type TransactionInput = components["schemas"]["TransactionInput"];
 /** Which way money moved: `expense`, `income` or `transfer`. */
 export type TransactionKind = components["schemas"]["TransactionKind"];
 
+/** The fields a bulk edit changes in every picked transaction. */
+export type BulkTransactionChanges =
+    components["schemas"]["BulkTransactionChanges"];
+
 /** How often a recurring transaction repeats. */
 export type Frequency = components["schemas"]["Frequency"];
 

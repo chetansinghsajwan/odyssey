@@ -275,6 +275,46 @@ paths:
                 $ref: "#/components/schemas/Task"
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tasks/bulk-update:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      operationId: bulkUpdateTasks
+      summary: Change the same fields of many tasks at once, all or nothing. A task whose schedule cannot hold the change fails the whole call.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkTaskUpdate"
+      responses:
+        "200":
+          description: The changed tasks, in the order of the ids.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/tasks/bulk-delete:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      operationId: bulkDeleteTasks
+      summary: Remove many tasks at once, all or nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkDelete"
+      responses:
+        "204":
+          description: The tasks were removed.
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/tasks/{taskId}:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -632,6 +672,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/transactions/bulk-update:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      operationId: bulkUpdateTransactions
+      summary: Change the same fields of many transactions at once, all or nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkTransactionUpdate"
+      responses:
+        "200":
+          description: The changed transactions, in the order of the ids.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/transactions/bulk-delete:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      operationId: bulkDeleteTransactions
+      summary: Remove many transactions at once, all or nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkDelete"
+      responses:
+        "204":
+          description: The transactions were removed.
         default:
           $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/transactions/{transactionId}:
@@ -1181,6 +1261,100 @@ components:
         isEndPinned:
           type: boolean
         tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    BulkDelete:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 200
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+    BulkTaskUpdate:
+      type: object
+      required: [ids, changes]
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 200
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        changes:
+          $ref: "#/components/schemas/BulkTaskChanges"
+    BulkTaskChanges:
+      type: object
+      description: The fields to change. A field that is left out stays as it is, and at least one must be given.
+      properties:
+        statusId:
+          type: string
+          format: uuid
+        priority:
+          $ref: "#/components/schemas/Priority"
+        assigneeId:
+          type: string
+          format: uuid
+        clearAssignee:
+          type: boolean
+          description: Remove the assignee. It cannot be combined with `assigneeId`.
+        startsAt:
+          type: string
+          format: date-time
+          description: The new start. Each task keeps its duration, so its end moves with it.
+        addTagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        removeTagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    BulkTransactionUpdate:
+      type: object
+      required: [ids, changes]
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 200
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        changes:
+          $ref: "#/components/schemas/BulkTransactionChanges"
+    BulkTransactionChanges:
+      type: object
+      description: The fields to change. A field that is left out stays as it is, and at least one must be given.
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+          description: Not allowed for a transfer.
+        clearCategory:
+          type: boolean
+          description: Remove the category. It cannot be combined with `categoryId`.
+        accountId:
+          type: string
+          format: uuid
+          description: The new account. A transfer must keep two different accounts of one currency.
+        addTagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        removeTagIds:
           type: array
           items:
             type: string

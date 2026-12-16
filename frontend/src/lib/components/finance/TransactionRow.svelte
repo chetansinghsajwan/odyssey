@@ -1,7 +1,9 @@
 <script lang="ts">
+    import Check from "@lucide/svelte/icons/check";
     import { finance } from "#lib/finance/current.ts";
     import { rowView } from "#lib/finance/row.ts";
     import type { Transaction } from "#lib/finance/types.ts";
+    import { transactionSelection } from "#lib/selection/current.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import TransferBadge from "./TransferBadge.svelte";
 
@@ -9,17 +11,37 @@
         tx,
         selected,
         onopen,
-    }: { tx: Transaction; selected: boolean; onopen: (tx: Transaction) => void } = $props();
+    }: {
+        tx: Transaction;
+        selected: boolean;
+        onopen: (tx: Transaction, event: MouseEvent) => void;
+    } = $props();
+
+    const picked = $derived(transactionSelection.has(tx.id));
 
     const row = $derived(rowView(tx, finance.lookup));
 </script>
 
+<div class="wrap">
+<button
+    class="pick"
+    type="button"
+    role="checkbox"
+    aria-checked={picked}
+    aria-label="Select {row.title}"
+    onclick={() => transactionSelection.toggle(tx.id)}
+>
+    {#if picked}
+        <Check size={11} strokeWidth={3} aria-hidden="true" />
+    {/if}
+</button>
 <button
     class="tx"
     class:selected
+    class:picked
     type="button"
     aria-current={selected ? "true" : undefined}
-    onclick={() => onopen(tx)}
+    onclick={(event) => onopen(tx, event)}
 >
     {#if tx.kind === "transfer"}
         <TransferBadge />
@@ -34,13 +56,49 @@
 
     <span class="amount {row.tone}">{row.amount}</span>
 </button>
+</div>
 
 <style>
+    .wrap {
+        display: flex;
+        align-items: center;
+    }
+
+    /* A checkbox to pick the row for a bulk edit, for touch screens where there is no shift-click. */
+    .pick {
+        display: none;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-left: 0.875rem;
+        padding: 0;
+        border: 1.5px solid var(--text-muted);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--accent-text);
+        cursor: pointer;
+    }
+
+    .pick[aria-checked="true"] {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    @media (pointer: coarse) {
+        .pick {
+            display: inline-flex;
+        }
+    }
+
     .tx {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        width: 100%;
+        flex: 1;
+        min-width: 0;
+        user-select: none;
         min-height: 3.25rem;
         padding: 0.375rem 0.875rem;
         border: 0;
@@ -53,6 +111,10 @@
     /* The row sits flush in a clipped card, so the focus ring goes inside it. */
     .tx:focus-visible {
         outline-offset: -2px;
+    }
+
+    .tx.picked {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
     .tx:hover {

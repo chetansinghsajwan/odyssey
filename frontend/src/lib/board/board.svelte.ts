@@ -19,6 +19,9 @@ export type Task = components["schemas"]["Task"];
 /** The fields a client sends to create a task or replace one. */
 export type TaskInput = components["schemas"]["TaskInput"];
 
+/** The fields a bulk edit changes in every picked task. */
+export type BulkTaskChanges = components["schemas"]["BulkTaskChanges"];
+
 /** A label on tasks. */
 export type Tag = components["schemas"]["Tag"];
 
@@ -220,6 +223,46 @@ export class Board {
         const done = await this.#runEmpty(() =>
             this.#client.DELETE("/workspaces/{workspaceId}/tasks/{taskId}", {
                 params: { path: { workspaceId: this.#workspaceId(), taskId } },
+            }),
+        );
+
+        if (done) {
+            await this.reload();
+        }
+
+        return done;
+    }
+
+    /**
+     * Changes the same fields of many tasks at once. It returns the changed tasks, or null when it
+     * fails, in which case the server changed none of them.
+     */
+    async bulkUpdateTasks(
+        ids: string[],
+        changes: BulkTaskChanges,
+    ): Promise<Task[] | null> {
+        const changed = await this.#run(() =>
+            this.#client.POST("/workspaces/{workspaceId}/tasks/bulk-update", {
+                params: { path: { workspaceId: this.#workspaceId() } },
+                body: { ids, changes },
+            }),
+        );
+
+        if (changed) {
+            const byId = new Map(changed.map((task) => [task.id, task]));
+
+            this.tasks = this.tasks.map((task) => byId.get(task.id) ?? task);
+        }
+
+        return changed;
+    }
+
+    /** Removes many tasks with their subtasks at once. It reports whether it worked. */
+    async bulkDeleteTasks(ids: string[]): Promise<boolean> {
+        const done = await this.#runEmpty(() =>
+            this.#client.POST("/workspaces/{workspaceId}/tasks/bulk-delete", {
+                params: { path: { workspaceId: this.#workspaceId() } },
+                body: { ids },
             }),
         );
 

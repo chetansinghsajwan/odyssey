@@ -3,6 +3,7 @@
     import Flag from "@lucide/svelte/icons/flag";
     import Link from "@lucide/svelte/icons/link";
     import ListChecks from "@lucide/svelte/icons/list-checks";
+    import { taskSelection } from "#lib/selection/current.ts";
     import { board, session } from "#lib/session/current.ts";
     import type { Task } from "#lib/board/board.svelte.ts";
     import { formatDay, formatHours } from "#lib/tasks/format.ts";
@@ -16,14 +17,16 @@
         task,
         isSelected,
         isCompact,
+        isPicked,
         now,
-        onopen,
+        onclickrow,
     }: {
         task: Task;
         isSelected: boolean;
         isCompact: boolean;
+        isPicked: boolean;
         now: Date;
-        onopen: (task: Task) => void;
+        onclickrow: (event: MouseEvent, task: Task) => void;
     } = $props();
 
     const done = $derived(isDone(task, board.statuses));
@@ -57,7 +60,13 @@
 
 <!-- The title is the keyboard control, so the row itself only adds the larger mouse target. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="row" class:selected={isSelected} class:compact={isCompact} onclick={() => onopen(task)}>
+<div
+    class="row"
+    class:selected={isSelected}
+    class:compact={isCompact}
+    class:picked={isPicked}
+    onclick={(event) => onclickrow(event, task)}
+>
     <button
         class="tick-box"
         class:done
@@ -73,10 +82,25 @@
     </button>
 
     <span class="title">
+        <button
+            class="pick"
+            type="button"
+            role="checkbox"
+            aria-checked={isPicked}
+            aria-label="Select {task.title}"
+            onclick={(event) => {
+                event.stopPropagation();
+                taskSelection.toggle(task.id);
+            }}
+        >
+            {#if isPicked}
+                <Check size={11} strokeWidth={3} aria-hidden="true" />
+            {/if}
+        </button>
         {#if isCompact}
             <span class="dot" style:background={dotColor}></span>
         {/if}
-        <button class="name" class:done type="button" onclick={(event) => { event.stopPropagation(); onopen(task); }}>
+        <button class="name" class:done type="button" onclick={(event) => { event.stopPropagation(); onclickrow(event, task); }}>
             {task.title}
         </button>
         {#if progress.total > 0}
@@ -117,6 +141,7 @@
     .row {
         position: relative;
         display: grid;
+        user-select: none;
         grid-template-columns: var(--list-columns);
         align-items: center;
         gap: 0.75rem;
@@ -135,6 +160,10 @@
         width: 1.5px;
         background: var(--border);
         content: "";
+    }
+
+    .row.picked {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
     .row:hover {
@@ -180,6 +209,33 @@
 
     .row.compact.selected .name {
         font-weight: 600;
+    }
+
+    /* A checkbox to pick the row for a bulk edit, for touch screens where there is no shift-click. */
+    .pick {
+        display: none;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        padding: 0;
+        border: 1.5px solid var(--text-muted);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--accent-text);
+        cursor: pointer;
+    }
+
+    .pick[aria-checked="true"] {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    @media (pointer: coarse) {
+        .pick {
+            display: inline-flex;
+        }
     }
 
     .title {

@@ -204,6 +204,83 @@ describe("deleteTask", () => {
     });
 });
 
+describe("bulk edits", () => {
+    test("bulkUpdateTasks sends the ids and the changes and swaps in the changed tasks", async () => {
+        const changed = [
+            makeTask({ id: "a", statusId: "s-done" }),
+            makeTask({ id: "b", statusId: "s-done" }),
+        ];
+        const { board, calls } = makeBoard((call) =>
+            call.path.endsWith("/tasks/bulk-update")
+                ? { status: 200, body: changed }
+                : loadReply([
+                      makeTask({ id: "a" }),
+                      makeTask({ id: "b" }),
+                      makeTask({ id: "c" }),
+                  ])(call),
+        );
+        await board.load();
+
+        const answer = await board.bulkUpdateTasks(["a", "b"], {
+            statusId: "s-done",
+        });
+
+        expect(answer).toHaveLength(2);
+        expect(calls.at(-1)).toMatchObject({
+            method: "POST",
+            path: "/workspaces/w1/tasks/bulk-update",
+            body: { ids: ["a", "b"], changes: { statusId: "s-done" } },
+        });
+        expect(board.cardsIn("s-done").map((task) => task.id)).toEqual([
+            "a",
+            "b",
+        ]);
+        expect(board.cardsIn("s-todo").map((task) => task.id)).toEqual(["c"]);
+    });
+
+    test("bulkUpdateTasks keeps the tasks and shows the message when the server refuses", async () => {
+        const { board } = makeBoard((call) =>
+            call.path.endsWith("/tasks/bulk-update")
+                ? {
+                      status: 400,
+                      body: { message: "Task b is not in this workspace." },
+                  }
+                : loadReply([makeTask({ id: "a" })])(call),
+        );
+        await board.load();
+
+        const answer = await board.bulkUpdateTasks(["a", "b"], {
+            priority: "high",
+        });
+
+        expect(answer).toBeNull();
+        expect(board.message).toBe("Task b is not in this workspace.");
+        expect(board.tasks[0]?.priority).toBe("none");
+    });
+
+    test("bulkDeleteTasks reloads the board after the delete", async () => {
+        let deleted = false;
+        const { board, calls } = makeBoard((call) => {
+            if (call.path.endsWith("/tasks/bulk-delete")) {
+                deleted = true;
+
+                return { status: 204 };
+            }
+
+            return loadReply(deleted ? [] : [makeTask({ id: "a" })])(call);
+        });
+        await board.load();
+
+        const done = await board.bulkDeleteTasks(["a"]);
+
+        expect(done).toBe(true);
+        expect(
+            calls.find((call) => call.path.endsWith("/bulk-delete"))?.body,
+        ).toEqual({ ids: ["a"] });
+        expect(board.tasks).toEqual([]);
+    });
+});
+
 describe("reload", () => {
     test("refreshes the lists without leaving the ready state", async () => {
         let tasks = [makeTask()];

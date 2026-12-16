@@ -225,6 +225,54 @@ type BudgetInput struct {
 	AmountMinor int64 `json:"amountMinor"`
 }
 
+// BulkDelete defines model for BulkDelete.
+type BulkDelete struct {
+	Ids []openapi_types.UUID `json:"ids"`
+}
+
+// BulkTaskChanges The fields to change. A field that is left out stays as it is, and at least one must be given.
+type BulkTaskChanges struct {
+	AddTagIds  *[]openapi_types.UUID `json:"addTagIds,omitempty"`
+	AssigneeId *openapi_types.UUID   `json:"assigneeId,omitempty"`
+
+	// ClearAssignee Remove the assignee. It cannot be combined with `assigneeId`.
+	ClearAssignee *bool                 `json:"clearAssignee,omitempty"`
+	Priority      *Priority             `json:"priority,omitempty"`
+	RemoveTagIds  *[]openapi_types.UUID `json:"removeTagIds,omitempty"`
+
+	// StartsAt The new start. Each task keeps its duration, so its end moves with it.
+	StartsAt *time.Time          `json:"startsAt,omitempty"`
+	StatusId *openapi_types.UUID `json:"statusId,omitempty"`
+}
+
+// BulkTaskUpdate defines model for BulkTaskUpdate.
+type BulkTaskUpdate struct {
+	// Changes The fields to change. A field that is left out stays as it is, and at least one must be given.
+	Changes BulkTaskChanges      `json:"changes"`
+	Ids     []openapi_types.UUID `json:"ids"`
+}
+
+// BulkTransactionChanges The fields to change. A field that is left out stays as it is, and at least one must be given.
+type BulkTransactionChanges struct {
+	// AccountId The new account. A transfer must keep two different accounts of one currency.
+	AccountId *openapi_types.UUID   `json:"accountId,omitempty"`
+	AddTagIds *[]openapi_types.UUID `json:"addTagIds,omitempty"`
+
+	// CategoryId Not allowed for a transfer.
+	CategoryId *openapi_types.UUID `json:"categoryId,omitempty"`
+
+	// ClearCategory Remove the category. It cannot be combined with `categoryId`.
+	ClearCategory *bool                 `json:"clearCategory,omitempty"`
+	RemoveTagIds  *[]openapi_types.UUID `json:"removeTagIds,omitempty"`
+}
+
+// BulkTransactionUpdate defines model for BulkTransactionUpdate.
+type BulkTransactionUpdate struct {
+	// Changes The fields to change. A field that is left out stays as it is, and at least one must be given.
+	Changes BulkTransactionChanges `json:"changes"`
+	Ids     []openapi_types.UUID   `json:"ids"`
+}
+
 // Category defines model for Category.
 type Category struct {
 	// ColorIndex Which of the six chart colors the category uses, in every chart.
@@ -629,6 +677,12 @@ type CreateTagJSONRequestBody = TagInput
 // CreateTaskJSONRequestBody defines body for CreateTask for application/json ContentType.
 type CreateTaskJSONRequestBody = TaskInput
 
+// BulkDeleteTasksJSONRequestBody defines body for BulkDeleteTasks for application/json ContentType.
+type BulkDeleteTasksJSONRequestBody = BulkDelete
+
+// BulkUpdateTasksJSONRequestBody defines body for BulkUpdateTasks for application/json ContentType.
+type BulkUpdateTasksJSONRequestBody = BulkTaskUpdate
+
 // UpdateTaskJSONRequestBody defines body for UpdateTask for application/json ContentType.
 type UpdateTaskJSONRequestBody = TaskInput
 
@@ -640,6 +694,12 @@ type UpdateTaskCommentJSONRequestBody = CommentInput
 
 // CreateTransactionJSONRequestBody defines body for CreateTransaction for application/json ContentType.
 type CreateTransactionJSONRequestBody = TransactionInput
+
+// BulkDeleteTransactionsJSONRequestBody defines body for BulkDeleteTransactions for application/json ContentType.
+type BulkDeleteTransactionsJSONRequestBody = BulkDelete
+
+// BulkUpdateTransactionsJSONRequestBody defines body for BulkUpdateTransactions for application/json ContentType.
+type BulkUpdateTransactionsJSONRequestBody = BulkTransactionUpdate
 
 // UpdateTransactionJSONRequestBody defines body for UpdateTransaction for application/json ContentType.
 type UpdateTransactionJSONRequestBody = TransactionInput
@@ -751,6 +811,12 @@ type ServerInterface interface {
 	// CreateTask Add a task to a workspace.
 	// (POST /workspaces/{workspaceId}/tasks)
 	CreateTask(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// BulkDeleteTasks Remove many tasks at once, all or nothing.
+	// (POST /workspaces/{workspaceId}/tasks/bulk-delete)
+	BulkDeleteTasks(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// BulkUpdateTasks Change the same fields of many tasks at once, all or nothing. A task whose schedule cannot hold the change fails the whole call.
+	// (POST /workspaces/{workspaceId}/tasks/bulk-update)
+	BulkUpdateTasks(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
 	// DeleteTask Remove a task with its subtasks and their dependencies.
 	// (DELETE /workspaces/{workspaceId}/tasks/{taskId})
 	DeleteTask(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId)
@@ -778,6 +844,12 @@ type ServerInterface interface {
 	// CreateTransaction Add a transaction. A repeat makes a recurring rule whose first due date follows this transaction.
 	// (POST /workspaces/{workspaceId}/transactions)
 	CreateTransaction(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// BulkDeleteTransactions Remove many transactions at once, all or nothing.
+	// (POST /workspaces/{workspaceId}/transactions/bulk-delete)
+	BulkDeleteTransactions(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// BulkUpdateTransactions Change the same fields of many transactions at once, all or nothing.
+	// (POST /workspaces/{workspaceId}/transactions/bulk-update)
+	BulkUpdateTransactions(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
 	// DeleteTransaction Remove a transaction and its receipt.
 	// (DELETE /workspaces/{workspaceId}/transactions/{transactionId})
 	DeleteTransaction(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, transactionId TransactionId)
@@ -1831,6 +1903,58 @@ func (siw *ServerInterfaceWrapper) CreateTask(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// BulkDeleteTasks operation middleware
+func (siw *ServerInterfaceWrapper) BulkDeleteTasks(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BulkDeleteTasks(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BulkUpdateTasks operation middleware
+func (siw *ServerInterfaceWrapper) BulkUpdateTasks(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BulkUpdateTasks(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // DeleteTask operation middleware
 func (siw *ServerInterfaceWrapper) DeleteTask(w http.ResponseWriter, r *http.Request) {
 
@@ -2240,6 +2364,58 @@ func (siw *ServerInterfaceWrapper) CreateTransaction(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// BulkDeleteTransactions operation middleware
+func (siw *ServerInterfaceWrapper) BulkDeleteTransactions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BulkDeleteTransactions(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BulkUpdateTransactions operation middleware
+func (siw *ServerInterfaceWrapper) BulkUpdateTransactions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BulkUpdateTransactions(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // DeleteTransaction operation middleware
 func (siw *ServerInterfaceWrapper) DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 
@@ -2602,6 +2778,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/tags/{tagId}", wrapper.DeleteTag)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks", wrapper.ListTasks)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks", wrapper.CreateTask)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/bulk-update", wrapper.BulkUpdateTasks)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/bulk-delete", wrapper.BulkDeleteTasks)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}", wrapper.DeleteTask)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}", wrapper.GetTask)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/{taskId}", wrapper.UpdateTask)
@@ -2622,6 +2800,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/categories/{categoryId}", wrapper.UpdateCategory)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions", wrapper.ListTransactions)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions", wrapper.CreateTransaction)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions/bulk-update", wrapper.BulkUpdateTransactions)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions/bulk-delete", wrapper.BulkDeleteTransactions)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions/{transactionId}", wrapper.DeleteTransaction)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions/{transactionId}", wrapper.GetTransaction)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/transactions/{transactionId}", wrapper.UpdateTransaction)
@@ -3967,6 +4147,80 @@ func (response CreateTaskdefaultJSONResponse) VisitCreateTaskResponse(w http.Res
 	return err
 }
 
+type BulkDeleteTasksRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *BulkDeleteTasksJSONRequestBody
+}
+
+type BulkDeleteTasksResponseObject interface {
+	VisitBulkDeleteTasksResponse(w http.ResponseWriter) error
+}
+
+type BulkDeleteTasks204Response struct {
+}
+
+func (response BulkDeleteTasks204Response) VisitBulkDeleteTasksResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type BulkDeleteTasksdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response BulkDeleteTasksdefaultJSONResponse) VisitBulkDeleteTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BulkUpdateTasksRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *BulkUpdateTasksJSONRequestBody
+}
+
+type BulkUpdateTasksResponseObject interface {
+	VisitBulkUpdateTasksResponse(w http.ResponseWriter) error
+}
+
+type BulkUpdateTasks200JSONResponse []Task
+
+func (response BulkUpdateTasks200JSONResponse) VisitBulkUpdateTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BulkUpdateTasksdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response BulkUpdateTasksdefaultJSONResponse) VisitBulkUpdateTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DeleteTaskRequestObject struct {
 	WorkspaceId WorkspaceId `json:"workspaceId"`
 	TaskId      TaskId      `json:"taskId"`
@@ -4309,6 +4563,80 @@ type CreateTransactiondefaultJSONResponse struct {
 }
 
 func (response CreateTransactiondefaultJSONResponse) VisitCreateTransactionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BulkDeleteTransactionsRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *BulkDeleteTransactionsJSONRequestBody
+}
+
+type BulkDeleteTransactionsResponseObject interface {
+	VisitBulkDeleteTransactionsResponse(w http.ResponseWriter) error
+}
+
+type BulkDeleteTransactions204Response struct {
+}
+
+func (response BulkDeleteTransactions204Response) VisitBulkDeleteTransactionsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type BulkDeleteTransactionsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response BulkDeleteTransactionsdefaultJSONResponse) VisitBulkDeleteTransactionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BulkUpdateTransactionsRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *BulkUpdateTransactionsJSONRequestBody
+}
+
+type BulkUpdateTransactionsResponseObject interface {
+	VisitBulkUpdateTransactionsResponse(w http.ResponseWriter) error
+}
+
+type BulkUpdateTransactions200JSONResponse []Transaction
+
+func (response BulkUpdateTransactions200JSONResponse) VisitBulkUpdateTransactionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BulkUpdateTransactionsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response BulkUpdateTransactionsdefaultJSONResponse) VisitBulkUpdateTransactionsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -4704,6 +5032,12 @@ type StrictServerInterface interface {
 	// CreateTask Add a task to a workspace.
 	// (POST /workspaces/{workspaceId}/tasks)
 	CreateTask(ctx context.Context, request CreateTaskRequestObject) (CreateTaskResponseObject, error)
+	// BulkDeleteTasks Remove many tasks at once, all or nothing.
+	// (POST /workspaces/{workspaceId}/tasks/bulk-delete)
+	BulkDeleteTasks(ctx context.Context, request BulkDeleteTasksRequestObject) (BulkDeleteTasksResponseObject, error)
+	// BulkUpdateTasks Change the same fields of many tasks at once, all or nothing. A task whose schedule cannot hold the change fails the whole call.
+	// (POST /workspaces/{workspaceId}/tasks/bulk-update)
+	BulkUpdateTasks(ctx context.Context, request BulkUpdateTasksRequestObject) (BulkUpdateTasksResponseObject, error)
 	// DeleteTask Remove a task with its subtasks and their dependencies.
 	// (DELETE /workspaces/{workspaceId}/tasks/{taskId})
 	DeleteTask(ctx context.Context, request DeleteTaskRequestObject) (DeleteTaskResponseObject, error)
@@ -4731,6 +5065,12 @@ type StrictServerInterface interface {
 	// CreateTransaction Add a transaction. A repeat makes a recurring rule whose first due date follows this transaction.
 	// (POST /workspaces/{workspaceId}/transactions)
 	CreateTransaction(ctx context.Context, request CreateTransactionRequestObject) (CreateTransactionResponseObject, error)
+	// BulkDeleteTransactions Remove many transactions at once, all or nothing.
+	// (POST /workspaces/{workspaceId}/transactions/bulk-delete)
+	BulkDeleteTransactions(ctx context.Context, request BulkDeleteTransactionsRequestObject) (BulkDeleteTransactionsResponseObject, error)
+	// BulkUpdateTransactions Change the same fields of many transactions at once, all or nothing.
+	// (POST /workspaces/{workspaceId}/transactions/bulk-update)
+	BulkUpdateTransactions(ctx context.Context, request BulkUpdateTransactionsRequestObject) (BulkUpdateTransactionsResponseObject, error)
 	// DeleteTransaction Remove a transaction and its receipt.
 	// (DELETE /workspaces/{workspaceId}/transactions/{transactionId})
 	DeleteTransaction(ctx context.Context, request DeleteTransactionRequestObject) (DeleteTransactionResponseObject, error)
@@ -5797,6 +6137,72 @@ func (sh *strictHandler) CreateTask(w http.ResponseWriter, r *http.Request, work
 	}
 }
 
+// BulkDeleteTasks operation middleware
+func (sh *strictHandler) BulkDeleteTasks(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request BulkDeleteTasksRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body BulkDeleteTasksJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BulkDeleteTasks(ctx, request.(BulkDeleteTasksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BulkDeleteTasks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BulkDeleteTasksResponseObject); ok {
+		if err := validResponse.VisitBulkDeleteTasksResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BulkUpdateTasks operation middleware
+func (sh *strictHandler) BulkUpdateTasks(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request BulkUpdateTasksRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body BulkUpdateTasksJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BulkUpdateTasks(ctx, request.(BulkUpdateTasksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BulkUpdateTasks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BulkUpdateTasksResponseObject); ok {
+		if err := validResponse.VisitBulkUpdateTasksResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // DeleteTask operation middleware
 func (sh *strictHandler) DeleteTask(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId) {
 	var request DeleteTaskRequestObject
@@ -6062,6 +6468,72 @@ func (sh *strictHandler) CreateTransaction(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CreateTransactionResponseObject); ok {
 		if err := validResponse.VisitCreateTransactionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BulkDeleteTransactions operation middleware
+func (sh *strictHandler) BulkDeleteTransactions(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request BulkDeleteTransactionsRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body BulkDeleteTransactionsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BulkDeleteTransactions(ctx, request.(BulkDeleteTransactionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BulkDeleteTransactions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BulkDeleteTransactionsResponseObject); ok {
+		if err := validResponse.VisitBulkDeleteTransactionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BulkUpdateTransactions operation middleware
+func (sh *strictHandler) BulkUpdateTransactions(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request BulkUpdateTransactionsRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body BulkUpdateTransactionsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BulkUpdateTransactions(ctx, request.(BulkUpdateTransactionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BulkUpdateTransactions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BulkUpdateTransactionsResponseObject); ok {
+		if err := validResponse.VisitBulkUpdateTransactionsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

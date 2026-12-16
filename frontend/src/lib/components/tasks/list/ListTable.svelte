@@ -2,6 +2,7 @@
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import type { Task } from "#lib/board/board.svelte.ts";
     import { collapse } from "#lib/motion.ts";
+    import { taskSelection } from "#lib/selection/current.ts";
     import type { TaskGroup } from "#lib/tasks/grouping.ts";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import ListRow from "./ListRow.svelte";
@@ -19,6 +20,20 @@
         now: Date;
         onopen: (task: Task) => void;
     } = $props();
+
+    /** The ids of the rows on screen, in order, which a shift-click range runs through. */
+    const order = $derived(
+        groups
+            .filter((group) => !listState.collapsedGroups.has(group.key))
+            .flatMap((group) => group.tasks.map((task) => task.id)),
+    );
+
+    /** A click picks the row when the selection takes it, and opens the task otherwise. */
+    function clickRow(event: MouseEvent, task: Task) {
+        if (!taskSelection.click(event, task.id, order)) {
+            onopen(task);
+        }
+    }
 </script>
 
 <!-- The table scrolls sideways on a narrow screen instead of squeezing its columns. -->
@@ -59,7 +74,8 @@
                                 {task}
                                 {isCompact}
                                 {now}
-                                {onopen}
+                                isPicked={taskSelection.has(task.id)}
+                                onclickrow={clickRow}
                                 isSelected={task.id === selectedTaskId}
                             />
                         {/each}
