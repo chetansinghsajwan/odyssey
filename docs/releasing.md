@@ -13,7 +13,7 @@ The Apps workflow (`.github/workflows/apps.yml`) builds the installers.
 | Windows x64 | `.msi` and an NSIS `.exe`              | `odyssey-windows-x64`     |
 
 1. **Pull requests:** the apps are built to prove they compile. Nothing is uploaded.
-2. **Pushes to main:** the installers are uploaded as run artifacts, kept for 14 days. Open the run in the Actions tab.
+2. **Pushes to main:** the installers are uploaded as run artifacts, kept for 14 days, and also replace the files of the `latest` pre-release. That release is deleted and made again on each push, so it always holds the newest build of main and its notes name the commit. It is a pre-release, so it is never the "Latest" release of the repository.
 3. **Releases:** the installers and a `SHA256SUMS` file are attached to the GitHub release.
 4. **iOS:** it is built for the simulator only. An iPhone installs only apps signed by an Apple developer account, so there is no installer yet.
 5. **Windows on Arm:** not built yet.
