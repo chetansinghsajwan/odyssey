@@ -13,11 +13,11 @@ import (
 
 // transactionQuery selects the transactions of a workspace with the IDs of their tags and their
 // receipt. Its arguments are the workspace, an optional list of transaction IDs, the date range,
-// the account, category and tag, the kind, the search text and the most rows to return; a NULL
-// argument does not filter or limit.
+// the account, category and tag, the kind, the search text, the most rows to return and the
+// project; a NULL argument does not filter or limit.
 const transactionQuery = `
 SELECT t.id, t.kind::text, t.amount_minor, a.currency_code, t.occurred_on, t.account_id,
-	t.to_account_id, t.category_id, t.payee, t.note, r.id, t.created_at, t.updated_at,
+	t.to_account_id, t.category_id, t.project_id, t.payee, t.note, r.id, t.created_at, t.updated_at,
 	rc.file_name, rc.content_type, rc.size_bytes,
 	COALESCE(array_agg(tt.tag_id::text) FILTER (WHERE tt.tag_id IS NOT NULL), '{}')
 FROM transactions AS t
@@ -38,6 +38,7 @@ WHERE t.workspace_id = $1 AND t.deleted_at IS NULL
 	AND ($8::text IS NULL OR t.kind::text = $8)
 	AND ($9::text IS NULL
 		OR strpos(lower(t.payee), lower($9)) > 0 OR strpos(lower(t.note), lower($9)) > 0)
+	AND ($11::uuid IS NULL OR t.project_id = $11)
 GROUP BY t.id, a.currency_code, r.id, rc.id
 ORDER BY t.occurred_on DESC, t.created_at DESC, t.id DESC
 LIMIT $10`
@@ -59,7 +60,7 @@ func scanTransaction(row pgx.Row) (Transaction, error) {
 	err := row.Scan(
 		&transaction.ID, &transaction.Kind, &transaction.AmountMinor, &transaction.CurrencyCode,
 		&transaction.OccurredOn, &transaction.AccountID, &transaction.ToAccountID,
-		&transaction.CategoryID, &transaction.Payee, &transaction.Note,
+		&transaction.CategoryID, &transaction.ProjectID, &transaction.Payee, &transaction.Note,
 		&transaction.RecurringRuleID, &transaction.CreatedAt, &transaction.UpdatedAt,
 		&fileName, &contentType, &sizeBytes, &tagText,
 	)
@@ -132,6 +133,7 @@ func (s *Service) ListTransactions(ctx context.Context, workspaceID uuid.UUID, f
 
 	transactions, err := queryTransactions(ctx, s.pool,
 		workspaceID, nil, from, to, filter.AccountID, filter.CategoryID, filter.TagID, kind, search, maxListedTransactions,
+		filter.ProjectID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list the transactions: %w", err)
@@ -144,7 +146,7 @@ func (s *Service) ListTransactions(ctx context.Context, workspaceID uuid.UUID, f
 // the IDs, in one query. It returns a not-found error naming the first ID that is not a
 // transaction of the workspace.
 func readTransactions(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, ids []uuid.UUID) ([]Transaction, error) {
-	found, err := queryTransactions(ctx, q, workspaceID, dbx.UUIDStrings(ids), nil, nil, nil, nil, nil, nil, nil, nil)
+	found, err := queryTransactions(ctx, q, workspaceID, dbx.UUIDStrings(ids), nil, nil, nil, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("read the transactions: %w", err)
 	}

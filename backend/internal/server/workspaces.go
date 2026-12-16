@@ -8,6 +8,7 @@ import (
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
 // authorize checks that the signed-in user belongs to the workspace. A workspace the user does not
@@ -32,6 +33,17 @@ func (s Server) authorize(ctx context.Context, workspaceID uuid.UUID) error {
 	return nil
 }
 
+// toAPIWorkspace converts a workspace to the API's Workspace.
+func toAPIWorkspace(workspace workspaces.Workspace) api.Workspace {
+	return api.Workspace{
+		Id:           workspace.ID,
+		Name:         workspace.Name,
+		IsPersonal:   workspace.IsPersonal,
+		TimeZone:     workspace.TimeZone,
+		CurrencyCode: workspace.CurrencyCode,
+	}
+}
+
 // ListWorkspaces returns the workspaces the signed-in user belongs to.
 func (s Server) ListWorkspaces(ctx context.Context, _ api.ListWorkspacesRequestObject) (api.ListWorkspacesResponseObject, error) {
 	user, ok := currentUser(ctx)
@@ -46,13 +58,28 @@ func (s Server) ListWorkspaces(ctx context.Context, _ api.ListWorkspacesRequestO
 
 	response := make(api.ListWorkspaces200JSONResponse, len(list))
 	for i, workspace := range list {
-		response[i] = api.Workspace{
-			Id:         workspace.ID,
-			Name:       workspace.Name,
-			IsPersonal: workspace.IsPersonal,
-			TimeZone:   workspace.TimeZone,
-		}
+		response[i] = toAPIWorkspace(workspace)
 	}
 
 	return response, nil
+}
+
+// UpdateWorkspace changes the workspace's settings. Any member may.
+func (s Server) UpdateWorkspace(ctx context.Context, request api.UpdateWorkspaceRequestObject) (api.UpdateWorkspaceResponseObject, error) {
+	err := s.authorize(ctx, request.WorkspaceId)
+	if err != nil {
+		return nil, err
+	}
+
+	currencyCode := request.Body.CurrencyCode
+	if currencyCode != nil && !workspaces.IsCurrencyCode(*currencyCode) {
+		return nil, &tasks.Error{Kind: tasks.KindInvalid, Message: "The currency code must be three capital letters, such as USD."}
+	}
+
+	workspace, err := s.Workspaces.UpdateSettings(ctx, request.WorkspaceId, currencyCode)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.UpdateWorkspace200JSONResponse(toAPIWorkspace(workspace)), nil
 }

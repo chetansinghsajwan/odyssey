@@ -48,6 +48,46 @@ describe("filterTransactions", () => {
             (tx) => tx.id,
         );
 
+    test("filters by project", () => {
+        const projectList = [
+            makeTx({ id: "1", projectId: "p1" }),
+            makeTx({ id: "2", projectId: "p2" }),
+            makeTx({ id: "3" }),
+        ];
+        const only = (projectId: string) =>
+            filterTransactions(projectList, { ...noFilters, projectId }).map(
+                (tx) => tx.id,
+            );
+
+        expect(only("p1")).toEqual(["1"]);
+        expect(only("p2")).toEqual(["2"]);
+        expect(only("")).toEqual(["1", "2", "3"]);
+        expect(hasFilters({ ...noFilters, projectId: "p1" })).toBe(true);
+    });
+
+    test("sums and groups count one currency when asked", () => {
+        const mixed = [
+            makeTx({
+                id: "1",
+                kind: "income",
+                amountMinor: 500,
+                currencyCode: "USD",
+            }),
+            makeTx({ id: "2", amountMinor: 200, currencyCode: "USD" }),
+            makeTx({ id: "3", amountMinor: 70_000, currencyCode: "INR" }),
+        ];
+
+        expect(sumTransactions(mixed, "USD")).toEqual({
+            incomeMinor: 500,
+            expenseMinor: 200,
+            netMinor: 300,
+        });
+        expect(sumTransactions(mixed, "INR").expenseMinor).toBe(70_000);
+        expect(sumTransactions(mixed).expenseMinor).toBe(70_200);
+        expect(groupByDay(mixed, "USD")[0]?.expenseMinor).toBe(200);
+        expect(spentByCategory(mixed, "USD").get(null)).toBe(200);
+    });
+
     test("keeps everything when no filter is set", () => {
         expect(ids({})).toEqual(["1", "2", "3", "4"]);
         expect(hasFilters(noFilters)).toBe(false);

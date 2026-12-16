@@ -332,6 +332,84 @@ describe("budgets", () => {
             { categoryId: "c-food", amountMinor: 800_000, currencyCode: "INR" },
         ]);
     });
+
+    test("sends the currency of the budget when one is given", async () => {
+        const { finance, calls } = makeFinance((call) =>
+            call.method === "PUT"
+                ? {
+                      status: 200,
+                      body: {
+                          categoryId: "c-food",
+                          amountMinor: 5_000,
+                          currencyCode: "USD",
+                      },
+                  }
+                : loadReply([])(call),
+        );
+
+        await finance.load();
+        await finance.putBudget("c-food", 5_000, "USD");
+
+        expect(JSON.parse(calls.at(-1)?.body ?? "{}")).toEqual({
+            amountMinor: 5_000,
+            currencyCode: "USD",
+        });
+        expect(finance.budgets[0]?.currencyCode).toBe("USD");
+    });
+});
+
+describe("projects", () => {
+    test("asks for the transactions of one project", async () => {
+        const { finance, calls } = makeFinance(loadReply([]));
+
+        await finance.load();
+        await finance.api.listTransactions("2026-12-01", "2026-12-31", "p1");
+
+        expect(calls.at(-1)?.search).toContain("projectId=p1");
+        expect(calls.at(-1)?.search).toContain("from=2026-12-01");
+    });
+
+    test("leaves the project out of the usual month request", async () => {
+        const { finance, calls } = makeFinance(loadReply([]));
+
+        await finance.load();
+
+        expect(
+            calls.find((call) => call.path.endsWith("/transactions"))?.search,
+        ).not.toContain("projectId");
+    });
+
+    test("bulkUpdateTransactions sends a project and clears one", async () => {
+        const month = currentMonth();
+        const { finance, calls } = makeFinance((call) =>
+            call.path.endsWith("/transactions/bulk-update")
+                ? {
+                      status: 200,
+                      body: [makeTx({ id: "t1", occurredOn: `${month}-05` })],
+                  }
+                : loadReply([
+                      makeTx({
+                          id: "t1",
+                          occurredOn: `${month}-05`,
+                          projectId: "p1",
+                      }),
+                  ])(call),
+        );
+
+        await finance.load();
+        await finance.bulkUpdateTransactions(["t1"], { clearProject: true });
+        await finance.bulkUpdateTransactions(["t1"], { projectId: "p2" });
+
+        const bodies = calls
+            .filter((call) => call.path.endsWith("/transactions/bulk-update"))
+            .map((call) => JSON.parse(call.body));
+
+        expect(bodies).toEqual([
+            { ids: ["t1"], changes: { clearProject: true } },
+            { ids: ["t1"], changes: { projectId: "p2" } },
+        ]);
+        expect(finance.monthTransactions[0]?.projectId).toBeUndefined();
+    });
 });
 
 /** The month the store starts on, which is the current month. */

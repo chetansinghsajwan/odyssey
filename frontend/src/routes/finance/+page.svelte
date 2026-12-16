@@ -7,6 +7,7 @@
     import SideColumn from "#lib/components/finance/SideColumn.svelte";
     import TransactionFilters from "#lib/components/finance/TransactionFilters.svelte";
     import TransactionPanel from "#lib/components/finance/TransactionPanel.svelte";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { todayDate } from "#lib/finance/dates.ts";
     import { groupByDay, hasFilters } from "#lib/finance/transactions.ts";
@@ -21,7 +22,7 @@
 
     const open = $derived(parseTxQuery(page.url.searchParams));
     const selectedId = $derived(open.mode === "view" || open.mode === "edit" ? open.id : null);
-    const groups = $derived(groupByDay(finance.visibleTransactions));
+    const groups = $derived(groupByDay(finance.visibleTransactions, displayCurrency.code));
 
     /** Moves to another open state by changing the page address. */
     function show(state: TxOpenState, replace = false) {

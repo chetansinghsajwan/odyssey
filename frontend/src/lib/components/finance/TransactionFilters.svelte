@@ -3,6 +3,8 @@
     import X from "@lucide/svelte/icons/x";
     import Select from "#lib/components/Select.svelte";
     import { finance } from "#lib/finance/current.ts";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { hasFilters, noFilters, type TransactionFilters } from "#lib/finance/transactions.ts";
     import type { TransactionKind } from "#lib/finance/types.ts";
 
@@ -19,6 +21,10 @@
     const categoryOptions = $derived([
         { value: "", label: "All categories" },
         ...finance.categories.map((category) => ({ value: category.id, label: category.name })),
+    ]);
+    const projectChoices = $derived([
+        { value: "", label: "All projects" },
+        ...projectOptions(projects.items, { all: true }).slice(1),
     ]);
     const tagOptions = $derived([
         { value: "", label: "Any" },
@@ -58,6 +64,14 @@
         options={categoryOptions}
         value={finance.filters.categoryId}
         onchange={(id) => set("categoryId", id)}
+    />
+
+    <Select
+        variant="chip"
+        caption="Project"
+        options={projectChoices}
+        value={finance.filters.projectId}
+        onchange={(id) => set("projectId", id)}
     />
 
     <Select

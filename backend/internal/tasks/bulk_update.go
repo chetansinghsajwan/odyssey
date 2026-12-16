@@ -29,6 +29,12 @@ type BulkTaskChanges struct {
 	// ClearAssignee removes the assignee. It cannot be combined with AssigneeID.
 	ClearAssignee bool
 
+	// ProjectID puts the tasks in this project. It cannot be combined with ClearProject.
+	ProjectID *uuid.UUID
+
+	// ClearProject removes the project. It cannot be combined with ProjectID.
+	ClearProject bool
+
 	// StartsAt is the new start. Each task keeps its duration, so its end moves with it.
 	StartsAt *time.Time
 
@@ -40,11 +46,12 @@ type BulkTaskChanges struct {
 }
 
 // checkBulkTaskChanges checks the changes against the rules that need no database: something must
-// change, the assignee cannot be both set and cleared, the priority must be known, and a tag
-// cannot be both added and removed.
+// change, the assignee and the project cannot be both set and cleared, the priority must be known,
+// and a tag cannot be both added and removed.
 func checkBulkTaskChanges(changes BulkTaskChanges) error {
 	nothing := changes.StatusID == nil && changes.Priority == "" && changes.AssigneeID == nil &&
-		!changes.ClearAssignee && changes.StartsAt == nil &&
+		!changes.ClearAssignee && changes.ProjectID == nil && !changes.ClearProject &&
+		changes.StartsAt == nil &&
 		len(changes.AddTagIDs) == 0 && len(changes.RemoveTagIDs) == 0
 	if nothing {
 		return invalid("Set at least one field to change.")
@@ -52,6 +59,10 @@ func checkBulkTaskChanges(changes BulkTaskChanges) error {
 
 	if changes.AssigneeID != nil && changes.ClearAssignee {
 		return invalid("Set the assignee or clear it, not both.")
+	}
+
+	if changes.ProjectID != nil && changes.ClearProject {
+		return invalid("Set the project or clear it, not both.")
 	}
 
 	if changes.Priority != "" && !priorities[changes.Priority] {
@@ -72,8 +83,8 @@ func checkBulkTaskChanges(changes BulkTaskChanges) error {
 	return nil
 }
 
-// checkBulkTaskReferences checks, once for the whole batch, that the status, assignee and tags the
-// changes name belong to the workspace.
+// checkBulkTaskReferences checks, once for the whole batch, that the status, assignee, project and
+// tags the changes name belong to the workspace.
 func checkBulkTaskReferences(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, changes BulkTaskChanges) error {
 	if changes.StatusID != nil {
 		found, err := statusExists(ctx, q, workspaceID, *changes.StatusID)
@@ -91,6 +102,11 @@ func checkBulkTaskReferences(ctx context.Context, q dbx.Querier, workspaceID uui
 		return err
 	}
 
+	err = checkProject(ctx, q, workspaceID, changes.ProjectID)
+	if err != nil {
+		return err
+	}
+
 	return checkTags(ctx, q, workspaceID, append(append([]uuid.UUID{}, changes.AddTagIDs...), changes.RemoveTagIDs...))
 }
 
@@ -99,7 +115,7 @@ func checkBulkTaskReferences(ctx context.Context, q dbx.Querier, workspaceID uui
 // the changes laid over its current fields. It is all or nothing: when any ID is not a task of the
 // workspace, or any task would break a rule, nothing changes, and the error names the task.
 //
-// What the changes name (status, assignee, tags) is checked once. The other fields and the parent
+// What the changes name (status, assignee, project, tags) is checked once. The other fields and the parent
 // are the task's own and stay as they are, so they are not checked again. The calendars the new
 // schedules need are read once per assignee.
 func (s *Service) BulkUpdateTasks(ctx context.Context, workspaceID uuid.UUID, ids []uuid.UUID, changes BulkTaskChanges) ([]Task, error) {
@@ -223,6 +239,7 @@ func bulkTaskInput(task Task, changes BulkTaskChanges) TaskInput {
 		Title:         task.Title,
 		Description:   task.Description,
 		AssigneeID:    task.AssigneeID,
+		ProjectID:     task.ProjectID,
 		StatusID:      task.StatusID,
 		Priority:      task.Priority,
 		StartsAt:      task.StartsAt,
@@ -246,6 +263,14 @@ func bulkTaskInput(task Task, changes BulkTaskChanges) TaskInput {
 
 	if changes.ClearAssignee {
 		in.AssigneeID = nil
+	}
+
+	if changes.ProjectID != nil {
+		in.ProjectID = changes.ProjectID
+	}
+
+	if changes.ClearProject {
+		in.ProjectID = nil
 	}
 
 	if changes.StartsAt != nil {

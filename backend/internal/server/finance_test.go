@@ -12,10 +12,12 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
@@ -33,6 +35,22 @@ type financeServer struct {
 
 	// receiptDir is where the receipt files are written.
 	receiptDir string
+
+	// pool is the test database, for the setup that has no route.
+	pool *pgxpool.Pool
+}
+
+// useCurrency sets the currency of the member's workspace and of its accounts. A workspace made
+// now starts in US dollars, and the tests that count in rupees say so with this.
+func (fs financeServer) useCurrency(t *testing.T, m member, currencyCode string) {
+	t.Helper()
+
+	id, err := uuid.Parse(strings.TrimPrefix(m.workspace, "/workspaces/"))
+	if err != nil {
+		t.Fatalf("read the workspace ID from %q: %v", m.workspace, err)
+	}
+
+	testdb.UseCurrency(t, fs.pool, id, currencyCode)
 }
 
 // newFinanceServer returns a handler backed by the test database with a receipt store in a
@@ -54,9 +72,10 @@ func newFinanceServer(t *testing.T) financeServer {
 		Workspaces: workspaces.NewStore(pool),
 		Tasks:      tasks.New(pool),
 		Finance:    finance.New(pool, store),
+		Projects:   projects.New(pool),
 	})
 
-	return financeServer{handler: handler, email: uuid.NewString() + "@example.com", receiptDir: dir}
+	return financeServer{handler: handler, email: uuid.NewString() + "@example.com", receiptDir: dir, pool: pool}
 }
 
 // sendFile sends a request with a raw body and the given content type.
@@ -106,6 +125,7 @@ var (
 func TestFinanceAccountsAndCategories(t *testing.T) {
 	fs := newFinanceServer(t)
 	m := signUpMember(t, fs.handler, fs.email)
+	fs.useCurrency(t, m, "INR")
 
 	cats := decode[[]api.Category](t, wantStatus(t, "list categories", send(t, fs.handler, http.MethodGet, m.workspace+"/categories", "", m.token), http.StatusOK))
 	if len(cats) != 7 || cats[0].Name != "Housing" || cats[0].ColorIndex != 1 || cats[6].Name != "Income" || cats[6].ColorIndex != 3 {
@@ -154,6 +174,7 @@ func TestFinanceAccountsAndCategories(t *testing.T) {
 func TestFinanceTransactionsFlow(t *testing.T) {
 	fs := newFinanceServer(t)
 	m := signUpMember(t, fs.handler, fs.email)
+	fs.useCurrency(t, m, "INR")
 
 	cash := decode[[]api.Account](t, send(t, fs.handler, http.MethodGet, m.workspace+"/accounts", "", m.token))[0]
 	cats := map[string]uuid.UUID{}
@@ -347,6 +368,7 @@ func TestFinanceRecurringFlow(t *testing.T) {
 func TestFinanceBudgetsAndReport(t *testing.T) {
 	fs := newFinanceServer(t)
 	m := signUpMember(t, fs.handler, fs.email)
+	fs.useCurrency(t, m, "INR")
 	cash := decode[[]api.Account](t, send(t, fs.handler, http.MethodGet, m.workspace+"/accounts", "", m.token))[0]
 	food := decode[[]api.Category](t, send(t, fs.handler, http.MethodGet, m.workspace+"/categories", "", m.token))[1]
 

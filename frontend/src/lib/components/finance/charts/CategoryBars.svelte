@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import type { CategoryRow, Tooltip } from "#lib/finance/chart-bands.ts";
     import ChartTip from "./ChartTip.svelte";
 
@@ -17,7 +17,7 @@
     /** Returns the tooltip of a bar. */
     function tooltipOf(row: CategoryRow): Tooltip {
         return {
-            title: formatInr(row.amountMinor),
+            title: formatMoney(row.amountMinor),
             lines: [`${row.name}, ${row.sharePercent}% of spending`],
         };
     }
@@ -42,7 +42,7 @@
                     <ChartTip tooltip={tooltipOf(row)} left="{widthOf(row)}%" bottom="100%" />
                 {/if}
             </span>
-            <span class="amt">{formatInr(row.amountMinor)}</span>
+            <span class="amt">{formatMoney(row.amountMinor)}</span>
             <span class="pct">{row.sharePercent}%</span>
         </li>
     {/each}

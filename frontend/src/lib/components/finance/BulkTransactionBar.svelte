@@ -5,6 +5,8 @@
     import { tick } from "svelte";
     import { finance } from "#lib/finance/current.ts";
     import type { BulkTransactionChanges } from "#lib/finance/types.ts";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { transactionSelection } from "#lib/selection/current.ts";
     import BulkBar from "../BulkBar.svelte";
     import Select from "../Select.svelte";
@@ -21,6 +23,11 @@
         choose,
         ...finance.accounts.map((account) => ({ value: account.id, label: account.name })),
     ]);
+    const projectChoices = $derived([
+        choose,
+        { value: "none", label: "No project" },
+        ...projectOptions(projects.items).slice(1),
+    ]);
     const tagOptions = $derived([choose, ...finance.tags.map((tag) => ({ value: tag.id, label: tag.name }))]);
 
     let message = $state<string | null>(null);
@@ -29,6 +36,7 @@
 
     let category = $state("");
     let account = $state("");
+    let project = $state("");
     let addTag = $state("");
     let removeTag = $state("");
 
@@ -95,6 +103,14 @@
             options={accountOptions}
             bind:value={account}
             onchange={(value) => pick(value, { accountId: value }, () => (account = ""))}
+        />
+        <Select
+            variant="chip"
+            caption="Project"
+            options={projectChoices}
+            bind:value={project}
+            onchange={(value) =>
+                pick(value, value === "none" ? { clearProject: true } : { projectId: value }, () => (project = ""))}
         />
         <Select
             variant="chip"

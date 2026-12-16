@@ -5,6 +5,7 @@ package workspaces
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"time"
 
 	"github.com/google/uuid"
@@ -25,6 +26,9 @@ type Workspace struct {
 
 	// TimeZone is the IANA zone name, such as Asia/Kolkata, that the working week is written in.
 	TimeZone string
+
+	// CurrencyCode is the ISO 4217 code that a new account or budget uses when it names none.
+	CurrencyCode string
 }
 
 // presetStatuses are the statuses a new workspace starts with, in board order.
@@ -37,6 +41,17 @@ var presetStatuses = []struct {
 	{"In progress", "in_progress"},
 	{"In review", "in_progress"},
 	{"Done", "done"},
+}
+
+// defaultCurrencyCode is the currency a new workspace starts in.
+const defaultCurrencyCode = "USD"
+
+// currencyCodePattern matches an ISO 4217 code written in capitals, such as USD.
+var currencyCodePattern = regexp.MustCompile(`^[A-Z]{3}$`)
+
+// IsCurrencyCode reports whether a code is three capital letters, such as USD.
+func IsCurrencyCode(code string) bool {
+	return currencyCodePattern.MatchString(code)
 }
 
 // defaultWorkingHours is the working day a new workspace starts with: Monday to Friday from 09:00
@@ -69,11 +84,12 @@ func ValidateTimeZone(name string) (string, error) {
 // preset statuses, categories and account, and the default working week. It runs in the caller's transaction, so a failure
 // leaves nothing half made.
 func CreatePersonal(ctx context.Context, tx pgx.Tx, userID uuid.UUID, timeZone string) (Workspace, error) {
-	workspace := Workspace{Name: "Personal", IsPersonal: true, TimeZone: timeZone}
+	workspace := Workspace{Name: "Personal", IsPersonal: true, TimeZone: timeZone, CurrencyCode: defaultCurrencyCode}
 
 	err := tx.QueryRow(ctx,
-		`INSERT INTO workspaces (name, is_personal, time_zone) VALUES ($1, TRUE, $2) RETURNING id`,
-		workspace.Name, workspace.TimeZone,
+		`INSERT INTO workspaces (name, is_personal, time_zone, currency_code)
+		VALUES ($1, TRUE, $2, $3) RETURNING id`,
+		workspace.Name, workspace.TimeZone, workspace.CurrencyCode,
 	).Scan(&workspace.ID)
 	if err != nil {
 		return Workspace{}, fmt.Errorf("insert the personal workspace: %w", err)
@@ -98,7 +114,7 @@ func CreatePersonal(ctx context.Context, tx pgx.Tx, userID uuid.UUID, timeZone s
 		}
 	}
 
-	err = createFinancePresets(ctx, tx, workspace.ID)
+	err = createFinancePresets(ctx, tx, workspace.ID, workspace.CurrencyCode)
 	if err != nil {
 		return Workspace{}, err
 	}

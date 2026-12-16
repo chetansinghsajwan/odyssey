@@ -1,7 +1,7 @@
 <script lang="ts">
     import { labelledIndexes, linePoints, niceScale } from "#lib/finance/chart-geometry.ts";
     import { monthLabel, monthTableLabel } from "#lib/finance/chart-tables.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import type { SavedPoint } from "#lib/finance/report.ts";
     import ChartTip from "./ChartTip.svelte";
     import Plot from "./Plot.svelte";
@@ -32,10 +32,10 @@
     /** Returns the tooltip of a point. */
     function tooltipOf(point: SavedPoint) {
         return {
-            title: formatInr(point.totalMinor, { sign: "always" }),
+            title: formatMoney(point.totalMinor, { sign: "always" }),
             lines: [
                 monthTableLabel(point.start, point.isRunning),
-                `${formatInr(point.netMinor, { sign: "always" })} in the month`,
+                `${formatMoney(point.netMinor, { sign: "always" })} in the month`,
             ],
         };
     }
@@ -56,7 +56,7 @@
 
         {#if isLabelled(index)}
             <span class="vl" style:left="{place.x}%" style:bottom="{place.y}%">
-                {formatInr(totals[index] ?? 0, { decimals: false })}
+                {formatMoney(totals[index] ?? 0, { decimals: false })}
             </span>
         {/if}
     {/each}

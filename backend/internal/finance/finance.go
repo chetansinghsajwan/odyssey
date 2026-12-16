@@ -3,7 +3,8 @@
 // the receipt store and knows nothing about HTTP. Every method takes the workspace and only
 // touches that workspace's rows; the caller has already checked that the user belongs to it.
 //
-// Money is an integer in minor units (paise for INR) plus a currency code, never a float.
+// Money is an integer in minor units (paise for INR) plus a currency code, never a float. An
+// account, budget or report that names no currency uses the workspace's.
 package finance
 
 import (
@@ -11,9 +12,6 @@ import (
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 )
-
-// defaultCurrencyCode is the currency of an account or a report that does not name one.
-const defaultCurrencyCode = "INR"
 
 // maxAmountMinor is the largest amount a transaction, rule or budget can have: 10^13 minor units,
 // or 100 billion rupees. A sum of rows overflows a 64-bit integer only past 10^13 times the number

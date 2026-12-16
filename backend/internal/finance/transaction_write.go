@@ -44,11 +44,11 @@ func (s *Service) CreateTransaction(ctx context.Context, workspaceID uuid.UUID, 
 
 	err = tx.QueryRow(ctx,
 		`INSERT INTO transactions (workspace_id, kind, amount_minor, occurred_on, account_id,
-			to_account_id, category_id, payee, note, recurring_rule_id)
-		VALUES ($1, $2::transaction_kind, $3, $4, $5, $6, $7, $8, $9, $10)
+			to_account_id, category_id, project_id, payee, note, recurring_rule_id)
+		VALUES ($1, $2::transaction_kind, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 		RETURNING id`,
 		workspaceID, in.Kind, in.AmountMinor, in.OccurredOn, in.AccountID, in.ToAccountID,
-		in.CategoryID, in.Payee, in.Note, ruleID,
+		in.CategoryID, in.ProjectID, in.Payee, in.Note, ruleID,
 	).Scan(&transactionID)
 	if err != nil {
 		return Transaction{}, fmt.Errorf("insert the transaction: %w", err)
@@ -81,6 +81,13 @@ func (s *Service) UpdateTransaction(ctx context.Context, workspaceID, transactio
 
 	// Rolling back after a commit is a no-op, so this only cleans up when an error returns early.
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	// The project is locked before the transaction's row, as every writer does, so deleting the
+	// project, which locks the project and then the rows that use it, cannot deadlock with this.
+	err = checkProject(ctx, tx, workspaceID, in.ProjectID)
+	if err != nil {
+		return Transaction{}, err
+	}
 
 	if in.ExpectedUpdatedAt != nil {
 		err = checkNotChanged(ctx, tx, workspaceID, transactionID, *in.ExpectedUpdatedAt)
@@ -140,11 +147,12 @@ func checkNotChanged(ctx context.Context, tx pgx.Tx, workspaceID, transactionID 
 func updateTransactionRow(ctx context.Context, tx pgx.Tx, workspaceID, transactionID uuid.UUID, in TransactionInput) error {
 	err := tx.QueryRow(ctx,
 		`UPDATE transactions SET kind = $3::transaction_kind, amount_minor = $4, occurred_on = $5,
-			account_id = $6, to_account_id = $7, category_id = $8, payee = $9, note = $10
+			account_id = $6, to_account_id = $7, category_id = $8, project_id = $9, payee = $10,
+			note = $11
 		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
 		RETURNING id`,
 		transactionID, workspaceID, in.Kind, in.AmountMinor, in.OccurredOn, in.AccountID,
-		in.ToAccountID, in.CategoryID, in.Payee, in.Note,
+		in.ToAccountID, in.CategoryID, in.ProjectID, in.Payee, in.Note,
 	).Scan(&transactionID)
 	if dbx.IsNoRows(err) {
 		return notFound("The transaction does not exist.")

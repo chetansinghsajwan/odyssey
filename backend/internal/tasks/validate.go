@@ -117,7 +117,7 @@ func checkTaskFields(in TaskInput) (TaskInput, error) {
 }
 
 // checkTaskInput checks a task against the rules that need the database: the status, parent,
-// assignee and tags must belong to the workspace, and the parent must not be the task or one of
+// assignee, project and tags must belong to the workspace, and the parent must not be the task or one of
 // its own subtasks. It returns the input with the title trimmed and the priority filled in.
 // taskID is nil when the task is being created. Run it in the transaction that writes the task,
 // holding the workspace lock, so what it saw is still true at the write.
@@ -142,6 +142,11 @@ func checkTaskInput(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, t
 	}
 
 	err = checkAssignee(ctx, q, workspaceID, in.AssigneeID)
+	if err != nil {
+		return in, err
+	}
+
+	err = checkProject(ctx, q, workspaceID, in.ProjectID)
 	if err != nil {
 		return in, err
 	}
@@ -210,6 +215,31 @@ func checkAssignee(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, as
 
 	if !isMember {
 		return invalid("The assignee is not a member of this workspace.")
+	}
+
+	return nil
+}
+
+// checkProject checks that the project is a live project of the workspace. An archived project
+// passes. It also takes a share lock on the project's row until the transaction ends, so the
+// project cannot be deleted before the task that names it is written.
+func checkProject(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, projectID *uuid.UUID) error {
+	if projectID == nil {
+		return nil
+	}
+
+	var locked uuid.UUID
+
+	err := q.QueryRow(ctx,
+		`SELECT id FROM projects WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR SHARE`,
+		*projectID, workspaceID,
+	).Scan(&locked)
+	if dbx.IsNoRows(err) {
+		return invalid("The project does not exist in this workspace.")
+	}
+
+	if err != nil {
+		return fmt.Errorf("check the project: %w", err)
 	}
 
 	return nil

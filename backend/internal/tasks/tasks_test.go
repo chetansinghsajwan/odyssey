@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/testdb"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
@@ -18,6 +19,9 @@ import (
 type fixture struct {
 	// service is the task service under test.
 	service *tasks.Service
+
+	// projects is the project service, which makes the projects tasks are linked to.
+	projects *projects.Service
 
 	// workspaceID is the user's personal workspace.
 	workspaceID uuid.UUID
@@ -46,7 +50,7 @@ func newFixture(t *testing.T) fixture {
 		t.Fatalf("ListForUser = %v, %v, want one workspace", list, err)
 	}
 
-	f := fixture{service: tasks.New(pool), workspaceID: list[0].ID, userID: user.ID, statuses: map[string]uuid.UUID{}}
+	f := fixture{service: tasks.New(pool), projects: projects.New(pool), workspaceID: list[0].ID, userID: user.ID, statuses: map[string]uuid.UUID{}}
 
 	statuses, err := f.service.ListStatuses(ctx, f.workspaceID)
 	if err != nil {

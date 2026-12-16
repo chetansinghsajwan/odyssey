@@ -13,10 +13,15 @@ func toBulkTransactionChanges(body api.BulkTransactionChanges) finance.BulkTrans
 	changes := finance.BulkTransactionChanges{
 		CategoryID: body.CategoryId,
 		AccountID:  body.AccountId,
+		ProjectID:  body.ProjectId,
 	}
 
 	if body.ClearCategory != nil {
 		changes.ClearCategory = *body.ClearCategory
+	}
+
+	if body.ClearProject != nil {
+		changes.ClearProject = *body.ClearProject
 	}
 
 	if body.AddTagIds != nil {

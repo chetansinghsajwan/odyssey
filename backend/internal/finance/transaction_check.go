@@ -11,8 +11,8 @@ import (
 )
 
 // checkTransactionInput checks a transaction, or the first occurrence of a recurring one, against
-// the rules that need the database, and returns it with the text trimmed. The accounts, category
-// and tags must belong to the workspace. A transfer needs a second, different account in the
+// the rules that need the database, and returns it with the text trimmed. The accounts, category,
+// project and tags must belong to the workspace. A transfer needs a second, different account in the
 // same currency and has no category; no other kind has a second account. It runs inside the
 // database transaction that writes the row: the accounts it names stay locked until that
 // transaction ends, so none can be deleted or change currency in between.
@@ -38,6 +38,11 @@ func checkTransactionInput(ctx context.Context, q dbx.Querier, workspaceID uuid.
 	}
 
 	err = checkCategory(ctx, q, workspaceID, in.CategoryID)
+	if err != nil {
+		return in, err
+	}
+
+	err = checkProject(ctx, q, workspaceID, in.ProjectID)
 	if err != nil {
 		return in, err
 	}

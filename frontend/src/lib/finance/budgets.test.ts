@@ -37,4 +37,9 @@ describe("budgetLabel", () => {
         expect(budgetLabel(482_000, 800_000)).toBe("₹ 4,820 of ₹ 8,000");
         expect(budgetLabel(180_000, 150_000)).toBe("₹ 300 over");
     });
+
+    test("writes the budget in its own currency", () => {
+        expect(budgetLabel(482_000, 800_000, "USD")).toBe("$4,820 of $8,000");
+        expect(budgetLabel(180_000, 150_000, "EUR")).toBe("€300 over");
+    });
 });

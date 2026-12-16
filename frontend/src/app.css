@@ -372,10 +372,11 @@ textarea,
         display: none;
     }
 
+    /* Six icons at 3.5rem fit from 360px up, and shrink together on a narrower screen. */
     .nav-link {
-        flex: none;
+        flex: 0 1 3.5rem;
+        min-width: 0;
         justify-content: center;
-        width: 3.5rem;
         height: 2.5rem;
         padding: 0;
     }
@@ -916,6 +917,12 @@ input[type="checkbox"]:checked::after {
     align-items: center;
     gap: 0.75rem;
     font-size: var(--text-md);
+}
+
+.width-setting label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
 }
 
 .width-setting input[type="range"] {

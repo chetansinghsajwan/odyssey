@@ -10,6 +10,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/auth"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 )
@@ -76,6 +77,20 @@ func financeStatusOf(kind finance.ErrorKind) int {
 	return http.StatusInternalServerError
 }
 
+// projectStatusOf returns the HTTP status code for a kind of projects.Error.
+func projectStatusOf(kind projects.Kind) int {
+	switch kind {
+	case projects.KindNotFound:
+		return http.StatusNotFound
+	case projects.KindInvalid:
+		return http.StatusBadRequest
+	case projects.KindConflict:
+		return http.StatusConflict
+	}
+
+	return http.StatusInternalServerError
+}
+
 // writeError answers an error a handler or the session middleware returned. A request that is not
 // signed in gets 401 and an error the user caused gets its own status with the message written for
 // them. Anything else is a server fault: 500, with the cause logged and not shown to the client.
@@ -116,6 +131,13 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var financeError *finance.Error
 	if errors.As(err, &financeError) {
 		writeJSONError(w, financeStatusOf(financeError.Kind), financeError.Message)
+
+		return
+	}
+
+	var projectError *projects.Error
+	if errors.As(err, &projectError) {
+		writeJSONError(w, projectStatusOf(projectError.Kind), projectError.Message)
 
 		return
 	}

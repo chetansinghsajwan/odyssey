@@ -2,7 +2,10 @@
     import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
     import { columnWidth } from "#lib/board/current.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import { session } from "#lib/session/current.ts";
+    import Select from "#lib/components/Select.svelte";
+    import { currencyOptions } from "#lib/finance/currencies.ts";
+    import { finance } from "#lib/finance/current.ts";
+    import { board, session } from "#lib/session/current.ts";
     import { themeStore } from "#lib/theme/current.ts";
     import { themes, type ThemeMode } from "#lib/theme/themes.ts";
 
@@ -14,6 +17,26 @@
 
     /** True when the app follows the device and no theme is picked. */
     const followsDevice = $derived(themeStore.pickedId === null);
+
+    /** The common currencies and any that the workspace's accounts already use. */
+    const currencies = $derived(
+        currencyOptions(
+            finance.accounts.map((account) => account.currencyCode),
+            board.currencyCode,
+        ),
+    );
+
+    /** What the last currency change came to: saved, or the message that says why not. */
+    let currencyResult = $state<{ ok: true } | { ok: false; message: string } | null>(null);
+
+    /** Saves the default currency of the workspace and shows the result. */
+    async function saveCurrency(code: string) {
+        currencyResult = null;
+
+        const message = await board.setCurrency(code);
+
+        currencyResult = message === null ? { ok: true } : { ok: false, message };
+    }
 </script>
 
 <svelte:head>
@@ -93,6 +116,34 @@
             Reset
         </button>
     </div>
+</section>
+
+<section class="theme-section">
+    <h2>Workspace</h2>
+    <p>
+        The currency that new accounts and budgets start with, and that totals and charts count.
+        Accounts and budgets you already have keep their own currency.
+    </p>
+
+    <div class="width-setting">
+        <label>
+            Default currency
+            <Select
+                variant="compact"
+                label="Default currency"
+                options={currencies}
+                value={board.currencyCode}
+                onchange={saveCurrency}
+            />
+        </label>
+        {#if currencyResult?.ok}
+            <span class="form-hint" role="status">Saved.</span>
+        {/if}
+    </div>
+
+    {#if currencyResult && !currencyResult.ok}
+        <p class="form-error" role="alert">{currencyResult.message}</p>
+    {/if}
 </section>
 
 <section class="theme-section">

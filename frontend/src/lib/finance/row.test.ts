@@ -54,6 +54,25 @@ describe("rowView", () => {
         expect(row.subtitle).toBe("Uncategorized, HDFC Savings, every month");
     });
 
+    test("writes the amount in the currency of the transaction", () => {
+        expect(
+            rowView(
+                makeTx({ amountMinor: 123_456, currencyCode: "USD" }),
+                lookup,
+            ).amount,
+        ).toBe("−$1,234.56");
+        expect(
+            rowView(
+                makeTx({
+                    kind: "income",
+                    amountMinor: 5_000,
+                    currencyCode: "JPY",
+                }),
+                lookup,
+            ).amount,
+        ).toBe("+¥5,000");
+    });
+
     test("shows a transfer with both accounts and no sign", () => {
         const row = rowView(
             makeTx({

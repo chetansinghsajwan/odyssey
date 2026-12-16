@@ -1,6 +1,6 @@
 <script lang="ts">
     import { formatDayMonth } from "#lib/finance/dates.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import type { ReportRange } from "#lib/finance/range.ts";
     import {
         categoryOrder,
@@ -30,7 +30,7 @@
         range.isRunning ? `The last month ends at ${formatDayMonth(range.to)} so far, shown lighter.` : "",
     );
     const savedNote = $derived(
-        `${formatInr(totals.netMinor, { decimals: false, sign: "always" })} saved from ${formatDayMonth(range.from)} to ${formatDayMonth(range.to)}.`,
+        `${formatMoney(totals.netMinor, { decimals: false, sign: "always" })} saved from ${formatDayMonth(range.from)} to ${formatDayMonth(range.to)}.`,
     );
 </script>
 

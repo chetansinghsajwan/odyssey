@@ -20,6 +20,7 @@ func toAPITransaction(transaction finance.Transaction) api.Transaction {
 		AccountId:       transaction.AccountID,
 		ToAccountId:     transaction.ToAccountID,
 		CategoryId:      transaction.CategoryID,
+		ProjectId:       transaction.ProjectID,
 		Payee:           transaction.Payee,
 		Note:            transaction.Note,
 		TagIds:          transaction.TagIDs,
@@ -49,6 +50,7 @@ func toTransactionInput(body *api.TransactionInput) finance.TransactionInput {
 		AccountID:   body.AccountId,
 		ToAccountID: body.ToAccountId,
 		CategoryID:  body.CategoryId,
+		ProjectID:   body.ProjectId,
 
 		ExpectedUpdatedAt: body.ExpectedUpdatedAt,
 	}
@@ -79,6 +81,7 @@ func toTransactionFilter(params api.ListTransactionsParams) finance.TransactionF
 		To:         params.To.Time,
 		AccountID:  params.AccountId,
 		CategoryID: params.CategoryId,
+		ProjectID:  params.ProjectId,
 		TagID:      params.TagId,
 	}
 

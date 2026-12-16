@@ -2,6 +2,7 @@ import type { Client } from "openapi-fetch";
 import { staleMessage, unreachableMessage } from "../api/errors";
 import { type Answer, type Outcome, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
+import { displayCurrency } from "../finance/currency.svelte";
 
 /** A board column, such as "In progress". */
 export type Status = components["schemas"]["Status"];
@@ -43,6 +44,7 @@ export type Workspace = components["schemas"]["Workspace"];
 export function toInput(task: Task): TaskInput {
     return {
         parentId: task.parentId,
+        projectId: task.projectId,
         title: task.title,
         description: task.description,
         assigneeId: task.assigneeId,
@@ -92,6 +94,11 @@ export class Board {
     /** Creates a board that talks to the API through the client. */
     constructor(client: Client<paths>) {
         this.#client = client;
+    }
+
+    /** The ISO 4217 code of the workspace's currency, which new accounts and budgets start with. */
+    get currencyCode(): string {
+        return this.workspace?.currencyCode ?? displayCurrency.code;
     }
 
     /** Returns the top-level tasks in a status, which are the cards of its column. */
@@ -199,11 +206,34 @@ export class Board {
         }
 
         this.workspace = workspace;
+        displayCurrency.code = workspace.currencyCode;
         this.statuses = statuses.data;
         this.tasks = tasks.data;
         this.tags = tags.data;
         this.dependencies = dependencies.data;
         this.state = "ready";
+    }
+
+    /**
+     * Changes the workspace's default currency. It returns null on success, or the message to
+     * show. No existing account or budget changes: the default is for new ones and for totals.
+     */
+    async setCurrency(currencyCode: string): Promise<string | null> {
+        const answer = await send(() =>
+            this.#client.PATCH("/workspaces/{workspaceId}", {
+                params: { path: { workspaceId: this.#workspaceId() } },
+                body: { currencyCode },
+            }),
+        );
+
+        if (!answer.ok) {
+            return answer.message;
+        }
+
+        this.workspace = answer.data;
+        displayCurrency.code = answer.data.currencyCode;
+
+        return null;
     }
 
     /** Adds a task. It returns the new task, or null when it fails. */

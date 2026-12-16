@@ -1,5 +1,5 @@
 import { lookOf } from "./category-color";
-import { formatInr } from "./money";
+import { formatMoney } from "./money";
 import { frequencyLabel } from "./recurring";
 import type { Account, Category, RecurringRule, Transaction } from "./types";
 
@@ -41,19 +41,24 @@ export function accountName(id: string | undefined, lookup: RowLookup): string {
     return (id && lookup.accounts.get(id)?.name) || unknownAccountName;
 }
 
-/** Formats the amount of a transaction: income with a plus, an expense with a minus, a transfer plain. */
+/**
+ * Formats the amount of a transaction or a rule in its own currency: income with a plus, an
+ * expense with a minus, a transfer plain.
+ */
 export function signedAmount(
-    tx: Pick<Transaction, "kind" | "amountMinor">,
+    tx: Pick<Transaction, "kind" | "amountMinor" | "currencyCode">,
 ): string {
+    const currency = tx.currencyCode;
+
     if (tx.kind === "income") {
-        return formatInr(tx.amountMinor, { sign: "always" });
+        return formatMoney(tx.amountMinor, { sign: "always", currency });
     }
 
     if (tx.kind === "expense") {
-        return formatInr(-tx.amountMinor);
+        return formatMoney(-tx.amountMinor, { currency });
     }
 
-    return formatInr(tx.amountMinor);
+    return formatMoney(tx.amountMinor, { currency });
 }
 
 /** Returns how a transaction is shown in a row of the list. */

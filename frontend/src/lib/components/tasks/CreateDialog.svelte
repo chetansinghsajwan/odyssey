@@ -76,7 +76,12 @@
 
         if (createAnother) {
             lastCreated = created.title;
-            draft = { ...freshDraft(), statusId: draft.statusId, priority: draft.priority };
+            draft = {
+                ...freshDraft(),
+                statusId: draft.statusId,
+                priority: draft.priority,
+                projectId: draft.projectId,
+            };
 
             return;
         }

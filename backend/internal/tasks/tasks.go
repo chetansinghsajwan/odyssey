@@ -129,6 +129,9 @@ type Task struct {
 	// AssigneeID is the user doing the task, or nil when nobody is.
 	AssigneeID *uuid.UUID
 
+	// ProjectID is the project the task belongs to, or nil when it has none.
+	ProjectID *uuid.UUID
+
 	// StatusID is the board column the task is in.
 	StatusID uuid.UUID
 
@@ -171,6 +174,10 @@ type TaskInput struct {
 
 	// AssigneeID is the user doing the task, or nil.
 	AssigneeID *uuid.UUID
+
+	// ProjectID is the project of the task, or nil. The project must be a live one of the
+	// workspace, and may be archived.
+	ProjectID *uuid.UUID
 
 	// StatusID is the board column the task is in.
 	StatusID uuid.UUID

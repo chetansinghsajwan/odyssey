@@ -1,6 +1,6 @@
 <script lang="ts">
     import { budgetTable, type BudgetLine } from "#lib/finance/chart-tables.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import BudgetBar from "../BudgetBar.svelte";
     import ChartCard from "./ChartCard.svelte";
 
@@ -14,8 +14,8 @@
     {#snippet actions()}
         {#if lines.length > 0}
             <span class="total">
-                {formatInr(budgeted, { decimals: false })} budgeted,
-                {formatInr(spent, { decimals: false })} spent
+                {formatMoney(budgeted, { decimals: false })} budgeted,
+                {formatMoney(spent, { decimals: false })} spent
             </span>
         {/if}
     {/snippet}

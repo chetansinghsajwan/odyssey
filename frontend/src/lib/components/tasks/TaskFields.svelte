@@ -1,5 +1,7 @@
 <script lang="ts">
     import Clock from "@lucide/svelte/icons/clock";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board, session } from "#lib/session/current.ts";
     import type { TaskDraft } from "#lib/tasks/draft.ts";
     import { priorityName, priorityOrder } from "#lib/tasks/grouping.ts";
@@ -53,6 +55,7 @@
         ...(viewer ? [{ value: viewer.id, label: "Me" }] : []),
         ...(hasOtherAssignee ? [{ value: draft.assigneeId, label: "Someone else" }] : []),
     ]);
+    const projectChoices = $derived(projectOptions(projects.items, { keep: draft.projectId }));
     const parentOptions = $derived([
         { value: "", label: "None" },
         ...parentChoices.map((task) => ({ value: task.id, label: task.title })),
@@ -85,6 +88,11 @@
         <label class="field">
             <span>Priority</span>
             <Select options={priorityOptions} bind:value={draft.priority} />
+        </label>
+
+        <label class="field">
+            <span>Project</span>
+            <Select options={projectChoices} bind:value={draft.projectId} />
         </label>
 
         <label class="field">
@@ -139,7 +147,7 @@
     }
 
     .wide .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .schedule {

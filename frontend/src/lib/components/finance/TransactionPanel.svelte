@@ -6,7 +6,7 @@
     import { untrack } from "svelte";
     import { finance } from "#lib/finance/current.ts";
     import { formatDayWithYear, formatMoment } from "#lib/finance/dates.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import { lookOf } from "#lib/finance/category-color.ts";
     import { frequencyLabel } from "#lib/finance/recurring.ts";
     import { formatBytes, receiptAccept, receiptProblem } from "#lib/finance/receipt.ts";
@@ -15,6 +15,7 @@
     import { payeeStats } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import { panel } from "#lib/motion.ts";
+    import ProjectBadge from "../projects/ProjectBadge.svelte";
     import CategoryBadge from "./CategoryBadge.svelte";
     import IconButton from "../IconButton.svelte";
 
@@ -82,7 +83,7 @@
 
     /** Asks before deleting, then removes the transaction and closes the panel. */
     async function remove() {
-        if (!tx || !confirm(`Delete this ${tx.kind} of ${formatInr(tx.amountMinor)}?`)) {
+        if (!tx || !confirm(`Delete this ${tx.kind} of ${formatMoney(tx.amountMinor, { currency: tx.currencyCode })}?`)) {
             return;
         }
 
@@ -195,6 +196,15 @@
                     </dd>
                 {/if}
 
+                <dt>Project</dt>
+                <dd>
+                    {#if tx.projectId}
+                        <ProjectBadge projectId={tx.projectId} />
+                    {:else}
+                        <span class="muted">No project</span>
+                    {/if}
+                </dd>
+
                 {#if tx.payee}
                     <dt>Payee</dt>
                     <dd>{tx.payee}</dd>
@@ -281,8 +291,8 @@
                         {tx.payee} this month
                         <b>{stats.count} {stats.count === 1 ? "payment" : "payments"}</b>
                     </span>
-                    <span>Total <b>{formatInr(stats.totalMinor)}</b></span>
-                    <span>Average <b>{formatInr(stats.averageMinor)}</b></span>
+                    <span>Total <b>{formatMoney(stats.totalMinor, { currency: tx.currencyCode })}</b></span>
+                    <span>Average <b>{formatMoney(stats.averageMinor, { currency: tx.currencyCode })}</b></span>
                 </div>
             {/if}
 

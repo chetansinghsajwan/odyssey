@@ -7,9 +7,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/testdb"
@@ -21,8 +23,14 @@ type fixture struct {
 	// service is the finance service under test.
 	service *finance.Service
 
+	// pool is the test database, for the setup that has no service method.
+	pool *pgxpool.Pool
+
 	// tasks is the task service, which owns the shared tags.
 	tasks *tasks.Service
+
+	// projects is the project service, which makes the projects transactions are linked to.
+	projects *projects.Service
 
 	// workspaceID is the user's personal workspace.
 	workspaceID uuid.UUID
@@ -54,6 +62,10 @@ func newFixture(t *testing.T) fixture {
 		t.Fatalf("ListForUser = %v, %v, want one workspace", list, err)
 	}
 
+	// Most tests count in rupees. A workspace made now starts in US dollars, so these start in
+	// rupees on purpose, and the tests of the default say so themselves.
+	testdb.UseCurrency(t, pool, list[0].ID, "INR")
+
 	dir := t.TempDir()
 
 	store, err := receipts.NewDiskStore(dir)
@@ -63,7 +75,9 @@ func newFixture(t *testing.T) fixture {
 
 	f := fixture{
 		service:     finance.New(pool, store),
+		pool:        pool,
 		tasks:       tasks.New(pool),
+		projects:    projects.New(pool),
 		workspaceID: list[0].ID,
 		receiptDir:  dir,
 		categories:  map[string]finance.Category{},

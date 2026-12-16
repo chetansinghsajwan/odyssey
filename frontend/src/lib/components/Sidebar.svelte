@@ -4,6 +4,7 @@
     import LogOut from "@lucide/svelte/icons/log-out";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import Settings from "@lucide/svelte/icons/settings";
+    import FolderKanban from "@lucide/svelte/icons/folder-kanban";
     import SquareKanban from "@lucide/svelte/icons/square-kanban";
     import Wallet from "@lucide/svelte/icons/wallet";
     import { page } from "$app/state";
@@ -20,6 +21,7 @@
         { href: "/", label: "Tasks", icon: SquareKanban, section: "tasks" },
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
         { href: "/finance", label: "Finance", icon: Wallet, section: "finance" },
+        { href: "/projects", label: "Projects", icon: FolderKanban, section: "projects" },
         { href: "/settings", label: "Settings", icon: Settings, section: "settings" },
     ];
 

@@ -56,7 +56,7 @@ type ReportQuery struct {
 	// Granularity is day or month.
 	Granularity Granularity
 
-	// CurrencyCode is the currency to count. Empty means INR.
+	// CurrencyCode is the currency to count. Empty means the workspace's currency.
 	CurrencyCode string
 
 	// AccountID counts only transactions of this account, when set.
@@ -86,7 +86,7 @@ type reportRow struct {
 // currency are counted, since amounts in different currencies cannot be added. A total that does
 // not fit a 64-bit integer is an error, never a wrapped number.
 func (s *Service) GetReport(ctx context.Context, workspaceID uuid.UUID, query ReportQuery) (Report, error) {
-	currencyCode, err := normalizeCurrencyCode(query.CurrencyCode)
+	currencyCode, err := resolveCurrencyCode(ctx, s.pool, workspaceID, query.CurrencyCode)
 	if err != nil {
 		return Report{}, err
 	}

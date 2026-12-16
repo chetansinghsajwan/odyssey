@@ -1,0 +1,207 @@
+<script lang="ts">
+    import Plus from "@lucide/svelte/icons/plus";
+    import { flip } from "svelte/animate";
+    import { formatDayMonth } from "#lib/finance/dates.ts";
+    import Avatar from "#lib/components/tasks/Avatar.svelte";
+    import PageHeader from "#lib/components/PageHeader.svelte";
+    import ProjectDialog from "#lib/components/projects/ProjectDialog.svelte";
+    import { ms, quick } from "#lib/motion.ts";
+    import { projectColor } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
+    import { ownerOf } from "#lib/projects/draft.ts";
+    import type { Project } from "#lib/projects/projects.svelte.ts";
+    import { board, session } from "#lib/session/current.ts";
+
+    /** The dialog that is open: a project to edit, `new` for a new one, or null. */
+    let open = $state<Project | "new" | null>(null);
+
+    const groups = $derived([
+        { key: "active", name: "Active", color: "var(--accent)", items: projects.active },
+        { key: "archived", name: "Archived", color: "var(--text-muted)", items: projects.archived },
+    ].filter((group) => group.items.length > 0));
+
+    /** How many tasks each project has, counted from the tasks already loaded. */
+    const taskCounts = $derived.by(() => {
+        const counts = new Map<string, number>();
+
+        for (const task of board.tasks) {
+            if (task.projectId) {
+                counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
+            }
+        }
+
+        return counts;
+    });
+
+    /** Writes the dates of a project, such as `14 Dec to 20 Jan`, or an empty text when it has none. */
+    function datesOf(project: Project): string {
+        const { startsOn, endsOn } = project;
+
+        if (startsOn && endsOn) {
+            return `${formatDayMonth(startsOn)} to ${formatDayMonth(endsOn)}`;
+        }
+
+        if (startsOn) {
+            return `From ${formatDayMonth(startsOn)}`;
+        }
+
+        return endsOn ? `Until ${formatDayMonth(endsOn)}` : "";
+    }
+
+    /** Writes the number of tasks of a project, such as `3 tasks`. */
+    function tasksText(project: Project): string {
+        const count = taskCounts.get(project.id) ?? 0;
+
+        return `${count} ${count === 1 ? "task" : "tasks"}`;
+    }
+</script>
+
+<svelte:head>
+    <title>Projects - Odyssey</title>
+</svelte:head>
+
+<PageHeader title="Projects">
+    {#snippet actions()}
+        <button class="button" type="button" onclick={() => (open = "new")}>
+            <Plus size={16} aria-hidden="true" />
+            Add project
+        </button>
+    {/snippet}
+</PageHeader>
+
+{#if projects.state === "failed"}
+    <p class="form-error" role="alert">{projects.message}</p>
+{:else if projects.state !== "ready"}
+    <p class="muted" role="status">Loading…</p>
+{:else if projects.items.length === 0}
+    <p class="muted">No projects yet. Add a project to group tasks, transactions and time.</p>
+{/if}
+
+{#each groups as group (group.key)}
+    <section class="group" aria-labelledby="group-{group.key}">
+        <h2 id="group-{group.key}">
+            <span class="dot" style:background={group.color}></span>
+            {group.name}
+            <span class="count">{group.items.length}</span>
+        </h2>
+
+        <ul class="list">
+            {#each group.items as project (project.id)}
+                <li animate:flip={{ duration: ms(quick) }}>
+                    <button class="row" type="button" onclick={() => (open = project)}>
+                        <span class="dot big" style:background={projectColor(project.colorIndex)} aria-hidden="true"></span>
+                        <span class="name">{project.name}</span>
+                        <span class="meta">{datesOf(project)}</span>
+                        <span class="meta">{tasksText(project)}</span>
+                        <span class="owner"><Avatar assignee={ownerOf(project, session.user)} size={24} /></span>
+                    </button>
+                </li>
+            {/each}
+        </ul>
+    </section>
+{/each}
+
+{#if open}
+    <ProjectDialog project={open === "new" ? undefined : open} onclose={() => (open = null)} />
+{/if}
+
+<style>
+    .muted {
+        max-width: 70ch;
+        color: var(--text-muted);
+    }
+
+    .group {
+        max-width: 56rem;
+        margin-bottom: 1.5rem;
+    }
+
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 0.5rem;
+        font-size: var(--text-base);
+    }
+
+    .count {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+
+    .dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .dot.big {
+        width: 0.75rem;
+        height: 0.75rem;
+    }
+
+    .list {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
+        background: var(--surface);
+        list-style: none;
+    }
+
+    li + li {
+        border-top: 1px solid var(--border);
+    }
+
+    .row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .row:hover {
+        background: color-mix(in srgb, var(--text) 5%, transparent);
+    }
+
+    .name {
+        overflow: hidden;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .owner {
+        display: inline-flex;
+    }
+
+    .meta {
+        color: var(--text-muted);
+        font-size: var(--text-sm);
+        white-space: nowrap;
+    }
+
+    @media (max-width: 48rem) {
+        .row {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+
+        .owner {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .meta {
+            grid-column: 2;
+        }
+    }
+</style>

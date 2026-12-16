@@ -56,6 +56,18 @@ describe("draftFromTask and draftToInput", () => {
         expect(input.parentId).toBeUndefined();
     });
 
+    test("carry the project both ways and send none for an empty one", () => {
+        const task = makeTask({ projectId: "p1" });
+        const draft = draftFromTask(task);
+
+        expect(draft.projectId).toBe("p1");
+        expect(draftToInput(draft, task).projectId).toBe("p1");
+        expect(
+            draftToInput({ ...draft, projectId: "" }, task).projectId,
+        ).toBeUndefined();
+        expect(draftFromTask(makeTask()).projectId).toBe("");
+    });
+
     test("keep a pinned end until the duration is edited", () => {
         const task = makeTask({ isEndPinned: true });
         const untouched = draftToInput(draftFromTask(task), task);

@@ -132,6 +132,24 @@ func (e Priority) Valid() bool {
 	}
 }
 
+// Defines values for ProjectStatus.
+const (
+	Active   ProjectStatus = "active"
+	Archived ProjectStatus = "archived"
+)
+
+// Valid indicates whether the value is a known member of the ProjectStatus enum.
+func (e ProjectStatus) Valid() bool {
+	switch e {
+	case Active:
+		return true
+	case Archived:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StatusCategory.
 const (
 	Done       StatusCategory = "done"
@@ -203,7 +221,7 @@ type Account struct {
 
 // AccountInput defines model for AccountInput.
 type AccountInput struct {
-	// CurrencyCode The ISO 4217 code. It defaults to INR.
+	// CurrencyCode The ISO 4217 code. It defaults to the workspace's currency.
 	CurrencyCode *string     `json:"currencyCode,omitempty"`
 	Kind         AccountKind `json:"kind"`
 	Name         string      `json:"name"`
@@ -223,6 +241,9 @@ type Budget struct {
 // BudgetInput defines model for BudgetInput.
 type BudgetInput struct {
 	AmountMinor int64 `json:"amountMinor"`
+
+	// CurrencyCode The ISO 4217 code of the limit. It defaults to the workspace's currency.
+	CurrencyCode *string `json:"currencyCode,omitempty"`
 }
 
 // BulkDelete defines model for BulkDelete.
@@ -236,9 +257,13 @@ type BulkTaskChanges struct {
 	AssigneeId *openapi_types.UUID   `json:"assigneeId,omitempty"`
 
 	// ClearAssignee Remove the assignee. It cannot be combined with `assigneeId`.
-	ClearAssignee *bool                 `json:"clearAssignee,omitempty"`
-	Priority      *Priority             `json:"priority,omitempty"`
-	RemoveTagIds  *[]openapi_types.UUID `json:"removeTagIds,omitempty"`
+	ClearAssignee *bool `json:"clearAssignee,omitempty"`
+
+	// ClearProject Remove the project. It cannot be combined with `projectId`.
+	ClearProject *bool                 `json:"clearProject,omitempty"`
+	Priority     *Priority             `json:"priority,omitempty"`
+	ProjectId    *openapi_types.UUID   `json:"projectId,omitempty"`
+	RemoveTagIds *[]openapi_types.UUID `json:"removeTagIds,omitempty"`
 
 	// StartsAt The new start. Each task keeps its duration, so its end moves with it.
 	StartsAt *time.Time          `json:"startsAt,omitempty"`
@@ -262,8 +287,12 @@ type BulkTransactionChanges struct {
 	CategoryId *openapi_types.UUID `json:"categoryId,omitempty"`
 
 	// ClearCategory Remove the category. It cannot be combined with `categoryId`.
-	ClearCategory *bool                 `json:"clearCategory,omitempty"`
-	RemoveTagIds  *[]openapi_types.UUID `json:"removeTagIds,omitempty"`
+	ClearCategory *bool `json:"clearCategory,omitempty"`
+
+	// ClearProject Remove the project. It cannot be combined with `projectId`.
+	ClearProject *bool                 `json:"clearProject,omitempty"`
+	ProjectId    *openapi_types.UUID   `json:"projectId,omitempty"`
+	RemoveTagIds *[]openapi_types.UUID `json:"removeTagIds,omitempty"`
 }
 
 // BulkTransactionUpdate defines model for BulkTransactionUpdate.
@@ -360,6 +389,42 @@ type HealthStatus string
 
 // Priority defines model for Priority.
 type Priority string
+
+// Project defines model for Project.
+type Project struct {
+	// ColorIndex Which of the six category colors the project uses.
+	ColorIndex  int                 `json:"colorIndex"`
+	CreatedAt   time.Time           `json:"createdAt"`
+	Description string              `json:"description"`
+	EndsOn      *openapi_types.Date `json:"endsOn,omitempty"`
+	Id          openapi_types.UUID  `json:"id"`
+	Name        string              `json:"name"`
+
+	// OwnerId A member of the workspace who owns the project.
+	OwnerId   *openapi_types.UUID `json:"ownerId,omitempty"`
+	StartsOn  *openapi_types.Date `json:"startsOn,omitempty"`
+	Status    ProjectStatus       `json:"status"`
+	UpdatedAt time.Time           `json:"updatedAt"`
+}
+
+// ProjectInput defines model for ProjectInput.
+type ProjectInput struct {
+	ColorIndex  *int    `json:"colorIndex,omitempty"`
+	Description *string `json:"description,omitempty"`
+
+	// EndsOn It must not be before startsOn.
+	EndsOn *openapi_types.Date `json:"endsOn,omitempty"`
+
+	// ExpectedUpdatedAt The updatedAt of the project the client edited. When it differs from the stored one the server answers 409 and changes nothing.
+	ExpectedUpdatedAt *time.Time          `json:"expectedUpdatedAt,omitempty"`
+	Name              string              `json:"name"`
+	OwnerId           *openapi_types.UUID `json:"ownerId,omitempty"`
+	StartsOn          *openapi_types.Date `json:"startsOn,omitempty"`
+	Status            *ProjectStatus      `json:"status,omitempty"`
+}
+
+// ProjectStatus defines model for ProjectStatus.
+type ProjectStatus string
 
 // Receipt defines model for Receipt.
 type Receipt struct {
@@ -478,8 +543,11 @@ type Task struct {
 	IsEndPinned bool `json:"isEndPinned"`
 
 	// ParentId The task this one is a subtask of. Missing for a top-level task.
-	ParentId  *openapi_types.UUID  `json:"parentId,omitempty"`
-	Priority  Priority             `json:"priority"`
+	ParentId *openapi_types.UUID `json:"parentId,omitempty"`
+	Priority Priority            `json:"priority"`
+
+	// ProjectId The project the task belongs to. Missing for a task without one.
+	ProjectId *openapi_types.UUID  `json:"projectId,omitempty"`
 	StartsAt  *time.Time           `json:"startsAt,omitempty"`
 	StatusId  openapi_types.UUID   `json:"statusId"`
 	TagIds    []openapi_types.UUID `json:"tagIds"`
@@ -503,6 +571,7 @@ type TaskInput struct {
 	IsEndPinned       *bool                 `json:"isEndPinned,omitempty"`
 	ParentId          *openapi_types.UUID   `json:"parentId,omitempty"`
 	Priority          *Priority             `json:"priority,omitempty"`
+	ProjectId         *openapi_types.UUID   `json:"projectId,omitempty"`
 	StartsAt          *time.Time            `json:"startsAt,omitempty"`
 	StatusId          openapi_types.UUID    `json:"statusId"`
 	TagIds            *[]openapi_types.UUID `json:"tagIds,omitempty"`
@@ -522,13 +591,14 @@ type Transaction struct {
 	CreatedAt  time.Time           `json:"createdAt"`
 
 	// CurrencyCode The currency of the account.
-	CurrencyCode string             `json:"currencyCode"`
-	Id           openapi_types.UUID `json:"id"`
-	Kind         TransactionKind    `json:"kind"`
-	Note         string             `json:"note"`
-	OccurredOn   openapi_types.Date `json:"occurredOn"`
-	Payee        string             `json:"payee"`
-	Receipt      *Receipt           `json:"receipt,omitempty"`
+	CurrencyCode string              `json:"currencyCode"`
+	Id           openapi_types.UUID  `json:"id"`
+	Kind         TransactionKind     `json:"kind"`
+	Note         string              `json:"note"`
+	OccurredOn   openapi_types.Date  `json:"occurredOn"`
+	Payee        string              `json:"payee"`
+	ProjectId    *openapi_types.UUID `json:"projectId,omitempty"`
+	Receipt      *Receipt            `json:"receipt,omitempty"`
 
 	// RecurringRuleId The rule this transaction repeats under, when it has one.
 	RecurringRuleId *openapi_types.UUID  `json:"recurringRuleId,omitempty"`
@@ -553,6 +623,7 @@ type TransactionInput struct {
 	Note              *string               `json:"note,omitempty"`
 	OccurredOn        openapi_types.Date    `json:"occurredOn"`
 	Payee             *string               `json:"payee,omitempty"`
+	ProjectId         *openapi_types.UUID   `json:"projectId,omitempty"`
 	Repeat            *Frequency            `json:"repeat,omitempty"`
 	TagIds            *[]openapi_types.UUID `json:"tagIds,omitempty"`
 
@@ -572,10 +643,18 @@ type User struct {
 
 // Workspace defines model for Workspace.
 type Workspace struct {
-	Id         openapi_types.UUID `json:"id"`
-	IsPersonal bool               `json:"isPersonal"`
-	Name       string             `json:"name"`
-	TimeZone   string             `json:"timeZone"`
+	// CurrencyCode The ISO 4217 code that a new account or budget uses when none is given. It is USD for a new workspace.
+	CurrencyCode string             `json:"currencyCode"`
+	Id           openapi_types.UUID `json:"id"`
+	IsPersonal   bool               `json:"isPersonal"`
+	Name         string             `json:"name"`
+	TimeZone     string             `json:"timeZone"`
+}
+
+// WorkspaceSettings defines model for WorkspaceSettings.
+type WorkspaceSettings struct {
+	// CurrencyCode The ISO 4217 code, such as USD. It changes the default for new accounts and budgets only, and no existing account or budget changes.
+	CurrencyCode *string `json:"currencyCode,omitempty"`
 }
 
 // AccountId defines model for AccountId.
@@ -589,6 +668,9 @@ type CommentId = openapi_types.UUID
 
 // DependencyId defines model for DependencyId.
 type DependencyId = openapi_types.UUID
+
+// ProjectId defines model for ProjectId.
+type ProjectId = openapi_types.UUID
 
 // RecurringRuleId defines model for RecurringRuleId.
 type RecurringRuleId = openapi_types.UUID
@@ -620,7 +702,7 @@ type GetFinanceReportParams struct {
 	To          openapi_types.Date                `form:"to" json:"to"`
 	Granularity GetFinanceReportParamsGranularity `form:"granularity" json:"granularity"`
 
-	// CurrencyCode Only transactions in this currency are counted. It defaults to INR.
+	// CurrencyCode Only transactions in this currency are counted. It defaults to the workspace's currency.
 	CurrencyCode *string             `form:"currencyCode,omitempty" json:"currencyCode,omitempty"`
 	AccountId    *openapi_types.UUID `form:"accountId,omitempty" json:"accountId,omitempty"`
 	TagId        *openapi_types.UUID `form:"tagId,omitempty" json:"tagId,omitempty"`
@@ -628,6 +710,12 @@ type GetFinanceReportParams struct {
 
 // GetFinanceReportParamsGranularity defines parameters for GetFinanceReport.
 type GetFinanceReportParamsGranularity string
+
+// ListProjectsParams defines parameters for ListProjects.
+type ListProjectsParams struct {
+	// Status Only projects with this status.
+	Status *ProjectStatus `form:"status,omitempty" json:"status,omitempty"`
+}
 
 // ListTransactionsParams defines parameters for ListTransactions.
 type ListTransactionsParams struct {
@@ -640,8 +728,11 @@ type ListTransactionsParams struct {
 	// AccountId Only transactions that use this account, as the account or as the transfer target.
 	AccountId  *openapi_types.UUID `form:"accountId,omitempty" json:"accountId,omitempty"`
 	CategoryId *openapi_types.UUID `form:"categoryId,omitempty" json:"categoryId,omitempty"`
-	TagId      *openapi_types.UUID `form:"tagId,omitempty" json:"tagId,omitempty"`
-	Kind       *TransactionKind    `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// ProjectId Only transactions in this project.
+	ProjectId *openapi_types.UUID `form:"projectId,omitempty" json:"projectId,omitempty"`
+	TagId     *openapi_types.UUID `form:"tagId,omitempty" json:"tagId,omitempty"`
+	Kind      *TransactionKind    `form:"kind,omitempty" json:"kind,omitempty"`
 
 	// Search Only transactions whose payee or note contains this text, ignoring case.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
@@ -658,6 +749,9 @@ type SignInJSONRequestBody = SignInRequest
 
 // SignUpJSONRequestBody defines body for SignUp for application/json ContentType.
 type SignUpJSONRequestBody = SignUpRequest
+
+// UpdateWorkspaceJSONRequestBody defines body for UpdateWorkspace for application/json ContentType.
+type UpdateWorkspaceJSONRequestBody = WorkspaceSettings
 
 // CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
 type CreateAccountJSONRequestBody = AccountInput
@@ -676,6 +770,12 @@ type UpdateCategoryJSONRequestBody = CategoryInput
 
 // CreateDependencyJSONRequestBody defines body for CreateDependency for application/json ContentType.
 type CreateDependencyJSONRequestBody = DependencyInput
+
+// CreateProjectJSONRequestBody defines body for CreateProject for application/json ContentType.
+type CreateProjectJSONRequestBody = ProjectInput
+
+// UpdateProjectJSONRequestBody defines body for UpdateProject for application/json ContentType.
+type UpdateProjectJSONRequestBody = ProjectInput
 
 // ConfirmRecurringRuleJSONRequestBody defines body for ConfirmRecurringRule for application/json ContentType.
 type ConfirmRecurringRuleJSONRequestBody = RecurringConfirm
@@ -745,6 +845,9 @@ type ServerInterface interface {
 	// ListWorkspaces List the workspaces the signed-in user belongs to.
 	// (GET /workspaces)
 	ListWorkspaces(w http.ResponseWriter, r *http.Request)
+	// UpdateWorkspace Change the workspace's settings. A field that is left out stays as it is.
+	// (PATCH /workspaces/{workspaceId})
+	UpdateWorkspace(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
 	// ListAccounts List the accounts of a workspace.
 	// (GET /workspaces/{workspaceId}/accounts)
 	ListAccounts(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
@@ -790,6 +893,18 @@ type ServerInterface interface {
 	// GetFinanceReport Total income and expenses over a date range, in buckets of a day or a month. Transfers are left out.
 	// (GET /workspaces/{workspaceId}/finance/report)
 	GetFinanceReport(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params GetFinanceReportParams)
+	// ListProjects List the projects, active ones first, then by name.
+	// (GET /workspaces/{workspaceId}/projects)
+	ListProjects(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListProjectsParams)
+	// CreateProject Add a project.
+	// (POST /workspaces/{workspaceId}/projects)
+	CreateProject(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// DeleteProject Remove a project. Its tasks, transactions and time entries stay, without a project.
+	// (DELETE /workspaces/{workspaceId}/projects/{projectId})
+	DeleteProject(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, projectId ProjectId)
+	// UpdateProject Replace a project's fields.
+	// (PUT /workspaces/{workspaceId}/projects/{projectId})
+	UpdateProject(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, projectId ProjectId)
 	// ListRecurringRules List the recurring rules, the next due first.
 	// (GET /workspaces/{workspaceId}/recurring)
 	ListRecurringRules(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
@@ -986,6 +1101,32 @@ func (siw *ServerInterfaceWrapper) ListWorkspaces(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListWorkspaces(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateWorkspace operation middleware
+func (siw *ServerInterfaceWrapper) UpdateWorkspace(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateWorkspace(w, r, workspaceId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1520,6 +1661,144 @@ func (siw *ServerInterfaceWrapper) GetFinanceReport(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetFinanceReport(w, r, workspaceId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListProjects operation middleware
+func (siw *ServerInterfaceWrapper) ListProjects(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListProjectsParams
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListProjects(w, r, workspaceId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateProject operation middleware
+func (siw *ServerInterfaceWrapper) CreateProject(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateProject(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteProject operation middleware
+func (siw *ServerInterfaceWrapper) DeleteProject(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "projectId" -------------
+	var projectId ProjectId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "projectId", r.PathValue("projectId"), &projectId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "projectId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteProject(w, r, workspaceId, projectId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateProject operation middleware
+func (siw *ServerInterfaceWrapper) UpdateProject(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "projectId" -------------
+	var projectId ProjectId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "projectId", r.PathValue("projectId"), &projectId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "projectId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateProject(w, r, workspaceId, projectId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2306,6 +2585,19 @@ func (siw *ServerInterfaceWrapper) ListTransactions(w http.ResponseWriter, r *ht
 		return
 	}
 
+	// ------------- Optional query parameter "projectId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "projectId", r.URL.Query(), &params.ProjectId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "projectId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "projectId", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "tagId" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "tagId", r.URL.Query(), &params.TagId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
@@ -2787,6 +3079,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/auth/sign-out", wrapper.SignOut)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/me", wrapper.GetMe)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces", wrapper.ListWorkspaces)
+	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/workspaces/{workspaceId}", wrapper.UpdateWorkspace)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/projects", wrapper.ListProjects)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/projects", wrapper.CreateProject)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/projects/{projectId}", wrapper.DeleteProject)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/projects/{projectId}", wrapper.UpdateProject)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/statuses", wrapper.ListStatuses)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/statuses", wrapper.CreateStatus)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/statuses/{statusId}", wrapper.DeleteStatus)
@@ -3079,6 +3376,46 @@ type ListWorkspacesdefaultJSONResponse struct {
 }
 
 func (response ListWorkspacesdefaultJSONResponse) VisitListWorkspacesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateWorkspaceRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *UpdateWorkspaceJSONRequestBody
+}
+
+type UpdateWorkspaceResponseObject interface {
+	VisitUpdateWorkspaceResponse(w http.ResponseWriter) error
+}
+
+type UpdateWorkspace200JSONResponse Workspace
+
+func (response UpdateWorkspace200JSONResponse) VisitUpdateWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateWorkspacedefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UpdateWorkspacedefaultJSONResponse) VisitUpdateWorkspaceResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -3654,6 +3991,161 @@ type GetFinanceReportdefaultJSONResponse struct {
 }
 
 func (response GetFinanceReportdefaultJSONResponse) VisitGetFinanceReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProjectsRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Params      ListProjectsParams
+}
+
+type ListProjectsResponseObject interface {
+	VisitListProjectsResponse(w http.ResponseWriter) error
+}
+
+type ListProjects200JSONResponse []Project
+
+func (response ListProjects200JSONResponse) VisitListProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProjectsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ListProjectsdefaultJSONResponse) VisitListProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateProjectRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *CreateProjectJSONRequestBody
+}
+
+type CreateProjectResponseObject interface {
+	VisitCreateProjectResponse(w http.ResponseWriter) error
+}
+
+type CreateProject201JSONResponse Project
+
+func (response CreateProject201JSONResponse) VisitCreateProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateProjectdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response CreateProjectdefaultJSONResponse) VisitCreateProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteProjectRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	ProjectId   ProjectId   `json:"projectId"`
+}
+
+type DeleteProjectResponseObject interface {
+	VisitDeleteProjectResponse(w http.ResponseWriter) error
+}
+
+type DeleteProject204Response struct {
+}
+
+func (response DeleteProject204Response) VisitDeleteProjectResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteProjectdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response DeleteProjectdefaultJSONResponse) VisitDeleteProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateProjectRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	ProjectId   ProjectId   `json:"projectId"`
+	Body        *UpdateProjectJSONRequestBody
+}
+
+type UpdateProjectResponseObject interface {
+	VisitUpdateProjectResponse(w http.ResponseWriter) error
+}
+
+type UpdateProject200JSONResponse Project
+
+func (response UpdateProject200JSONResponse) VisitUpdateProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateProjectdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UpdateProjectdefaultJSONResponse) VisitUpdateProjectResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -4967,6 +5459,9 @@ type StrictServerInterface interface {
 	// ListWorkspaces List the workspaces the signed-in user belongs to.
 	// (GET /workspaces)
 	ListWorkspaces(ctx context.Context, request ListWorkspacesRequestObject) (ListWorkspacesResponseObject, error)
+	// UpdateWorkspace Change the workspace's settings. A field that is left out stays as it is.
+	// (PATCH /workspaces/{workspaceId})
+	UpdateWorkspace(ctx context.Context, request UpdateWorkspaceRequestObject) (UpdateWorkspaceResponseObject, error)
 	// ListAccounts List the accounts of a workspace.
 	// (GET /workspaces/{workspaceId}/accounts)
 	ListAccounts(ctx context.Context, request ListAccountsRequestObject) (ListAccountsResponseObject, error)
@@ -5012,6 +5507,18 @@ type StrictServerInterface interface {
 	// GetFinanceReport Total income and expenses over a date range, in buckets of a day or a month. Transfers are left out.
 	// (GET /workspaces/{workspaceId}/finance/report)
 	GetFinanceReport(ctx context.Context, request GetFinanceReportRequestObject) (GetFinanceReportResponseObject, error)
+	// ListProjects List the projects, active ones first, then by name.
+	// (GET /workspaces/{workspaceId}/projects)
+	ListProjects(ctx context.Context, request ListProjectsRequestObject) (ListProjectsResponseObject, error)
+	// CreateProject Add a project.
+	// (POST /workspaces/{workspaceId}/projects)
+	CreateProject(ctx context.Context, request CreateProjectRequestObject) (CreateProjectResponseObject, error)
+	// DeleteProject Remove a project. Its tasks, transactions and time entries stay, without a project.
+	// (DELETE /workspaces/{workspaceId}/projects/{projectId})
+	DeleteProject(ctx context.Context, request DeleteProjectRequestObject) (DeleteProjectResponseObject, error)
+	// UpdateProject Replace a project's fields.
+	// (PUT /workspaces/{workspaceId}/projects/{projectId})
+	UpdateProject(ctx context.Context, request UpdateProjectRequestObject) (UpdateProjectResponseObject, error)
 	// ListRecurringRules List the recurring rules, the next due first.
 	// (GET /workspaces/{workspaceId}/recurring)
 	ListRecurringRules(ctx context.Context, request ListRecurringRulesRequestObject) (ListRecurringRulesResponseObject, error)
@@ -5327,6 +5834,39 @@ func (sh *strictHandler) ListWorkspaces(w http.ResponseWriter, r *http.Request) 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListWorkspacesResponseObject); ok {
 		if err := validResponse.VisitListWorkspacesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateWorkspace operation middleware
+func (sh *strictHandler) UpdateWorkspace(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request UpdateWorkspaceRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body UpdateWorkspaceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateWorkspace(ctx, request.(UpdateWorkspaceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateWorkspace")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateWorkspaceResponseObject); ok {
+		if err := validResponse.VisitUpdateWorkspaceResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -5767,6 +6307,127 @@ func (sh *strictHandler) GetFinanceReport(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetFinanceReportResponseObject); ok {
 		if err := validResponse.VisitGetFinanceReportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListProjects operation middleware
+func (sh *strictHandler) ListProjects(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListProjectsParams) {
+	var request ListProjectsRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListProjects(ctx, request.(ListProjectsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListProjects")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListProjectsResponseObject); ok {
+		if err := validResponse.VisitListProjectsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateProject operation middleware
+func (sh *strictHandler) CreateProject(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request CreateProjectRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body CreateProjectJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateProject(ctx, request.(CreateProjectRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateProject")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateProjectResponseObject); ok {
+		if err := validResponse.VisitCreateProjectResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteProject operation middleware
+func (sh *strictHandler) DeleteProject(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, projectId ProjectId) {
+	var request DeleteProjectRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.ProjectId = projectId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteProject(ctx, request.(DeleteProjectRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteProject")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteProjectResponseObject); ok {
+		if err := validResponse.VisitDeleteProjectResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateProject operation middleware
+func (sh *strictHandler) UpdateProject(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, projectId ProjectId) {
+	var request UpdateProjectRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.ProjectId = projectId
+
+	var body UpdateProjectJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateProject(ctx, request.(UpdateProjectRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateProject")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateProjectResponseObject); ok {
+		if err := validResponse.VisitUpdateProjectResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

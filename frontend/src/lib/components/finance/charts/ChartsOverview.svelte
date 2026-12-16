@@ -1,5 +1,6 @@
 <script lang="ts">
     import { formatMonth, monthOf } from "#lib/finance/dates.ts";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { lookOf } from "#lib/finance/category-color.ts";
     import type { BudgetLine } from "#lib/finance/chart-tables.ts";
@@ -73,9 +74,14 @@
             })),
     );
 
-    /** Every budget with what the month has spent so far. */
+    /**
+     * Every budget in the workspace's currency with what the month has spent so far. The report
+     * counts that currency only, so a budget in another one has nothing to compare with here.
+     */
     const budgetLines = $derived<BudgetLine[]>(
-        finance.budgets.map((budget) => ({
+        finance.budgets
+            .filter((budget) => budget.currencyCode === displayCurrency.code)
+            .map((budget) => ({
             categoryId: budget.categoryId,
             name: finance.categoriesById.get(budget.categoryId)?.name ?? "Deleted category",
             budgetMinor: budget.amountMinor,

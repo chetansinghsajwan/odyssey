@@ -1,7 +1,7 @@
 import type { CategoryLook } from "./category-color";
 import { monthTableLabel } from "./chart-tables";
 import { formatDay, type IsoDate, parseDate } from "./dates";
-import { formatInr } from "./money";
+import { formatMoney } from "./money";
 import type {
     CategoryTotal,
     DailyPoint,
@@ -77,7 +77,7 @@ export function dailyBands(points: DailyPoint[], today: IsoDate): Band[] {
         ],
         totalLabel: "",
         tooltip: {
-            title: formatInr(point.expenseMinor),
+            title: formatMoney(point.expenseMinor),
             lines: [formatDay(point.date)],
         },
     }));
@@ -107,8 +107,8 @@ export function monthlyBands(
         tooltip: {
             title: monthTableLabel(point.start, point.isRunning),
             lines: [
-                `Income ${formatInr(point.incomeMinor)}`,
-                `Expenses ${formatInr(point.expenseMinor)}`,
+                `Income ${formatMoney(point.incomeMinor)}`,
+                `Expenses ${formatMoney(point.expenseMinor)}`,
             ],
         },
     }));
@@ -128,17 +128,17 @@ export function stackedBands(
             color: lookOf(segment.categoryId).color,
             isFaded: month.isRunning,
         })),
-        totalLabel: formatInr(month.totalMinor, {
+        totalLabel: formatMoney(month.totalMinor, {
             decimals: false,
             symbol: true,
         }),
         tooltip: {
-            title: `${monthTableLabel(month.start, month.isRunning)}: ${formatInr(month.totalMinor)}`,
+            title: `${monthTableLabel(month.start, month.isRunning)}: ${formatMoney(month.totalMinor)}`,
             lines: [...month.segments]
                 .reverse()
                 .map(
                     (segment) =>
-                        `${lookOf(segment.categoryId).name} ${formatInr(segment.expenseMinor)}`,
+                        `${lookOf(segment.categoryId).name} ${formatMoney(segment.expenseMinor)}`,
                 ),
         },
     }));

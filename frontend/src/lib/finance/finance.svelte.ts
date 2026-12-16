@@ -518,12 +518,17 @@ export class Finance {
         return answer;
     }
 
-    /** Sets the monthly budget of a category. */
+    /** Sets the monthly budget of a category, in the given currency or the workspace's. */
     async putBudget(
         categoryId: string,
         amountMinor: number,
+        currencyCode?: string,
     ): Promise<Outcome<Budget>> {
-        const answer = await this.api.putBudget(categoryId, amountMinor);
+        const answer = await this.api.putBudget(
+            categoryId,
+            amountMinor,
+            currencyCode,
+        );
         if (!answer.ok) {
             return answer;
         }

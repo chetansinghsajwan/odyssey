@@ -26,6 +26,9 @@ export type ReportQuery = {
     granularity: Granularity;
     accountId?: string;
     tagId?: string;
+
+    /** Only this currency is counted. The server uses the workspace's currency when it is missing. */
+    currencyCode?: string;
 };
 
 /**
@@ -188,17 +191,18 @@ export class FinanceApi {
         );
     }
 
-    /** Sets the monthly budget of a category. */
+    /** Sets the monthly budget of a category, in a currency, or the workspace's when none is given. */
     putBudget(
         categoryId: string,
         amountMinor: number,
+        currencyCode?: string,
     ): Promise<Outcome<Budget>> {
         return send(() =>
             this.#client.PUT("/workspaces/{workspaceId}/budgets/{categoryId}", {
                 params: {
                     path: { workspaceId: this.#workspace(), categoryId },
                 },
-                body: { amountMinor },
+                body: { amountMinor, currencyCode },
             }),
         );
     }
@@ -266,16 +270,17 @@ export class FinanceApi {
         );
     }
 
-    /** Lists the transactions on or between two dates, newest first. */
+    /** Lists the transactions on or between two dates, newest first, of one project when given. */
     listTransactions(
         from: string,
         to: string,
+        projectId?: string,
     ): Promise<Outcome<Transaction[]>> {
         return send(() =>
             this.#client.GET("/workspaces/{workspaceId}/transactions", {
                 params: {
                     path: { workspaceId: this.#workspace() },
-                    query: { from, to },
+                    query: { from, to, projectId },
                 },
             }),
         );
@@ -460,6 +465,7 @@ export class FinanceApi {
                         granularity: query.granularity,
                         accountId: query.accountId,
                         tagId: query.tagId,
+                        currencyCode: query.currencyCode,
                     },
                 },
             }),

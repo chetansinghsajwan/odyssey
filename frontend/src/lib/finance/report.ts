@@ -1,5 +1,5 @@
 import type { IsoDate } from "./dates";
-import { formatInr } from "./money";
+import { formatMoney } from "./money";
 import { isRunningMonth } from "./range";
 import type { ReportBucket } from "./types";
 
@@ -230,7 +230,7 @@ export function compareNote(
         return `Same as ${previous.label}`;
     }
 
-    const size = formatInr(Math.abs(difference), { decimals: false });
+    const size = formatMoney(Math.abs(difference), { decimals: false });
 
     return `${size} ${difference > 0 ? "more" : "less"} than ${previous.label}`;
 }
@@ -258,19 +258,19 @@ export function kpiTiles(
     return [
         {
             label: "Income",
-            value: formatInr(totals.incomeMinor),
+            value: formatMoney(totals.incomeMinor),
             color: "var(--green)",
             note: incomeNote ?? `Money in ${period}`,
         },
         {
             label: "Expenses",
-            value: formatInr(totals.expenseMinor),
+            value: formatMoney(totals.expenseMinor),
             color: "var(--text)",
             note: expenseNote ?? `Money out ${period}`,
         },
         {
             label: "Net",
-            value: formatInr(totals.netMinor, { sign: "always" }),
+            value: formatMoney(totals.netMinor, { sign: "always" }),
             color: totals.netMinor < 0 ? "var(--red)" : "var(--text)",
             note:
                 totals.netMinor < 0

@@ -1,6 +1,5 @@
-import { pad } from "../pad";
 import { type IsoDate, isIsoDate } from "./dates";
-import { parseAmount } from "./money";
+import { minorToText, parseAmount } from "./money";
 import type {
     Frequency,
     Transaction,
@@ -22,6 +21,9 @@ export type TxFields = {
 
     /** The category, or an empty string for none. It is not used for a transfer. */
     categoryId: string;
+
+    /** The project, or an empty string for none. */
+    projectId: string;
     payee: string;
     note: string;
     tagIds: string[];
@@ -44,6 +46,7 @@ export function emptyFields(date: IsoDate, accountId: string): TxFields {
         accountId,
         toAccountId: "",
         categoryId: "",
+        projectId: "",
         payee: "",
         note: "",
         tagIds: [],
@@ -52,22 +55,20 @@ export function emptyFields(date: IsoDate, accountId: string): TxFields {
 }
 
 /** Writes minor units as the text of the amount field, such as `1240.50`, with no grouping. */
-export function amountToText(amountMinor: number): string {
-    const rupees = Math.floor(amountMinor / 100);
-    const paise = amountMinor % 100;
-
-    return paise === 0 ? String(rupees) : `${rupees}.${pad(paise)}`;
+export function amountToText(amountMinor: number, currency: string): string {
+    return minorToText(amountMinor, currency);
 }
 
 /** Fills the form from a transaction that is being edited. */
 export function fieldsFromTransaction(tx: Transaction): TxFields {
     return {
         kind: tx.kind,
-        amountText: amountToText(tx.amountMinor),
+        amountText: amountToText(tx.amountMinor, tx.currencyCode),
         date: tx.occurredOn,
         accountId: tx.accountId,
         toAccountId: tx.toAccountId ?? "",
         categoryId: tx.categoryId ?? "",
+        projectId: tx.projectId ?? "",
         payee: tx.payee,
         note: tx.note,
         tagIds: [...tx.tagIds],
@@ -79,13 +80,15 @@ export function fieldsFromTransaction(tx: Transaction): TxFields {
  * Checks the form and builds what the server is sent. A transfer sends its target account and no
  * category, and the other kinds send the category and no target. The repeat is sent only when
  * creating, because the server ignores it on an edit. The server checks the rest, such as the
- * currencies matching, and its message is shown beside the form.
+ * currencies matching, and its message is shown beside the form. The amount is read in the
+ * currency of the account it leaves.
  */
 export function buildInput(
     fields: TxFields,
     mode: "create" | "edit",
+    currency: string,
 ): BuildResult {
-    const amount = parseAmount(fields.amountText);
+    const amount = parseAmount(fields.amountText, currency);
     if (!amount.ok) {
         return amount;
     }
@@ -107,6 +110,7 @@ export function buildInput(
         amountMinor: amount.minor,
         occurredOn: fields.date,
         accountId: fields.accountId,
+        projectId: fields.projectId === "" ? undefined : fields.projectId,
         payee: fields.payee.trim(),
         note: fields.note.trim(),
         tagIds: fields.tagIds,

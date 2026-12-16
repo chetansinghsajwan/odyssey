@@ -13,6 +13,9 @@ export type TaskDraft = {
     priority: Priority;
     assigneeId: string;
     parentId: string;
+
+    /** The project, or an empty string for none. */
+    projectId: string;
     tagIds: string[];
 
     /** A `datetime-local` value in the viewer's time zone, or empty. */
@@ -60,6 +63,7 @@ export function draftFromTask(task: Task): TaskDraft {
         priority: task.priority,
         assigneeId: task.assigneeId ?? "",
         parentId: task.parentId ?? "",
+        projectId: task.projectId ?? "",
         tagIds: [...task.tagIds],
         startsAt: toInputValue(task.startsAt),
         durationHours: durationText(task.durationHours),
@@ -71,6 +75,7 @@ export function newDraft(defaults: {
     statusId: string;
     assigneeId: string;
     startsAt: string;
+    projectId?: string;
 }): TaskDraft {
     return {
         title: "",
@@ -79,6 +84,7 @@ export function newDraft(defaults: {
         priority: "none",
         assigneeId: defaults.assigneeId,
         parentId: "",
+        projectId: defaults.projectId ?? "",
         tagIds: [],
         startsAt: defaults.startsAt,
         durationHours: defaults.startsAt === "" ? "" : "1",
@@ -116,6 +122,7 @@ export function validateDraft(draft: TaskDraft): string | null {
 export function draftToInput(draft: TaskDraft, original?: Task): TaskInput {
     const input: TaskInput = {
         parentId: draft.parentId === "" ? undefined : draft.parentId,
+        projectId: draft.projectId === "" ? undefined : draft.projectId,
         title: draft.title.trim(),
         description: draft.description,
         assigneeId: draft.assigneeId === "" ? undefined : draft.assigneeId,

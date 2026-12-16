@@ -12,6 +12,7 @@
     import Sidebar from "#lib/components/Sidebar.svelte";
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
     import { forgetUser } from "#lib/session/forget.ts";
@@ -27,6 +28,9 @@
 
     /** Moving to another area swaps the page. Moving inside an area keeps it. */
     const section = $derived(sectionOf(page.url.pathname));
+
+    /** The ID of the loaded workspace, which changes only when another workspace loads. */
+    const workspaceId = $derived(board.workspace?.id);
 
     onMount(() => {
         void session.restore();
@@ -56,6 +60,13 @@
 
         if (session.status === "signed-out") {
             forgetUser();
+        }
+    });
+
+    // The projects belong to the workspace, so they load once it is known.
+    $effect(() => {
+        if (session.status === "signed-in" && workspaceId) {
+            void projects.load(workspaceId);
         }
     });
 </script>

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";
     import { anyValue } from "#lib/tasks/filters.ts";
     import type { GroupBy, SortBy } from "#lib/tasks/grouping.ts";
@@ -26,6 +28,11 @@
         { value: anyValue, label: "Any" },
         ...board.tags.map((tag) => ({ value: tag.id, label: tag.name })),
     ]);
+
+    const projectChoices = $derived([
+        { value: anyValue, label: "Any" },
+        ...projectOptions(projects.items, { all: true }).slice(1),
+    ]);
 </script>
 
 <div class="filters">
@@ -36,6 +43,7 @@
     />
     <FilterSelect label="Priority" bind:value={listState.filter.priority} options={priorityOptions} />
     <FilterSelect label="Tag" bind:value={listState.filter.tagId} options={tagOptions} />
+    <FilterSelect label="Project" bind:value={listState.filter.projectId} options={projectChoices} />
 
     <span class="grow"></span>
 

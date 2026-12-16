@@ -6,6 +6,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -33,4 +34,20 @@ func Open(t *testing.T) *pgxpool.Pool {
 	}
 
 	return pool
+}
+
+// UseCurrency sets the currency of a workspace and of all its accounts, so a test that needs one
+// currency does not depend on the one a new workspace starts with.
+func UseCurrency(t *testing.T, pool *pgxpool.Pool, workspaceID uuid.UUID, currencyCode string) {
+	t.Helper()
+
+	for _, statement := range []string{
+		`UPDATE workspaces SET currency_code = $2 WHERE id = $1`,
+		`UPDATE accounts SET currency_code = $2 WHERE workspace_id = $1`,
+	} {
+		_, err := pool.Exec(context.Background(), statement, workspaceID, currencyCode)
+		if err != nil {
+			t.Fatalf("set the currency of workspace %s: %v", workspaceID, err)
+		}
+	}
 }

@@ -27,6 +27,12 @@ type BulkTransactionChanges struct {
 	// cannot be combined with CategoryID.
 	ClearCategory bool
 
+	// ProjectID puts the transactions in this project. It cannot be combined with ClearProject.
+	ProjectID *uuid.UUID
+
+	// ClearProject removes the project. It cannot be combined with ProjectID.
+	ClearProject bool
+
 	// AccountID moves the transactions to this account. A transfer must keep two different
 	// accounts of one currency.
 	AccountID *uuid.UUID
@@ -63,17 +69,21 @@ func checkBulkIDs(ids []uuid.UUID) error {
 }
 
 // checkBulkTransactionChanges checks the changes against the rules that need no database:
-// something must change, the category cannot be both set and cleared, and a tag cannot be both
-// added and removed.
+// something must change, the category and the project cannot be both set and cleared, and a tag
+// cannot be both added and removed.
 func checkBulkTransactionChanges(changes BulkTransactionChanges) error {
 	nothing := changes.CategoryID == nil && !changes.ClearCategory && changes.AccountID == nil &&
-		len(changes.AddTagIDs) == 0 && len(changes.RemoveTagIDs) == 0
+		changes.ProjectID == nil && !changes.ClearProject && len(changes.AddTagIDs) == 0 && len(changes.RemoveTagIDs) == 0
 	if nothing {
 		return invalid("Set at least one field to change.")
 	}
 
 	if changes.CategoryID != nil && changes.ClearCategory {
 		return invalid("Set the category or clear it, not both.")
+	}
+
+	if changes.ProjectID != nil && changes.ClearProject {
+		return invalid("Set the project or clear it, not both.")
 	}
 
 	adding := make(map[uuid.UUID]bool, len(changes.AddTagIDs))
@@ -202,10 +212,15 @@ func (s *Service) BulkUpdateTransactions(ctx context.Context, workspaceID uuid.U
 	return updated, nil
 }
 
-// checkBulkTransactionReferences checks, once for the whole batch, that the category and tags the
-// changes name belong to the workspace. The account is checked with the accounts of the rows.
+// checkBulkTransactionReferences checks, once for the whole batch, that the category, project and
+// tags the changes name belong to the workspace. The account is checked with the accounts of the rows.
 func checkBulkTransactionReferences(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, changes BulkTransactionChanges) error {
 	err := checkCategory(ctx, q, workspaceID, changes.CategoryID)
+	if err != nil {
+		return err
+	}
+
+	err = checkProject(ctx, q, workspaceID, changes.ProjectID)
 	if err != nil {
 		return err
 	}
@@ -265,6 +280,7 @@ func bulkTransactionInput(transaction Transaction, changes BulkTransactionChange
 		AccountID:   transaction.AccountID,
 		ToAccountID: transaction.ToAccountID,
 		CategoryID:  transaction.CategoryID,
+		ProjectID:   transaction.ProjectID,
 		Payee:       transaction.Payee,
 		Note:        transaction.Note,
 		TagIDs:      changeTags(transaction.TagIDs, changes.AddTagIDs, changes.RemoveTagIDs),
@@ -280,6 +296,14 @@ func bulkTransactionInput(transaction Transaction, changes BulkTransactionChange
 
 	if changes.ClearCategory {
 		in.CategoryID = nil
+	}
+
+	if changes.ProjectID != nil {
+		in.ProjectID = changes.ProjectID
+	}
+
+	if changes.ClearProject {
+		in.ProjectID = nil
 	}
 
 	if changes.AccountID != nil {

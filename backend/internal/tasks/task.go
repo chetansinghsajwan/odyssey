@@ -14,8 +14,8 @@ import (
 // taskQuery selects tasks of a workspace with the IDs of their tags. It takes the workspace ID
 // and an optional task ID, which narrows the result to that task.
 const taskQuery = `
-SELECT t.id, t.parent_id, t.title, t.description, t.assignee_id, t.status_id, t.priority::text,
-	t.starts_at, t.ends_at, t.duration_hours::float8, t.is_end_pinned, t.created_at, t.updated_at,
+SELECT t.id, t.parent_id, t.title, t.description, t.assignee_id, t.project_id, t.status_id,
+	t.priority::text, t.starts_at, t.ends_at, t.duration_hours::float8, t.is_end_pinned, t.created_at, t.updated_at,
 	COALESCE(array_agg(tt.tag_id::text) FILTER (WHERE tt.tag_id IS NOT NULL), '{}')
 FROM tasks AS t
 LEFT JOIN task_tags AS tt ON tt.task_id = t.id AND tt.deleted_at IS NULL
@@ -31,8 +31,8 @@ func scanTask(row pgx.Row) (Task, error) {
 	)
 
 	err := row.Scan(
-		&task.ID, &task.ParentID, &task.Title, &task.Description, &task.AssigneeID, &task.StatusID,
-		&task.Priority, &task.StartsAt, &task.EndsAt, &task.DurationHours, &task.IsEndPinned,
+		&task.ID, &task.ParentID, &task.Title, &task.Description, &task.AssigneeID,
+		&task.ProjectID, &task.StatusID, &task.Priority, &task.StartsAt, &task.EndsAt, &task.DurationHours, &task.IsEndPinned,
 		&task.CreatedAt, &task.UpdatedAt, &tagText,
 	)
 	if err != nil {
@@ -113,13 +113,13 @@ func (s *Service) CreateTask(ctx context.Context, workspaceID uuid.UUID, in Task
 		var taskID uuid.UUID
 
 		err = tx.QueryRow(ctx,
-			`INSERT INTO tasks (workspace_id, parent_id, title, description, assignee_id, status_id,
-				priority, starts_at, ends_at, duration_hours, is_end_pinned)
-			VALUES ($1, $2, $3, $4, $5, $6, $7::task_priority, $8, $9, $10, $11)
+			`INSERT INTO tasks (workspace_id, parent_id, title, description, assignee_id, project_id,
+				status_id, priority, starts_at, ends_at, duration_hours, is_end_pinned)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8::task_priority, $9, $10, $11, $12)
 			RETURNING id`,
 			workspaceID, checked.ParentID, checked.Title, checked.Description, checked.AssigneeID,
-			checked.StatusID, checked.Priority, checked.StartsAt, checked.EndsAt, checked.DurationHours,
-			checked.IsEndPinned,
+			checked.ProjectID, checked.StatusID, checked.Priority, checked.StartsAt, checked.EndsAt,
+			checked.DurationHours, checked.IsEndPinned,
 		).Scan(&taskID)
 		if err != nil {
 			return fmt.Errorf("insert the task: %w", err)
@@ -216,12 +216,13 @@ func checkExpectedUpdatedAt(ctx context.Context, tx pgx.Tx, workspaceID, taskID 
 func updateTaskRow(ctx context.Context, tx pgx.Tx, workspaceID, taskID uuid.UUID, in TaskInput) error {
 	err := tx.QueryRow(ctx,
 		`UPDATE tasks SET parent_id = $3, title = $4, description = $5, assignee_id = $6,
-			status_id = $7, priority = $8::task_priority, starts_at = $9, ends_at = $10,
-			duration_hours = $11, is_end_pinned = $12
+			project_id = $7, status_id = $8, priority = $9::task_priority, starts_at = $10,
+			ends_at = $11, duration_hours = $12, is_end_pinned = $13
 		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
 		RETURNING id`,
 		taskID, workspaceID, in.ParentID, in.Title, in.Description, in.AssigneeID,
-		in.StatusID, in.Priority, in.StartsAt, in.EndsAt, in.DurationHours, in.IsEndPinned,
+		in.ProjectID, in.StatusID, in.Priority, in.StartsAt, in.EndsAt, in.DurationHours,
+		in.IsEndPinned,
 	).Scan(&taskID)
 	if dbx.IsNoRows(err) {
 		return notFound("The task does not exist.")

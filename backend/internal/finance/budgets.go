@@ -17,7 +17,16 @@ type Budget struct {
 	// AmountMinor is the monthly limit in minor units.
 	AmountMinor int64
 
-	// CurrencyCode is the currency of the limit. It is INR until the budget is given another.
+	// CurrencyCode is the currency of the limit.
+	CurrencyCode string
+}
+
+// BudgetInput is what a client sends to set a budget.
+type BudgetInput struct {
+	// AmountMinor is the monthly limit in minor units. It must be above zero.
+	AmountMinor int64
+
+	// CurrencyCode is the ISO 4217 code of the limit. Empty means the workspace's currency.
 	CurrencyCode string
 }
 
@@ -56,10 +65,15 @@ func (s *Service) ListBudgets(ctx context.Context, workspaceID uuid.UUID) ([]Bud
 	return budgets, nil
 }
 
-// PutBudget sets the monthly budget of a category: it adds the budget, or replaces the amount of
-// the one the category has.
-func (s *Service) PutBudget(ctx context.Context, workspaceID, categoryID uuid.UUID, amountMinor int64) (Budget, error) {
-	err := checkAmount(amountMinor)
+// PutBudget sets the monthly budget of a category: it adds the budget, or replaces the amount and
+// the currency of the one the category has.
+func (s *Service) PutBudget(ctx context.Context, workspaceID, categoryID uuid.UUID, in BudgetInput) (Budget, error) {
+	err := checkAmount(in.AmountMinor)
+	if err != nil {
+		return Budget{}, err
+	}
+
+	currencyCode, err := resolveCurrencyCode(ctx, s.pool, workspaceID, in.CurrencyCode)
 	if err != nil {
 		return Budget{}, err
 	}
@@ -81,10 +95,12 @@ func (s *Service) PutBudget(ctx context.Context, workspaceID, categoryID uuid.UU
 	var budget Budget
 
 	err = s.pool.QueryRow(ctx,
-		`INSERT INTO budgets (workspace_id, category_id, amount_minor) VALUES ($1, $2, $3)
-		ON CONFLICT (category_id) WHERE deleted_at IS NULL DO UPDATE SET amount_minor = EXCLUDED.amount_minor
+		`INSERT INTO budgets (workspace_id, category_id, amount_minor, currency_code)
+		VALUES ($1, $2, $3, $4)
+		ON CONFLICT (category_id) WHERE deleted_at IS NULL DO UPDATE
+		SET amount_minor = EXCLUDED.amount_minor, currency_code = EXCLUDED.currency_code
 		RETURNING category_id, amount_minor, currency_code`,
-		workspaceID, categoryID, amountMinor,
+		workspaceID, categoryID, in.AmountMinor, currencyCode,
 	).Scan(&budget.CategoryID, &budget.AmountMinor, &budget.CurrencyCode)
 	if err != nil {
 		return Budget{}, fmt.Errorf("put the budget: %w", err)

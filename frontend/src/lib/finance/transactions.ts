@@ -5,6 +5,7 @@ import type { Transaction, TransactionKind } from "./types";
 export type TransactionFilters = {
     accountId: string;
     categoryId: string;
+    projectId: string;
     tagId: string;
     kind: TransactionKind | "";
     search: string;
@@ -14,6 +15,7 @@ export type TransactionFilters = {
 export const noFilters: TransactionFilters = {
     accountId: "",
     categoryId: "",
+    projectId: "",
     tagId: "",
     kind: "",
     search: "",
@@ -24,6 +26,7 @@ export function hasFilters(filters: TransactionFilters): boolean {
     return (
         filters.accountId !== "" ||
         filters.categoryId !== "" ||
+        filters.projectId !== "" ||
         filters.tagId !== "" ||
         filters.kind !== "" ||
         filters.search.trim() !== ""
@@ -51,6 +54,10 @@ export function filterTransactions(
         }
 
         if (filters.categoryId !== "" && tx.categoryId !== filters.categoryId) {
+            return false;
+        }
+
+        if (filters.projectId !== "" && tx.projectId !== filters.projectId) {
             return false;
         }
 
@@ -86,8 +93,15 @@ export type DayGroup = {
     expenseMinor: number;
 };
 
-/** Returns the income and expenses of some transactions. Transfers move money, so they are left out. */
-export function sumTransactions(transactions: Transaction[]): {
+/**
+ * Returns the income and expenses of some transactions. Transfers move money, so they are left
+ * out. Amounts of different currencies cannot be added, so with a `currency` only the transactions
+ * in it are counted.
+ */
+export function sumTransactions(
+    transactions: Transaction[],
+    currency?: string,
+): {
     incomeMinor: number;
     expenseMinor: number;
     netMinor: number;
@@ -96,6 +110,10 @@ export function sumTransactions(transactions: Transaction[]): {
     let expenseMinor = 0;
 
     for (const tx of transactions) {
+        if (currency !== undefined && tx.currencyCode !== currency) {
+            continue;
+        }
+
         if (tx.kind === "income") {
             incomeMinor += tx.amountMinor;
         }
@@ -111,7 +129,10 @@ export function sumTransactions(transactions: Transaction[]): {
  * Groups transactions by day, the latest day first. Within a day the given order is kept, which is
  * the order the API sends: newest first.
  */
-export function groupByDay(transactions: Transaction[]): DayGroup[] {
+export function groupByDay(
+    transactions: Transaction[],
+    currency?: string,
+): DayGroup[] {
     const groups = new Map<IsoDate, Transaction[]>();
 
     for (const tx of transactions) {
@@ -129,7 +150,7 @@ export function groupByDay(transactions: Transaction[]): DayGroup[] {
         .map(([date, list]) => ({
             date,
             transactions: list,
-            ...sumTransactions(list),
+            ...sumTransactions(list, currency),
         }));
 }
 
@@ -155,14 +176,22 @@ export function dayTotal(group: DayGroup): DayTotal {
     return { kind: "none" };
 }
 
-/** Returns what was spent in each category, by category ID. Transactions without one go under null. */
+/**
+ * Returns what was spent in each category, by category ID. Transactions without one go under null.
+ * With a `currency`, only expenses in it are counted.
+ */
 export function spentByCategory(
     transactions: Transaction[],
+    currency?: string,
 ): Map<string | null, number> {
     const spent = new Map<string | null, number>();
 
     for (const tx of transactions) {
         if (tx.kind !== "expense") {
+            continue;
+        }
+
+        if (currency !== undefined && tx.currencyCode !== currency) {
             continue;
         }
 

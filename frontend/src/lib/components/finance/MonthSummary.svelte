@@ -1,25 +1,26 @@
 <script lang="ts">
-    import { formatInr } from "#lib/finance/money.ts";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import { sumTransactions } from "#lib/finance/transactions.ts";
 
     let { transactions }: { transactions: Transaction[] } = $props();
 
-    const sums = $derived(sumTransactions(transactions));
+    const sums = $derived(sumTransactions(transactions, displayCurrency.code));
 </script>
 
 <dl class="summary">
     <div>
         <dt>Income</dt>
-        <dd class="income">{formatInr(sums.incomeMinor)}</dd>
+        <dd class="income">{formatMoney(sums.incomeMinor)}</dd>
     </div>
     <div>
         <dt>Expenses</dt>
-        <dd>{formatInr(sums.expenseMinor)}</dd>
+        <dd>{formatMoney(sums.expenseMinor)}</dd>
     </div>
     <div class="net">
         <dt>Net</dt>
-        <dd class:negative={sums.netMinor < 0}>{formatInr(sums.netMinor, { sign: "always" })}</dd>
+        <dd class:negative={sums.netMinor < 0}>{formatMoney(sums.netMinor, { sign: "always" })}</dd>
     </div>
 </dl>
 

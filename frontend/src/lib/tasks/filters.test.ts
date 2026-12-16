@@ -84,6 +84,19 @@ describe("matchesFilter", () => {
         ).toBe(false);
     });
 
+    test("filters by project", () => {
+        const filter = { ...emptyFilter(), projectId: "p1" };
+
+        expect(
+            matchesFilter(makeTask("a", { projectId: "p1" }), filter, context),
+        ).toBe(true);
+        expect(
+            matchesFilter(makeTask("a", { projectId: "p2" }), filter, context),
+        ).toBe(false);
+        expect(matchesFilter(makeTask("a"), filter, context)).toBe(false);
+        expect(matchesFilter(makeTask("a"), emptyFilter(), context)).toBe(true);
+    });
+
     test("searches the title, description and tag names without case", () => {
         const task = makeTask("a", {
             title: "Write the Q4 report",
@@ -125,5 +138,8 @@ describe("activeFilterCount", () => {
                 search: " x ",
             }),
         ).toBe(2);
+        expect(activeFilterCount({ ...emptyFilter(), projectId: "p1" })).toBe(
+            1,
+        );
     });
 });

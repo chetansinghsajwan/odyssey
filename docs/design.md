@@ -136,12 +136,14 @@ The tables and their columns are not decided yet. These rules are.
 21. **Recurring transactions:** the rule is stored and the upcoming ones are listed. The user confirms each one to turn it into a transaction. There is no background job.
 22. **Transfers:** one row with a from account and a to account. A transfer never counts as income or expense in charts.
 23. **Finance presets:** a new workspace starts with the categories Housing, Groceries, Food and drink, Bills, Entertainment, Transport and Income, and one account named Cash. All are editable.
+24. **Workspace currency:** a workspace has a default currency, set in the workspace settings. It is USD for a new workspace, and the workspaces that existed before it stay in INR. Wherever a currency can be specified, such as on an account or a budget, it defaults to the workspace's currency.
+25. **Projects:** a project has a name, a description, a status (active or archived), a start and an end date, an owner and a color. A task, a transaction and a time entry can each be linked to one project. Deleting a project keeps what was linked to it.
 
 ## 13. UI design
 
 Colors are decided separately from the rest of the design: they are theme palettes. Tide is the default palette. Ink and amber, the original palette, is still built in. It is better than the editor palettes tried, and palettes designed for coding, such as Ayu Dark, are not used.
 
-1. **Navigation:** a left sidebar for the domains (today, tasks, calendar, finance and settings), with the content to its right. The sidebar is a route: each domain is a stop, a ring on a vertical line, and the current stop is filled. On a wide screen it can be hidden with a button in its header and shown again with a button at the top left of the page, and the choice is kept on the device. On phones it becomes a bottom bar of icons, as in the Claude app: no labels, no border above it, muted icons, and a soft rounded pill behind the current one that slides between tabs.
+1. **Navigation:** a left sidebar for the domains (today, tasks, calendar, finance, projects and settings), with the content to its right. The sidebar is a route: each domain is a stop, a ring on a vertical line, and the current stop is filled. On a wide screen it can be hidden with a button in its header and shown again with a button at the top left of the page, and the choice is kept on the device. On phones it becomes a bottom bar of icons, as in the Claude app: no labels, no border above it, muted icons, and a soft rounded pill behind the current one that slides between tabs.
 2. **Density:** comfortable.
 3. **Shape:** soft corners (6px radius for controls, 10px for panels) and thin 1px borders, with no shadows.
 4. **Typography:** two fonts bundled with the app, so every platform shows the same type. Literata, a serif, is for page titles, dates and group headings. Source Sans 3 is for the interface and the data, and has a plain zero, so amounts stay clean. It is not the system font stack.

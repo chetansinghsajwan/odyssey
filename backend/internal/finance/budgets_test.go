@@ -17,12 +17,12 @@ func TestBudgetPutIsAnUpsert(t *testing.T) {
 	ctx := context.Background()
 	food := f.categories["Food and drink"].ID
 
-	first, err := f.service.PutBudget(ctx, f.workspaceID, food, 500000)
+	first, err := f.service.PutBudget(ctx, f.workspaceID, food, finance.BudgetInput{AmountMinor: 500000})
 	if err != nil || first.AmountMinor != 500000 || first.CurrencyCode != "INR" || first.CategoryID != food {
 		t.Fatalf("PutBudget = %+v, %v", first, err)
 	}
 
-	second, err := f.service.PutBudget(ctx, f.workspaceID, food, 750000)
+	second, err := f.service.PutBudget(ctx, f.workspaceID, food, finance.BudgetInput{AmountMinor: 750000})
 	if err != nil || second.AmountMinor != 750000 {
 		t.Fatalf("PutBudget again = %+v, %v", second, err)
 	}
@@ -33,11 +33,11 @@ func TestBudgetPutIsAnUpsert(t *testing.T) {
 	}
 
 	for _, amount := range []int64{0, -1} {
-		_, err = f.service.PutBudget(ctx, f.workspaceID, food, amount)
+		_, err = f.service.PutBudget(ctx, f.workspaceID, food, finance.BudgetInput{AmountMinor: amount})
 		wantKind(t, "bad amount", err, finance.KindInvalid)
 	}
 
-	_, err = f.service.PutBudget(ctx, f.workspaceID, uuid.New(), 100)
+	_, err = f.service.PutBudget(ctx, f.workspaceID, uuid.New(), finance.BudgetInput{AmountMinor: 100})
 	wantKind(t, "unknown category", err, finance.KindNotFound)
 
 	err = f.service.DeleteBudget(ctx, f.workspaceID, food)
@@ -64,7 +64,7 @@ func TestCategoryDeleteEffects(t *testing.T) {
 	billsTx := f.mustCreate(t, in)
 
 	for _, id := range []uuid.UUID{food, bills} {
-		_, err := f.service.PutBudget(ctx, f.workspaceID, id, 1000)
+		_, err := f.service.PutBudget(ctx, f.workspaceID, id, finance.BudgetInput{AmountMinor: 1000})
 		if err != nil {
 			t.Fatal(err)
 		}

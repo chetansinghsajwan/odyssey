@@ -70,6 +70,9 @@ type Transaction struct {
 	// CategoryID is the category, or nil for a transfer or an uncategorized transaction.
 	CategoryID *uuid.UUID
 
+	// ProjectID is the project, or nil for a transaction without one.
+	ProjectID *uuid.UUID
+
 	// Payee is who was paid or who paid.
 	Payee string
 
@@ -113,6 +116,10 @@ type TransactionInput struct {
 	// CategoryID is the category, or nil. A transfer has none.
 	CategoryID *uuid.UUID
 
+	// ProjectID is the project, or nil. The project must be a live one of the workspace, and may
+	// be archived.
+	ProjectID *uuid.UUID
+
 	// Payee is who was paid or who paid.
 	Payee string
 
@@ -146,6 +153,9 @@ type TransactionFilter struct {
 
 	// CategoryID keeps only transactions in the category.
 	CategoryID *uuid.UUID
+
+	// ProjectID keeps only transactions in the project.
+	ProjectID *uuid.UUID
 
 	// TagID keeps only transactions that carry the tag.
 	TagID *uuid.UUID

@@ -128,6 +128,98 @@ paths:
                   $ref: "#/components/schemas/Workspace"
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    patch:
+      operationId: updateWorkspace
+      summary: Change the workspace's settings. A field that is left out stays as it is.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceSettings"
+      responses:
+        "200":
+          description: The workspace with its new settings.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/projects:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listProjects
+      summary: List the projects, active ones first, then by name.
+      parameters:
+        - name: status
+          in: query
+          description: Only projects with this status.
+          schema:
+            $ref: "#/components/schemas/ProjectStatus"
+      responses:
+        "200":
+          description: The projects.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createProject
+      summary: Add a project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: The new project.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/projects/{projectId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/ProjectId"
+    put:
+      operationId: updateProject
+      summary: Replace a project's fields.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "200":
+          description: The changed project.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteProject
+      summary: Remove a project. Its tasks, transactions and time entries stay, without a project.
+      responses:
+        "204":
+          description: The project is removed.
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/statuses:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -633,6 +725,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: projectId
+          in: query
+          description: Only transactions in this project.
+          schema:
+            type: string
+            format: uuid
         - name: tagId
           in: query
           schema:
@@ -965,7 +1063,7 @@ paths:
             enum: [day, month]
         - name: currencyCode
           in: query
-          description: Only transactions in this currency are counted. It defaults to INR.
+          description: Only transactions in this currency are counted. It defaults to the workspace's currency.
           schema:
             type: string
         - name: accountId
@@ -1057,6 +1155,13 @@ components:
       schema:
         type: string
         format: uuid
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     RecurringRuleId:
       name: ruleId
       in: path
@@ -1136,7 +1241,7 @@ components:
           maxLength: 256
     Workspace:
       type: object
-      required: [id, name, isPersonal, timeZone]
+      required: [id, name, isPersonal, timeZone, currencyCode]
       properties:
         id:
           type: string
@@ -1147,6 +1252,82 @@ components:
           type: boolean
         timeZone:
           type: string
+        currencyCode:
+          type: string
+          description: The ISO 4217 code that a new account or budget uses when none is given. It is USD for a new workspace.
+    WorkspaceSettings:
+      type: object
+      properties:
+        currencyCode:
+          type: string
+          description: The ISO 4217 code, such as USD. It changes the default for new accounts and budgets only, and no existing account or budget changes.
+    ProjectStatus:
+      type: string
+      enum: [active, archived]
+    Project:
+      type: object
+      required: [id, name, description, status, colorIndex, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: "#/components/schemas/ProjectStatus"
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        ownerId:
+          type: string
+          format: uuid
+          description: A member of the workspace who owns the project.
+        colorIndex:
+          type: integer
+          minimum: 1
+          maximum: 6
+          description: Which of the six category colors the project uses.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProjectInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 5000
+        status:
+          $ref: "#/components/schemas/ProjectStatus"
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+          description: It must not be before startsOn.
+        ownerId:
+          type: string
+          format: uuid
+        colorIndex:
+          type: integer
+          minimum: 1
+          maximum: 6
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: The updatedAt of the project the client edited. When it differs from the stored one the server answers 409 and changes nothing.
     StatusCategory:
       type: string
       enum: [to_do, in_progress, done]
@@ -1205,6 +1386,10 @@ components:
           type: string
           format: uuid
           description: The task this one is a subtask of. Missing for a top-level task.
+        projectId:
+          type: string
+          format: uuid
+          description: The project the task belongs to. Missing for a task without one.
         title:
           type: string
         description:
@@ -1247,6 +1432,9 @@ components:
       required: [title, statusId]
       properties:
         parentId:
+          type: string
+          format: uuid
+        projectId:
           type: string
           format: uuid
         title:
@@ -1333,6 +1521,12 @@ components:
           type: string
           format: date-time
           description: The new start. Each task keeps its duration, so its end moves with it.
+        projectId:
+          type: string
+          format: uuid
+        clearProject:
+          type: boolean
+          description: Remove the project. It cannot be combined with `projectId`.
         addTagIds:
           type: array
           items:
@@ -1372,6 +1566,12 @@ components:
           type: string
           format: uuid
           description: The new account. A transfer must keep two different accounts of one currency.
+        projectId:
+          type: string
+          format: uuid
+        clearProject:
+          type: boolean
+          description: Remove the project. It cannot be combined with `projectId`.
         addTagIds:
           type: array
           items:
@@ -1483,7 +1683,7 @@ components:
           $ref: "#/components/schemas/AccountKind"
         currencyCode:
           type: string
-          description: The ISO 4217 code. It defaults to INR.
+          description: The ISO 4217 code. It defaults to the workspace's currency.
     Category:
       type: object
       required: [id, name, colorIndex]
@@ -1545,6 +1745,9 @@ components:
         occurredOn:
           type: string
           format: date
+        projectId:
+          type: string
+          format: uuid
         accountId:
           type: string
           format: uuid
@@ -1590,6 +1793,9 @@ components:
         occurredOn:
           type: string
           format: date
+        projectId:
+          type: string
+          format: uuid
         accountId:
           type: string
           format: uuid
@@ -1697,6 +1903,9 @@ components:
         amountMinor:
           type: integer
           format: int64
+        currencyCode:
+          type: string
+          description: The ISO 4217 code of the limit. It defaults to the workspace's currency.
     CategoryExpense:
       type: object
       required: [expenseMinor]

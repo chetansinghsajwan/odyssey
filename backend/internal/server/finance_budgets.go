@@ -43,7 +43,13 @@ func (s Server) PutBudget(ctx context.Context, request api.PutBudgetRequestObjec
 		return nil, err
 	}
 
-	budget, err := s.Finance.PutBudget(ctx, request.WorkspaceId, request.CategoryId, request.Body.AmountMinor)
+	in := finance.BudgetInput{AmountMinor: request.Body.AmountMinor}
+
+	if request.Body.CurrencyCode != nil {
+		in.CurrencyCode = *request.Body.CurrencyCode
+	}
+
+	budget, err := s.Finance.PutBudget(ctx, request.WorkspaceId, request.CategoryId, in)
 	if err != nil {
 		return nil, err
 	}

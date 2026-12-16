@@ -9,6 +9,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/ratelimit"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
@@ -38,6 +39,9 @@ type Dependencies struct {
 	// Finance holds the accounts, categories, transactions, recurring rules and budgets of a
 	// workspace, and builds its report.
 	Finance *finance.Service
+
+	// Projects holds the projects of a workspace.
+	Projects *projects.Service
 
 	// CORSOrigins are the origins whose browser pages may call the API. Without any, no page
 	// from another origin can.

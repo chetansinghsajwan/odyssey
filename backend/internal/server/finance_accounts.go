@@ -18,7 +18,7 @@ func toAPIAccount(account finance.Account) api.Account {
 }
 
 // toAccountInput converts the API's AccountInput to the service's. A currency the client left out
-// is empty, which the service reads as INR.
+// is empty, which the service reads as the workspace's currency.
 func toAccountInput(body *api.AccountInput) finance.AccountInput {
 	in := finance.AccountInput{Name: body.Name, Kind: finance.AccountKind(body.Kind)}
 

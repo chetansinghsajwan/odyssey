@@ -1,6 +1,8 @@
 <script lang="ts">
     import Plus from "@lucide/svelte/icons/plus";
+    import { currencyOptions } from "#lib/finance/currencies.ts";
     import { finance } from "#lib/finance/current.ts";
+    import { board } from "#lib/session/current.ts";
     import type { AccountKind } from "#lib/finance/types.ts";
     import Select from "../Select.svelte";
     import AccountRow from "./AccountRow.svelte";
@@ -9,10 +11,21 @@
 
     let name = $state("");
     let kind = $state<AccountKind>("bank");
+
+    /** The currency picked for the new account, or an empty string for the workspace's own. */
+    let picked = $state("");
+    const currency = $derived(picked || board.currencyCode);
+    const currencies = $derived(
+        currencyOptions(
+            finance.accounts.map((account) => account.currencyCode),
+            currency,
+            true,
+        ),
+    );
     let message = $state<string | null>(null);
     let isBusy = $state(false);
 
-    /** Adds an account in rupees, the only currency the app shows. */
+    /** Adds an account in the chosen currency, which starts as the workspace's. */
     async function add(event: SubmitEvent) {
         event.preventDefault();
         message = null;
@@ -24,7 +37,7 @@
         }
 
         isBusy = true;
-        const answer = await finance.createAccount({ name: name.trim(), kind, currencyCode: "INR" });
+        const answer = await finance.createAccount({ name: name.trim(), kind, currencyCode: currency });
         isBusy = false;
 
         if (!answer.ok) {
@@ -56,6 +69,10 @@
         <label class="field kind">
             <span>Kind</span>
             <Select options={accountKinds} bind:value={kind} />
+        </label>
+        <label class="field currency">
+            <span>Currency</span>
+            <Select options={currencies} value={currency} onchange={(code) => (picked = code)} />
         </label>
         <IconButton icon={Plus} label="Add account" kind="primary" type="submit" disabled={isBusy} />
     </form>
@@ -108,6 +125,10 @@
 
     .add .kind {
         flex: 0 1 11rem;
+    }
+
+    .add .currency {
+        flex: 0 1 14rem;
     }
 
     .form-error {

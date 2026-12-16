@@ -23,15 +23,13 @@ var presetCategories = []struct {
 	{"Income", 3},
 }
 
-// presetAccountName and presetAccountCurrency describe the one account a new workspace starts
-// with: cash in rupees.
-const (
-	presetAccountName     = "Cash"
-	presetAccountCurrency = "INR"
-)
+// presetAccountName is the name of the one account a new workspace starts with: cash in the
+// currency of the workspace.
+const presetAccountName = "Cash"
 
-// createFinancePresets gives a workspace its preset categories and its Cash account.
-func createFinancePresets(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID) error {
+// createFinancePresets gives a workspace its preset categories and its Cash account, which is in
+// the given currency.
+func createFinancePresets(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID, currencyCode string) error {
 	for _, category := range presetCategories {
 		_, err := tx.Exec(ctx,
 			`INSERT INTO categories (workspace_id, name, color_index) VALUES ($1, $2, $3)`,
@@ -45,7 +43,7 @@ func createFinancePresets(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID)
 	_, err := tx.Exec(ctx,
 		`INSERT INTO accounts (workspace_id, name, kind, currency_code)
 		VALUES ($1, $2, 'cash', $3)`,
-		workspaceID, presetAccountName, presetAccountCurrency,
+		workspaceID, presetAccountName, currencyCode,
 	)
 	if err != nil {
 		return fmt.Errorf("insert the preset account: %w", err)

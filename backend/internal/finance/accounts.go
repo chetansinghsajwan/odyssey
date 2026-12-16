@@ -62,13 +62,13 @@ type AccountInput struct {
 	// Kind is cash, bank, credit_card or wallet.
 	Kind AccountKind
 
-	// CurrencyCode is the ISO 4217 code. Empty means INR.
+	// CurrencyCode is the ISO 4217 code. Empty means the workspace's currency.
 	CurrencyCode string
 }
 
 // checkAccountInput validates an account and returns it with the name trimmed and the currency
-// filled in.
-func checkAccountInput(in AccountInput) (AccountInput, error) {
+// filled in from the workspace when it is empty.
+func checkAccountInput(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, in AccountInput) (AccountInput, error) {
 	in.Name = strings.TrimSpace(in.Name)
 	if in.Name == "" {
 		return in, invalid("The account needs a name.")
@@ -83,7 +83,7 @@ func checkAccountInput(in AccountInput) (AccountInput, error) {
 		return in, invalid("The account kind must be cash, bank, credit_card or wallet.")
 	}
 
-	code, err := normalizeCurrencyCode(in.CurrencyCode)
+	code, err := resolveCurrencyCode(ctx, q, workspaceID, in.CurrencyCode)
 	if err != nil {
 		return in, err
 	}
@@ -130,7 +130,7 @@ func (s *Service) ListAccounts(ctx context.Context, workspaceID uuid.UUID) ([]Ac
 
 // CreateAccount adds an account to the workspace. Names are unique without regard to case.
 func (s *Service) CreateAccount(ctx context.Context, workspaceID uuid.UUID, in AccountInput) (Account, error) {
-	in, err := checkAccountInput(in)
+	in, err := checkAccountInput(ctx, s.pool, workspaceID, in)
 	if err != nil {
 		return Account{}, err
 	}
@@ -180,7 +180,7 @@ func lockAccount(ctx context.Context, tx pgx.Tx, workspaceID, accountID uuid.UUI
 // recurring rules use the account, because their amounts are in it and a transfer needs both of
 // its accounts in one currency.
 func (s *Service) UpdateAccount(ctx context.Context, workspaceID, accountID uuid.UUID, in AccountInput) (Account, error) {
-	in, err := checkAccountInput(in)
+	in, err := checkAccountInput(ctx, s.pool, workspaceID, in)
 	if err != nil {
 		return Account{}, err
 	}

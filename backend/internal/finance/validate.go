@@ -21,18 +21,35 @@ const (
 	maxTagIDs      = 50
 )
 
-// dbx.Querier is what the checks need from the database: a connection pool, or a database transaction
-// that already holds a connection. A method that runs inside a transaction must pass the
-// transaction, never the pool, or it needs a second connection and can starve a small pool.
 // currencyCodePattern matches an ISO 4217 code written in capitals, such as INR.
 var currencyCodePattern = regexp.MustCompile(`^[A-Z]{3}$`)
 
-// normalizeCurrencyCode trims and upper-cases a currency code, fills in INR when it is empty and
-// rejects anything that is not three letters.
-func normalizeCurrencyCode(code string) (string, error) {
+// workspaceCurrency returns the currency of the workspace, which an account, a budget or a report
+// that names none uses.
+func workspaceCurrency(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID) (string, error) {
+	var currencyCode string
+
+	err := q.QueryRow(ctx,
+		`SELECT currency_code FROM workspaces WHERE id = $1 AND deleted_at IS NULL`,
+		workspaceID,
+	).Scan(&currencyCode)
+	if dbx.IsNoRows(err) {
+		return "", notFound("The workspace does not exist.")
+	}
+
+	if err != nil {
+		return "", fmt.Errorf("read the workspace currency: %w", err)
+	}
+
+	return currencyCode, nil
+}
+
+// resolveCurrencyCode trims and upper-cases a currency code, fills in the workspace's currency
+// when it is empty and rejects anything that is not three letters.
+func resolveCurrencyCode(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, code string) (string, error) {
 	code = strings.ToUpper(strings.TrimSpace(code))
 	if code == "" {
-		return defaultCurrencyCode, nil
+		return workspaceCurrency(ctx, q, workspaceID)
 	}
 
 	if !currencyCodePattern.MatchString(code) {
@@ -83,6 +100,31 @@ func checkCategory(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, ca
 
 	if !found {
 		return invalid("The category does not exist in this workspace.")
+	}
+
+	return nil
+}
+
+// checkProject checks that the project is a live project of the workspace. An archived project
+// passes. It also takes a share lock on the project's row until the database transaction ends, so
+// the project cannot be deleted before the row that names it is written.
+func checkProject(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, projectID *uuid.UUID) error {
+	if projectID == nil {
+		return nil
+	}
+
+	var locked uuid.UUID
+
+	err := q.QueryRow(ctx,
+		`SELECT id FROM projects WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR SHARE`,
+		*projectID, workspaceID,
+	).Scan(&locked)
+	if dbx.IsNoRows(err) {
+		return invalid("The project does not exist in this workspace.")
+	}
+
+	if err != nil {
+		return fmt.Errorf("check the project: %w", err)
 	}
 
 	return nil

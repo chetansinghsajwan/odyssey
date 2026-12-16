@@ -1,4 +1,4 @@
-import { formatInr } from "./money";
+import { formatMoney } from "./money";
 
 /** How far a category is through its monthly budget. */
 export type BudgetState =
@@ -68,13 +68,20 @@ export const budgetColors: Record<BudgetState, string> = {
     over: "var(--red)",
 };
 
-/** Writes the label of a budget in whole rupees: `₹ 4,820 of ₹ 8,000`, or `₹ 300 over` when exceeded. */
-export function budgetLabel(spentMinor: number, budgetMinor: number): string {
+/**
+ * Writes the label of a budget in whole units of its currency: `₹ 4,820 of ₹ 8,000`, or `₹ 300 over`
+ * when exceeded. Without a currency it is the workspace's.
+ */
+export function budgetLabel(
+    spentMinor: number,
+    budgetMinor: number,
+    currency?: string,
+): string {
     const progress = budgetProgress(spentMinor, budgetMinor);
 
     if (progress.state === "over") {
-        return `${formatInr(progress.overMinor, { decimals: false })} over`;
+        return `${formatMoney(progress.overMinor, { decimals: false, currency })} over`;
     }
 
-    return `${formatInr(spentMinor, { decimals: false })} of ${formatInr(budgetMinor, { decimals: false })}`;
+    return `${formatMoney(spentMinor, { decimals: false, currency })} of ${formatMoney(budgetMinor, { decimals: false, currency })}`;
 }

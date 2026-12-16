@@ -288,7 +288,7 @@ func TestOtherWorkspaceIsolation(t *testing.T) {
 	err = mine.service.DeleteCategory(ctx, mine.workspaceID, theirs.categories["Housing"].ID)
 	wantKind(t, "delete category", err, finance.KindNotFound)
 
-	_, err = mine.service.PutBudget(ctx, mine.workspaceID, theirs.categories["Housing"].ID, 100)
+	_, err = mine.service.PutBudget(ctx, mine.workspaceID, theirs.categories["Housing"].ID, finance.BudgetInput{AmountMinor: 100})
 	wantKind(t, "budget for their category", err, finance.KindNotFound)
 
 	_, err = mine.service.GetReceipt(ctx, mine.workspaceID, owned.ID)

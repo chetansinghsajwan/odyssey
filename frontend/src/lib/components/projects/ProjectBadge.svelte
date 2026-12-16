@@ -1,0 +1,36 @@
+<script lang="ts">
+    import { projectColor } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
+
+    let { projectId }: { projectId: string | undefined } = $props();
+
+    const project = $derived(projectId ? projects.byId.get(projectId) : undefined);
+</script>
+
+{#if project}
+    <span class="badge">
+        <i class="dot" style:background={projectColor(project.colorIndex)} aria-hidden="true"></i>
+        {project.name}
+    </span>
+{/if}
+
+<style>
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        max-width: 100%;
+        padding: 0 0.625rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--text);
+        font-size: var(--text-xs);
+    }
+
+    .dot {
+        flex: none;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+    }
+</style>

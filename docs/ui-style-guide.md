@@ -54,8 +54,8 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 1. **Shell:** on a wide screen a 13rem sidebar on the left and the page to its right. The sidebar is a route: a ring per page on a vertical line, with the current page filled in `--now`.
 2. **Hide and show:** a `<` button in the sidebar header hides it, and a `>` button at the top left of the page shows it again. The choice is kept on the device.
-3. **Phone bar:** below the breakpoint the sidebar becomes a bottom bar of five icons with no labels and no border. A soft pill (9% of `--text`) slides behind the current one. The names stay in the markup for screen readers.
-4. **Page header:** the title, then the switch between the views of the page, then the page's actions. The one page-level action is a filled `.button` with an icon and words, such as Add task.
+3. **Phone bar:** below the breakpoint the sidebar becomes a bottom bar of six icons (Today, Tasks, Calendar, Finance, Projects, Settings) with no labels and no border. Projects uses Lucide `folder-kanban`. A soft pill (9% of `--text`) slides behind the current one, and the icons shrink together below 360px. The names stay in the markup for screen readers.
+4. **Page header:** the title, then the switch between the views of the page, then the page's actions. It stays at the top of the screen while the page scrolls under it. The one page-level action is a filled `.button` with an icon and words, such as Add task.
 5. **Side panel:** a task or transaction opens in a panel beside the list on a wide screen and in a full-screen sheet on a phone.
 6. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
 7. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
@@ -95,6 +95,14 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 3. **Bar:** a bar floats at the bottom of the content with a 1px border, a clear button first, then "N tasks selected" and the changes as chip dropdowns. Delete asks for confirmation with a red check and a cross. Escape clears the selection.
 4. **State:** `src/lib/selection` holds one `Selection` for tasks and one for transactions.
 
+### 6.5 Projects
+
+1. **Color dot:** a project's `colorIndex` picks `--c1` to `--c6`, drawn as a round dot, so a project has the same color everywhere. It shows in the Projects list, in the badge and in the Project dropdown.
+2. **Badge:** a pill with a 1px border, the color dot and the project name, in `ProjectBadge`. It appears in the task side panel and the transaction panel, and not in list rows, which stay quiet.
+3. **Project dropdown:** a `Select` with "No project" first, then the active projects with their dots. An archived project appears only while a task or transaction still has it, as "Name (archived)". Filters list every project and start with "Any" or "All projects".
+4. **Bulk chip:** the bulk bars have a "Project" chip that starts at "Choose". "No project" removes the project, and a project name moves the picked items into it.
+5. **Projects page:** active projects first, then archived, in groups with a serif heading, a dot and a count. A row opens the dialog, which has the name, description, status, owner, dates and color. The footer has a trash can that asks with a red check and a cross, and a check that saves. Archiving is the Status field.
+
 ## 7. Motion
 
 1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
@@ -121,5 +129,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 ## 10. Money, dates and places
 
-1. **Rupees:** amounts are in INR with lakh grouping, such as `₹ 1,85,000.00`, and the minus sign is a true minus.
-2. **Dates:** days read like `Wed 16 Dec`, and times use 24 hours, such as `14:30`.
+1. **Money:** an amount is written in its own currency, never converted. INR keeps lakh grouping and the rupee sign followed by a space, such as `₹ 1,85,000.00`. Every other currency groups in thousands with a dot for decimals, takes its sign and its minor-unit digits from `Intl`, and has no space after a symbol, such as `$1,234.56`, `€1,234.56` and `¥1,200` (yen has no decimals). A symbol made of letters gets a space, such as `CHF 123.45`. The minus sign is a true minus.
+2. **Workspace currency:** a workspace has a default currency (Settings, Workspace). A new account or budget starts with it, and every currency dropdown defaults to it. Existing accounts and budgets keep their own. Totals, charts and summaries count the workspace currency only, because amounts of different currencies cannot be added.
+3. **Typing an amount:** the field reads the digits of the currency of the account, so `1.5` is refused for yen and a third decimal is refused for dollars. Nothing is rounded.
+4. **Dates:** days read like `Wed 16 Dec`, and times use 24 hours, such as `14:30`.

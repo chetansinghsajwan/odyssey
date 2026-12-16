@@ -6,7 +6,7 @@ import {
     monthShortName,
     parseDate,
 } from "./dates";
-import { formatInr } from "./money";
+import { formatMoney } from "./money";
 import type {
     CategoryTotal,
     DailyPoint,
@@ -46,7 +46,7 @@ export function categoryTable(
         headers: ["Category", "Spent", "Share"],
         rows: totals.map((total) => [
             nameOf(total.categoryId),
-            formatInr(total.expenseMinor),
+            formatMoney(total.expenseMinor),
             `${total.sharePercent}%`,
         ]),
     };
@@ -58,7 +58,7 @@ export function dailyTable(points: DailyPoint[]): TableData {
         headers: ["Day", "Spent"],
         rows: points.map((point) => [
             formatDay(point.date),
-            formatInr(point.expenseMinor),
+            formatMoney(point.expenseMinor),
         ]),
     };
 }
@@ -69,9 +69,9 @@ export function monthlyTable(points: MonthPoint[]): TableData {
         headers: ["Month", "Income", "Expenses", "Net"],
         rows: points.map((point) => [
             monthTableLabel(point.start, point.isRunning),
-            formatInr(point.incomeMinor),
-            formatInr(point.expenseMinor),
-            formatInr(point.incomeMinor - point.expenseMinor, {
+            formatMoney(point.incomeMinor),
+            formatMoney(point.expenseMinor),
+            formatMoney(point.incomeMinor - point.expenseMinor, {
                 sign: "always",
             }),
         ]),
@@ -84,8 +84,8 @@ export function savedTable(points: SavedPoint[]): TableData {
         headers: ["Month", "Saved in the month", "Total saved"],
         rows: points.map((point) => [
             monthTableLabel(point.start, point.isRunning),
-            formatInr(point.netMinor, { sign: "always" }),
-            formatInr(point.totalMinor, { sign: "always" }),
+            formatMoney(point.netMinor, { sign: "always" }),
+            formatMoney(point.totalMinor, { sign: "always" }),
         ]),
     };
 }
@@ -101,13 +101,13 @@ export function stackedTable(
         rows: months.map((month) => [
             monthTableLabel(month.start, month.isRunning),
             ...order.map((categoryId) =>
-                formatInr(
+                formatMoney(
                     month.segments.find(
                         (segment) => segment.categoryId === categoryId,
                     )?.expenseMinor ?? 0,
                 ),
             ),
-            formatInr(month.totalMinor),
+            formatMoney(month.totalMinor),
         ]),
     };
 }
@@ -126,8 +126,8 @@ export function budgetTable(lines: BudgetLine[]): TableData {
         headers: ["Category", "Spent", "Budget", "Used"],
         rows: lines.map((line) => [
             line.name,
-            formatInr(line.spentMinor),
-            formatInr(line.budgetMinor),
+            formatMoney(line.spentMinor),
+            formatMoney(line.budgetMinor),
             `${budgetProgress(line.spentMinor, line.budgetMinor).spentPercent}%`,
         ]),
     };

@@ -17,6 +17,9 @@ export type TaskFilter = {
     /** The tag a task must carry, or `any`. */
     tagId: string;
 
+    /** The project a task must belong to, or `any`. */
+    projectId: string;
+
     /** Text that must appear in the title, the description or a tag name. Empty lets all pass. */
     search: string;
 };
@@ -37,6 +40,7 @@ export function emptyFilter(): TaskFilter {
         priority: anyValue,
         statusId: anyValue,
         tagId: anyValue,
+        projectId: anyValue,
         search: "",
     };
 }
@@ -48,6 +52,7 @@ export function activeFilterCount(filter: TaskFilter): number {
         filter.priority !== anyValue,
         filter.statusId !== anyValue,
         filter.tagId !== anyValue,
+        filter.projectId !== anyValue,
         filter.search.trim() !== "",
     ].filter(Boolean).length;
 }
@@ -71,6 +76,10 @@ export function matchesFilter(
     }
 
     if (filter.tagId !== anyValue && !task.tagIds.includes(filter.tagId)) {
+        return false;
+    }
+
+    if (filter.projectId !== anyValue && task.projectId !== filter.projectId) {
         return false;
     }
 

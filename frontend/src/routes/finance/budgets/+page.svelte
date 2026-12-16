@@ -2,19 +2,23 @@
     import { onMount } from "svelte";
     import BudgetRow from "#lib/components/finance/BudgetRow.svelte";
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { monthEnd, monthOf, monthStart, todayDate, type IsoMonth } from "#lib/finance/dates.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import { categoryTotals } from "#lib/finance/report.ts";
 
     let month = $state<IsoMonth>(monthOf(todayDate()));
-    let spent = $state(new Map<string | null, number>());
+    /** What the month spent in each category, for each currency a budget is in. */
+    let spent = $state(new Map<string, Map<string | null, number>>());
     let message = $state<string | null>(null);
     let latest = 0;
 
-    const budgeted = $derived(finance.budgets.reduce((sum, b) => sum + b.amountMinor, 0));
+    /** The budgets in the workspace's currency, the only ones that can be added up. */
+    const mainBudgets = $derived(finance.budgets.filter((b) => b.currencyCode === displayCurrency.code));
+    const budgeted = $derived(mainBudgets.reduce((sum, b) => sum + b.amountMinor, 0));
     const budgetedSpent = $derived(
-        finance.budgets.reduce((sum, b) => sum + (spent.get(b.categoryId) ?? 0), 0),
+        mainBudgets.reduce((sum, b) => sum + (spent.get(b.currencyCode)?.get(b.categoryId) ?? 0), 0),
     );
 
     /** Loads what the month spent in each category, which the bars are drawn against. */
@@ -24,24 +28,39 @@
         month = next;
         message = null;
 
-        const answer = await finance.getReport({
-            from: monthStart(next),
-            to: monthEnd(next),
-            granularity: "month",
-        });
+        const currencies = [...new Set([displayCurrency.code, ...finance.budgets.map((b) => b.currencyCode)])];
+        const answers = await Promise.all(
+            currencies.map((currencyCode) =>
+                finance.getReport({
+                    from: monthStart(next),
+                    to: monthEnd(next),
+                    granularity: "month",
+                    currencyCode,
+                }),
+            ),
+        );
 
         if (request !== latest) {
             return;
         }
 
-        if (!answer.ok) {
-            message = answer.message;
+        const failed = answers.find((answer) => !answer.ok);
+        if (failed && !failed.ok) {
+            message = failed.message;
 
             return;
         }
 
         spent = new Map(
-            categoryTotals(answer.data.buckets).map((total) => [total.categoryId, total.expenseMinor]),
+            currencies.map((currencyCode, index) => {
+                const answer = answers[index];
+                const buckets = answer?.ok ? answer.data.buckets : [];
+
+                return [
+                    currencyCode,
+                    new Map(categoryTotals(buckets).map((total) => [total.categoryId, total.expenseMinor])),
+                ];
+            }),
         );
     }
 
@@ -56,8 +75,8 @@
 
         {#if finance.budgets.length > 0}
             <p class="total">
-                {formatInr(budgeted, { decimals: false })} budgeted,
-                {formatInr(budgetedSpent, { decimals: false })} spent
+                {formatMoney(budgeted, { decimals: false })} budgeted,
+                {formatMoney(budgetedSpent, { decimals: false })} spent
             </p>
         {/if}
     </div>
@@ -84,7 +103,7 @@
                 <BudgetRow
                     {category}
                     budget={finance.budgets.find((b) => b.categoryId === category.id)}
-                    spentMinor={spent.get(category.id) ?? 0}
+                    spentByCurrency={spent}
                 />
             {/each}
         </ul>

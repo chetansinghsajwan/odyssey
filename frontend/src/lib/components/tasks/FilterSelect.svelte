@@ -5,7 +5,7 @@
         label,
         value = $bindable(),
         options,
-    }: { label: string; value: Value; options: { value: Value; label: string }[] } = $props();
+    }: { label: string; value: Value; options: { value: Value; label: string; color?: number }[] } = $props();
 
     const isActive = $derived(options[0]?.value !== value);
 </script>

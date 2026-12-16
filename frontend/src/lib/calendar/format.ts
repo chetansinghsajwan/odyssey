@@ -1,5 +1,5 @@
 import { formatDay, type IsoDate } from "../finance/dates";
-import { formatInr } from "../finance/money";
+import { formatMoney } from "../finance/money";
 import {
     type CalendarItem,
     spanDay,
@@ -30,7 +30,7 @@ export function formatSpanDay(item: TaskItem, date: IsoDate): string {
 
 /** Returns the net of a day's transactions with a sign, such as `+₹ 500.00` or `−₹ 1,240.00`. */
 export function formatNet(netMinor: number): string {
-    return formatInr(netMinor, { sign: "always" });
+    return formatMoney(netMinor, { sign: "always" });
 }
 
 /** Describes an item for a screen reader or a tooltip, with its day. */

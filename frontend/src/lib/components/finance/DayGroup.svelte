@@ -2,7 +2,7 @@
     import { flip } from "svelte/animate";
     import { arrive, collapse, ms, quick } from "#lib/motion.ts";
     import { formatDayHeading } from "#lib/finance/dates.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import { dayTotal, type DayGroup } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import TransactionRow from "./TransactionRow.svelte";
@@ -27,9 +27,9 @@
         <h3>{formatDayHeading(group.date, today)}</h3>
 
         {#if total.kind === "net"}
-            <span class="total">Net {formatInr(total.minor, { sign: "always" })}</span>
+            <span class="total">Net {formatMoney(total.minor, { sign: "always" })}</span>
         {:else if total.kind === "spent"}
-            <span class="total">Spent {formatInr(total.minor)}</span>
+            <span class="total">Spent {formatMoney(total.minor)}</span>
         {/if}
     </header>
 

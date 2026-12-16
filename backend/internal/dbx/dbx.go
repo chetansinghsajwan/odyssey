@@ -35,6 +35,29 @@ func Exists(ctx context.Context, q Querier, query string, args ...any) (bool, er
 	return found, nil
 }
 
+// LockWorkspace locks the workspace's row inside the transaction until it ends, and reports
+// whether the workspace exists. Every change that checks something and then writes on the
+// strength of it takes this lock first, so two such changes in one workspace run one after the
+// other and the second sees what the first did. FOR NO KEY UPDATE conflicts with itself but not
+// with the foreign-key checks of ordinary inserts, so changes that need no check are never held up.
+func LockWorkspace(ctx context.Context, tx pgx.Tx, workspaceID uuid.UUID) (bool, error) {
+	var locked int
+
+	err := tx.QueryRow(ctx,
+		`SELECT 1 FROM workspaces WHERE id = $1 AND deleted_at IS NULL FOR NO KEY UPDATE`,
+		workspaceID,
+	).Scan(&locked)
+	if IsNoRows(err) {
+		return false, nil
+	}
+
+	if err != nil {
+		return false, fmt.Errorf("lock the workspace: %w", err)
+	}
+
+	return true, nil
+}
+
 // IsUniqueViolation reports whether an error is a unique-index violation.
 func IsUniqueViolation(err error) bool {
 	var pgErr *pgconn.PgError

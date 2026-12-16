@@ -123,6 +123,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the workspace's settings. A field that is left out stays as it is. */
+        patch: operations["updateWorkspace"];
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** List the projects, active ones first, then by name. */
+        get: operations["listProjects"];
+        put?: never;
+        /** Add a project. */
+        post: operations["createProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a project's fields. */
+        put: operations["updateProject"];
+        post?: never;
+        /** Remove a project. Its tasks, transactions and time entries stay, without a project. */
+        delete: operations["deleteProject"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/statuses": {
         parameters: {
             query?: never;
@@ -729,6 +789,56 @@ export interface components {
             name: string;
             isPersonal: boolean;
             timeZone: string;
+            /** @description The ISO 4217 code that a new account or budget uses when none is given. It is USD for a new workspace. */
+            currencyCode: string;
+        };
+        WorkspaceSettings: {
+            /** @description The ISO 4217 code, such as USD. It changes the default for new accounts and budgets only, and no existing account or budget changes. */
+            currencyCode?: string;
+        };
+        /** @enum {string} */
+        ProjectStatus: "active" | "archived";
+        Project: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string;
+            status: components["schemas"]["ProjectStatus"];
+            /** Format: date */
+            startsOn?: string;
+            /** Format: date */
+            endsOn?: string;
+            /**
+             * Format: uuid
+             * @description A member of the workspace who owns the project.
+             */
+            ownerId?: string;
+            /** @description Which of the six category colors the project uses. */
+            colorIndex: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ProjectInput: {
+            name: string;
+            description?: string;
+            status?: components["schemas"]["ProjectStatus"];
+            /** Format: date */
+            startsOn?: string;
+            /**
+             * Format: date
+             * @description It must not be before startsOn.
+             */
+            endsOn?: string;
+            /** Format: uuid */
+            ownerId?: string;
+            colorIndex?: number;
+            /**
+             * Format: date-time
+             * @description The updatedAt of the project the client edited. When it differs from the stored one the server answers 409 and changes nothing.
+             */
+            expectedUpdatedAt?: string;
         };
         /** @enum {string} */
         StatusCategory: "to_do" | "in_progress" | "done";
@@ -763,6 +873,11 @@ export interface components {
              * @description The task this one is a subtask of. Missing for a top-level task.
              */
             parentId?: string;
+            /**
+             * Format: uuid
+             * @description The project the task belongs to. Missing for a task without one.
+             */
+            projectId?: string;
             title: string;
             description: string;
             /** Format: uuid */
@@ -790,6 +905,8 @@ export interface components {
         TaskInput: {
             /** Format: uuid */
             parentId?: string;
+            /** Format: uuid */
+            projectId?: string;
             title: string;
             description?: string;
             /** Format: uuid */
@@ -838,6 +955,10 @@ export interface components {
              * @description The new start. Each task keeps its duration, so its end moves with it.
              */
             startsAt?: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** @description Remove the project. It cannot be combined with `projectId`. */
+            clearProject?: boolean;
             addTagIds?: string[];
             removeTagIds?: string[];
         };
@@ -859,6 +980,10 @@ export interface components {
              * @description The new account. A transfer must keep two different accounts of one currency.
              */
             accountId?: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** @description Remove the project. It cannot be combined with `projectId`. */
+            clearProject?: boolean;
             addTagIds?: string[];
             removeTagIds?: string[];
         };
@@ -917,7 +1042,7 @@ export interface components {
         AccountInput: {
             name: string;
             kind: components["schemas"]["AccountKind"];
-            /** @description The ISO 4217 code. It defaults to INR. */
+            /** @description The ISO 4217 code. It defaults to the workspace's currency. */
             currencyCode?: string;
         };
         Category: {
@@ -954,6 +1079,8 @@ export interface components {
             currencyCode: string;
             /** Format: date */
             occurredOn: string;
+            /** Format: uuid */
+            projectId?: string;
             /**
              * Format: uuid
              * @description The account the money left for an expense or a transfer, or entered for income.
@@ -989,6 +1116,8 @@ export interface components {
             amountMinor: number;
             /** Format: date */
             occurredOn: string;
+            /** Format: uuid */
+            projectId?: string;
             /** Format: uuid */
             accountId: string;
             /**
@@ -1063,6 +1192,8 @@ export interface components {
         BudgetInput: {
             /** Format: int64 */
             amountMinor: number;
+            /** @description The ISO 4217 code of the limit. It defaults to the workspace's currency. */
+            currencyCode?: string;
         };
         CategoryExpense: {
             /**
@@ -1111,6 +1242,7 @@ export interface components {
         AccountId: string;
         CategoryId: string;
         TransactionId: string;
+        ProjectId: string;
         RecurringRuleId: string;
     };
     requestBodies: never;
@@ -1300,6 +1432,136 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Workspace"][];
                 };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceSettings"];
+            };
+        };
+        responses: {
+            /** @description The workspace with its new settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Workspace"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    listProjects: {
+        parameters: {
+            query?: {
+                /** @description Only projects with this status. */
+                status?: components["schemas"]["ProjectStatus"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The projects. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    createProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            /** @description The new project. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            /** @description The changed project. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    deleteProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The project is removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Failure"];
         };
@@ -2038,6 +2300,8 @@ export interface operations {
                 /** @description Only transactions that use this account, as the account or as the transfer target. */
                 accountId?: string;
                 categoryId?: string;
+                /** @description Only transactions in this project. */
+                projectId?: string;
                 tagId?: string;
                 kind?: components["schemas"]["TransactionKind"];
                 /** @description Only transactions whose payee or note contains this text, ignoring case. */
@@ -2478,7 +2742,7 @@ export interface operations {
                 /** @description The last date of the range. */
                 to: string;
                 granularity: "day" | "month";
-                /** @description Only transactions in this currency are counted. It defaults to INR. */
+                /** @description Only transactions in this currency are counted. It defaults to the workspace's currency. */
                 currencyCode?: string;
                 accountId?: string;
                 tagId?: string;

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { createApiClient } from "../api/client";
-import { Board, type Status, type Task } from "./board.svelte";
+import { displayCurrency } from "../finance/currency.svelte";
+import { Board, type Status, type Task, toInput } from "./board.svelte";
 
 /** The workspace the fake server serves. */
 const workspace = {
@@ -8,6 +9,7 @@ const workspace = {
     name: "Personal",
     isPersonal: true,
     timeZone: "Asia/Kolkata",
+    currencyCode: "INR",
 };
 
 /** The preset statuses the fake server serves. */
@@ -474,6 +476,81 @@ describe("expectedUpdatedAt", () => {
         expect(saved).toBeNull();
         expect(board.message).toBe("This was changed elsewhere. Reloaded.");
         expect(board.taskById("t1")?.title).toBe("Edited by someone");
+    });
+});
+
+describe("workspace currency", () => {
+    test("exposes the currency of the loaded workspace and the display currency follows", async () => {
+        const { board } = makeBoard(loadReply([]));
+
+        await board.load();
+
+        expect(board.currencyCode).toBe("INR");
+        expect(displayCurrency.code).toBe("INR");
+    });
+
+    test("saves a new default currency and updates both", async () => {
+        const { board, calls } = makeBoard((call) =>
+            call.method === "PATCH"
+                ? { status: 200, body: { ...workspace, currencyCode: "USD" } }
+                : loadReply([])(call),
+        );
+        await board.load();
+
+        const message = await board.setCurrency("USD");
+
+        expect(message).toBeNull();
+        expect(calls.at(-1)).toMatchObject({
+            method: "PATCH",
+            path: "/workspaces/w1",
+            body: { currencyCode: "USD" },
+        });
+        expect(board.currencyCode).toBe("USD");
+        expect(displayCurrency.code).toBe("USD");
+    });
+
+    test("keeps the old currency and returns the message when the save is refused", async () => {
+        const { board } = makeBoard((call) =>
+            call.method === "PATCH"
+                ? { status: 400, body: { message: "Unknown currency." } }
+                : loadReply([])(call),
+        );
+        await board.load();
+
+        const message = await board.setCurrency("XXX");
+
+        expect(message).toBe("Unknown currency.");
+        expect(board.currencyCode).toBe("INR");
+        expect(board.message).toBeNull();
+    });
+});
+
+describe("projects on tasks", () => {
+    test("toInput carries the project", () => {
+        expect(toInput(makeTask({ projectId: "p1" })).projectId).toBe("p1");
+        expect(toInput(makeTask()).projectId).toBeUndefined();
+    });
+
+    test("a bulk edit sends a project, or clears it", async () => {
+        const { board, calls } = makeBoard((call) =>
+            call.path.endsWith("/tasks/bulk-update")
+                ? { status: 200, body: [makeTask({ projectId: "p2" })] }
+                : loadReply([makeTask({ projectId: "p1" })])(call),
+        );
+        await board.load();
+
+        await board.bulkUpdateTasks(["t1"], { projectId: "p2" });
+        await board.bulkUpdateTasks(["t1"], { clearProject: true });
+
+        const bodies = calls
+            .filter((call) => call.path.endsWith("/tasks/bulk-update"))
+            .map((call) => call.body);
+
+        expect(bodies).toEqual([
+            { ids: ["t1"], changes: { projectId: "p2" } },
+            { ids: ["t1"], changes: { clearProject: true } },
+        ]);
+        expect(board.taskById("t1")?.projectId).toBe("p2");
     });
 });
 

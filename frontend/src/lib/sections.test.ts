@@ -16,6 +16,11 @@ describe("sectionOf", () => {
         ).toEqual(["finance", "finance", "finance"]);
     });
 
+    test("names projects", () => {
+        expect(sectionOf("/projects")).toBe("projects");
+        expect(sectionOf("/projects/x")).toBe("other");
+    });
+
     test("names today, the calendar and settings", () => {
         expect(sectionOf("/today")).toBe("today");
         expect(sectionOf("/calendar")).toBe("calendar");

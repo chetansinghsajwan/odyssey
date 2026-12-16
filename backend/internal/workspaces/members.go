@@ -43,7 +43,7 @@ func (s *Store) IsMember(ctx context.Context, workspaceID, userID uuid.UUID) (bo
 // ListForUser returns the workspaces a user belongs to, the personal one first.
 func (s *Store) ListForUser(ctx context.Context, userID uuid.UUID) ([]Workspace, error) {
 	rows, err := s.pool.Query(ctx,
-		`SELECT w.id, w.name, w.is_personal, w.time_zone
+		`SELECT w.id, w.name, w.is_personal, w.time_zone, w.currency_code
 		FROM workspaces AS w
 		INNER JOIN workspace_members AS m ON m.workspace_id = w.id
 		WHERE m.user_id = $1 AND m.deleted_at IS NULL AND w.deleted_at IS NULL
@@ -60,7 +60,7 @@ func (s *Store) ListForUser(ctx context.Context, userID uuid.UUID) ([]Workspace,
 	for rows.Next() {
 		var workspace Workspace
 
-		err = rows.Scan(&workspace.ID, &workspace.Name, &workspace.IsPersonal, &workspace.TimeZone)
+		err = rows.Scan(&workspace.ID, &workspace.Name, &workspace.IsPersonal, &workspace.TimeZone, &workspace.CurrencyCode)
 		if err != nil {
 			return nil, fmt.Errorf("read a workspace: %w", err)
 		}
@@ -74,4 +74,23 @@ func (s *Store) ListForUser(ctx context.Context, userID uuid.UUID) ([]Workspace,
 	}
 
 	return workspaces, nil
+}
+
+// UpdateSettings changes the workspace's settings and returns the workspace. A nil field stays as
+// it is. The currency changes the default for new accounts and budgets only: nothing that exists
+// is touched. The caller has checked the code with ValidateCurrencyCode.
+func (s *Store) UpdateSettings(ctx context.Context, workspaceID uuid.UUID, currencyCode *string) (Workspace, error) {
+	var workspace Workspace
+
+	err := s.pool.QueryRow(ctx,
+		`UPDATE workspaces SET currency_code = COALESCE($2, currency_code)
+		WHERE id = $1 AND deleted_at IS NULL
+		RETURNING id, name, is_personal, time_zone, currency_code`,
+		workspaceID, currencyCode,
+	).Scan(&workspace.ID, &workspace.Name, &workspace.IsPersonal, &workspace.TimeZone, &workspace.CurrencyCode)
+	if err != nil {
+		return Workspace{}, fmt.Errorf("update the workspace: %w", err)
+	}
+
+	return workspace, nil
 }

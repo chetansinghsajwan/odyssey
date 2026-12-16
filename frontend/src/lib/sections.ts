@@ -4,6 +4,7 @@ export type Section =
     | "tasks"
     | "calendar"
     | "finance"
+    | "projects"
     | "settings"
     | "other";
 
@@ -18,6 +19,10 @@ export function sectionOf(pathname: string): Section {
 
     if (pathname === "/finance" || pathname.startsWith("/finance/")) {
         return "finance";
+    }
+
+    if (pathname === "/projects") {
+        return "projects";
     }
 
     if (pathname === "/today") {

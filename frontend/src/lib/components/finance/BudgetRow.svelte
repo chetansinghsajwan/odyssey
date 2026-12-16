@@ -3,10 +3,12 @@
     import Check from "@lucide/svelte/icons/check";
     import { budgetProgress } from "#lib/finance/budgets.ts";
     import { categoryColor } from "#lib/finance/category-color.ts";
+    import { currencyOptions } from "#lib/finance/currencies.ts";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { formatInr, parseAmount } from "#lib/finance/money.ts";
-    import { amountToText } from "#lib/finance/tx-form.ts";
+    import { currencySymbol, formatMoney, minorToText, parseAmount } from "#lib/finance/money.ts";
     import type { Budget, Category } from "#lib/finance/types.ts";
+    import Select from "../Select.svelte";
     import BudgetBar from "./BudgetBar.svelte";
     import CategoryBadge from "./CategoryBadge.svelte";
     import IconButton from "../IconButton.svelte";
@@ -14,20 +16,39 @@
     let {
         category,
         budget,
-        spentMinor,
-    }: { category: Category; budget: Budget | undefined; spentMinor: number } = $props();
+        spentByCurrency,
+    }: {
+        category: Category;
+        budget: Budget | undefined;
+
+        /** What the month spent in each category, by currency, from the finance report. */
+        spentByCurrency: Map<string, Map<string | null, number>>;
+    } = $props();
+
+    /** The currency the budget is in, or the workspace's for a category without one. */
+    const savedCurrency = $derived(budget?.currencyCode ?? displayCurrency.code);
+    const spentMinor = $derived(spentByCurrency.get(savedCurrency)?.get(category.id) ?? 0);
 
     let text = $state("");
+    let currency = $state("");
     let message = $state<string | null>(null);
     let isBusy = $state(false);
 
-    const saved = $derived(budget ? amountToText(budget.amountMinor) : "");
-    const isChanged = $derived(text.trim() !== saved);
+    const saved = $derived(budget ? minorToText(budget.amountMinor, budget.currencyCode) : "");
+    const isChanged = $derived(text.trim() !== saved || currency !== savedCurrency);
+    const currencies = $derived(
+        currencyOptions(
+            [...finance.accounts.map((account) => account.currencyCode), ...finance.budgets.map((b) => b.currencyCode)],
+            currency,
+            true,
+        ),
+    );
     const progress = $derived(budget ? budgetProgress(spentMinor, budget.amountMinor) : null);
 
     // Follow the saved amount when it changes from elsewhere, such as after a save.
     $effect(() => {
         text = saved;
+        currency = savedCurrency;
     });
 
     /** Saves the typed amount as this category's monthly budget. */
@@ -35,7 +56,7 @@
         event.preventDefault();
         message = null;
 
-        const parsed = parseAmount(text);
+        const parsed = parseAmount(text, currency);
         if (!parsed.ok) {
             message = parsed.message;
 
@@ -49,7 +70,7 @@
         }
 
         isBusy = true;
-        const answer = await finance.putBudget(category.id, parsed.minor);
+        const answer = await finance.putBudget(category.id, parsed.minor, currency);
         isBusy = false;
 
         if (!answer.ok) {
@@ -79,12 +100,17 @@
 
     <div class="bar">
         {#if budget}
-            <BudgetBar name={category.name} {spentMinor} budgetMinor={budget.amountMinor} />
+            <BudgetBar
+                name={category.name}
+                {spentMinor}
+                budgetMinor={budget.amountMinor}
+                currency={budget.currencyCode}
+            />
         {:else}
             <span class="none">
                 No budget set.
                 {spentMinor > 0
-                    ? `${formatInr(spentMinor, { decimals: false })} spent this month.`
+                    ? `${formatMoney(spentMinor, { decimals: false, currency: savedCurrency })} spent this month.`
                     : "Enter an amount to set one."}
             </span>
         {/if}
@@ -93,7 +119,7 @@
     <form class="edit" onsubmit={save}>
         <label class="amount">
             <span class="sr-only">Monthly budget for {category.name}</span>
-            <span aria-hidden="true">{"₹"}</span>
+            <span aria-hidden="true">{currencySymbol(currency)}</span>
             <input
                 type="text"
                 inputmode="decimal"
@@ -102,6 +128,13 @@
                 bind:value={text}
             />
         </label>
+
+        <Select
+            variant="compact"
+            label="Currency for {category.name}"
+            options={currencies}
+            bind:value={currency}
+        />
 
         <IconButton
             icon={Check}

@@ -5,6 +5,8 @@
     import { tick } from "svelte";
     import type { BulkTaskChanges } from "#lib/board/board.svelte.ts";
     import { taskSelection } from "#lib/selection/current.ts";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board, session } from "#lib/session/current.ts";
     import { priorityName, priorityOrder } from "#lib/tasks/grouping.ts";
     import { orderedStatuses } from "#lib/tasks/status.ts";
@@ -29,6 +31,11 @@
         choose,
         { value: "none", label: "Unassigned" },
         ...(session.user ? [{ value: session.user.id, label: `${session.user.displayName} (me)` }] : []),
+    ]);
+    const projectChoices = $derived([
+        choose,
+        { value: "none", label: "No project" },
+        ...projectOptions(projects.items).slice(1),
     ]);
     const tagOptions = $derived([choose, ...board.tags.map((tag) => ({ value: tag.id, label: tag.name }))]);
 
@@ -72,6 +79,7 @@
     let status = $state("");
     let priority = $state("");
     let assignee = $state("");
+    let project = $state("");
     let addTag = $state("");
     let removeTag = $state("");
 
@@ -135,6 +143,18 @@
                     value,
                     (id) => (id === "none" ? { clearAssignee: true } : { assigneeId: id }),
                     () => (assignee = ""),
+                )}
+        />
+        <Select
+            variant="chip"
+            caption="Project"
+            options={projectChoices}
+            bind:value={project}
+            onchange={(value) =>
+                pick(
+                    value,
+                    (id) => (id === "none" ? { clearProject: true } : { projectId: id }),
+                    () => (project = ""),
                 )}
         />
         <Select

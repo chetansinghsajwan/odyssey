@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";
     import { ganttState } from "#lib/gantt/state.svelte.ts";
     import { zooms } from "#lib/gantt/scale.ts";
@@ -22,12 +24,18 @@
         { value: anyValue, label: "Any" },
         ...board.tags.map((tag) => ({ value: tag.id, label: tag.name })),
     ]);
+
+    const projectChoices = $derived([
+        { value: anyValue, label: "Any" },
+        ...projectOptions(projects.items, { all: true }).slice(1),
+    ]);
 </script>
 
 <div class="filters">
     <FilterToggle label="Assignee" valueText="Me" bind:pressed={ganttState.filter.assigneeMe} />
     <FilterSelect label="Status" bind:value={ganttState.filter.statusId} options={statusOptions} />
     <FilterSelect label="Tag" bind:value={ganttState.filter.tagId} options={tagOptions} />
+    <FilterSelect label="Project" bind:value={ganttState.filter.projectId} options={projectChoices} />
 
     <span class="grow"></span>
 

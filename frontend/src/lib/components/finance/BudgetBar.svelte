@@ -5,10 +5,11 @@
         name,
         spentMinor,
         budgetMinor,
-    }: { name: string; spentMinor: number; budgetMinor: number } = $props();
+        currency,
+    }: { name: string; spentMinor: number; budgetMinor: number; currency?: string } = $props();
 
     const progress = $derived(budgetProgress(spentMinor, budgetMinor));
-    const label = $derived(budgetLabel(spentMinor, budgetMinor));
+    const label = $derived(budgetLabel(spentMinor, budgetMinor, currency));
 </script>
 
 <div class="budget">

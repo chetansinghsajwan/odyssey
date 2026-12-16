@@ -13,6 +13,7 @@ func toBulkTaskChanges(body api.BulkTaskChanges) tasks.BulkTaskChanges {
 	changes := tasks.BulkTaskChanges{
 		StatusID:   body.StatusId,
 		AssigneeID: body.AssigneeId,
+		ProjectID:  body.ProjectId,
 		StartsAt:   body.StartsAt,
 	}
 
@@ -22,6 +23,10 @@ func toBulkTaskChanges(body api.BulkTaskChanges) tasks.BulkTaskChanges {
 
 	if body.ClearAssignee != nil {
 		changes.ClearAssignee = *body.ClearAssignee
+	}
+
+	if body.ClearProject != nil {
+		changes.ClearProject = *body.ClearProject
 	}
 
 	if body.AddTagIds != nil {

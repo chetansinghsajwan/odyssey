@@ -9,7 +9,15 @@
 
     let { today }: { today: string } = $props();
 
-    const spent = $derived(spentByCategory(finance.monthTransactions));
+    /** What each currency of a budget has spent so far this month, by category. */
+    const spentByCurrency = $derived(
+        new Map(
+            [...new Set(finance.budgets.map((budget) => budget.currencyCode))].map((currency) => [
+                currency,
+                spentByCategory(finance.monthTransactions, currency),
+            ]),
+        ),
+    );
 
     /** The budgets with this month's spending, the most used first. */
     const lines = $derived(
@@ -18,7 +26,8 @@
                 categoryId: budget.categoryId,
                 name: finance.categoriesById.get(budget.categoryId)?.name ?? "Deleted category",
                 budgetMinor: budget.amountMinor,
-                spentMinor: spent.get(budget.categoryId) ?? 0,
+                currency: budget.currencyCode,
+                spentMinor: spentByCurrency.get(budget.currencyCode)?.get(budget.categoryId) ?? 0,
             }))
             .sort(
                 (a, b) =>
@@ -49,6 +58,7 @@
                     name={line.name}
                     spentMinor={line.spentMinor}
                     budgetMinor={line.budgetMinor}
+                    currency={line.currency}
                 />
             {/each}
         </div>

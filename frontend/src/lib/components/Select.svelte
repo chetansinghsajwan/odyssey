@@ -1,6 +1,6 @@
 <script lang="ts" module>
-    /** One choice in a dropdown. */
-    export type SelectOption<T extends string> = { value: T; label: string };
+    /** One choice in a dropdown. A `color` (1 to 6, the category colors) puts a dot before it. */
+    export type SelectOption<T extends string> = { value: T; label: string; color?: number };
 </script>
 
 <script lang="ts" generics="T extends string">
@@ -29,6 +29,9 @@
         onchange?: (value: T) => void;
     } = $props();
 
+    /** The color of the chosen option, which shows as a dot before the dropdown. */
+    const chosenColor = $derived(options.find((option) => option.value === value)?.color);
+
     /** Keeps the choice and tells the parent. The select reports its value as text, which is always one of the options. */
     function choose(event: Event & { currentTarget: HTMLSelectElement }) {
         value = event.currentTarget.value as T;
@@ -39,20 +42,39 @@
 <!-- A native select, so phones keep their own pickers and the keyboard and screen readers work as they do everywhere.
      Where the browser can style the picker (appearance: base-select), the styles below give it the app's look. -->
 {#snippet dropdown()}
-    <select class="select as-{variant}" class:grow {value} aria-label={label ?? caption} onchange={choose}>
+    <select
+        class="select as-{variant}"
+        class:grow
+        class:dotted={chosenColor !== undefined && variant !== "chip"}
+        {value}
+        aria-label={label ?? caption}
+        onchange={choose}
+    >
         {#each options as option (option.value)}
             <option value={option.value}>{option.label}</option>
         {/each}
     </select>
 {/snippet}
 
+{#snippet dot()}
+    {#if chosenColor !== undefined}
+        <i class="dot" style:background="var(--c{chosenColor})" aria-hidden="true"></i>
+    {/if}
+{/snippet}
+
 {#if variant === "chip"}
     <label class="chip" class:active>
+        {@render dot()}
         {#if caption}
             <span class="caption">{caption}</span>
         {/if}
         {@render dropdown()}
     </label>
+{:else if chosenColor !== undefined}
+    <span class="with-dot" class:grow>
+        {@render dot()}
+        {@render dropdown()}
+    </span>
 {:else}
     {@render dropdown()}
 {/if}
@@ -86,6 +108,31 @@
     .grow {
         flex: 1 1 8rem;
         min-width: 0;
+    }
+
+    /* The color of the chosen option, such as a project, drawn over the start of the dropdown. */
+    .with-dot {
+        position: relative;
+        display: block;
+    }
+
+    .dot {
+        flex: none;
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 50%;
+    }
+
+    .with-dot > .dot {
+        position: absolute;
+        top: 50%;
+        left: 0.625rem;
+        translate: 0 -50%;
+        pointer-events: none;
+    }
+
+    .with-dot > .dotted {
+        padding-left: 1.75rem;
     }
 
     .as-field:focus-visible,

@@ -3,9 +3,12 @@
     import Repeat from "@lucide/svelte/icons/repeat";
     import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { formatMoment } from "#lib/finance/dates.ts";
     import { frequencyLabel, repeatChoices } from "#lib/finance/recurring.ts";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { buildInput, type TxFields } from "#lib/finance/tx-form.ts";
     import { saveTransaction } from "#lib/finance/tx-save.ts";
     import type { Transaction, TransactionKind } from "#lib/finance/types.ts";
@@ -47,6 +50,7 @@
         { value: "", label: "No category" },
         ...finance.categories.map((category) => ({ value: category.id, label: category.name })),
     ]);
+    const projectChoices = $derived(projectOptions(projects.items, { keep: fields.projectId }));
     // svelte-ignore state_referenced_locally
     let receiptFile = $state<File | null>(null);
     let removeReceipt = $state(false);
@@ -58,6 +62,9 @@
     let form = $state<HTMLFormElement>();
 
     const mode = $derived(tx ? "edit" : "create");
+
+    /** The currency of the amount: the one the chosen account keeps, which a transaction cannot change. */
+    const currency = $derived(finance.accountsById.get(fields.accountId)?.currencyCode ?? displayCurrency.code);
     const rule = $derived(tx?.recurringRuleId ? finance.rulesById.get(tx.recurringRuleId) : undefined);
     const hasAccounts = $derived(finance.accounts.length > 0);
 
@@ -76,7 +83,7 @@
         event.preventDefault();
         message = null;
 
-        const built = buildInput(fields, mode);
+        const built = buildInput(fields, mode, currency);
         if (!built.ok) {
             message = built.message;
 
@@ -158,7 +165,7 @@
             onchange={(kind) => (fields.kind = kind)}
         />
 
-        <AmountField bind:value={fields.amountText} kind={fields.kind} />
+        <AmountField bind:value={fields.amountText} kind={fields.kind} {currency} />
 
         <div class="row">
             <label class="field">
@@ -192,6 +199,11 @@
                 <input type="text" autocomplete="off" bind:value={fields.payee} />
             </label>
         </div>
+
+        <label class="field">
+            <span>Project</span>
+            <Select options={projectChoices} bind:value={fields.projectId} />
+        </label>
 
         <label class="field">
             <span>Notes</span>
@@ -236,7 +248,7 @@
         {/if}
 
         <span class="hint grow">
-            {tx ? `Edited ${formatMoment(tx.updatedAt)}` : "Amounts are in Indian rupees."}
+            {tx ? `Edited ${formatMoment(tx.updatedAt)}` : `Amounts are in ${currency}.`}
         </span>
 
         <IconButton

@@ -1,8 +1,9 @@
 <script lang="ts">
     import { onMount, untrack } from "svelte";
     import { addDays, todayDate } from "#lib/finance/dates.ts";
+    import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { formatInr } from "#lib/finance/money.ts";
+    import { formatMoney } from "#lib/finance/money.ts";
     import { rowView } from "#lib/finance/row.ts";
     import { sumTransactions } from "#lib/finance/transactions.ts";
     import type { Task } from "#lib/board/board.svelte.ts";
@@ -56,9 +57,9 @@
         finance.monthTransactions.filter((tx) => tx.occurredOn === today).map((tx) => rowView(tx, finance.lookup)),
     );
     const spent = $derived(
-        sumTransactions(finance.monthTransactions.filter((tx) => tx.occurredOn === today)).expenseMinor,
+        sumTransactions(finance.monthTransactions.filter((tx) => tx.occurredOn === today), displayCurrency.code).expenseMinor,
     );
-    const net = $derived(sumTransactions(finance.monthTransactions).netMinor);
+    const net = $derived(sumTransactions(finance.monthTransactions, displayCurrency.code).netMinor);
     const tomorrow = $derived(board.tasks.filter((task) => dayOf(task.startsAt) === addDays(today, 1)).length);
 
     const heading = $derived(now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
@@ -74,13 +75,13 @@
         <h1>{heading}</h1>
         <p class="summary">
             <span>{open === 0 ? "Nothing left to do" : `${open} left to do`}</span>
-            <span>{spent === 0 ? "Nothing spent yet" : `${formatInr(spent, { decimals: false })} spent`}</span>
+            <span>{spent === 0 ? "Nothing spent yet" : `${formatMoney(spent, { decimals: false })} spent`}</span>
         </p>
     </div>
 
     <a class="month" href="/finance">
         <span>This month</span>
-        <strong>{formatInr(net, { sign: "always", decimals: false })}</strong>
+        <strong>{formatMoney(net, { sign: "always", decimals: false })}</strong>
     </a>
 </header>
 

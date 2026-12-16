@@ -1,13 +1,14 @@
 <script lang="ts">
-    import { parseAmount } from "#lib/finance/money.ts";
+    import { currencyDigits, currencySymbol, parseAmount } from "#lib/finance/money.ts";
     import type { TransactionKind } from "#lib/finance/types.ts";
 
     let {
         value = $bindable(),
         kind,
-    }: { value: string; kind: TransactionKind } = $props();
+        currency,
+    }: { value: string; kind: TransactionKind; currency: string } = $props();
 
-    const parsed = $derived(parseAmount(value));
+    const parsed = $derived(parseAmount(value, currency));
     const problem = $derived(value.trim() !== "" && !parsed.ok ? parsed.message : null);
     const isEmpty = $derived(!parsed.ok || parsed.minor === 0);
 </script>
@@ -16,7 +17,7 @@
     <label for="tx-amount">Amount</label>
 
     <div class="amount" class:invalid={problem !== null}>
-        <span class="cur" aria-hidden="true">{"₹"}</span>
+        <span class="cur" aria-hidden="true">{currencySymbol(currency)}</span>
         <input
             id="tx-amount"
             class="val"
@@ -25,12 +26,12 @@
             type="text"
             inputmode="decimal"
             autocomplete="off"
-            placeholder="0.00"
+            placeholder={currencyDigits(currency) === 0 ? "0" : "0.00"}
             aria-invalid={problem !== null}
             aria-describedby={problem ? "tx-amount-problem" : undefined}
             bind:value
         />
-        <span class="code">INR</span>
+        <span class="code">{currency}</span>
     </div>
 
     {#if problem}

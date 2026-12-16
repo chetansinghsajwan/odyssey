@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import { bandCenter, percentUp, type Scale } from "#lib/finance/chart-geometry.ts";
-    import { formatCompactInr } from "#lib/finance/money.ts";
+    import { formatCompactMoney } from "#lib/finance/money.ts";
 
     let {
         scale,
@@ -28,7 +28,7 @@
 <div class="plot" style:height="{height}px">
     {#each scale.ticks as tick (tick)}
         <div class="gl" class:base={tick === 0} style:bottom="{percentUp(tick, scale)}%">
-            <span>{formatCompactInr(tick)}</span>
+            <span>{formatCompactMoney(tick)}</span>
         </div>
     {/each}
 

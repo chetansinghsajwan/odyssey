@@ -14,6 +14,7 @@
     import { assigneeOf } from "#lib/tasks/people.ts";
     import { isDone, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
+    import ProjectBadge from "../projects/ProjectBadge.svelte";
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
     import PanelShell from "./PanelShell.svelte";
@@ -98,6 +99,15 @@
                 </button>
             </dd>
         {/if}
+
+        <dt>Project</dt>
+        <dd>
+            {#if task.projectId}
+                <ProjectBadge projectId={task.projectId} />
+            {:else}
+                <span class="none">No project</span>
+            {/if}
+        </dd>
 
         <dt>Assignee</dt>
         <dd>

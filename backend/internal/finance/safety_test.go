@@ -315,12 +315,12 @@ func TestAmountLimit(t *testing.T) {
 
 	food := f.categories["Food and drink"].ID
 
-	_, err = f.service.PutBudget(ctx, f.workspaceID, food, limit)
+	_, err = f.service.PutBudget(ctx, f.workspaceID, food, finance.BudgetInput{AmountMinor: limit})
 	if err != nil {
 		t.Errorf("budget at the limit: %v", err)
 	}
 
-	_, err = f.service.PutBudget(ctx, f.workspaceID, food, limit+1)
+	_, err = f.service.PutBudget(ctx, f.workspaceID, food, finance.BudgetInput{AmountMinor: limit + 1})
 	wantKind(t, "budget above the limit", err, finance.KindInvalid)
 
 	report, err := f.service.GetReport(ctx, f.workspaceID, finance.ReportQuery{
