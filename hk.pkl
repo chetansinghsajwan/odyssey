@@ -112,7 +112,9 @@ hooks {
                 condition = "exec('git branch --show-current') == 'main\\n'"
                 check = "task test"
             }
+            // The tests rebuild the frontend, and trivy fails when files vanish while it walks them.
             ["scan"] = new Config.Step {
+                depends = "test"
                 condition = "exec('git branch --show-current') == 'main\\n'"
                 check = "task scan"
             }
