@@ -1,4 +1,6 @@
 <script lang="ts">
+    import Trash from "@lucide/svelte/icons/trash";
+    import Check from "@lucide/svelte/icons/check";
     import { budgetProgress } from "#lib/finance/budgets.ts";
     import { categoryColor } from "#lib/finance/category-color.ts";
     import { finance } from "#lib/finance/current.ts";
@@ -7,6 +9,7 @@
     import type { Budget, Category } from "#lib/finance/types.ts";
     import BudgetBar from "./BudgetBar.svelte";
     import CategoryBadge from "./CategoryBadge.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let {
         category,
@@ -100,25 +103,16 @@
             />
         </label>
 
-        <button
-            class="button"
+        <IconButton
+            icon={Check}
+            label="{budget ? 'Save budget' : 'Set budget'} for {category.name}"
+            kind="primary"
             type="submit"
-            aria-label="{budget ? 'Save budget' : 'Set budget'} for {category.name}"
             disabled={isBusy || !isChanged || text.trim() === ""}
-        >
-            {budget ? "Save budget" : "Set budget"}
-        </button>
+        />
 
         {#if budget}
-            <button
-                class="button button-quiet"
-                type="button"
-                aria-label="Remove budget for {category.name}"
-                disabled={isBusy}
-                onclick={remove}
-            >
-                Remove budget
-            </button>
+            <IconButton icon={Trash} label="Remove budget for {category.name}" kind="danger" disabled={isBusy} onclick={remove} />
         {/if}
     </form>
 

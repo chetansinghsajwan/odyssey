@@ -24,7 +24,7 @@
     --c6: #0f9aa8;
     --radius: 6px;
     --radius-large: 10px;
-    --motion: 120ms ease;
+    --motion: 120ms ease-out;
     --slide: 160ms cubic-bezier(0.33, 1, 0.68, 1);
     --font-body: "Source Sans 3 Variable", system-ui, sans-serif;
     --font-display: "Literata Variable", Georgia, serif;
@@ -175,15 +175,67 @@ textarea,
     --highlight-radius: var(--radius);
 }
 
+.sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.75rem;
+}
+
 .brand {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0 0 1.75rem;
     color: var(--text);
     font-family: var(--font-display);
     font-size: var(--text-lg);
     font-weight: 600;
+}
+
+/* The reopen button is only for wide screens, where the sidebar can be hidden. */
+.sidebar-open {
+    display: none;
+}
+
+@media (min-width: 48.0625rem) {
+    .sidebar {
+        overflow: hidden;
+        transition:
+            width var(--slide),
+            padding var(--slide),
+            border-color var(--slide);
+    }
+
+    /* The sidebar slides shut at its own width, so its contents do not squeeze while it moves. */
+    .sidebar > :not(.sidebar-spacer) {
+        flex: none;
+        min-width: 10.75rem;
+    }
+
+    .shell.collapsed .sidebar {
+        width: 0;
+        padding-right: 0;
+        padding-left: 0;
+        border-right-color: transparent;
+        visibility: hidden;
+        transition:
+            width var(--slide),
+            padding var(--slide),
+            border-color var(--slide),
+            visibility 0s linear 160ms;
+    }
+
+    .sidebar-open {
+        position: fixed;
+        top: 1.25rem;
+        left: 0.75rem;
+        z-index: 5;
+        display: inline-flex;
+    }
+
+    .shell.collapsed .content {
+        padding-left: 3.75rem;
+    }
 }
 
 /* The links are stops on a route: a ring for each, joined by a line. The current stop is filled. */
@@ -297,44 +349,56 @@ textarea,
         flex-direction: column;
     }
 
+    /* On a phone the menu is a bar of icons: a soft pill slides behind the current one. */
     .sidebar {
         position: fixed;
         inset: auto 0 0 0;
         z-index: 10;
         flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
         width: auto;
         height: auto;
-        padding: 0.25rem 0.25rem max(0.5rem, env(safe-area-inset-bottom));
-        border-top: 1px solid var(--border);
-        border-right: 0;
+        padding: 0.375rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+        border: 0;
+        background: var(--bg);
+        --highlight: color-mix(in srgb, var(--text) 9%, transparent);
+        --highlight-radius: 999px;
     }
 
-    .brand,
+    .sidebar-head,
     .sidebar-spacer,
     .sidebar-user {
         display: none;
     }
 
-    .sidebar {
-        --highlight: color-mix(in srgb, var(--now) 14%, transparent);
-        background: var(--bg);
-    }
-
     .nav-link {
-        flex: 1;
-        flex-direction: column;
-        gap: 0.125rem;
-        padding: 0.375rem 0;
-        font-size: var(--text-xs);
+        flex: none;
+        justify-content: center;
+        width: 3.5rem;
+        height: 2.5rem;
+        padding: 0;
     }
 
     .nav-link > svg {
         display: block;
+        width: 1.375rem;
+        height: 1.375rem;
     }
 
     .nav-link::before,
     .nav-link::after {
         display: none;
+    }
+
+    /* The name stays for screen readers, which announce it as the link's label. */
+    .nav-link > .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     .content {
@@ -388,6 +452,37 @@ textarea,
 
 .field-row .field {
     flex: 1;
+}
+
+/* A checkbox is a ring like the route stops and the tick boxes, filled with the accent when ticked. */
+input[type="checkbox"] {
+    position: relative;
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+    background: var(--surface);
+    appearance: none;
+    cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    width: 0.3125rem;
+    height: 0.5625rem;
+    border: solid var(--accent-text);
+    border-width: 0 2px 2px 0;
+    content: "";
+    transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .check {
@@ -451,8 +546,40 @@ textarea,
     cursor: pointer;
 }
 
+/* The buttons that accept, reject, edit and delete are larger than the plain icon buttons. */
+.icon-primary,
+.icon-danger,
+.icon-quiet {
+    padding: 0.5rem;
+}
+
+.icon-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+/* A confirm button is filled, and a delete button is outlined in red. */
+.icon-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.icon-danger {
+    border-color: var(--red);
+    color: var(--red);
+}
+
 @media (hover: hover) {
-    .icon-button:hover {
+    .icon-primary:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent) 88%, var(--text));
+    }
+
+    .icon-danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--red) 12%, transparent);
+    }
+
+    .icon-button:hover:not(.icon-primary):not(.icon-danger) {
         background: color-mix(in srgb, var(--text) 8%, transparent);
     }
 }

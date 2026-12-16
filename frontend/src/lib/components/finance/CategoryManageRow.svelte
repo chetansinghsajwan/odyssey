@@ -1,4 +1,6 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
+    import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import { categoryColor } from "#lib/finance/category-color.ts";
@@ -6,6 +8,7 @@
     import type { Category } from "#lib/finance/types.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import ColorPicker from "./ColorPicker.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let { category }: { category: Category } = $props();
 
@@ -75,10 +78,8 @@
                 <input type="text" autocomplete="off" bind:value={name} />
             </label>
             <ColorPicker value={colorIndex} onchange={(index) => (colorIndex = index)} />
-            <button class="button" type="submit" disabled={isBusy}>Save category</button>
-            <button class="button button-quiet" type="button" onclick={() => (isEditing = false)}>
-                Cancel
-            </button>
+            <IconButton icon={Check} label="Save category" kind="primary" type="submit" disabled={isBusy} />
+            <IconButton icon={X} label="Cancel" onclick={() => (isEditing = false)} />
         </form>
     {:else}
         <CategoryBadge name={category.name} color={categoryColor(category.colorIndex)} size={28} />

@@ -46,13 +46,15 @@
 </div>
 
 <style>
+    /* The time drops under the date when the row is too narrow for both. */
     .row {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.5rem;
     }
 
     .date {
-        flex: 1;
+        flex: 1 1 11rem;
         min-width: 0;
     }
 

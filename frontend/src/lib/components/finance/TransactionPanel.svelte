@@ -16,6 +16,7 @@
     import type { Transaction } from "#lib/finance/types.ts";
     import { panel } from "#lib/motion.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let {
         id,
@@ -159,15 +160,10 @@
         <h2>{tx ? heading(tx) : "Transaction"}</h2>
 
         {#if tx}
-            <button class="button button-quiet small" type="button" onclick={onedit}>
-                <Pencil size={14} aria-hidden="true" />
-                Edit
-            </button>
+            <IconButton icon={Pencil} label="Edit transaction" onclick={onedit} />
         {/if}
 
-        <button class="icon-button flat" type="button" aria-label="Close" onclick={onclose}>
-            <X size={16} aria-hidden="true" />
-        </button>
+        <IconButton icon={X} label="Close" hint="Esc" onclick={onclose} />
     </header>
 
     {#if loadMessage}
@@ -296,10 +292,7 @@
         </div>
 
         <footer class="foot">
-            <button class="button button-danger small" type="button" disabled={isBusy} onclick={remove}>
-                <Trash size={14} aria-hidden="true" />
-                Delete
-            </button>
+            <IconButton icon={Trash} label="Delete transaction" kind="danger" disabled={isBusy} onclick={remove} />
             <span class="hint end">
                 Added {formatMoment(tx.createdAt)}.
                 {#if tx.updatedAt !== tx.createdAt}
@@ -355,11 +348,6 @@
         padding: 0.3rem 0.625rem;
         font-size: var(--text-sm);
         font-weight: 600;
-    }
-
-    .flat {
-        border-color: transparent;
-        color: var(--text-muted);
     }
 
     .body {

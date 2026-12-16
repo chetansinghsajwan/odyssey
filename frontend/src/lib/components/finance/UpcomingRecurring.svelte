@@ -1,10 +1,12 @@
 <script lang="ts">
+    import SkipForward from "@lucide/svelte/icons/skip-forward";
     import Check from "@lucide/svelte/icons/check";
     import { flip } from "svelte/animate";
     import { finance } from "#lib/finance/current.ts";
     import { formatDay } from "#lib/finance/dates.ts";
     import { ruleView } from "#lib/finance/row.ts";
     import { arrive, collapse, ms, quick } from "#lib/motion.ts";
+    import IconButton from "../IconButton.svelte";
 
     let { today }: { today: string } = $props();
 
@@ -56,25 +58,19 @@
                 <span>{view.subtitle}</span>
             </div>
             <div class="actions">
-                <button
-                    class="button"
-                    type="button"
+                <IconButton
+                    icon={Check}
+                    label="Confirm {view.title}"
+                    kind="primary"
                     disabled={busyId === rule.id}
-                    aria-label="Confirm {view.title}"
                     onclick={() => settle(rule.id, "confirm")}
-                >
-                    <Check size={14} aria-hidden="true" />
-                    Confirm
-                </button>
-                <button
-                    class="button button-quiet"
-                    type="button"
+                />
+                <IconButton
+                    icon={SkipForward}
+                    label="Skip {view.title}"
                     disabled={busyId === rule.id}
-                    aria-label="Skip {view.title}"
                     onclick={() => settle(rule.id, "skip")}
-                >
-                    Skip
-                </button>
+                />
             </div>
         </div>
     {/each}
@@ -153,11 +149,6 @@
         display: flex;
         gap: 0.375rem;
         margin-top: 0.25rem;
-    }
-
-    .actions .button {
-        padding: 0.25rem 0.625rem;
-        font-size: var(--text-xs);
     }
 
     .form-error {

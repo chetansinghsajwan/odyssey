@@ -1,4 +1,6 @@
 <script lang="ts">
+    import SkipForward from "@lucide/svelte/icons/skip-forward";
+    import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
     import Repeat from "@lucide/svelte/icons/repeat";
     import { onMount } from "svelte";
@@ -7,6 +9,7 @@
     import { ruleView } from "#lib/finance/row.ts";
     import type { RecurringRule } from "#lib/finance/types.ts";
     import { backdrop, dialog as dialogMotion } from "#lib/motion.ts";
+    import IconButton from "../IconButton.svelte";
 
     let {
         rule,
@@ -93,14 +96,9 @@
     <div class="actions">
         <a class="link" href="/finance">Open finance</a>
         <span class="grow"></span>
-        <button class="button button-quiet" type="button" onclick={onclose}>Close</button>
-        <button class="button button-quiet" type="button" disabled={isBusy} onclick={() => settle("skip")}>
-            Skip
-        </button>
-        <button class="button" type="button" disabled={isBusy} onclick={() => settle("confirm")}>
-            <Check size={14} aria-hidden="true" />
-            Confirm
-        </button>
+        <IconButton icon={X} label="Close" onclick={onclose} />
+        <IconButton icon={SkipForward} label="Skip this one" disabled={isBusy} onclick={() => settle("skip")} />
+        <IconButton icon={Check} label="Confirm" kind="primary" disabled={isBusy} onclick={() => settle("confirm")} />
     </div>
 </dialog>
 

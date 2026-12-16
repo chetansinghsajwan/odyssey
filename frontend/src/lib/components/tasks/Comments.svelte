@@ -1,4 +1,7 @@
 <script lang="ts">
+    import SendHorizontal from "@lucide/svelte/icons/send-horizontal";
+    import X from "@lucide/svelte/icons/x";
+    import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import { board, apiClient, session } from "#lib/session/current.ts";
@@ -8,6 +11,7 @@
     import { initialsOf } from "#lib/tasks/people.ts";
     import { arrive, collapse } from "#lib/motion.ts";
     import Avatar from "./Avatar.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -184,17 +188,8 @@
                                     onkeydown={onEditKey}
                                 ></textarea>
                                 <div class="buttons">
-                                    <button class="button small" type="button" disabled={!canSave} onclick={saveEdit}>
-                                        Save
-                                    </button>
-                                    <button
-                                        class="button button-quiet small"
-                                        type="button"
-                                        disabled={comments.busy}
-                                        onclick={cancelEdit}
-                                    >
-                                        Cancel
-                                    </button>
+                                    <IconButton icon={Check} label="Save the comment" kind="primary" disabled={!canSave} onclick={saveEdit} />
+                                    <IconButton icon={X} label="Cancel" disabled={comments.busy} onclick={cancelEdit} />
                                 </div>
                             {:else}
                                 <p class="body">{comment.body}</p>
@@ -228,7 +223,7 @@
             onkeydown={onComposerKey}
         ></textarea>
         <div class="buttons">
-            <button class="button small" type="submit" disabled={!canSend}>Comment</button>
+            <IconButton icon={SendHorizontal} label="Comment" hint="Ctrl+Enter" kind="primary" type="submit" disabled={!canSend} />
             <span class="hint">Ctrl+Enter to send</span>
         </div>
     </form>

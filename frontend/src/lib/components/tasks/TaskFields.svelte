@@ -50,7 +50,7 @@
         .map((priority) => ({ value: priority, label: priority === "none" ? "None" : priorityName(priority) }));
     const assigneeOptions = $derived([
         { value: "", label: "Unassigned" },
-        ...(viewer ? [{ value: viewer.id, label: `${viewer.displayName} (me)` }] : []),
+        ...(viewer ? [{ value: viewer.id, label: "Me" }] : []),
         ...(hasOtherAssignee ? [{ value: draft.assigneeId, label: "Someone else" }] : []),
     ]);
     const parentOptions = $derived([
@@ -148,16 +148,8 @@
         column-gap: 0.75rem;
     }
 
-    .wide .schedule {
-        grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 1fr);
-    }
-
     .ends {
         grid-column: 1 / -1;
-    }
-
-    .wide .ends {
-        grid-column: auto;
     }
 
     .with-unit {
@@ -193,12 +185,9 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .wide .schedule {
-            grid-template-columns: minmax(0, 1fr) 8rem;
+        .schedule {
+            grid-template-columns: minmax(0, 1fr);
         }
 
-        .wide .ends {
-            grid-column: 1 / -1;
-        }
     }
 </style>

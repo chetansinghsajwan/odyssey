@@ -67,6 +67,7 @@
     /* A field matches the text inputs of a form. */
     .as-field {
         width: 100%;
+        white-space: nowrap;
         padding: 0.5rem 0.625rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);

@@ -5,6 +5,7 @@
     import Select from "../Select.svelte";
     import AccountRow from "./AccountRow.svelte";
     import { accountKinds } from "./manage-kinds";
+    import IconButton from "../IconButton.svelte";
 
     let name = $state("");
     let kind = $state<AccountKind>("bank");
@@ -56,10 +57,7 @@
             <span>Kind</span>
             <Select options={accountKinds} bind:value={kind} />
         </label>
-        <button class="button" type="submit" disabled={isBusy}>
-            <Plus size={14} aria-hidden="true" />
-            Add account
-        </button>
+        <IconButton icon={Plus} label="Add account" kind="primary" type="submit" disabled={isBusy} />
     </form>
 
     {#if message}

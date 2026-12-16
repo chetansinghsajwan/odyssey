@@ -2,11 +2,13 @@
     import CalendarCheck from "@lucide/svelte/icons/calendar-check";
     import Calendar from "@lucide/svelte/icons/calendar";
     import LogOut from "@lucide/svelte/icons/log-out";
+    import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import Settings from "@lucide/svelte/icons/settings";
     import SquareKanban from "@lucide/svelte/icons/square-kanban";
     import Wallet from "@lucide/svelte/icons/wallet";
     import { page } from "$app/state";
     import { appName } from "#lib/app-name.ts";
+    import { sidebar } from "#lib/layout/current.ts";
     import { session } from "#lib/session/current.ts";
     import { type Section, sectionOf } from "#lib/sections.ts";
     import Logo from "./Logo.svelte";
@@ -27,7 +29,18 @@
 <nav class="sidebar" aria-label="Main">
     <SlideHighlight selector='[aria-current="page"]' />
 
-    <span class="brand"><Logo size={22} />{appName}</span>
+    <div class="sidebar-head">
+        <span class="brand"><Logo size={22} />{appName}</span>
+        <button
+            class="icon-button"
+            type="button"
+            aria-label="Hide the menu"
+            title="Hide the menu"
+            onclick={() => sidebar.toggle()}
+        >
+            <ChevronLeft size={16} aria-hidden="true" />
+        </button>
+    </div>
 
     {#each links as link (link.href)}
         <a
@@ -36,7 +49,7 @@
             aria-current={link.section === current ? "page" : undefined}
         >
             <link.icon size={18} aria-hidden="true" />
-            {link.label}
+            <span class="label">{link.label}</span>
         </a>
     {/each}
 

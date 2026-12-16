@@ -228,6 +228,7 @@
         background: var(--bg);
         color: var(--text);
         text-align: left;
+        white-space: nowrap;
         cursor: pointer;
     }
 

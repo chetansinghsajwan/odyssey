@@ -1,4 +1,5 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
     import { finance } from "#lib/finance/current.ts";
     import { todayDate } from "#lib/finance/dates.ts";
@@ -6,6 +7,7 @@
     import type { Transaction } from "#lib/finance/types.ts";
     import { backdrop, dialog as dialogMotion } from "#lib/motion.ts";
     import TransactionForm from "./TransactionForm.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let {
         id,
@@ -71,7 +73,7 @@
     {#if loadMessage}
         <div class="state">
             <p class="form-error" role="alert">{loadMessage}</p>
-            <button class="button button-quiet" type="button" onclick={onclose}>Close</button>
+            <IconButton icon={X} label="Close" onclick={onclose} />
         </div>
     {:else if !isReady}
         <p class="state muted">Loading…</p>

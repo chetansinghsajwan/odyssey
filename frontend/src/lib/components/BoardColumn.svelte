@@ -11,7 +11,7 @@
         duration: () => ms(quick),
         easing: cubicOut,
         fallback: (node, _params, isIntro) =>
-            isIntro ? arrive(node) : fade(node, { duration: ms(quick) }),
+            isIntro ? arrive(node) : fade(node, { duration: ms(quick), easing: cubicOut }),
     });
 </script>
 

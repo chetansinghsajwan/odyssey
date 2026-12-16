@@ -2,6 +2,7 @@
     import X from "@lucide/svelte/icons/x";
     import type { Snippet } from "svelte";
     import { closePanel } from "#lib/tasks/navigate.ts";
+    import IconButton from "../IconButton.svelte";
 
     let {
         crumb,
@@ -23,9 +24,7 @@
     <header>
         <span class="crumb">{crumb}</span>
         {@render actions?.()}
-        <button class="close" type="button" aria-label="Close the task" title="Close (Esc)" onclick={closePanel}>
-            <X size={16} aria-hidden="true" />
-        </button>
+        <IconButton icon={X} label="Close the task" hint="Esc" onclick={closePanel} />
     </header>
 
     <div class="body">
@@ -73,25 +72,6 @@
         white-space: nowrap;
     }
 
-    .close {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.875rem;
-        height: 1.875rem;
-        padding: 0;
-        border: 1px solid transparent;
-        border-radius: var(--radius);
-        background: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-    }
-
-    .close:hover {
-        border-color: var(--border);
-        color: var(--text);
-    }
-
     .body {
         display: flex;
         flex: 1;
@@ -112,10 +92,6 @@
     }
 
     @media (pointer: coarse) {
-        .close {
-            width: 2.5rem;
-            height: 2.5rem;
-        }
     }
 
     @media (max-width: 48rem) {

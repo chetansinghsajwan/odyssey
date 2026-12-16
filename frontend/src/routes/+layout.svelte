@@ -5,9 +5,11 @@
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
+    import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import favicon from "#lib/assets/favicon.svg";
     import { appName } from "#lib/app-name.ts";
     import Sidebar from "#lib/components/Sidebar.svelte";
+    import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
     import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
@@ -75,8 +77,19 @@
 {:else if isPublicPage}
     {@render children()}
 {:else}
-    <div class="shell">
+    <div class="shell" class:collapsed={!sidebar.isOpen}>
         <Sidebar />
+        {#if !sidebar.isOpen}
+            <button
+                class="icon-button sidebar-open"
+                type="button"
+                aria-label="Show the menu"
+                title="Show the menu"
+                onclick={() => sidebar.toggle()}
+            >
+                <ChevronRight size={16} aria-hidden="true" />
+            </button>
+        {/if}
         <main class="content">
             <div class="stage">
                 {#key section}

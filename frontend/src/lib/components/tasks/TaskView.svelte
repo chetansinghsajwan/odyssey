@@ -17,6 +17,7 @@
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
     import PanelShell from "./PanelShell.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -60,10 +61,7 @@
 
 <PanelShell {crumb}>
     {#snippet actions()}
-        <button class="button button-quiet small" type="button" onclick={() => editTask(task.id)}>
-            <Pencil size={14} aria-hidden="true" />
-            Edit
-        </button>
+        <IconButton icon={Pencil} label="Edit task" onclick={() => editTask(task.id)} />
     {/snippet}
 
     <div class="head">
@@ -219,10 +217,7 @@
     {/if}
 
     {#snippet footer()}
-        <button class="button button-danger small" type="button" onclick={remove}>
-            <Trash size={14} aria-hidden="true" />
-            Delete
-        </button>
+        <IconButton icon={Trash} label="Delete task" kind="danger" onclick={remove} />
         <span class="grow"></span>
         <span class="hint">
             Created {formatWhen(task.createdAt, new Date())}, updated {formatWhen(task.updatedAt, new Date())}
@@ -231,12 +226,6 @@
 </PanelShell>
 
 <style>
-    .small {
-        padding: 0.3125rem 0.625rem;
-        font-size: var(--text-sm);
-        font-weight: 500;
-    }
-
     .head {
         display: flex;
         flex-direction: column;

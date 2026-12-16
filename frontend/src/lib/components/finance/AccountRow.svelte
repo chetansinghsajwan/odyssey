@@ -1,10 +1,13 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
+    import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import { finance } from "#lib/finance/current.ts";
     import type { Account, AccountKind } from "#lib/finance/types.ts";
     import Select from "../Select.svelte";
     import { accountKindLabel, accountKinds } from "./manage-kinds";
+    import IconButton from "../IconButton.svelte";
 
     let { account }: { account: Account } = $props();
 
@@ -79,10 +82,8 @@
                 <span>Kind</span>
                 <Select options={accountKinds} bind:value={kind} />
             </label>
-            <button class="button" type="submit" disabled={isBusy}>Save account</button>
-            <button class="button button-quiet" type="button" onclick={() => (isEditing = false)}>
-                Cancel
-            </button>
+            <IconButton icon={Check} label="Save account" kind="primary" type="submit" disabled={isBusy} />
+            <IconButton icon={X} label="Cancel" onclick={() => (isEditing = false)} />
         </form>
     {:else}
         <span class="name">{account.name}</span>

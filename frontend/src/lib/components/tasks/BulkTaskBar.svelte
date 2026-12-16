@@ -1,4 +1,6 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
+    import Check from "@lucide/svelte/icons/check";
     import Trash from "@lucide/svelte/icons/trash";
     import { tick } from "svelte";
     import type { BulkTaskChanges } from "#lib/board/board.svelte.ts";
@@ -9,6 +11,7 @@
     import BulkBar from "../BulkBar.svelte";
     import DateTimePicker from "../DateTimePicker.svelte";
     import Select from "../Select.svelte";
+    import IconButton from "../IconButton.svelte";
 
     const choose = { value: "", label: "Choose" };
 
@@ -104,10 +107,8 @@
 <BulkBar {count} noun="task" {message} onclear={() => taskSelection.clear()}>
     {#if isConfirmingDelete}
         <span>Delete {count} {count === 1 ? "task" : "tasks"} and their subtasks?</span>
-        <button class="button button-danger" type="button" disabled={isBusy} onclick={remove}>Delete</button>
-        <button class="button button-quiet" type="button" onclick={() => (isConfirmingDelete = false)}>
-            Cancel
-        </button>
+        <IconButton icon={Check} label="Delete {count} {count === 1 ? 'task' : 'tasks'}" kind="danger" disabled={isBusy} onclick={remove} />
+        <IconButton icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
     {:else}
         <Select
             variant="chip"
@@ -153,17 +154,12 @@
         <button class="button button-quiet" type="button" onclick={() => (isPickingStart = !isPickingStart)}>
             Start date
         </button>
-        <button class="button button-danger" type="button" onclick={() => (isConfirmingDelete = true)}>
-            <Trash size={14} aria-hidden="true" />
-            Delete
-        </button>
+        <IconButton icon={Trash} label="Delete the selected tasks" kind="danger" onclick={() => (isConfirmingDelete = true)} />
 
         {#if isPickingStart}
             <div class="start">
                 <DateTimePicker label="Start" bind:value={start} />
-                <button class="button" type="button" disabled={isBusy || start === ""} onclick={applyStart}>
-                    Move start
-                </button>
+                <IconButton icon={Check} label="Move start" kind="primary" disabled={isBusy || start === ""} onclick={applyStart} />
             </div>
         {/if}
     {/if}

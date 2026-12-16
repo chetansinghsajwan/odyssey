@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Check from "@lucide/svelte/icons/check";
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
     import { backdrop, dialog } from "#lib/motion.ts";
@@ -15,6 +16,7 @@
     import { closePanel, openTask } from "#lib/tasks/navigate.ts";
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskFields from "./TaskFields.svelte";
+    import IconButton from "../IconButton.svelte";
 
     /** The day to start the new task on, such as one picked on the calendar. Without it, today. */
     let { startDate }: { startDate?: string } = $props();
@@ -107,9 +109,7 @@
         <header>
             <h2 id="create-task-title">New task</h2>
             <kbd>Esc</kbd>
-            <button class="close" type="button" aria-label="Close" onclick={closePanel}>
-                <X size={16} aria-hidden="true" />
-            </button>
+            <IconButton icon={X} label="Close" hint="Esc" onclick={closePanel} />
         </header>
 
         <form bind:this={form} onsubmit={create} novalidate>
@@ -125,18 +125,14 @@
 
             <footer>
                 <label class="toggle">
-                    <input type="checkbox" role="switch" bind:checked={createAnother} />
+                    <input type="checkbox" bind:checked={createAnother} />
                     Create another
                 </label>
                 {#if lastCreated}
                     <span class="created" role="status">Created "{lastCreated}"</span>
                 {/if}
                 <span class="grow"></span>
-                <button class="button button-quiet" type="button" onclick={closePanel}>Cancel</button>
-                <button class="button" type="submit" disabled={isSaving}>
-                    Create task
-                    <kbd class="on-button">Ctrl+Enter</kbd>
-                </button>
+                <IconButton icon={Check} label="Create task" hint="Ctrl+Enter" kind="primary" type="submit" disabled={isSaving} />
             </footer>
         </form>
     </div>
@@ -185,36 +181,7 @@
         font-size: var(--text-2xs);
     }
 
-    .on-button {
-        border-color: currentColor;
-        color: inherit;
-        opacity: 0.7;
-    }
-
-    .close {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.875rem;
-        height: 1.875rem;
-        padding: 0;
-        border: 0;
-        border-radius: var(--radius);
-        background: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-    }
-
-    .close:hover {
-        color: var(--text);
-    }
-
     @media (pointer: coarse) {
-        .close {
-            width: 2.5rem;
-            height: 2.5rem;
-        }
-
         kbd {
             display: none;
         }

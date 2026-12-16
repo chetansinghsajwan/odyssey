@@ -11,6 +11,7 @@
         dependencyTypes,
         describeDependency,
     } from "#lib/tasks/dependencies.ts";
+    import IconButton from "../IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -100,10 +101,7 @@
             <input type="number" step="0.5" aria-label="Lag in hours" bind:value={lagHours} />
             h
         </label>
-        <button class="button button-quiet add-button" type="submit">
-            <Plus size={14} aria-hidden="true" />
-            Add dependency
-        </button>
+        <IconButton icon={Plus} label="Add dependency" type="submit" />
     </form>
 
     {#if message}
@@ -182,12 +180,6 @@
 
     .lag input {
         width: 4rem;
-    }
-
-    .add-button {
-        padding: 0.3125rem 0.625rem;
-        font-size: var(--text-sm);
-        font-weight: 500;
     }
 
     .icon {

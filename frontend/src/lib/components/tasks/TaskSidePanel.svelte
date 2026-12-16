@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { cubicOut } from "svelte/easing";
     import { fade } from "svelte/transition";
     import { beforeNavigate, goto } from "$app/navigation";
     import { page } from "$app/state";
@@ -54,7 +55,7 @@
     function slot(node: Element) {
         const isPhone = window.matchMedia("(max-width: 48rem)").matches;
 
-        return isPhone ? fade(node, { duration: ms(quick) }) : panelSlide(node);
+        return isPhone ? fade(node, { duration: ms(quick), easing: cubicOut }) : panelSlide(node);
     }
 </script>
 

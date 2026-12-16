@@ -15,6 +15,7 @@
     import ReceiptField from "./ReceiptField.svelte";
     import Segmented from "../Segmented.svelte";
     import TagField from "./TagField.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let {
         initial,
@@ -134,9 +135,7 @@
     <header class="head">
         <h2>{tx ? "Edit transaction" : "Add transaction"}</h2>
         <kbd>Esc</kbd>
-        <button class="icon-button flat" type="button" aria-label="Close" onclick={onclose}>
-            <X size={16} aria-hidden="true" />
-        </button>
+        <IconButton icon={X} label="Close" hint="Esc" onclick={onclose} />
     </header>
 
     <div class="body">
@@ -227,22 +226,21 @@
 
     <footer class="foot">
         {#if tx}
-            <button class="button button-danger" type="button" disabled={isSaving} onclick={remove}>
-                <Trash size={14} aria-hidden="true" />
-                Delete
-            </button>
+            <IconButton icon={Trash} label="Delete transaction" kind="danger" disabled={isSaving} onclick={remove} />
         {/if}
 
         <span class="hint grow">
             {tx ? `Edited ${formatMoment(tx.updatedAt)}` : "Amounts are in Indian rupees."}
         </span>
 
-        <button class="button button-quiet" type="button" onclick={onclose}>Cancel</button>
-        <button class="button" type="submit" disabled={isSaving || !hasAccounts}>
-            <Check size={14} aria-hidden="true" />
-            {tx ? "Save transaction" : "Add transaction"}
-            <kbd title="Ctrl and Enter">Ctrl+Enter</kbd>
-        </button>
+        <IconButton
+            icon={Check}
+            label={tx ? "Save transaction" : "Add transaction"}
+            hint="Ctrl+Enter"
+            kind="primary"
+            type="submit"
+            disabled={isSaving || !hasAccounts}
+        />
     </footer>
 </form>
 
@@ -276,11 +274,6 @@
         font-size: var(--text-base);
     }
 
-    .flat {
-        border-color: transparent;
-        color: var(--text-muted);
-    }
-
     kbd {
         padding: 0 0.3rem;
         border: 1px solid var(--border);
@@ -289,12 +282,6 @@
         font: inherit;
         font-size: var(--text-2xs);
         font-weight: 500;
-    }
-
-    .button kbd {
-        border-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
-        color: inherit;
-        opacity: 0.8;
     }
 
     .body {
@@ -354,10 +341,6 @@
     @media (max-width: 48rem) {
         .row {
             flex-direction: column;
-        }
-
-        .button kbd {
-            display: none;
         }
     }
 </style>

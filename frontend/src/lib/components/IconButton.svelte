@@ -1,0 +1,43 @@
+<script lang="ts">
+    import type { Component } from "svelte";
+
+    let {
+        icon: Icon,
+        label,
+        hint,
+        kind = "quiet",
+        type = "button",
+        disabled = false,
+        form,
+        onclick,
+    }: {
+        icon: Component<{ size?: number; "aria-hidden"?: "true" }>;
+
+        /** What the button does, in words. Screen readers announce it and the tooltip shows it. */
+        label: string;
+
+        /** A shortcut added to the tooltip, such as "Ctrl+Enter". */
+        hint?: string;
+
+        /** A primary button confirms, a danger button deletes, a quiet one does the rest. */
+        kind?: "primary" | "danger" | "quiet";
+        type?: "button" | "submit";
+        disabled?: boolean;
+
+        /** The ID of the form a submit button belongs to, when it sits outside it. */
+        form?: string;
+        onclick?: (event: MouseEvent) => void;
+    } = $props();
+</script>
+
+<button
+    class="icon-button icon-{kind}"
+    {type}
+    {form}
+    {disabled}
+    {onclick}
+    aria-label={label}
+    title={hint ? `${label} (${hint})` : label}
+>
+    <Icon size={20} aria-hidden="true" />
+</button>

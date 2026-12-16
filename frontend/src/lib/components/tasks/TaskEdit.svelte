@@ -1,4 +1,5 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
     import { untrack } from "svelte";
     import { board } from "#lib/session/current.ts";
@@ -16,6 +17,7 @@
     import PanelShell from "./PanelShell.svelte";
     import SubtaskEditor from "./SubtaskEditor.svelte";
     import TaskFields from "./TaskFields.svelte";
+    import IconButton from "../IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -87,22 +89,12 @@
     {#snippet footer()}
         <span class="hint">Changes to the fields show for everyone once saved.</span>
         <span class="grow"></span>
-        <button class="button button-quiet small" type="button" onclick={() => openTask(task.id)}>
-            Cancel
-        </button>
-        <button class="button small" type="submit" form="edit-task-form" disabled={isSaving}>
-            <Check size={14} aria-hidden="true" />
-            Save task
-        </button>
+        <IconButton icon={X} label="Cancel" onclick={() => openTask(task.id)} />
+        <IconButton icon={Check} label="Save task" kind="primary" type="submit" form="edit-task-form" disabled={isSaving} />
     {/snippet}
 </PanelShell>
 
 <style>
-    .small {
-        padding: 0.3125rem 0.75rem;
-        font-size: var(--text-sm);
-    }
-
     .hint {
         color: var(--text-muted);
         font-size: var(--text-xs);

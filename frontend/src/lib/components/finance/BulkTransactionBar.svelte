@@ -1,4 +1,6 @@
 <script lang="ts">
+    import X from "@lucide/svelte/icons/x";
+    import Check from "@lucide/svelte/icons/check";
     import Trash from "@lucide/svelte/icons/trash";
     import { tick } from "svelte";
     import { finance } from "#lib/finance/current.ts";
@@ -6,6 +8,7 @@
     import { transactionSelection } from "#lib/selection/current.ts";
     import BulkBar from "../BulkBar.svelte";
     import Select from "../Select.svelte";
+    import IconButton from "../IconButton.svelte";
 
     const choose = { value: "", label: "Choose" };
 
@@ -75,10 +78,8 @@
 <BulkBar {count} noun="transaction" {message} onclear={() => transactionSelection.clear()}>
     {#if isConfirmingDelete}
         <span>Delete {count} {count === 1 ? "transaction" : "transactions"} and their receipts?</span>
-        <button class="button button-danger" type="button" disabled={isBusy} onclick={remove}>Delete</button>
-        <button class="button button-quiet" type="button" onclick={() => (isConfirmingDelete = false)}>
-            Cancel
-        </button>
+        <IconButton icon={Check} label="Delete {count} {count === 1 ? 'transaction' : 'transactions'}" kind="danger" disabled={isBusy} onclick={remove} />
+        <IconButton icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
     {:else}
         <Select
             variant="chip"
@@ -109,9 +110,6 @@
             bind:value={removeTag}
             onchange={(value) => pick(value, { removeTagIds: [value] }, () => (removeTag = ""))}
         />
-        <button class="button button-danger" type="button" disabled={isBusy} onclick={() => (isConfirmingDelete = true)}>
-            <Trash size={14} aria-hidden="true" />
-            Delete
-        </button>
+        <IconButton icon={Trash} label="Delete the selected transactions" kind="danger" disabled={isBusy} onclick={() => (isConfirmingDelete = true)} />
     {/if}
 </BulkBar>

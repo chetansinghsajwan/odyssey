@@ -36,7 +36,7 @@ export function dialog(node: Element) {
 
 /** The dim layer behind a dialog. */
 export function backdrop(node: Element) {
-    return fade(node, { duration: ms(quick) });
+    return fade(node, { duration: ms(quick), easing: cubicOut });
 }
 
 /** A new item that fades in, such as a comment that was just posted. */

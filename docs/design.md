@@ -141,7 +141,7 @@ The tables and their columns are not decided yet. These rules are.
 
 Colors are decided separately from the rest of the design: they are theme palettes. Tide is the default palette. Ink and amber, the original palette, is still built in. It is better than the editor palettes tried, and palettes designed for coding, such as Ayu Dark, are not used.
 
-1. **Navigation:** a left sidebar for the domains (today, tasks, calendar, finance and settings), with the content to its right. The sidebar is a route: each domain is a stop, a ring on a vertical line, and the current stop is filled. On phones it becomes a bottom tab bar.
+1. **Navigation:** a left sidebar for the domains (today, tasks, calendar, finance and settings), with the content to its right. The sidebar is a route: each domain is a stop, a ring on a vertical line, and the current stop is filled. On a wide screen it can be hidden with a button in its header and shown again with a button at the top left of the page, and the choice is kept on the device. On phones it becomes a bottom bar of icons, as in the Claude app: no labels, no border above it, muted icons, and a soft rounded pill behind the current one that slides between tabs.
 2. **Density:** comfortable.
 3. **Shape:** soft corners (6px radius for controls, 10px for panels) and thin 1px borders, with no shadows.
 4. **Typography:** two fonts bundled with the app, so every platform shows the same type. Literata, a serif, is for page titles, dates and group headings. Source Sans 3 is for the interface and the data, and has a plain zero, so amounts stay clean. It is not the system font stack.

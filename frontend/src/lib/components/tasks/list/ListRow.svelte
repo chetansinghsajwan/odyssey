@@ -221,7 +221,7 @@
         height: 1.25rem;
         padding: 0;
         border: 1.5px solid var(--text-muted);
-        border-radius: 4px;
+        border-radius: 50%;
         background: var(--surface);
         color: var(--accent-text);
         cursor: pointer;
