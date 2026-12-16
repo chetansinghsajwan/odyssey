@@ -1,0 +1,4 @@
+# Keep one blank line where a file has one, such as between tasks in Taskfile.yml.
+formatter:
+  type: basic
+  retain_line_breaks_single: true

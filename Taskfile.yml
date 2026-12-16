@@ -12,69 +12,82 @@ tasks:
     silent: true
     cmds:
       - task --list
+
   setup:
     desc: Install the git hooks and the backend and frontend dependencies.
     cmds:
       - hk install
       - task: setup-backend
       - task: setup-frontend
+
   setup-backend:
     desc: Download the backend dependencies.
     dir: backend
     cmds:
       - go mod download
+
   setup-frontend:
     desc: Install the frontend dependencies.
     dir: frontend
     cmds:
       - bun install --frozen-lockfile
+
   generate:
     desc: Generate the Go server code and the TypeScript API types from backend/api/openapi.yaml.
     cmds:
       - task: generate-backend
       - task: generate-frontend
+
   generate-backend:
     desc: Generate the Go types and server interface.
     dir: backend
     cmds:
       - oapi-codegen -config api/oapi-codegen.yaml api/openapi.yaml
+
   generate-frontend:
     desc: Generate the TypeScript API types.
     dir: frontend
     cmds:
       - bun run generate
+
   fmt:
     desc: Format every file.
     cmds:
       - hk fix --all
+
   check:
     aliases: [ck]
     desc: Check formatting and lint. Pre-commit and CI call this.
     cmds:
       - hk check --all
+
   build-frontend:
     desc: Build the frontend into frontend/build. The Tauri shell embeds this build.
     dir: frontend
     cmds:
       - bun run build
+
   clippy:
     desc: Lint the Tauri shell with clippy.
     deps: [build-frontend]
     dir: frontend/src-tauri
     cmds:
       - cargo clippy --all-targets --locked -- -D warnings
+
   test:
     desc: Run the backend, frontend and Tauri shell tests.
     cmds:
       - task: test-backend
       - task: test-frontend
       - task: test-tauri
+
   test-tauri:
     desc: Run the Tauri shell tests.
     deps: [build-frontend]
     dir: frontend/src-tauri
     cmds:
       - cargo nextest run --locked --no-tests=pass
+
   test-backend:
     desc: Run the backend tests, on a migrated test database in the local Postgres.
     deps: [db-start]
@@ -84,37 +97,106 @@ tasks:
     cmds:
       - task: migrate-test
       - go test -race ./...
+
   test-frontend:
     desc: Run the frontend tests.
     dir: frontend
     cmds:
       - bun run test
+
   dev-backend:
-    desc: Run the backend server locally on port 8080, against the local dev database.
+    desc: Run the backend server locally on BACKEND_PORT, against the local dev database.
     deps: [db-start]
     dir: backend
     env:
-      PORT: "8080"
+      PORT: "{{.BACKEND_PORT}}"
       DATABASE_URL: "{{.DATABASE_URL}}"
       RECEIPTS_DIR: "{{.ROOT_DIR}}/.dev/receipts"
+    requires:
+      vars: [BACKEND_PORT]
     cmds:
       - go run ./cmd/odyssey
+
   dev-frontend:
     desc: Run the frontend dev server.
     dir: frontend
     cmds:
       - bun run dev
+
   dev-app:
     desc: Run the desktop app (the Tauri shell around the frontend dev server).
     dir: frontend
     cmds:
       - bun run tauri dev
+
+  build-image-backend:
+    desc: Build the backend container image, tagged BACKEND_IMAGE.
+    requires:
+      vars: [BACKEND_IMAGE]
+    cmds:
+      - docker build -t {{.BACKEND_IMAGE}} backend
+
+  run-image-backend:
+    desc: Run the backend image on BACKEND_PORT, with DATABASE_URL from the environment.
+    deps: [build-image-backend]
+    preconditions:
+      - sh: test -n "$DATABASE_URL"
+        msg: Set DATABASE_URL in the environment to a database the container can reach.
+    requires:
+      vars: [BACKEND_PORT, BACKEND_IMAGE]
+    cmds:
+      - docker run --rm -p {{.BACKEND_PORT}}:{{.BACKEND_PORT}} -e PORT={{.BACKEND_PORT}} -e DATABASE_URL {{.BACKEND_IMAGE}}
+
+  push-image-backend:
+    desc: Push the backend image to IMAGE_REGISTRY. Log in to the registry first.
+    prompt: This pushes the backend image to the registry. Continue?
+    deps: [build-image-backend]
+    requires:
+      vars: [BACKEND_IMAGE, IMAGE_REGISTRY]
+    cmds:
+      - |
+        sha=$(git rev-parse --short HEAD)
+        docker tag {{.BACKEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:latest"
+        docker tag {{.BACKEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:${sha}"
+        docker push "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:latest"
+        docker push "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:${sha}"
+
+  build-image-frontend:
+    desc: Build the web app image, tagged FRONTEND_IMAGE. API_URL is the address of the API the browser calls.
+    requires:
+      vars: [FRONTEND_IMAGE, API_URL]
+    cmds:
+      - docker build --build-arg VITE_API_URL={{.API_URL}} -t {{.FRONTEND_IMAGE}} frontend
+
+  run-image-frontend:
+    desc: Run the web app image on FRONTEND_PORT.
+    deps: [build-image-frontend]
+    requires:
+      vars: [FRONTEND_PORT, FRONTEND_IMAGE]
+    cmds:
+      - docker run --rm -p {{.FRONTEND_PORT}}:8080 {{.FRONTEND_IMAGE}}
+
+  push-image-frontend:
+    desc: Push the web app image to IMAGE_REGISTRY. Log in to the registry first.
+    prompt: This pushes the web app image to the registry. Continue?
+    deps: [build-image-frontend]
+    requires:
+      vars: [FRONTEND_IMAGE, IMAGE_REGISTRY]
+    cmds:
+      - |
+        sha=$(git rev-parse --short HEAD)
+        docker tag {{.FRONTEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:latest"
+        docker tag {{.FRONTEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${sha}"
+        docker push "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:latest"
+        docker push "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${sha}"
+
   db-init:
     desc: Create the local dev Postgres cluster in .dev/postgres.
     status:
       - test -f {{.DB_DIR}}/PG_VERSION
     cmds:
       - initdb --pgdata={{.DB_DIR}} --username=odyssey --auth=trust --encoding=UTF8
+
   db-start:
     desc: Start the local dev Postgres on port 5432 and create the odyssey database.
     deps: [db-init]
@@ -123,21 +205,25 @@ tasks:
     cmds:
       - pg_ctl --pgdata={{.DB_DIR}} --log={{.DB_DIR}}/server.log --options="-p 5432 -k {{.DB_DIR}}" --wait start
       - task: db-create
+
   db-create:
     desc: Create the odyssey and odyssey_test databases when they do not exist.
     cmds:
       - psql -h localhost -U odyssey -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'odyssey'" | grep -q 1 || createdb -h localhost -U odyssey odyssey
       - psql -h localhost -U odyssey -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'odyssey_test'" | grep -q 1 || createdb -h localhost -U odyssey odyssey_test
+
   db-stop:
     desc: Stop the local dev Postgres.
     cmds:
       - pg_ctl --pgdata={{.DB_DIR}} --wait stop
+
   db-reset:
     desc: Delete the local dev database and its data. It cannot be undone.
     prompt: This deletes the local dev database. Continue?
     cmds:
       - pg_ctl --pgdata={{.DB_DIR}} --wait stop || true
       - rm -rf {{.DB_DIR}}
+
   migrate:
     desc: Apply the pending migrations to the local dev database, starting it if needed.
     deps: [db-start]
@@ -147,6 +233,7 @@ tasks:
       GOOSE_MIGRATION_DIR: "{{.ROOT_DIR}}/backend/migrations"
     cmds:
       - goose up
+
   migrate-test:
     desc: Apply the pending migrations to the test database.
     env:
@@ -155,16 +242,19 @@ tasks:
       GOOSE_MIGRATION_DIR: "{{.ROOT_DIR}}/backend/migrations"
     cmds:
       - goose up
+
   migrate-status:
     desc: Show which migrations are applied to the local dev database.
     env: *goose-env
     cmds:
       - goose status
+
   migrate-new:
     desc: Create a SQL migration. Takes the name, for example `task migrate-new -- add_tasks`.
     env: *goose-env
     cmds:
       - goose create {{.CLI_ARGS}} sql
+
   scan:
     desc: Run the vulnerability scanners.
     cmds:

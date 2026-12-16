@@ -50,6 +50,12 @@
                         bun
                         nodejs
 
+                        # Google Cloud CLI, to deploy the backend to Cloud Run.
+                        google-cloud-sdk
+
+                        # Docker client, to build and test the backend image. It needs a Docker daemon.
+                        docker
+
                         # Tauri shell (frontend/src-tauri). Only the Linux build runs here; the Windows,
                         # macOS, iOS and Android builds run in CI.
                         cargo
@@ -79,6 +85,22 @@
                         trivy
                         nixpkgs-semgrep.legacyPackages.${sys}.semgrep
                     ];
+
+                    # Settings the tasks read. Set any of them before entering the shell to override it.
+                    # The registry defaults to ghcr.io under the owner of the origin remote, so no owner
+                    # is written in this repo.
+                    shellHook = ''
+                        export BACKEND_PORT="''${BACKEND_PORT:-8080}"
+                        export BACKEND_IMAGE="''${BACKEND_IMAGE:-odyssey-backend}"
+                        export FRONTEND_PORT="''${FRONTEND_PORT:-8081}"
+                        export FRONTEND_IMAGE="''${FRONTEND_IMAGE:-odyssey-frontend}"
+                        if [ -z "''${IMAGE_REGISTRY:-}" ]; then
+                            owner=$(git remote get-url origin 2>/dev/null | sed -E 's#^.*github\.com[:/]##; s#/.*##' | tr A-Z a-z)
+                            if [ -n "$owner" ]; then
+                                export IMAGE_REGISTRY="ghcr.io/$owner"
+                            fi
+                        fi
+                    '';
                 };
             }
         );

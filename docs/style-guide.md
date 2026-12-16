@@ -25,6 +25,7 @@ Only the languages in the repo have steps in `hk.pkl`. The rest are added with t
 | Go                 | gofumpt              | golangci-lint       | in use                 |
 | Rust (Tauri shell) | rustfmt              | clippy              | in use                 |
 | SQL                | sqruff               | sqruff              | in use                 |
+| Dockerfile         | none exists          | trivy (`task scan`) | in use                 |
 | TypeScript, Svelte | Biome (TypeScript)   | Biome, svelte-check | in use, see note below |
 
 Svelte files have no formatter yet, because Biome does not format them fully. Write them with 4 spaces and double quotes to match the TypeScript files.
