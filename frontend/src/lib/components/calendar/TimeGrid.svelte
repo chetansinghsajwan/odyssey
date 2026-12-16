@@ -96,7 +96,7 @@
                         class:drop={chipDrag.target?.date === column.day}
                     >
                         <span class="weekday">{weekdays[weekdayIndex(column.day)]}</span>
-                        <span class="number">{parseDate(column.day).day}</span>
+                        <span class="number"><span class="cap">{parseDate(column.day).day}</span></span>
                         <button
                             class="add"
                             type="button"

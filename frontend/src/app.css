@@ -122,6 +122,15 @@ textarea,
         color var(--motion);
 }
 
+/*
+ * Source Sans sets its capitals and digits high in the line box, so a few characters centered in a
+ * circle look high. Wrap them in .cap to move them down by the difference.
+ */
+.cap {
+    position: relative;
+    top: 0.13em;
+}
+
 /* The tick that appears inside a checkbox when it is ticked. */
 @keyframes tick-in {
     from {

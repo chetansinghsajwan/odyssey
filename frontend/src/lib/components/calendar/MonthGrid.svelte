@@ -83,7 +83,7 @@
                                 : `${dayItems.length} ${dayItems.length === 1 ? 'item' : 'items'}`}. Open this day."
                             onclick={() => actions.showDay(day)}
                         >
-                            {parseDate(day).day}
+                            <span class="cap">{parseDate(day).day}</span>
                         </button>
                         <button
                             class="add"

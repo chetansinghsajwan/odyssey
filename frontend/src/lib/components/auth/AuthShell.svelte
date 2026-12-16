@@ -46,7 +46,7 @@
                                 {#if index < current}
                                     <Check size={14} aria-hidden="true" />
                                 {:else}
-                                    {index + 1}
+                                    <span class="cap">{index + 1}</span>
                                 {/if}
                             </span>
                             <span class="text">

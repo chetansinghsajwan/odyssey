@@ -13,7 +13,7 @@
         style:font-size="{Math.round(size * 0.45)}px"
         title={assignee.name}
     >
-        {assignee.initials}
+        <span class="cap">{assignee.initials}</span>
     </span>
 {:else}
     <span
