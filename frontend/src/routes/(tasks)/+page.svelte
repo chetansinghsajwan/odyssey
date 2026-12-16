@@ -1,5 +1,6 @@
 <script lang="ts">
     import { page } from "$app/state";
+    import { columnWidth } from "#lib/board/current.ts";
     import { board } from "#lib/session/current.ts";
     import BoardColumn from "#lib/components/BoardColumn.svelte";
     import { openTask } from "#lib/tasks/navigate.ts";
@@ -18,7 +19,7 @@
     <title>Board - Odyssey</title>
 </svelte:head>
 
-<div class="board">
+<div class="board" style:--column-width="{columnWidth.rem}rem">
     {#each board.statuses as status (status.id)}
         <BoardColumn {status} onopen={open} />
     {/each}

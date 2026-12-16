@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
+    import { columnWidth } from "#lib/board/current.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import { session } from "#lib/session/current.ts";
     import { themeStore } from "#lib/theme/current.ts";
@@ -62,6 +64,36 @@
         </div>
     </section>
 {/each}
+
+<section class="theme-section">
+    <h2>Board</h2>
+    <p>
+        The least width of a column on the task board. Columns grow past it to fill the row, and the
+        board scrolls sideways when they do not fit. It is kept on this device.
+    </p>
+
+    <div class="width-setting">
+        <label for="column-width">Column width</label>
+        <input
+            id="column-width"
+            type="range"
+            min={minColumnWidth}
+            max={maxColumnWidth}
+            step={columnWidthStep}
+            value={columnWidth.rem}
+            oninput={(event) => columnWidth.set(event.currentTarget.valueAsNumber)}
+        />
+        <output for="column-width">{columnWidth.rem} rem</output>
+        <button
+            class="button button-quiet"
+            type="button"
+            disabled={!columnWidth.isChanged}
+            onclick={() => columnWidth.reset()}
+        >
+            Reset
+        </button>
+    </div>
+</section>
 
 <section class="theme-section">
     <h2>Account</h2>
