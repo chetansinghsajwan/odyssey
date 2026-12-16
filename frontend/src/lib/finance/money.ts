@@ -224,11 +224,6 @@ export type ParsedAmount =
     | { ok: true; minor: number }
     | { ok: false; message: string };
 
-/** Escapes text for use inside a regular expression. */
-function escaped(text: string): string {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 /** Writes how many decimal places a currency takes, for the message about too many. */
 function decimalPlacesMessage(digits: number): string {
     if (digits === 0) {
@@ -254,15 +249,18 @@ export function parseAmount(
     currency: string = displayCurrency.code,
 ): ParsedAmount {
     const { digits, symbol } = factsOf(currency);
-    const prefixes = [escaped(symbol), escaped(currency)];
+    const prefixes = [symbol, currency];
     if (currency === indianCurrency) {
-        prefixes.push("Rs\\.?");
+        prefixes.push("Rs.", "Rs");
     }
 
-    const cleaned = text
-        .trim()
-        .replace(new RegExp(`^(?:${prefixes.join("|")})\\s*`, "i"), "")
-        .replace(/\s+/g, "");
+    const trimmed = text.trim();
+    const prefix = prefixes.find((candidate) =>
+        trimmed.toLowerCase().startsWith(candidate.toLowerCase()),
+    );
+    const cleaned = (
+        prefix === undefined ? trimmed : trimmed.slice(prefix.length)
+    ).replace(/\s+/g, "");
 
     if (cleaned === "") {
         return { ok: false, message: "Enter an amount." };
