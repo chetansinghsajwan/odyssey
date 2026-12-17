@@ -1,10 +1,12 @@
 package config_test
 
 import (
+	"log/slog"
 	"slices"
 	"testing"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/logging"
 )
 
 // TestLoadReceiptsDir checks that RECEIPTS_DIR is read and that it defaults to .dev/receipts.
@@ -36,6 +38,8 @@ func loadWithEnv(t *testing.T, extra map[string]string) (config.Config, error) {
 	t.Setenv("POOL_MAX_CONNS", "")
 	t.Setenv("CORS_ORIGINS", "")
 	t.Setenv("TRUSTED_PROXY", "")
+	t.Setenv("LOG_LEVEL", "")
+	t.Setenv("LOG_FORMAT", "")
 
 	for key, value := range extra {
 		t.Setenv(key, value)
@@ -90,6 +94,26 @@ func TestLoadRejectsBadSettings(t *testing.T) {
 		_, err := loadWithEnv(t, env)
 		if err == nil {
 			t.Errorf("%s: Load succeeded, want an error", name)
+		}
+	}
+}
+
+// TestLoadLogging checks the defaults of LOG_LEVEL and LOG_FORMAT, a valid pair and a bad value.
+func TestLoadLogging(t *testing.T) {
+	cfg, err := loadWithEnv(t, map[string]string{"LOG_LEVEL": "", "LOG_FORMAT": ""})
+	if err != nil || cfg.LogLevel != slog.LevelInfo || cfg.LogFormat != logging.JSON {
+		t.Fatalf("Load = %v, %v, %v, want info and JSON", cfg.LogLevel, cfg.LogFormat, err)
+	}
+
+	cfg, err = loadWithEnv(t, map[string]string{"LOG_LEVEL": "debug", "LOG_FORMAT": "text"})
+	if err != nil || cfg.LogLevel != slog.LevelDebug || cfg.LogFormat != logging.Text {
+		t.Fatalf("Load = %v, %v, %v, want debug and text", cfg.LogLevel, cfg.LogFormat, err)
+	}
+
+	for _, bad := range []map[string]string{{"LOG_LEVEL": "loud"}, {"LOG_FORMAT": "xml"}} {
+		_, err = loadWithEnv(t, bad)
+		if err == nil {
+			t.Errorf("Load with %v succeeded, want an error", bad)
 		}
 	}
 }

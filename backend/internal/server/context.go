@@ -23,7 +23,18 @@ const (
 
 	// clientAddressKey holds the address the request came from, for rate limiting.
 	clientAddressKey
+
+	// requestIDKey holds the ID the request log gave the request.
+	requestIDKey
 )
+
+// requestID returns the ID of a request, which the request log also writes and sends back in the
+// X-Request-Id header. It is empty when the request did not pass through the log.
+func requestID(ctx context.Context) string {
+	id, _ := ctx.Value(requestIDKey).(string)
+
+	return id
+}
 
 // currentUser returns the signed-in user of a request. It reports false on a public route, where
 // nobody is signed in.

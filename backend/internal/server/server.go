@@ -95,5 +95,5 @@ func New(dependencies Dependencies) http.Handler {
 
 	routes := api.HandlerFromMux(handler, http.NewServeMux())
 
-	return withCORS(dependencies.CORSOrigins, limitRequests(routes))
+	return logRequests(withCORS(dependencies.CORSOrigins, limitRequests(routes)))
 }

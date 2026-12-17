@@ -18,6 +18,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/logging"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
@@ -55,6 +56,9 @@ func run() error {
 		return err
 	}
 
+	// Every slog call in the server, and the standard log package, now writes through this logger.
+	slog.SetDefault(logging.New(os.Stdout, cfg.LogLevel, cfg.LogFormat))
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -87,6 +91,8 @@ func run() error {
 			CORSOrigins:  cfg.CORSOrigins,
 			TrustedProxy: cfg.TrustedProxy,
 		}),
+		// Errors of the HTTP server itself, such as a panic in a handler, go to the same log.
+		ErrorLog:          slog.NewLogLogger(slog.Default().Handler(), slog.LevelError),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

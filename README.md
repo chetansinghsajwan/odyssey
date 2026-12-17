@@ -23,6 +23,8 @@ The backend reads `PORT`, `DATABASE_URL` and `RECEIPTS_DIR`, and these optional 
 
 - `CORS_ORIGINS`: comma-separated origins of web pages that may call the API, added to the Tauri app origins that are always allowed. No wildcard.
 - `POOL_MAX_CONNS`: the most database connections, default twice the CPU count and at least 10.
+- `LOG_LEVEL`: `debug`, `info`, `warn` or `error`, default `info`. `debug` adds one entry per request. Without it, only 4xx and 5xx requests are logged.
+- `LOG_FORMAT`: `json` (default, for Cloud Logging) or `text` (for a terminal).
 - `TRUSTED_PROXY`: `true` when a proxy sets `X-Forwarded-For`, so sign-in rate limits use the client address from it. Leave it unset otherwise, because a client can fake the header.
 
 In production `RECEIPTS_DIR` must be a persistent volume, because receipts are files on that disk and an object store is not built yet.

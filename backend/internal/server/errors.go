@@ -142,6 +142,6 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 
-	slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
+	slog.Error("request failed", "request_id", requestID(r.Context()), "method", r.Method, "path", r.URL.Path, "error", err)
 	writeJSONError(w, http.StatusInternalServerError, "Something went wrong on the server.")
 }

@@ -112,6 +112,8 @@ tasks:
       PORT: "{{.BACKEND_PORT}}"
       DATABASE_URL: "{{.DATABASE_URL}}"
       RECEIPTS_DIR: "{{.ROOT_DIR}}/.dev/receipts"
+      LOG_LEVEL: debug
+      LOG_FORMAT: text
     requires:
       vars: [BACKEND_PORT]
     cmds:

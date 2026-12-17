@@ -4,10 +4,13 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"runtime"
 	"strconv"
 	"strings"
+
+	"github.com/chetansinghsajwan/odyssey/backend/internal/logging"
 )
 
 // Config holds the settings the server needs to start.
@@ -32,6 +35,12 @@ type Config struct {
 	// TrustedProxy is true when the server runs behind a proxy that sets X-Forwarded-For, so the
 	// client address comes from that header and not from the connection.
 	TrustedProxy bool
+
+	// LogLevel is the lowest level the server logs. Debug adds an entry for every request.
+	LogLevel slog.Level
+
+	// LogFormat is how a log entry is written: JSON for a log service, text for a terminal.
+	LogFormat logging.Format
 }
 
 // tauriOrigins are the origins the Tauri app's web view calls from, on each platform. They are
@@ -85,6 +94,16 @@ func Load() (Config, error) {
 		}
 	}
 
+	logLevel, err := loadLogLevel()
+	if err != nil {
+		return Config{}, err
+	}
+
+	logFormat, err := logging.ParseFormat(os.Getenv("LOG_FORMAT"))
+	if err != nil {
+		return Config{}, err
+	}
+
 	return Config{
 		Port:         port,
 		DatabaseURL:  databaseURL,
@@ -92,7 +111,26 @@ func Load() (Config, error) {
 		PoolMaxConns: poolMaxConns,
 		CORSOrigins:  corsOrigins,
 		TrustedProxy: trustedProxy,
+		LogLevel:     logLevel,
+		LogFormat:    logFormat,
 	}, nil
+}
+
+// loadLogLevel reads LOG_LEVEL, which is debug, info, warn or error and defaults to info.
+func loadLogLevel() (slog.Level, error) {
+	raw := os.Getenv("LOG_LEVEL")
+	if raw == "" {
+		return slog.LevelInfo, nil
+	}
+
+	var level slog.Level
+
+	err := level.UnmarshalText([]byte(raw))
+	if err != nil {
+		return 0, fmt.Errorf("LOG_LEVEL is %q: it must be debug, info, warn or error", raw)
+	}
+
+	return level, nil
 }
 
 // loadPoolMaxConns reads POOL_MAX_CONNS, which defaults to twice the CPU count and at least 10.
