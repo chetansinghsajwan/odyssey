@@ -2,6 +2,7 @@ import type { Client } from "openapi-fetch";
 import { unreachableMessage } from "../api/errors";
 import { failureMessage, send, sendEmpty } from "../api/request";
 import type { paths } from "../api/schema";
+import { log } from "../log/current";
 import type {
     Account,
     AccountInput,
@@ -447,7 +448,7 @@ export class FinanceApi {
                     failureMessage(response),
             };
         } catch (error) {
-            console.error("the receipt request failed", error);
+            log.error("the receipt request failed", error);
 
             return { ok: false, message: unreachableMessage };
         }

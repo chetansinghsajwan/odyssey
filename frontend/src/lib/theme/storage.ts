@@ -1,3 +1,4 @@
+import { log } from "../log/current";
 /** Keeps the user's theme choice between visits. */
 export interface ThemeStorage {
     /** Returns the stored choice: a theme ID, or null when the user has not picked one. */
@@ -22,7 +23,7 @@ export const browserThemeStorage: ThemeStorage = {
         try {
             return localStorage.getItem(choiceKey);
         } catch (error) {
-            console.warn("could not read the theme choice", error);
+            log.warn("could not read the theme choice", error);
             return null;
         }
     },
@@ -31,7 +32,7 @@ export const browserThemeStorage: ThemeStorage = {
         try {
             localStorage.setItem(choiceKey, themeId);
         } catch (error) {
-            console.warn("could not store the theme choice", error);
+            log.warn("could not store the theme choice", error);
         }
     },
 
@@ -39,7 +40,7 @@ export const browserThemeStorage: ThemeStorage = {
         try {
             localStorage.removeItem(choiceKey);
         } catch (error) {
-            console.warn("could not remove the theme choice", error);
+            log.warn("could not remove the theme choice", error);
         }
     },
 };

@@ -1,3 +1,4 @@
+import { log } from "../log/current";
 import { unreachableMessage } from "./errors";
 import type { components } from "./schema";
 
@@ -40,7 +41,7 @@ export async function send<T>(
             status: response.status,
         };
     } catch (error) {
-        console.error("the request failed", error);
+        log.error("the request failed", error);
 
         return { ok: false, message: unreachableMessage };
     }
@@ -63,7 +64,7 @@ export async function sendEmpty(
             status: response.status,
         };
     } catch (error) {
-        console.error("the request failed", error);
+        log.error("the request failed", error);
 
         return { ok: false, message: unreachableMessage };
     }

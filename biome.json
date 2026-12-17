@@ -3,6 +3,25 @@
     "formatter": {
         "useEditorconfig": true
     },
+    "linter": {
+        "rules": {
+            "suspicious": {
+                "noConsole": "error"
+            }
+        }
+    },
+    "overrides": [
+        {
+            "includes": ["frontend/src/lib/log/logger.ts"],
+            "linter": {
+                "rules": {
+                    "suspicious": {
+                        "noConsole": "off"
+                    }
+                }
+            }
+        }
+    ],
     "files": {
         "includes": ["**", "!.direnv", "!.tmp", "!result"]
     }

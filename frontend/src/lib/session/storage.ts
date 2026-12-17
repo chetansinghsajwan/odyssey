@@ -1,3 +1,4 @@
+import { log } from "../log/current";
 /** Keeps the session token between visits, so a signed-in user stays signed in. */
 export interface TokenStorage {
     /** Returns the stored token, or null when there is none. */
@@ -23,7 +24,7 @@ export const browserTokenStorage: TokenStorage = {
         try {
             return localStorage.getItem(tokenKey);
         } catch (error) {
-            console.warn("could not read the session token", error);
+            log.warn("could not read the session token", error);
             return null;
         }
     },
@@ -32,7 +33,7 @@ export const browserTokenStorage: TokenStorage = {
         try {
             localStorage.setItem(tokenKey, token);
         } catch (error) {
-            console.warn("could not store the session token", error);
+            log.warn("could not store the session token", error);
         }
     },
 
@@ -40,7 +41,7 @@ export const browserTokenStorage: TokenStorage = {
         try {
             localStorage.removeItem(tokenKey);
         } catch (error) {
-            console.warn("could not remove the session token", error);
+            log.warn("could not remove the session token", error);
         }
     },
 };

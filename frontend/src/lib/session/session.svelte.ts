@@ -1,6 +1,7 @@
 import type { Client } from "openapi-fetch";
 import { unreachableMessage } from "../api/errors";
 import type { components, paths } from "../api/schema";
+import { log } from "../log/current";
 import type { TokenStorage } from "./storage";
 
 /** A person with an account, as the API returns them. */
@@ -96,7 +97,7 @@ export class Session {
 
             throw new Error(`GET /me answered ${response.status}`);
         } catch (error) {
-            console.error("could not restore the session", error);
+            log.error("could not restore the session", error);
             this.status = "unreachable";
         }
     }
@@ -146,10 +147,7 @@ export class Session {
                 headers: bearer(token),
             });
         } catch (error) {
-            console.error(
-                "could not tell the server about the sign-out",
-                error,
-            );
+            log.error("could not tell the server about the sign-out", error);
         }
     }
 
@@ -177,7 +175,7 @@ export class Session {
 
             return error?.message ?? "Something went wrong. Try again.";
         } catch (error) {
-            console.error("the request failed", error);
+            log.error("the request failed", error);
 
             return unreachableMessage;
         }

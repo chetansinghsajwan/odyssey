@@ -1,3 +1,4 @@
+import { log } from "../log/current";
 import {
     clampColumnWidth,
     defaultColumnWidth,
@@ -21,7 +22,7 @@ export class ColumnWidth {
         const width = parseColumnWidth(stored);
 
         if (stored !== null && width === null) {
-            console.warn(
+            log.warn(
                 `the stored column width "${stored}" is not valid, so the default is used`,
             );
             storage.clear();

@@ -1,3 +1,4 @@
+import { log } from "../log/current";
 import type { ThemeStorage } from "./storage";
 import { defaultThemeIds, findTheme, type Theme } from "./themes";
 
@@ -42,7 +43,7 @@ export class ThemeStore {
         const stored = storage.load();
 
         if (stored !== null && findTheme(stored) === undefined) {
-            console.warn(
+            log.warn(
                 `the stored theme "${stored}" does not exist, so the device theme is used`,
             );
             storage.clear();

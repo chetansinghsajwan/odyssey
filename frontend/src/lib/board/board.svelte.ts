@@ -3,6 +3,7 @@ import { staleMessage, unreachableMessage } from "../api/errors";
 import { type Answer, type Outcome, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
 import { displayCurrency } from "../finance/currency.svelte";
+import { log } from "../log/current";
 
 /** A board column, such as "In progress". */
 export type Status = components["schemas"]["Status"];
@@ -144,7 +145,7 @@ export class Board {
                 return;
             }
 
-            console.error("could not load the board", error);
+            log.error("could not load the board", error);
             this.state = "failed";
             this.message = unreachableMessage;
         }
@@ -164,7 +165,7 @@ export class Board {
                 return;
             }
 
-            console.error("could not reload the board", error);
+            log.error("could not reload the board", error);
             this.message = unreachableMessage;
         }
     }

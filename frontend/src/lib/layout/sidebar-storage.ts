@@ -1,3 +1,4 @@
+import { log } from "../log/current";
 /** Keeps whether the sidebar is shown between visits. */
 export interface SidebarStorage {
     /** Returns "open" or "closed", or null when nothing is stored. */
@@ -19,7 +20,7 @@ export const browserSidebarStorage: SidebarStorage = {
         try {
             return localStorage.getItem(sidebarKey);
         } catch (error) {
-            console.warn("could not read the sidebar choice", error);
+            log.warn("could not read the sidebar choice", error);
             return null;
         }
     },
@@ -28,7 +29,7 @@ export const browserSidebarStorage: SidebarStorage = {
         try {
             localStorage.setItem(sidebarKey, isOpen ? "open" : "closed");
         } catch (error) {
-            console.warn("could not store the sidebar choice", error);
+            log.warn("could not store the sidebar choice", error);
         }
     },
 };
