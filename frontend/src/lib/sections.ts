@@ -5,6 +5,7 @@ export type Section =
     | "calendar"
     | "finance"
     | "projects"
+    | "notes"
     | "settings"
     | "other";
 
@@ -23,6 +24,10 @@ export function sectionOf(pathname: string): Section {
 
     if (pathname === "/projects") {
         return "projects";
+    }
+
+    if (pathname === "/notes") {
+        return "notes";
     }
 
     if (pathname === "/today") {

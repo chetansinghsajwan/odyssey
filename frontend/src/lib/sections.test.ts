@@ -22,6 +22,10 @@ describe("sectionOf", () => {
         expect(sectionOf("/projects/x")).toBe("other");
     });
 
+    test("names notes", () => {
+        expect(sectionOf("/notes")).toBe("notes");
+    });
+
     test("names today, the calendar and settings", () => {
         expect(sectionOf("/today")).toBe("today");
         expect(sectionOf("/calendar")).toBe("calendar");

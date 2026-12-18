@@ -14,6 +14,7 @@
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
+    import { notes } from "#lib/notes/current.ts";
     import { projects } from "#lib/projects/current.ts";
     import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
@@ -69,6 +70,7 @@
     $effect(() => {
         if (session.status === "signed-in" && workspaceId) {
             void projects.load(workspaceId);
+            void notes.load(workspaceId);
         }
     });
 

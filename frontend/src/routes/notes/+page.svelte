@@ -1,0 +1,175 @@
+<script lang="ts">
+    import Pencil from "@lucide/svelte/icons/pencil";
+    import Trash from "@lucide/svelte/icons/trash";
+    import { formatDayHeading, todayDate } from "#lib/finance/dates.ts";
+    import PageHeader from "#lib/components/PageHeader.svelte";
+    import IconButton from "#lib/components/IconButton.svelte";
+    import NoteEditor from "#lib/components/notes/NoteEditor.svelte";
+    import { groupByDay } from "#lib/notes/days.ts";
+    import { notes } from "#lib/notes/current.ts";
+    import type { Note, NoteInput } from "#lib/notes/notes.svelte.ts";
+
+    /** The note being edited, or null. */
+    let editing = $state<string | null>(null);
+
+    /** The message about a failed delete, or null. */
+    let message = $state<string | null>(null);
+
+    const days = $derived(groupByDay(notes.items));
+    const today = $derived(todayDate());
+
+    /** Writes the time of a note, such as `9:42 am`. */
+    function timeOf(note: Note): string {
+        return new Date(note.notedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+
+    /** Adds a note. It returns the message to show, or null on success. */
+    async function add(input: NoteInput): Promise<string | null> {
+        const answer = await notes.create(input);
+
+        return answer.ok ? null : answer.message;
+    }
+
+    /** Saves a change to a note, and closes the editor when it worked. */
+    async function change(note: Note, input: NoteInput): Promise<string | null> {
+        const answer = await notes.update(note.id, input);
+
+        if (answer.ok) {
+            editing = null;
+        }
+
+        return answer.ok ? null : answer.message;
+    }
+
+    /** Asks before removing a note, because it cannot be brought back. */
+    async function remove(note: Note) {
+        if (!confirm("Delete this note? This cannot be undone.")) {
+            return;
+        }
+
+        const answer = await notes.delete(note.id);
+        message = answer.ok ? null : answer.message;
+    }
+</script>
+
+<svelte:head>
+    <title>Notes - Odyssey</title>
+</svelte:head>
+
+<PageHeader title="Notes" />
+
+<div class="page">
+    <section class="compose" aria-label="New note">
+        <NoteEditor submitLabel="Add note" onsave={add} />
+    </section>
+
+    {#if message}
+        <p class="form-error" role="alert">{message}</p>
+    {/if}
+
+    {#if notes.state === "failed"}
+        <p class="form-error" role="alert">{notes.message}</p>
+    {:else if notes.state !== "ready"}
+        <p class="muted" role="status">Loading…</p>
+    {:else if notes.items.length === 0}
+        <p class="muted">No notes yet. Write one above, and give it a time to place it on your timeline.</p>
+    {/if}
+
+    {#each days as day (day.date)}
+        <section class="day" aria-labelledby="day-{day.date}">
+            <h2 id="day-{day.date}">{formatDayHeading(day.date, today)}</h2>
+
+            <ul class="list">
+                {#each day.notes as note (note.id)}
+                    <li>
+                        {#if editing === note.id}
+                            <NoteEditor
+                                body={note.body}
+                                notedAt={note.notedAt}
+                                submitLabel="Save"
+                                onsave={(input) => change(note, input)}
+                                oncancel={() => (editing = null)}
+                            />
+                        {:else}
+                            <span class="time">{timeOf(note)}</span>
+                            <p class="body">{note.body}</p>
+                            <span class="actions">
+                                <IconButton icon={Pencil} label="Edit note" onclick={() => (editing = note.id)} />
+                                <IconButton icon={Trash} label="Delete note" kind="danger" onclick={() => remove(note)} />
+                            </span>
+                        {/if}
+                    </li>
+                {/each}
+            </ul>
+        </section>
+    {/each}
+</div>
+
+<style>
+    .page {
+        max-width: 44rem;
+    }
+
+    .compose {
+        margin-bottom: 1.5rem;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
+        background: var(--surface);
+    }
+
+    .muted {
+        color: var(--text-muted);
+    }
+
+    .day {
+        margin-bottom: 1.5rem;
+    }
+
+    h2 {
+        margin: 0 0 0.5rem;
+        font-size: var(--text-base);
+    }
+
+    .list {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
+        background: var(--surface);
+        list-style: none;
+    }
+
+    li {
+        display: grid;
+        grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+    }
+
+    li + li {
+        border-top: 1px solid var(--border);
+    }
+
+    /* The editor fills the whole row. */
+    li :global(.editor) {
+        grid-column: 1 / -1;
+    }
+
+    .time {
+        color: var(--text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .body {
+        margin: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .actions {
+        display: inline-flex;
+        align-items: start;
+    }
+</style>
