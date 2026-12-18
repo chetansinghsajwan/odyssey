@@ -4,6 +4,7 @@
     import LogOut from "@lucide/svelte/icons/log-out";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import Settings from "@lucide/svelte/icons/settings";
+    import ListChecks from "@lucide/svelte/icons/list-checks";
     import NotebookPen from "@lucide/svelte/icons/notebook-pen";
     import FolderKanban from "@lucide/svelte/icons/folder-kanban";
     import SquareKanban from "@lucide/svelte/icons/square-kanban";
@@ -23,6 +24,7 @@
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
         { href: "/finance", label: "Finance", icon: Wallet, section: "finance" },
         { href: "/projects", label: "Projects", icon: FolderKanban, section: "projects" },
+        { href: "/habits", label: "Habits", icon: ListChecks, section: "habits" },
         { href: "/notes", label: "Notes", icon: NotebookPen, section: "notes" },
         { href: "/settings", label: "Settings", icon: Settings, section: "settings" },
     ];

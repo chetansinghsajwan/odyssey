@@ -14,6 +14,8 @@
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
+    import { habits } from "#lib/habits/current.ts";
+    import { mood } from "#lib/mood/current.ts";
     import { notes } from "#lib/notes/current.ts";
     import { projects } from "#lib/projects/current.ts";
     import { sectionOf } from "#lib/sections.ts";
@@ -71,6 +73,8 @@
         if (session.status === "signed-in" && workspaceId) {
             void projects.load(workspaceId);
             void notes.load(workspaceId);
+            void habits.load(workspaceId);
+            void mood.load(workspaceId);
         }
     });
 

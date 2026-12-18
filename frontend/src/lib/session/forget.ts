@@ -1,5 +1,7 @@
 import { finance } from "../finance/current";
 import { ganttState } from "../gantt/state.svelte";
+import { habits } from "../habits/current";
+import { mood } from "../mood/current";
 import { notes } from "../notes/current";
 import { projects } from "../projects/current";
 import { taskSelection, transactionSelection } from "../selection/current";
@@ -16,6 +18,8 @@ export function forgetUser(): void {
     finance.reset();
     projects.reset();
     notes.reset();
+    habits.reset();
+    mood.reset();
     taskSelection.clear();
     transactionSelection.clear();
     ganttState.reset();
