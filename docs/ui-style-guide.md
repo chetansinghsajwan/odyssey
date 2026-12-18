@@ -107,7 +107,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 ## 7. Motion
 
 1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
-2. **Always ease out:** use `var(--motion)` (120ms) for color and border and `var(--slide)` (160ms) for movement in CSS, and `cubicOut` in Svelte transitions. Never `linear` or the default `ease`.
+2. **Always ease out:** use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (380ms, a gentler ease out) for the pill that slides between tabs in CSS, and `cubicOut` in Svelte transitions. Never `linear` or the default `ease`.
 3. **Helpers:** use `panel`, `dialog`, `backdrop`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
 4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
 5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.

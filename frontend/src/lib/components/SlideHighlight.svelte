@@ -79,10 +79,10 @@
 
     .highlight.slides {
         transition:
-            left var(--slide),
-            top var(--slide),
-            width var(--slide),
-            height var(--slide),
+            left var(--glide),
+            top var(--glide),
+            width var(--glide),
+            height var(--glide),
             opacity var(--motion);
     }
 </style>
