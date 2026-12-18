@@ -9,6 +9,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/notes"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/ratelimit"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
@@ -42,6 +43,9 @@ type Dependencies struct {
 
 	// Projects holds the projects of a workspace.
 	Projects *projects.Service
+
+	// Notes holds the journal notes of a user.
+	Notes *notes.Service
 
 	// CORSOrigins are the origins whose browser pages may call the API. Without any, no page
 	// from another origin can.

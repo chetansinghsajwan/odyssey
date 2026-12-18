@@ -36,6 +36,21 @@
 - auto parsed from items like shopping receipt?
 - to split with friends?
 
-## 4. Integration with similar apps
+## 4. Health
+
+1. Food log with calories, from a food database.
+2. Workout log (gym).
+3. One daily view for both.
+
+## 5. Habits and mood
+
+1. Habit tracker.
+2. Mood tracker.
+
+## 6. Notes
+
+1. Journal of notes at different points in time.
+
+## 7. Integration with similar apps
 
 1. Integrate into an environment full of similar apps, so they work together smoothly. No features named yet.

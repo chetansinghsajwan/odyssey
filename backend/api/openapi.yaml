@@ -220,6 +220,84 @@ paths:
           description: The project is removed.
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/notes:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listNotes
+      summary: List the signed-in user's notes, the newest first. At most 500 are returned.
+      parameters:
+        - name: from
+          in: query
+          description: Only notes at or after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Only notes before this time.
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: The notes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createNote
+      summary: Write a note.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: The new note.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/notes/{noteId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/NoteId"
+    put:
+      operationId: updateNote
+      summary: Replace a note's text and time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "200":
+          description: The changed note.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteNote
+      summary: Remove a note.
+      responses:
+        "204":
+          description: The note is removed.
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/statuses:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -1173,6 +1251,13 @@ components:
       schema:
         type: string
         format: uuid
+    NoteId:
+      name: noteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     ProjectId:
       name: projectId
       in: path
@@ -1354,6 +1439,37 @@ components:
           type: string
           format: date-time
           description: The updatedAt of the project the client edited. When it differs from the stored one the server answers 409 and changes nothing.
+    Note:
+      type: object
+      required: [id, body, notedAt, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        body:
+          type: string
+        notedAt:
+          type: string
+          format: date-time
+          description: The point in time the note is about.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    NoteInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        notedAt:
+          type: string
+          format: date-time
+          description: The point in time the note is about. Left out, it is now.
     StatusCategory:
       type: string
       enum: [to_do, in_progress, done]

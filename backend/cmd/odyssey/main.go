@@ -19,6 +19,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/logging"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/notes"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
@@ -88,6 +89,7 @@ func run() error {
 			Tasks:        tasks.New(pool),
 			Finance:      financeService,
 			Projects:     projects.New(pool),
+			Notes:        notes.New(pool),
 			CORSOrigins:  cfg.CORSOrigins,
 			TrustedProxy: cfg.TrustedProxy,
 		}),
