@@ -111,6 +111,11 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 3. **Helpers:** use `panel`, `dialog`, `backdrop`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
 4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
 5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
+6. **Popup depth:** every popup opens as two moves at the same time, a foreground one and a background one. This is the one place motion is slower than 200ms, and it is agreed.
+   - **Foreground:** the popup grows from 97% to full size while it fades in, and the veil fades in (`dialog` and `backdrop`, 160ms, `cubicOut`).
+   - **Background:** the whole page behind steps back and goes soft: it scales down to 98.5% and blurs by 6px over 0.6s with `cubic-bezier(0.25, 0.5, 0.4, 1)`, a gentle ease out that does not start abruptly. It returns the same way when the popup starts to close. It is the `.shell.receded` rule in `app.css`, switched by the count of open popups in `src/lib/popup`.
+   - **Veil:** one veil for every popup, the page's own `--bg` at 45% (the global `.scrim` in `app.css`), so it frosts a light theme and deepens a dark one. A popup never sets its own veil color.
+   - **Every popup:** a new popup puts `use:popup` on its scrim, which moves the scrim out of the shell and counts the popup. The palette sits over other popups with its own `z-index`.
 
 ## 8. Writing
 
