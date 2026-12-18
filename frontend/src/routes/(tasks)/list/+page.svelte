@@ -37,7 +37,7 @@
 {#if groups.length === 0}
     <p class="empty">No tasks match. Clear a filter or press N to add one.</p>
 {:else}
-    <ListTable {groups} {selectedTaskId} {now} isCompact={panel.kind !== "none"} onopen={open} />
+    <ListTable {groups} {selectedTaskId} {now} onopen={open} />
 {/if}
 
 <p class="hint">

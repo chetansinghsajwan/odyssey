@@ -19,7 +19,7 @@
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
-    import PanelShell from "./PanelShell.svelte";
+    import DialogShell from "./DialogShell.svelte";
     import IconButton from "../IconButton.svelte";
 
     let { task }: { task: Task } = $props();
@@ -58,90 +58,12 @@
     }
 </script>
 
-<PanelShell {crumb}>
+<DialogShell {crumb}>
     {#snippet actions()}
         <IconButton icon={Pencil} label="Edit task" onclick={() => editTask(task.id)} />
     {/snippet}
 
-    <div class="head">
-        <h2>{task.title}</h2>
-
-        <div class="badges">
-            {#if status}
-                <span class="badge" style:border-color={statusColor} style:color={statusColor}>
-                    <span class="dot" style:background={statusColor}></span>
-                    {status.name}
-                </span>
-            {/if}
-            {#if task.priority !== "none"}
-                <span class="badge" style:border-color={priorityColor(task.priority)} style:color={priorityColor(task.priority)}>
-                    <Flag size={12} aria-hidden="true" />
-                    {priorityName(task.priority)}
-                </span>
-            {/if}
-        </div>
-    </div>
-
-    <dl class="meta">
-        <dt>Status</dt>
-        <dd>{status?.name ?? "No status"}</dd>
-
-        <dt>Priority</dt>
-        <dd>{task.priority === "none" ? "No priority" : priorityName(task.priority)}</dd>
-
-        {#if parent}
-            <dt>Sub-task of</dt>
-            <dd>
-                <button class="link-title" type="button" onclick={() => openTask(parent.id)}>
-                    {parent.title}
-                </button>
-            </dd>
-        {/if}
-
-        <dt>Project</dt>
-        <dd>
-            {#if task.projectId}
-                <ProjectBadge projectId={task.projectId} />
-            {:else}
-                <span class="none">No project</span>
-            {/if}
-        </dd>
-
-        <dt>Assignee</dt>
-        <dd>
-            <Avatar {assignee} />
-            {assignee?.name ?? "Unassigned"}
-        </dd>
-
-        <dt>Starts</dt>
-        <dd>{task.startsAt ? formatDayAndTime(task.startsAt) : "Not scheduled"}</dd>
-
-        <dt>Duration</dt>
-        <dd>
-            {task.durationHours === undefined
-                ? "Not set"
-                : `${formatHours(task.durationHours)} working hours`}
-        </dd>
-
-        <dt>Ends</dt>
-        <dd>
-            {task.endsAt ? formatDayAndTime(task.endsAt) : "Not scheduled"}
-            {#if task.endsAt}
-                <span class="calc">
-                    {task.isEndPinned ? "fixed by you" : "worked out from your working hours"}
-                </span>
-            {/if}
-        </dd>
-
-        <dt>Tags</dt>
-        <dd>
-            {#each taskTags as tag (tag.id)}
-                <TagChip name={tag.name} color={tag.color} />
-            {:else}
-                <span class="none">No tags</span>
-            {/each}
-        </dd>
-    </dl>
+    <h2>{task.title}</h2>
 
     <section class="section">
         <h3>Description</h3>
@@ -224,6 +146,105 @@
         <p class="form-error" role="alert">{board.message}</p>
     {/if}
 
+    {#snippet aside()}
+        <dl class="meta">
+            <div>
+                <dt>Status</dt>
+                <dd>
+                    {#if status}
+                        <span class="badge" style:border-color={statusColor} style:color={statusColor}>
+                            <span class="dot" style:background={statusColor}></span>
+                            {status.name}
+                        </span>
+                    {:else}
+                        <span class="none">No status</span>
+                    {/if}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Priority</dt>
+                <dd>
+                    {#if task.priority === "none"}
+                        <span class="none">No priority</span>
+                    {:else}
+                        <span class="badge" style:border-color={priorityColor(task.priority)} style:color={priorityColor(task.priority)}>
+                            <Flag size={12} aria-hidden="true" />
+                            {priorityName(task.priority)}
+                        </span>
+                    {/if}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Assignee</dt>
+                <dd>
+                    <Avatar {assignee} />
+                    {assignee?.name ?? "Unassigned"}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Project</dt>
+                <dd>
+                    {#if task.projectId}
+                        <ProjectBadge projectId={task.projectId} />
+                    {:else}
+                        <span class="none">No project</span>
+                    {/if}
+                </dd>
+            </div>
+
+            {#if parent}
+                <div>
+                    <dt>Sub-task of</dt>
+                    <dd>
+                        <button class="link-title" type="button" onclick={() => openTask(parent.id)}>
+                            {parent.title}
+                        </button>
+                    </dd>
+                </div>
+            {/if}
+
+            <div>
+                <dt>Tags</dt>
+                <dd>
+                    {#each taskTags as tag (tag.id)}
+                        <TagChip name={tag.name} color={tag.color} />
+                    {:else}
+                        <span class="none">No tags</span>
+                    {/each}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Starts</dt>
+                <dd>{task.startsAt ? formatDayAndTime(task.startsAt) : "Not scheduled"}</dd>
+            </div>
+
+            <div>
+                <dt>Duration</dt>
+                <dd>
+                    {task.durationHours === undefined
+                        ? "Not set"
+                        : `${formatHours(task.durationHours)} working hours`}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Ends</dt>
+                <dd>
+                    {task.endsAt ? formatDayAndTime(task.endsAt) : "Not scheduled"}
+                    {#if task.endsAt}
+                        <span class="calc">
+                            {task.isEndPinned ? "fixed by you" : "worked out from your working hours"}
+                        </span>
+                    {/if}
+                </dd>
+            </div>
+        </dl>
+    {/snippet}
+
     {#snippet footer()}
         <IconButton icon={Trash} label="Delete task" kind="danger" onclick={remove} />
         <span class="grow"></span>
@@ -231,25 +252,14 @@
             Created {formatWhen(task.createdAt, new Date())}, updated {formatWhen(task.updatedAt, new Date())}
         </span>
     {/snippet}
-</PanelShell>
+</DialogShell>
 
 <style>
-    .head {
-        display: flex;
-        flex-direction: column;
-        gap: 0.625rem;
-    }
-
     h2 {
         margin: 0;
         font-size: var(--text-lg);
+        line-height: 1.25;
         overflow-wrap: anywhere;
-    }
-
-    .badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
     }
 
     .badge {
@@ -269,16 +279,17 @@
     }
 
     .meta {
-        display: grid;
-        grid-template-columns: 6rem 1fr;
-        gap: 0.5rem 0.75rem;
-        align-items: center;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
         margin: 0;
         font-size: var(--text-sm);
     }
 
     dt {
+        margin-bottom: 0.25rem;
         color: var(--text-muted);
+        font-size: var(--text-xs);
     }
 
     dd {

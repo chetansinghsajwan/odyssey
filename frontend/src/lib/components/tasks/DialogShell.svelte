@@ -6,51 +6,50 @@
 
     let {
         crumb,
-        isEditing = false,
         actions,
+        aside,
         footer,
         children,
     }: {
         crumb: string;
-        isEditing?: boolean;
         actions?: Snippet;
+        /** The facts beside the main column. Without it the body is one column. */
+        aside?: Snippet;
         footer: Snippet;
         children: Snippet;
     } = $props();
 </script>
 
-<!-- The global .panel class makes this a full-screen sheet on phones; the rest is local. -->
-<aside class="panel frame" class:editing={isEditing} aria-label={isEditing ? "Edit task" : "Task details"}>
+<!-- The frame inside the task dialog. The dialog keeps its size, so only these parts scroll. -->
+<div class="frame">
     <header>
         <span class="crumb">{crumb}</span>
         {@render actions?.()}
         <IconButton icon={X} label="Close the task" hint="Esc" onclick={closePanel} />
     </header>
 
-    <div class="body">
-        {@render children()}
+    <div class="body" class:split={aside !== undefined}>
+        <div class="main">
+            {@render children()}
+        </div>
+
+        {#if aside}
+            <aside class="aside">
+                {@render aside()}
+            </aside>
+        {/if}
     </div>
 
     <footer>
         {@render footer()}
     </footer>
-</aside>
+</div>
 
 <style>
     .frame {
         display: flex;
-        flex: 0 0 28.75rem;
         flex-direction: column;
-        position: sticky;
-        top: 4.25rem;
-        width: 28.75rem;
-        height: var(--work-height);
-        padding: 0;
-        overflow: hidden;
-    }
-
-    .frame.editing {
-        border-color: var(--accent);
+        height: 100%;
     }
 
     header {
@@ -58,7 +57,7 @@
         flex: none;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.75rem 1rem;
+        padding: 0.75rem 1.25rem;
         border-bottom: 1px solid var(--border);
     }
 
@@ -75,11 +74,29 @@
     .body {
         display: flex;
         flex: 1;
+        min-height: 0;
+    }
+
+    .main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-width: 0;
+        padding: 1.25rem;
+        overflow-y: auto;
+    }
+
+    .aside {
+        display: flex;
+        flex: none;
         flex-direction: column;
         gap: 1rem;
-        min-height: 0;
-        padding: 1rem;
+        width: 17rem;
+        padding: 1.25rem;
         overflow-y: auto;
+        border-left: 1px solid var(--border);
+        background: color-mix(in srgb, var(--text) 3%, transparent);
     }
 
     footer {
@@ -87,18 +104,26 @@
         flex: none;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.75rem 1rem;
+        padding: 0.75rem 1.25rem;
         border-top: 1px solid var(--border);
     }
 
-    @media (pointer: coarse) {
-    }
-
+    /* On a narrow screen the facts sit under the main column, and the body scrolls as one. */
     @media (max-width: 48rem) {
-        .frame {
-            position: fixed;
+        .body.split {
+            display: block;
+            overflow-y: auto;
+        }
+
+        .body.split .main,
+        .body.split .aside {
+            overflow: visible;
+        }
+
+        .aside {
             width: auto;
-            height: auto;
+            border-top: 1px solid var(--border);
+            border-left: 0;
         }
 
         header {

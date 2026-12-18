@@ -1,7 +1,7 @@
 <script lang="ts">
     import BulkTaskBar from "#lib/components/tasks/BulkTaskBar.svelte";
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
-    import TaskSidePanel from "#lib/components/tasks/TaskSidePanel.svelte";
+    import TaskDialog from "#lib/components/tasks/TaskDialog.svelte";
     import TasksHeader from "#lib/components/tasks/TasksHeader.svelte";
     import { onDestroy } from "svelte";
     import { leave, period } from "#lib/motion.ts";
@@ -62,16 +62,16 @@
     </div>
 {:else}
     <div class="work">
-        <div class="view stage">
+        <div class="stage">
             {#key page.url.pathname}
                 <div class="page" in:period out:leave>
                     {@render children()}
                 </div>
             {/key}
         </div>
-
-        <TaskSidePanel />
     </div>
+
+    <TaskDialog />
 
     {#if panel.kind === "new"}
         <CreateDialog />
@@ -83,27 +83,8 @@
 {/if}
 
 <style>
-    /* The room left under the header: the board and the panel scroll inside it, not the page. */
+    /* The room left under the header: the board scrolls inside it, not the page. */
     .work {
         --work-height: calc(100dvh - 5.75rem);
-        display: flex;
-        align-items: flex-start;
-        gap: 1rem;
-    }
-
-    .view {
-        flex: 1;
-        min-width: 0;
-    }
-
-    @media (max-width: 48rem) {
-        .work {
-            flex-direction: column;
-            gap: 0;
-        }
-
-        .view {
-            width: 100%;
-        }
     }
 </style>

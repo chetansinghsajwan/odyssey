@@ -9,7 +9,7 @@
     import { formatDay, formatHours } from "#lib/tasks/format.ts";
     import { priorityColor, priorityName } from "#lib/tasks/grouping.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
-    import { isDone, isOverdue, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
+    import { isDone, isOverdue, statusAfterTick } from "#lib/tasks/status.ts";
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
     import ProjectBadge from "../../projects/ProjectBadge.svelte";
@@ -19,14 +19,12 @@
     let {
         task,
         isSelected,
-        isCompact,
         isPicked,
         now,
         onclickrow,
     }: {
         task: Task;
         isSelected: boolean;
-        isCompact: boolean;
         isPicked: boolean;
         now: Date;
         onclickrow: (event: MouseEvent, task: Task) => void;
@@ -42,9 +40,6 @@
         ).length,
     );
     const taskTags = $derived(tagsByIds(board.tags, task.tagIds));
-    const dotColor = $derived(
-        toneColor(statusTone(board.statuses.find((status) => status.id === task.statusId))),
-    );
 
     /** Moves the task to the first done status, or back to the first to-do status. */
     async function tick(event: MouseEvent) {
@@ -62,7 +57,6 @@
 <div
     class="row"
     class:selected={isSelected}
-    class:compact={isCompact}
     class:picked={isPicked}
     onclick={(event) => onclickrow(event, task)}
 >
@@ -96,15 +90,10 @@
                 <Check size={11} strokeWidth={3} aria-hidden="true" />
             {/if}
         </button>
-        {#if isCompact}
-            <span class="dot" style:background={dotColor}></span>
-        {/if}
         <button class="name" class:done type="button" onclick={(event) => { event.stopPropagation(); onclickrow(event, task); }}>
             {task.title}
         </button>
-        {#if !isCompact}
-            <ProjectBadge projectId={task.projectId} />
-        {/if}
+        <ProjectBadge projectId={task.projectId} />
         {#if progress.total > 0}
             <span class="count" title="Sub-tasks done">
                 <ListChecks size={13} aria-hidden="true" />
@@ -153,8 +142,8 @@
         cursor: pointer;
     }
 
-    /* The line the rings sit on. Compact rows have no ring, so no line. */
-    .row:not(.compact)::before {
+    /* The line the rings sit on. */
+    .row::before {
         position: absolute;
         top: 0;
         bottom: 0;
@@ -174,43 +163,6 @@
 
     .row.selected {
         background: color-mix(in srgb, var(--accent) 10%, transparent);
-    }
-
-    .row.compact {
-        grid-template-columns: var(--list-columns-compact);
-        gap: 0.625rem;
-        padding: 0 0.875rem;
-        font-size: var(--text-sm);
-    }
-
-    .row.compact.selected {
-        position: relative;
-        background: color-mix(in srgb, var(--accent) 12%, transparent);
-    }
-
-    .row.compact.selected::before {
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 3px;
-        background: var(--accent);
-        content: "";
-    }
-
-    .row.compact .priority,
-    .row.compact .tags,
-    .row.compact .starts,
-    .row.compact .hours,
-    .row.compact .tick-box,
-    .row.compact .count {
-        display: none;
-    }
-
-    .row.compact .name {
-        font-weight: inherit;
-    }
-
-    .row.compact.selected .name {
-        font-weight: 600;
     }
 
     /* A checkbox to pick the row for a bulk edit, for touch screens where there is no shift-click. */
@@ -245,13 +197,6 @@
         align-items: center;
         gap: 0.5rem;
         min-width: 0;
-    }
-
-    .dot {
-        flex: none;
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
     }
 
     .name {
@@ -307,10 +252,6 @@
     }
 
     .hours {
-        text-align: right;
-    }
-
-    .row.compact .date {
         text-align: right;
     }
 </style>

@@ -14,7 +14,7 @@
     import { editGuard } from "#lib/tasks/edit-guard.svelte.ts";
     import { openTask } from "#lib/tasks/navigate.ts";
     import DependencyEditor from "./DependencyEditor.svelte";
-    import PanelShell from "./PanelShell.svelte";
+    import DialogShell from "./DialogShell.svelte";
     import SubtaskEditor from "./SubtaskEditor.svelte";
     import TaskFields from "./TaskFields.svelte";
     import IconButton from "../IconButton.svelte";
@@ -79,17 +79,19 @@
     }
 </script>
 
-<PanelShell crumb="Editing: {task.title}" isEditing>
-    <form id="edit-task-form" onsubmit={save} novalidate>
-        <TaskFields bind:draft taskId={task.id} {endText} />
+<DialogShell crumb="Editing: {task.title}">
+    <div class="edit">
+        <form id="edit-task-form" onsubmit={save} novalidate>
+            <TaskFields bind:draft taskId={task.id} {endText} isWide />
 
-        {#if errorMessage}
-            <p class="form-error" role="alert">{errorMessage}</p>
-        {/if}
-    </form>
+            {#if errorMessage}
+                <p class="form-error" role="alert">{errorMessage}</p>
+            {/if}
+        </form>
 
-    <SubtaskEditor {task} />
-    <DependencyEditor {task} />
+        <SubtaskEditor {task} />
+        <DependencyEditor {task} />
+    </div>
 
     {#snippet footer()}
         <span class="hint">Changes to the fields show for everyone once saved.</span>
@@ -97,9 +99,17 @@
         <IconButton icon={X} label="Cancel" onclick={() => openTask(task.id)} />
         <IconButton icon={Check} label="Save task" kind="primary" type="submit" form="edit-task-form" disabled={isSaving} />
     {/snippet}
-</PanelShell>
+</DialogShell>
 
 <style>
+    /* Fields read badly at the width of the whole dialog, so the form keeps a width of its own. */
+    .edit {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        width: min(100%, 40rem);
+    }
+
     .hint {
         color: var(--text-muted);
         font-size: var(--text-xs);

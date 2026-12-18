@@ -19,7 +19,7 @@
     import TransactionDialog from "#lib/components/finance/TransactionDialog.svelte";
     import TransactionPanel from "#lib/components/finance/TransactionPanel.svelte";
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
-    import TaskSidePanel from "#lib/components/tasks/TaskSidePanel.svelte";
+    import TaskDialog from "#lib/components/tasks/TaskDialog.svelte";
     import { finance } from "#lib/finance/current.ts";
     import { type IsoDate, todayDate } from "#lib/finance/dates.ts";
     import { parseTxQuery, type TxOpenState, withTxState } from "#lib/finance/tx-query.ts";
@@ -328,7 +328,7 @@
             {/key}
         </div>
 
-        <TaskSidePanel />
+        <TaskDialog />
 
         {#if txState.mode === "view" || txState.mode === "edit"}
             {#key savedEdits}

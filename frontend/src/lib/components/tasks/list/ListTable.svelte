@@ -10,13 +10,11 @@
     let {
         groups,
         selectedTaskId,
-        isCompact,
         now,
         onopen,
     }: {
         groups: TaskGroup[];
         selectedTaskId: string | null;
-        isCompact: boolean;
         now: Date;
         onopen: (task: Task) => void;
     } = $props();
@@ -37,7 +35,7 @@
 </script>
 
 <!-- The table scrolls sideways on a narrow screen instead of squeezing its columns. -->
-<div class="table" class:compact={isCompact}>
+<div class="table">
     <div class="scroll">
         <div class="grid">
             <div class="head">
@@ -72,7 +70,6 @@
                         {#each group.tasks as task (task.id)}
                             <ListRow
                                 {task}
-                                {isCompact}
                                 {now}
                                 isPicked={taskSelection.has(task.id)}
                                 onclickrow={clickRow}
@@ -89,7 +86,6 @@
 <style>
     .table {
         --list-columns: 1.75rem minmax(0, 1fr) 6rem 4rem 7.5rem 6rem 6rem 3rem;
-        --list-columns-compact: minmax(0, 1fr) 1.75rem 5.25rem;
 
         border: 0;
         background: transparent;
@@ -103,10 +99,6 @@
         min-width: 50rem;
     }
 
-    .table.compact .grid {
-        min-width: 0;
-    }
-
     .head {
         display: grid;
         grid-template-columns: var(--list-columns);
@@ -117,17 +109,6 @@
         border-bottom: 1px solid var(--border);
         color: var(--text-muted);
         font-size: var(--text-xs);
-    }
-
-    .table.compact .head {
-        grid-template-columns: var(--list-columns-compact);
-        gap: 0.625rem;
-        padding: 0 0.875rem;
-    }
-
-    .table.compact .head span:first-child,
-    .table.compact .wide-only {
-        display: none;
     }
 
     .end-aligned {
