@@ -107,3 +107,55 @@ func checkOwner(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, owner
 
 	return nil
 }
+
+// checkParent checks that the parent is a live project of the workspace and that putting the
+// project under it makes no loop: the parent is not the project, and the project is not one of the
+// parent's ancestors. projectID is nil for a project that does not exist yet. The caller holds the
+// workspace lock, so no other change can slip in between this check and the write.
+func checkParent(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, projectID, parentID *uuid.UUID) error {
+	if parentID == nil {
+		return nil
+	}
+
+	isLive, err := dbx.Exists(ctx, q,
+		`SELECT EXISTS (
+			SELECT 1 FROM projects WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+		)`,
+		*parentID, workspaceID,
+	)
+	if err != nil {
+		return err
+	}
+
+	if !isLive {
+		return invalid("The parent project does not exist in this workspace.")
+	}
+
+	if projectID == nil {
+		return nil
+	}
+
+	if *parentID == *projectID {
+		return invalid("A project cannot sit inside itself.")
+	}
+
+	isLoop, err := dbx.Exists(ctx, q,
+		`WITH RECURSIVE ancestors AS (
+			SELECT id, parent_id FROM projects WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+			UNION
+			SELECT p.id, p.parent_id FROM projects p JOIN ancestors a ON p.id = a.parent_id
+			WHERE p.deleted_at IS NULL
+		)
+		SELECT EXISTS (SELECT 1 FROM ancestors WHERE id = $3)`,
+		*parentID, workspaceID, *projectID,
+	)
+	if err != nil {
+		return err
+	}
+
+	if isLoop {
+		return invalid("A project cannot sit inside one of its own sub-projects.")
+	}
+
+	return nil
+}

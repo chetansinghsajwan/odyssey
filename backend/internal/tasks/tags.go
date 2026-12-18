@@ -2,7 +2,10 @@ package tasks
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"regexp"
+	"strings"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/dbx"
 
@@ -13,7 +16,7 @@ import (
 // ListTags returns the workspace's tags in alphabetical order.
 func (s *Service) ListTags(ctx context.Context, workspaceID uuid.UUID) ([]Tag, error) {
 	rows, err := s.pool.Query(ctx,
-		`SELECT id, name FROM tags
+		`SELECT id, name, COALESCE(color, '') FROM tags
 		WHERE workspace_id = $1 AND deleted_at IS NULL
 		ORDER BY lower(name)`,
 		workspaceID,
@@ -28,7 +31,7 @@ func (s *Service) ListTags(ctx context.Context, workspaceID uuid.UUID) ([]Tag, e
 	for rows.Next() {
 		var tag Tag
 
-		err = rows.Scan(&tag.ID, &tag.Name)
+		err = rows.Scan(&tag.ID, &tag.Name, &tag.Color)
 		if err != nil {
 			return nil, fmt.Errorf("read a tag: %w", err)
 		}
@@ -63,6 +66,44 @@ func (s *Service) CreateTag(ctx context.Context, workspaceID uuid.UUID, name str
 
 	if err != nil {
 		return Tag{}, fmt.Errorf("insert the tag: %w", err)
+	}
+
+	return tag, nil
+}
+
+// tagColorPattern is the form of a tag color: a hash and six hexadecimal digits.
+var tagColorPattern = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+// UpdateTag renames a tag and sets its color, which is empty for the default tag color. Names stay
+// unique without regard to case.
+func (s *Service) UpdateTag(ctx context.Context, workspaceID, tagID uuid.UUID, name, color string) (Tag, error) {
+	name, err := checkText(name, "tag name", maxNameLength)
+	if err != nil {
+		return Tag{}, err
+	}
+
+	if color != "" && !tagColorPattern.MatchString(color) {
+		return Tag{}, invalid("The tag color must be a hash and six hexadecimal digits, such as #d4501a.")
+	}
+
+	tag := Tag{ID: tagID, Name: name}
+
+	err = s.pool.QueryRow(ctx,
+		`UPDATE tags SET name = $3, color = NULLIF($4, '')
+		WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL
+		RETURNING COALESCE(color, '')`,
+		tagID, workspaceID, tag.Name, strings.ToLower(color),
+	).Scan(&tag.Color)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Tag{}, notFound("The tag does not exist.")
+	}
+
+	if dbx.IsUniqueViolation(err) {
+		return Tag{}, conflict("A tag named %q already exists.", tag.Name)
+	}
+
+	if err != nil {
+		return Tag{}, fmt.Errorf("update the tag: %w", err)
 	}
 
 	return tag, nil

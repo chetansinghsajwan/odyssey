@@ -18,24 +18,39 @@ func (s *Service) Create(ctx context.Context, workspaceID uuid.UUID, in ProjectI
 		return Project{}, err
 	}
 
-	err = checkOwner(ctx, s.pool, workspaceID, in.OwnerID)
+	var project Project
+
+	err = s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
+		err := checkOwner(ctx, tx, workspaceID, in.OwnerID)
+		if err != nil {
+			return err
+		}
+
+		err = checkParent(ctx, tx, workspaceID, nil, in.ParentID)
+		if err != nil {
+			return err
+		}
+
+		project, err = scanProject(tx.QueryRow(ctx,
+			`INSERT INTO projects (workspace_id, name, description, status, starts_on, ends_on, owner_id,
+				color_index, parent_id)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+			RETURNING `+projectColumns,
+			workspaceID, in.Name, in.Description, in.Status, in.StartsOn, in.EndsOn, in.OwnerID, in.ColorIndex,
+			in.ParentID,
+		))
+		if dbx.IsUniqueViolation(err) {
+			return conflict("A project named %q already exists.", in.Name)
+		}
+
+		if err != nil {
+			return fmt.Errorf("insert the project: %w", err)
+		}
+
+		return nil
+	})
 	if err != nil {
 		return Project{}, err
-	}
-
-	project, err := scanProject(s.pool.QueryRow(ctx,
-		`INSERT INTO projects (workspace_id, name, description, status, starts_on, ends_on, owner_id,
-			color_index)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		RETURNING `+projectColumns,
-		workspaceID, in.Name, in.Description, in.Status, in.StartsOn, in.EndsOn, in.OwnerID, in.ColorIndex,
-	))
-	if dbx.IsUniqueViolation(err) {
-		return Project{}, conflict("A project named %q already exists.", in.Name)
-	}
-
-	if err != nil {
-		return Project{}, fmt.Errorf("insert the project: %w", err)
 	}
 
 	return project, nil
@@ -68,13 +83,18 @@ func (s *Service) Update(ctx context.Context, workspaceID, projectID uuid.UUID, 
 			return err
 		}
 
+		err = checkParent(ctx, tx, workspaceID, &projectID, in.ParentID)
+		if err != nil {
+			return err
+		}
+
 		project, err = scanProject(tx.QueryRow(ctx,
 			`UPDATE projects SET name = $3, description = $4, status = $5, starts_on = $6, ends_on = $7,
-				owner_id = $8, color_index = $9
+				owner_id = $8, color_index = $9, parent_id = $10
 			WHERE id = $1 AND workspace_id = $2
 			RETURNING `+projectColumns,
 			projectID, workspaceID, in.Name, in.Description, in.Status, in.StartsOn, in.EndsOn, in.OwnerID,
-			in.ColorIndex,
+			in.ColorIndex, in.ParentID,
 		))
 		if dbx.IsUniqueViolation(err) {
 			return conflict("A project named %q already exists.", in.Name)
@@ -98,7 +118,7 @@ func (s *Service) Update(ctx context.Context, workspaceID, projectID uuid.UUID, 
 // to it either commits before the delete, and is unlinked by it, or finds the project gone.
 func (s *Service) Delete(ctx context.Context, workspaceID, projectID uuid.UUID) error {
 	return s.inWorkspaceTx(ctx, workspaceID, func(tx pgx.Tx) error {
-		_, err := lockProject(ctx, tx, workspaceID, projectID)
+		deleted, err := lockProject(ctx, tx, workspaceID, projectID)
 		if err != nil {
 			return err
 		}
@@ -106,6 +126,15 @@ func (s *Service) Delete(ctx context.Context, workspaceID, projectID uuid.UUID) 
 		_, err = tx.Exec(ctx, `UPDATE projects SET deleted_at = now() WHERE id = $1`, projectID)
 		if err != nil {
 			return fmt.Errorf("delete the project: %w", err)
+		}
+
+		// The sub-projects move up to the deleted project's parent, or become top-level.
+		_, err = tx.Exec(ctx,
+			`UPDATE projects SET parent_id = $2 WHERE parent_id = $1 AND deleted_at IS NULL`,
+			projectID, deleted.ParentID,
+		)
+		if err != nil {
+			return fmt.Errorf("move the sub-projects up: %w", err)
 		}
 
 		for _, statement := range []string{

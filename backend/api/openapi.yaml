@@ -324,6 +324,24 @@ paths:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
       - $ref: "#/components/parameters/TagId"
+    put:
+      operationId: updateTag
+      summary: Rename a tag and set its color.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagUpdate"
+      responses:
+        "200":
+          description: The changed tag.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        default:
+          $ref: "#/components/responses/Failure"
     delete:
       operationId: deleteTag
       summary: Remove a tag from the workspace and from its tasks.
@@ -1292,6 +1310,10 @@ components:
           minimum: 1
           maximum: 6
           description: Which of the six category colors the project uses.
+        parentId:
+          type: string
+          format: uuid
+          description: The project this one sits inside. Missing for a top-level project.
         createdAt:
           type: string
           format: date-time
@@ -1324,6 +1346,10 @@ components:
           type: integer
           minimum: 1
           maximum: 6
+        parentId:
+          type: string
+          format: uuid
+          description: The project to sit inside. It must not be this project or one of its sub-projects.
         expectedUpdatedAt:
           type: string
           format: date-time
@@ -1365,6 +1391,10 @@ components:
           format: uuid
         name:
           type: string
+        color:
+          type: string
+          pattern: "^#[0-9a-f]{6}$"
+          description: The color the user picked. Missing for a tag in the default tag color.
     TagInput:
       type: object
       required: [name]
@@ -1372,6 +1402,17 @@ components:
         name:
           type: string
           maxLength: 100
+    TagUpdate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        color:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+          description: The new color. Missing clears the color.
     Priority:
       type: string
       enum: [none, low, medium, high, urgent]

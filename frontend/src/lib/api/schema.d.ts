@@ -255,7 +255,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /** Rename a tag and set its color. */
+        put: operations["updateTag"];
         post?: never;
         /** Remove a tag from the workspace and from its tasks. */
         delete: operations["deleteTag"];
@@ -815,6 +816,11 @@ export interface components {
             ownerId?: string;
             /** @description Which of the six category colors the project uses. */
             colorIndex: number;
+            /**
+             * Format: uuid
+             * @description The project this one sits inside. Missing for a top-level project.
+             */
+            parentId?: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -834,6 +840,11 @@ export interface components {
             /** Format: uuid */
             ownerId?: string;
             colorIndex?: number;
+            /**
+             * Format: uuid
+             * @description The project to sit inside. It must not be this project or one of its sub-projects.
+             */
+            parentId?: string;
             /**
              * Format: date-time
              * @description The updatedAt of the project the client edited. When it differs from the stored one the server answers 409 and changes nothing.
@@ -859,9 +870,16 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @description The color the user picked. Missing for a tag in the default tag color. */
+            color?: string;
         };
         TagInput: {
             name: string;
+        };
+        TagUpdate: {
+            name: string;
+            /** @description The new color. Missing clears the color. */
+            color?: string;
         };
         /** @enum {string} */
         Priority: "none" | "low" | "medium" | "high" | "urgent";
@@ -1706,6 +1724,34 @@ export interface operations {
         responses: {
             /** @description The new tag. */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tag"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                tagId: components["parameters"]["TagId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagUpdate"];
+            };
+        };
+        responses: {
+            /** @description The changed tag. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

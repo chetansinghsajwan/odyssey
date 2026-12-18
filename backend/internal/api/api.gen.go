@@ -401,7 +401,10 @@ type Project struct {
 	Name        string              `json:"name"`
 
 	// OwnerId A member of the workspace who owns the project.
-	OwnerId   *openapi_types.UUID `json:"ownerId,omitempty"`
+	OwnerId *openapi_types.UUID `json:"ownerId,omitempty"`
+
+	// ParentId The project this one sits inside. Missing for a top-level project.
+	ParentId  *openapi_types.UUID `json:"parentId,omitempty"`
 	StartsOn  *openapi_types.Date `json:"startsOn,omitempty"`
 	Status    ProjectStatus       `json:"status"`
 	UpdatedAt time.Time           `json:"updatedAt"`
@@ -419,8 +422,11 @@ type ProjectInput struct {
 	ExpectedUpdatedAt *time.Time          `json:"expectedUpdatedAt,omitempty"`
 	Name              string              `json:"name"`
 	OwnerId           *openapi_types.UUID `json:"ownerId,omitempty"`
-	StartsOn          *openapi_types.Date `json:"startsOn,omitempty"`
-	Status            *ProjectStatus      `json:"status,omitempty"`
+
+	// ParentId The project to sit inside. It must not be this project or one of its sub-projects.
+	ParentId *openapi_types.UUID `json:"parentId,omitempty"`
+	StartsOn *openapi_types.Date `json:"startsOn,omitempty"`
+	Status   *ProjectStatus      `json:"status,omitempty"`
 }
 
 // ProjectStatus defines model for ProjectStatus.
@@ -519,13 +525,22 @@ type StatusInput struct {
 
 // Tag defines model for Tag.
 type Tag struct {
-	Id   openapi_types.UUID `json:"id"`
-	Name string             `json:"name"`
+	// Color The color the user picked. Missing for a tag in the default tag color.
+	Color *string            `json:"color,omitempty"`
+	Id    openapi_types.UUID `json:"id"`
+	Name  string             `json:"name"`
 }
 
 // TagInput defines model for TagInput.
 type TagInput struct {
 	Name string `json:"name"`
+}
+
+// TagUpdate defines model for TagUpdate.
+type TagUpdate struct {
+	// Color The new color. Missing clears the color.
+	Color *string `json:"color,omitempty"`
+	Name  string  `json:"name"`
 }
 
 // Task defines model for Task.
@@ -792,6 +807,9 @@ type UpdateStatusJSONRequestBody = StatusInput
 // CreateTagJSONRequestBody defines body for CreateTag for application/json ContentType.
 type CreateTagJSONRequestBody = TagInput
 
+// UpdateTagJSONRequestBody defines body for UpdateTag for application/json ContentType.
+type UpdateTagJSONRequestBody = TagUpdate
+
 // CreateTaskJSONRequestBody defines body for CreateTask for application/json ContentType.
 type CreateTaskJSONRequestBody = TaskInput
 
@@ -938,6 +956,9 @@ type ServerInterface interface {
 	// DeleteTag Remove a tag from the workspace and from its tasks.
 	// (DELETE /workspaces/{workspaceId}/tags/{tagId})
 	DeleteTag(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, tagId TagId)
+	// UpdateTag Rename a tag and set its color.
+	// (PUT /workspaces/{workspaceId}/tags/{tagId})
+	UpdateTag(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, tagId TagId)
 	// ListTasks List every task of a workspace, oldest first.
 	// (GET /workspaces/{workspaceId}/tasks)
 	ListTasks(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
@@ -2148,6 +2169,41 @@ func (siw *ServerInterfaceWrapper) DeleteTag(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// UpdateTag operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTag(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "tagId" -------------
+	var tagId TagId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "tagId", r.PathValue("tagId"), &tagId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tagId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTag(w, r, workspaceId, tagId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListTasks operation middleware
 func (siw *ServerInterfaceWrapper) ListTasks(w http.ResponseWriter, r *http.Request) {
 
@@ -3091,6 +3147,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/tags", wrapper.ListTags)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tags", wrapper.CreateTag)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/tags/{tagId}", wrapper.DeleteTag)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/tags/{tagId}", wrapper.UpdateTag)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks", wrapper.ListTasks)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks", wrapper.CreateTask)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/tasks/bulk-update", wrapper.BulkUpdateTasks)
@@ -4579,6 +4636,47 @@ func (response DeleteTagdefaultJSONResponse) VisitDeleteTagResponse(w http.Respo
 	return err
 }
 
+type UpdateTagRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	TagId       TagId       `json:"tagId"`
+	Body        *UpdateTagJSONRequestBody
+}
+
+type UpdateTagResponseObject interface {
+	VisitUpdateTagResponse(w http.ResponseWriter) error
+}
+
+type UpdateTag200JSONResponse Tag
+
+func (response UpdateTag200JSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTagdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UpdateTagdefaultJSONResponse) VisitUpdateTagResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListTasksRequestObject struct {
 	WorkspaceId WorkspaceId `json:"workspaceId"`
 }
@@ -5552,6 +5650,9 @@ type StrictServerInterface interface {
 	// DeleteTag Remove a tag from the workspace and from its tasks.
 	// (DELETE /workspaces/{workspaceId}/tags/{tagId})
 	DeleteTag(ctx context.Context, request DeleteTagRequestObject) (DeleteTagResponseObject, error)
+	// UpdateTag Rename a tag and set its color.
+	// (PUT /workspaces/{workspaceId}/tags/{tagId})
+	UpdateTag(ctx context.Context, request UpdateTagRequestObject) (UpdateTagResponseObject, error)
 	// ListTasks List every task of a workspace, oldest first.
 	// (GET /workspaces/{workspaceId}/tasks)
 	ListTasks(ctx context.Context, request ListTasksRequestObject) (ListTasksResponseObject, error)
@@ -6761,6 +6862,40 @@ func (sh *strictHandler) DeleteTag(w http.ResponseWriter, r *http.Request, works
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(DeleteTagResponseObject); ok {
 		if err := validResponse.VisitDeleteTagResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTag operation middleware
+func (sh *strictHandler) UpdateTag(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, tagId TagId) {
+	var request UpdateTagRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.TagId = tagId
+
+	var body UpdateTagJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateTag(ctx, request.(UpdateTagRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTag")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTagResponseObject); ok {
+		if err := validResponse.VisitUpdateTagResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

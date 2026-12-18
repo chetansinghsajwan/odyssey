@@ -457,3 +457,53 @@ func TestTags(t *testing.T) {
 
 	wantKind(t, "delete twice", f.service.DeleteTag(ctx, f.workspaceID, tag.ID), tasks.KindNotFound)
 }
+
+// TestUpdateTag checks renaming a tag and setting its color, that a color is kept in lower case
+// and can be cleared, and the refusals for a clash, a bad color and a missing tag.
+func TestUpdateTag(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+
+	tag, err := f.service.CreateTag(ctx, f.workspaceID, "Home")
+	if err != nil {
+		t.Fatalf("CreateTag: %v", err)
+	}
+
+	other, err := f.service.CreateTag(ctx, f.workspaceID, "Work")
+	if err != nil {
+		t.Fatalf("CreateTag: %v", err)
+	}
+
+	updated, err := f.service.UpdateTag(ctx, f.workspaceID, tag.ID, "House", "#D4501A")
+	if err != nil || updated.Name != "House" || updated.Color != "#d4501a" {
+		t.Fatalf("UpdateTag = %+v, %v, want House in #d4501a", updated, err)
+	}
+
+	list, err := f.service.ListTags(ctx, f.workspaceID)
+	if err != nil {
+		t.Fatalf("ListTags: %v", err)
+	}
+
+	for _, listed := range list {
+		if listed.ID == tag.ID && listed.Color != "#d4501a" {
+			t.Errorf("listed color = %q, want #d4501a", listed.Color)
+		}
+	}
+
+	cleared, err := f.service.UpdateTag(ctx, f.workspaceID, tag.ID, "House", "")
+	if err != nil || cleared.Color != "" {
+		t.Fatalf("UpdateTag with no color = %+v, %v, want no color", cleared, err)
+	}
+
+	_, err = f.service.UpdateTag(ctx, f.workspaceID, tag.ID, "work", "")
+	wantKind(t, "name of another tag", err, tasks.KindConflict)
+
+	_, err = f.service.UpdateTag(ctx, f.workspaceID, tag.ID, "House", "red")
+	wantKind(t, "bad color", err, tasks.KindInvalid)
+
+	_, err = f.service.UpdateTag(ctx, f.workspaceID, other.ID, " ", "")
+	wantKind(t, "empty name", err, tasks.KindInvalid)
+
+	_, err = f.service.UpdateTag(ctx, f.workspaceID, uuid.New(), "Ghost", "")
+	wantKind(t, "missing tag", err, tasks.KindNotFound)
+}

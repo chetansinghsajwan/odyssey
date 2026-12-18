@@ -30,6 +30,7 @@ func toAPIProject(project projects.Project) api.Project {
 		EndsOn:      toAPIDate(project.EndsOn),
 		OwnerId:     project.OwnerID,
 		ColorIndex:  project.ColorIndex,
+		ParentId:    project.ParentID,
 		CreatedAt:   project.CreatedAt,
 		UpdatedAt:   project.UpdatedAt,
 	}
@@ -39,8 +40,9 @@ func toAPIProject(project projects.Project) api.Project {
 // takes its empty value.
 func toProjectInput(body *api.ProjectInput) projects.ProjectInput {
 	in := projects.ProjectInput{
-		Name:    body.Name,
-		OwnerID: body.OwnerId,
+		Name:     body.Name,
+		OwnerID:  body.OwnerId,
+		ParentID: body.ParentId,
 
 		ExpectedUpdatedAt: body.ExpectedUpdatedAt,
 	}

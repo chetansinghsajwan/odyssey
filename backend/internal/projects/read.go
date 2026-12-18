@@ -12,7 +12,7 @@ import (
 
 // projectColumns are the columns of a project row, in the order scanProject reads them.
 const projectColumns = `id, name, description, status, starts_on, ends_on, owner_id, color_index,
-	created_at, updated_at`
+	created_at, updated_at, parent_id`
 
 // scanProject reads one row of projectColumns.
 func scanProject(row pgx.Row) (Project, error) {
@@ -21,6 +21,7 @@ func scanProject(row pgx.Row) (Project, error) {
 	err := row.Scan(
 		&project.ID, &project.Name, &project.Description, &project.Status, &project.StartsOn,
 		&project.EndsOn, &project.OwnerID, &project.ColorIndex, &project.CreatedAt, &project.UpdatedAt,
+		&project.ParentID,
 	)
 
 	return project, err

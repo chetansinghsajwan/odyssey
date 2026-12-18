@@ -510,3 +510,55 @@ func wantFinanceRefused(t *testing.T, err error) {
 		t.Errorf("err = %v, want a finance.Error of kind invalid or conflict", err)
 	}
 }
+
+// TestNesting checks putting a project inside another, the refusals for a loop, an unknown parent
+// and a parent of another workspace, and that deleting a parent moves its sub-projects up.
+func TestNesting(t *testing.T) {
+	f := newFixture(t)
+	other := newFixture(t)
+	ctx := context.Background()
+
+	root := f.mustCreate(t, "Root")
+
+	child, err := f.service.Create(ctx, f.workspaceID, projects.ProjectInput{Name: "Child", ParentID: &root.ID})
+	if err != nil || child.ParentID == nil || *child.ParentID != root.ID {
+		t.Fatalf("Create under a parent = %+v, %v, want Root as the parent", child, err)
+	}
+
+	grandchild, err := f.service.Create(ctx, f.workspaceID, projects.ProjectInput{Name: "Grandchild", ParentID: &child.ID})
+	if err != nil {
+		t.Fatalf("Create a grandchild: %v", err)
+	}
+
+	_, err = f.service.Update(ctx, f.workspaceID, root.ID, projects.ProjectInput{Name: "Root", ParentID: &root.ID})
+	wantKind(t, "its own parent", err, projects.KindInvalid)
+
+	_, err = f.service.Update(ctx, f.workspaceID, root.ID, projects.ProjectInput{Name: "Root", ParentID: &grandchild.ID})
+	wantKind(t, "a loop", err, projects.KindInvalid)
+
+	unknown := uuid.New()
+
+	_, err = f.service.Create(ctx, f.workspaceID, projects.ProjectInput{Name: "Orphan", ParentID: &unknown})
+	wantKind(t, "unknown parent", err, projects.KindInvalid)
+
+	foreign := other.mustCreate(t, "Foreign")
+
+	_, err = f.service.Create(ctx, f.workspaceID, projects.ProjectInput{Name: "Stray", ParentID: &foreign.ID})
+	wantKind(t, "parent of another workspace", err, projects.KindInvalid)
+
+	err = f.service.Delete(ctx, f.workspaceID, child.ID)
+	if err != nil {
+		t.Fatalf("Delete the middle project: %v", err)
+	}
+
+	list, err := f.service.List(ctx, f.workspaceID, "")
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+
+	for _, project := range list {
+		if project.ID == grandchild.ID && (project.ParentID == nil || *project.ParentID != root.ID) {
+			t.Errorf("grandchild parent = %v, want it moved up to Root", project.ParentID)
+		}
+	}
+}

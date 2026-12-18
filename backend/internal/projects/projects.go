@@ -102,6 +102,9 @@ type Project struct {
 	// ColorIndex is which of the six colors the project uses, 1 to 6.
 	ColorIndex int
 
+	// ParentID is the project this one sits inside, or nil for a top-level project.
+	ParentID *uuid.UUID
+
 	// CreatedAt is when the project was created.
 	CreatedAt time.Time
 
@@ -131,6 +134,10 @@ type ProjectInput struct {
 
 	// ColorIndex is which of the six colors the project uses, 1 to 6. Zero means 1.
 	ColorIndex int
+
+	// ParentID is the project to sit inside, or nil. It must be a project of the workspace, and
+	// not the project itself or one of its sub-projects.
+	ParentID *uuid.UUID
 
 	// ExpectedUpdatedAt is the UpdatedAt of the project the client edited. An update fails with a
 	// conflict when the stored project changed since. Nil skips the check, and a create ignores it.

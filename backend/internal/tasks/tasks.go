@@ -110,6 +110,9 @@ type Tag struct {
 
 	// Name is the label.
 	Name string
+
+	// Color is the "#rrggbb" color the user picked, or empty for the default tag color.
+	Color string
 }
 
 // Task is a piece of work.
