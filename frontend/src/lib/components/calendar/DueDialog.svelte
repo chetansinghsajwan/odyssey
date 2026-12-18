@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { popup } from "#lib/popup/action.ts";
     import SkipForward from "@lucide/svelte/icons/skip-forward";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
@@ -55,7 +56,7 @@
     }
 </script>
 
-<div class="scrim" in:backdrop out:backdrop></div>
+<div class="scrim" use:popup in:backdrop out:backdrop></div>
 
 <!-- Esc is the dialog's own cancel event. A click on the backdrop lands on the dialog itself. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -110,13 +111,6 @@
         border-radius: var(--radius-large);
         background: var(--surface);
         color: var(--text);
-    }
-
-    .scrim {
-        position: fixed;
-        inset: 0;
-        z-index: 30;
-        background: color-mix(in srgb, var(--bg) 70%, transparent);
     }
 
     dialog::backdrop {

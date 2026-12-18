@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { popup } from "#lib/popup/action.ts";
     import { beforeNavigate, goto } from "$app/navigation";
     import { page } from "$app/state";
     import { backdrop, dialog } from "#lib/motion.ts";
@@ -62,6 +63,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
         class="scrim"
+        use:popup
         onpointerdown={(event) => event.target === event.currentTarget && void closePanel()}
         in:backdrop
         out:backdrop
@@ -90,14 +92,10 @@
 
 <style>
     .scrim {
-        position: fixed;
-        inset: 0;
-        z-index: 30;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 1.5rem;
-        background: color-mix(in srgb, var(--text) 50%, transparent);
     }
 
     /* One size for every task, short or long: the parts inside scroll, not the dialog. */

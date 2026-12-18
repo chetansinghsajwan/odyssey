@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { popup } from "#lib/popup/action.ts";
     import Search from "@lucide/svelte/icons/search";
     import { tick } from "svelte";
     import { goto } from "$app/navigation";
@@ -165,7 +166,7 @@
 
 <!-- The scrim closes the palette on a click, since nothing typed here is worth keeping. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="scrim" in:backdrop out:backdrop onclick={() => palette.close()}>
+<div class="scrim" use:popup in:backdrop out:backdrop onclick={() => palette.close()}>
     <div
         class="palette"
         role="dialog"
@@ -220,14 +221,11 @@
 
 <style>
     .scrim {
-        position: fixed;
-        inset: 0;
         z-index: 40;
         display: flex;
         align-items: flex-start;
         justify-content: center;
         padding: 6rem 1rem 1rem;
-        background: color-mix(in srgb, var(--text) 50%, transparent);
     }
 
     /* A fixed height, so the palette does not grow and shrink as the results change. */

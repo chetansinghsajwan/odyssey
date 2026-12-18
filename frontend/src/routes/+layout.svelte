@@ -15,6 +15,7 @@
     import { leave, period } from "#lib/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
     import ContextMenu from "#lib/components/ContextMenu.svelte";
+    import { popups } from "#lib/popup/current.ts";
     import { habits } from "#lib/habits/current.ts";
     import { mood } from "#lib/mood/current.ts";
     import { notes } from "#lib/notes/current.ts";
@@ -107,7 +108,7 @@
 {:else if isPublicPage}
     {@render children()}
 {:else}
-    <div class="shell" class:collapsed={!sidebar.isOpen}>
+    <div class="shell" class:collapsed={!sidebar.isOpen} class:receded={popups.isOpen}>
         <Sidebar />
         {#if !sidebar.isOpen}
             <button

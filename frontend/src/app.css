@@ -165,6 +165,37 @@ textarea,
 .shell {
     display: flex;
     min-height: 100dvh;
+    transform-origin: 50% var(--recede-y, 50%);
+    transition:
+        transform 0.2s ease,
+        filter 0.2s ease;
+}
+
+/* While a popup is open the page behind it steps back and goes soft, so the popup reads as the
+   front layer. The veil below tints what is left. */
+.shell.receded {
+    transform: scale(0.95);
+    filter: blur(6px);
+}
+
+/* The one veil behind every popup: the page's own background color, so it is a frost in a light
+   theme and a deepening in a dark one. A popup adds its own layout and, when it needs to sit over
+   another popup, its own z-index. */
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shell {
+        transition: none;
+    }
+
+    .shell.receded {
+        transform: none;
+    }
 }
 
 .sidebar {

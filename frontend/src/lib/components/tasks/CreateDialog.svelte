@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { popup } from "#lib/popup/action.ts";
     import Check from "@lucide/svelte/icons/check";
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
@@ -101,7 +102,7 @@
 
 <!-- The scrim only dims the page: closing is by the button, Cancel or Esc, so a stray click
      cannot throw away what was typed. -->
-<div class="scrim" in:backdrop out:backdrop>
+<div class="scrim" use:popup in:backdrop out:backdrop>
     <div
         class="dialog"
         role="dialog"
@@ -146,15 +147,11 @@
 
 <style>
     .scrim {
-        position: fixed;
-        inset: 0;
-        z-index: 30;
         display: flex;
         align-items: flex-start;
         justify-content: center;
         padding: 2.75rem 1rem 1rem;
         overflow-y: auto;
-        background: color-mix(in srgb, var(--text) 50%, transparent);
     }
 
     .dialog {
