@@ -379,6 +379,21 @@ type FinanceReport struct {
 // Frequency defines model for Frequency.
 type Frequency string
 
+// Habit defines model for Habit.
+type Habit struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DoneOn The days in the asked range on which the habit was done, oldest first.
+	DoneOn []openapi_types.Date `json:"doneOn"`
+	Id     openapi_types.UUID   `json:"id"`
+	Name   string               `json:"name"`
+}
+
+// HabitInput defines model for HabitInput.
+type HabitInput struct {
+	Name string `json:"name"`
+}
+
 // Health defines model for Health.
 type Health struct {
 	Status HealthStatus `json:"status"`
@@ -386,6 +401,25 @@ type Health struct {
 
 // HealthStatus defines model for Health.Status.
 type HealthStatus string
+
+// MoodEntry defines model for MoodEntry.
+type MoodEntry struct {
+	Id        openapi_types.UUID `json:"id"`
+	Level     int                `json:"level"`
+	LoggedAt  time.Time          `json:"loggedAt"`
+	Note      string             `json:"note"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+}
+
+// MoodEntryInput defines model for MoodEntryInput.
+type MoodEntryInput struct {
+	// Level 1 is the worst mood and 5 the best.
+	Level int `json:"level"`
+
+	// LoggedAt The point in time the mood is about. Left out, it is now.
+	LoggedAt *time.Time `json:"loggedAt,omitempty"`
+	Note     *string    `json:"note,omitempty"`
+}
 
 // Note defines model for Note.
 type Note struct {
@@ -703,6 +737,12 @@ type CommentId = openapi_types.UUID
 // DependencyId defines model for DependencyId.
 type DependencyId = openapi_types.UUID
 
+// HabitId defines model for HabitId.
+type HabitId = openapi_types.UUID
+
+// MoodEntryId defines model for MoodEntryId.
+type MoodEntryId = openapi_types.UUID
+
 // NoteId defines model for NoteId.
 type NoteId = openapi_types.UUID
 
@@ -747,6 +787,24 @@ type GetFinanceReportParams struct {
 
 // GetFinanceReportParamsGranularity defines parameters for GetFinanceReport.
 type GetFinanceReportParamsGranularity string
+
+// ListHabitsParams defines parameters for ListHabits.
+type ListHabitsParams struct {
+	// From The first day of the range.
+	From openapi_types.Date `form:"from" json:"from"`
+
+	// To The last day of the range, included.
+	To openapi_types.Date `form:"to" json:"to"`
+}
+
+// ListMoodEntriesParams defines parameters for ListMoodEntries.
+type ListMoodEntriesParams struct {
+	// From Only entries at or after this time.
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only entries before this time.
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+}
 
 // ListNotesParams defines parameters for ListNotes.
 type ListNotesParams struct {
@@ -816,6 +874,18 @@ type UpdateCategoryJSONRequestBody = CategoryInput
 
 // CreateDependencyJSONRequestBody defines body for CreateDependency for application/json ContentType.
 type CreateDependencyJSONRequestBody = DependencyInput
+
+// CreateHabitJSONRequestBody defines body for CreateHabit for application/json ContentType.
+type CreateHabitJSONRequestBody = HabitInput
+
+// RenameHabitJSONRequestBody defines body for RenameHabit for application/json ContentType.
+type RenameHabitJSONRequestBody = HabitInput
+
+// CreateMoodEntryJSONRequestBody defines body for CreateMoodEntry for application/json ContentType.
+type CreateMoodEntryJSONRequestBody = MoodEntryInput
+
+// UpdateMoodEntryJSONRequestBody defines body for UpdateMoodEntry for application/json ContentType.
+type UpdateMoodEntryJSONRequestBody = MoodEntryInput
 
 // CreateNoteJSONRequestBody defines body for CreateNote for application/json ContentType.
 type CreateNoteJSONRequestBody = NoteInput
@@ -948,6 +1018,36 @@ type ServerInterface interface {
 	// GetFinanceReport Total income and expenses over a date range, in buckets of a day or a month. Transfers are left out.
 	// (GET /workspaces/{workspaceId}/finance/report)
 	GetFinanceReport(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params GetFinanceReportParams)
+	// ListHabits List the signed-in user's habits, oldest first, with the days each was done in a range.
+	// (GET /workspaces/{workspaceId}/habits)
+	ListHabits(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListHabitsParams)
+	// CreateHabit Add a habit.
+	// (POST /workspaces/{workspaceId}/habits)
+	CreateHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// DeleteHabit Remove a habit.
+	// (DELETE /workspaces/{workspaceId}/habits/{habitId})
+	DeleteHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId)
+	// RenameHabit Change a habit's name.
+	// (PUT /workspaces/{workspaceId}/habits/{habitId})
+	RenameHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId)
+	// UntickHabit Remove the done mark of a habit on a day.
+	// (DELETE /workspaces/{workspaceId}/habits/{habitId}/days/{day})
+	UntickHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId, day openapi_types.Date)
+	// TickHabit Mark a habit as done on a day. Doing it twice changes nothing.
+	// (PUT /workspaces/{workspaceId}/habits/{habitId}/days/{day})
+	TickHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId, day openapi_types.Date)
+	// ListMoodEntries List the signed-in user's mood entries, the newest first. At most 1000 are returned.
+	// (GET /workspaces/{workspaceId}/mood)
+	ListMoodEntries(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListMoodEntriesParams)
+	// CreateMoodEntry Log a mood.
+	// (POST /workspaces/{workspaceId}/mood)
+	CreateMoodEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
+	// DeleteMoodEntry Remove a mood entry.
+	// (DELETE /workspaces/{workspaceId}/mood/{entryId})
+	DeleteMoodEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId MoodEntryId)
+	// UpdateMoodEntry Replace a mood entry's level, note and time.
+	// (PUT /workspaces/{workspaceId}/mood/{entryId})
+	UpdateMoodEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId MoodEntryId)
 	// ListNotes List the signed-in user's notes, the newest first. At most 500 are returned.
 	// (GET /workspaces/{workspaceId}/notes)
 	ListNotes(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListNotesParams)
@@ -1731,6 +1831,396 @@ func (siw *ServerInterfaceWrapper) GetFinanceReport(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetFinanceReport(w, r, workspaceId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListHabits operation middleware
+func (siw *ServerInterfaceWrapper) ListHabits(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListHabitsParams
+
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHabits(w, r, workspaceId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateHabit operation middleware
+func (siw *ServerInterfaceWrapper) CreateHabit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateHabit(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteHabit operation middleware
+func (siw *ServerInterfaceWrapper) DeleteHabit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "habitId" -------------
+	var habitId HabitId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "habitId", r.PathValue("habitId"), &habitId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "habitId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteHabit(w, r, workspaceId, habitId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RenameHabit operation middleware
+func (siw *ServerInterfaceWrapper) RenameHabit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "habitId" -------------
+	var habitId HabitId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "habitId", r.PathValue("habitId"), &habitId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "habitId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RenameHabit(w, r, workspaceId, habitId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UntickHabit operation middleware
+func (siw *ServerInterfaceWrapper) UntickHabit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "habitId" -------------
+	var habitId HabitId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "habitId", r.PathValue("habitId"), &habitId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "habitId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "day" -------------
+	var day openapi_types.Date
+
+	err = runtime.BindStyledParameterWithOptions("simple", "day", r.PathValue("day"), &day, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "date", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UntickHabit(w, r, workspaceId, habitId, day)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TickHabit operation middleware
+func (siw *ServerInterfaceWrapper) TickHabit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "habitId" -------------
+	var habitId HabitId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "habitId", r.PathValue("habitId"), &habitId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "habitId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "day" -------------
+	var day openapi_types.Date
+
+	err = runtime.BindStyledParameterWithOptions("simple", "day", r.PathValue("day"), &day, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "date", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TickHabit(w, r, workspaceId, habitId, day)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMoodEntries operation middleware
+func (siw *ServerInterfaceWrapper) ListMoodEntries(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMoodEntriesParams
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMoodEntries(w, r, workspaceId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateMoodEntry operation middleware
+func (siw *ServerInterfaceWrapper) CreateMoodEntry(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateMoodEntry(w, r, workspaceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteMoodEntry operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMoodEntry(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "entryId" -------------
+	var entryId MoodEntryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", r.PathValue("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "entryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteMoodEntry(w, r, workspaceId, entryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateMoodEntry operation middleware
+func (siw *ServerInterfaceWrapper) UpdateMoodEntry(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "entryId" -------------
+	var entryId MoodEntryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", r.PathValue("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "entryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateMoodEntry(w, r, workspaceId, entryId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3344,6 +3834,16 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/notes", wrapper.CreateNote)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/notes/{noteId}", wrapper.DeleteNote)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/notes/{noteId}", wrapper.UpdateNote)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/habits", wrapper.ListHabits)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/habits", wrapper.CreateHabit)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/habits/{habitId}", wrapper.DeleteHabit)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/habits/{habitId}", wrapper.RenameHabit)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/habits/{habitId}/days/{day}", wrapper.UntickHabit)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/habits/{habitId}/days/{day}", wrapper.TickHabit)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/mood", wrapper.ListMoodEntries)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/mood", wrapper.CreateMoodEntry)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/mood/{entryId}", wrapper.DeleteMoodEntry)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/mood/{entryId}", wrapper.UpdateMoodEntry)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/statuses", wrapper.ListStatuses)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/statuses", wrapper.CreateStatus)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/statuses/{statusId}", wrapper.DeleteStatus)
@@ -4252,6 +4752,380 @@ type GetFinanceReportdefaultJSONResponse struct {
 }
 
 func (response GetFinanceReportdefaultJSONResponse) VisitGetFinanceReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHabitsRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Params      ListHabitsParams
+}
+
+type ListHabitsResponseObject interface {
+	VisitListHabitsResponse(w http.ResponseWriter) error
+}
+
+type ListHabits200JSONResponse []Habit
+
+func (response ListHabits200JSONResponse) VisitListHabitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHabitsdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ListHabitsdefaultJSONResponse) VisitListHabitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHabitRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *CreateHabitJSONRequestBody
+}
+
+type CreateHabitResponseObject interface {
+	VisitCreateHabitResponse(w http.ResponseWriter) error
+}
+
+type CreateHabit201JSONResponse Habit
+
+func (response CreateHabit201JSONResponse) VisitCreateHabitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateHabitdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response CreateHabitdefaultJSONResponse) VisitCreateHabitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteHabitRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	HabitId     HabitId     `json:"habitId"`
+}
+
+type DeleteHabitResponseObject interface {
+	VisitDeleteHabitResponse(w http.ResponseWriter) error
+}
+
+type DeleteHabit204Response struct {
+}
+
+func (response DeleteHabit204Response) VisitDeleteHabitResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteHabitdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response DeleteHabitdefaultJSONResponse) VisitDeleteHabitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RenameHabitRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	HabitId     HabitId     `json:"habitId"`
+	Body        *RenameHabitJSONRequestBody
+}
+
+type RenameHabitResponseObject interface {
+	VisitRenameHabitResponse(w http.ResponseWriter) error
+}
+
+type RenameHabit204Response struct {
+}
+
+func (response RenameHabit204Response) VisitRenameHabitResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type RenameHabitdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response RenameHabitdefaultJSONResponse) VisitRenameHabitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UntickHabitRequestObject struct {
+	WorkspaceId WorkspaceId        `json:"workspaceId"`
+	HabitId     HabitId            `json:"habitId"`
+	Day         openapi_types.Date `json:"day"`
+}
+
+type UntickHabitResponseObject interface {
+	VisitUntickHabitResponse(w http.ResponseWriter) error
+}
+
+type UntickHabit204Response struct {
+}
+
+func (response UntickHabit204Response) VisitUntickHabitResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type UntickHabitdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UntickHabitdefaultJSONResponse) VisitUntickHabitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TickHabitRequestObject struct {
+	WorkspaceId WorkspaceId        `json:"workspaceId"`
+	HabitId     HabitId            `json:"habitId"`
+	Day         openapi_types.Date `json:"day"`
+}
+
+type TickHabitResponseObject interface {
+	VisitTickHabitResponse(w http.ResponseWriter) error
+}
+
+type TickHabit204Response struct {
+}
+
+func (response TickHabit204Response) VisitTickHabitResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type TickHabitdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response TickHabitdefaultJSONResponse) VisitTickHabitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMoodEntriesRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Params      ListMoodEntriesParams
+}
+
+type ListMoodEntriesResponseObject interface {
+	VisitListMoodEntriesResponse(w http.ResponseWriter) error
+}
+
+type ListMoodEntries200JSONResponse []MoodEntry
+
+func (response ListMoodEntries200JSONResponse) VisitListMoodEntriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMoodEntriesdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ListMoodEntriesdefaultJSONResponse) VisitListMoodEntriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateMoodEntryRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	Body        *CreateMoodEntryJSONRequestBody
+}
+
+type CreateMoodEntryResponseObject interface {
+	VisitCreateMoodEntryResponse(w http.ResponseWriter) error
+}
+
+type CreateMoodEntry201JSONResponse MoodEntry
+
+func (response CreateMoodEntry201JSONResponse) VisitCreateMoodEntryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateMoodEntrydefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response CreateMoodEntrydefaultJSONResponse) VisitCreateMoodEntryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteMoodEntryRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	EntryId     MoodEntryId `json:"entryId"`
+}
+
+type DeleteMoodEntryResponseObject interface {
+	VisitDeleteMoodEntryResponse(w http.ResponseWriter) error
+}
+
+type DeleteMoodEntry204Response struct {
+}
+
+func (response DeleteMoodEntry204Response) VisitDeleteMoodEntryResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteMoodEntrydefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response DeleteMoodEntrydefaultJSONResponse) VisitDeleteMoodEntryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateMoodEntryRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	EntryId     MoodEntryId `json:"entryId"`
+	Body        *UpdateMoodEntryJSONRequestBody
+}
+
+type UpdateMoodEntryResponseObject interface {
+	VisitUpdateMoodEntryResponse(w http.ResponseWriter) error
+}
+
+type UpdateMoodEntry200JSONResponse MoodEntry
+
+func (response UpdateMoodEntry200JSONResponse) VisitUpdateMoodEntryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateMoodEntrydefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response UpdateMoodEntrydefaultJSONResponse) VisitUpdateMoodEntryResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -5964,6 +6838,36 @@ type StrictServerInterface interface {
 	// GetFinanceReport Total income and expenses over a date range, in buckets of a day or a month. Transfers are left out.
 	// (GET /workspaces/{workspaceId}/finance/report)
 	GetFinanceReport(ctx context.Context, request GetFinanceReportRequestObject) (GetFinanceReportResponseObject, error)
+	// ListHabits List the signed-in user's habits, oldest first, with the days each was done in a range.
+	// (GET /workspaces/{workspaceId}/habits)
+	ListHabits(ctx context.Context, request ListHabitsRequestObject) (ListHabitsResponseObject, error)
+	// CreateHabit Add a habit.
+	// (POST /workspaces/{workspaceId}/habits)
+	CreateHabit(ctx context.Context, request CreateHabitRequestObject) (CreateHabitResponseObject, error)
+	// DeleteHabit Remove a habit.
+	// (DELETE /workspaces/{workspaceId}/habits/{habitId})
+	DeleteHabit(ctx context.Context, request DeleteHabitRequestObject) (DeleteHabitResponseObject, error)
+	// RenameHabit Change a habit's name.
+	// (PUT /workspaces/{workspaceId}/habits/{habitId})
+	RenameHabit(ctx context.Context, request RenameHabitRequestObject) (RenameHabitResponseObject, error)
+	// UntickHabit Remove the done mark of a habit on a day.
+	// (DELETE /workspaces/{workspaceId}/habits/{habitId}/days/{day})
+	UntickHabit(ctx context.Context, request UntickHabitRequestObject) (UntickHabitResponseObject, error)
+	// TickHabit Mark a habit as done on a day. Doing it twice changes nothing.
+	// (PUT /workspaces/{workspaceId}/habits/{habitId}/days/{day})
+	TickHabit(ctx context.Context, request TickHabitRequestObject) (TickHabitResponseObject, error)
+	// ListMoodEntries List the signed-in user's mood entries, the newest first. At most 1000 are returned.
+	// (GET /workspaces/{workspaceId}/mood)
+	ListMoodEntries(ctx context.Context, request ListMoodEntriesRequestObject) (ListMoodEntriesResponseObject, error)
+	// CreateMoodEntry Log a mood.
+	// (POST /workspaces/{workspaceId}/mood)
+	CreateMoodEntry(ctx context.Context, request CreateMoodEntryRequestObject) (CreateMoodEntryResponseObject, error)
+	// DeleteMoodEntry Remove a mood entry.
+	// (DELETE /workspaces/{workspaceId}/mood/{entryId})
+	DeleteMoodEntry(ctx context.Context, request DeleteMoodEntryRequestObject) (DeleteMoodEntryResponseObject, error)
+	// UpdateMoodEntry Replace a mood entry's level, note and time.
+	// (PUT /workspaces/{workspaceId}/mood/{entryId})
+	UpdateMoodEntry(ctx context.Context, request UpdateMoodEntryRequestObject) (UpdateMoodEntryResponseObject, error)
 	// ListNotes List the signed-in user's notes, the newest first. At most 500 are returned.
 	// (GET /workspaces/{workspaceId}/notes)
 	ListNotes(ctx context.Context, request ListNotesRequestObject) (ListNotesResponseObject, error)
@@ -6779,6 +7683,304 @@ func (sh *strictHandler) GetFinanceReport(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetFinanceReportResponseObject); ok {
 		if err := validResponse.VisitGetFinanceReportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListHabits operation middleware
+func (sh *strictHandler) ListHabits(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListHabitsParams) {
+	var request ListHabitsRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHabits(ctx, request.(ListHabitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHabits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHabitsResponseObject); ok {
+		if err := validResponse.VisitListHabitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateHabit operation middleware
+func (sh *strictHandler) CreateHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request CreateHabitRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body CreateHabitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateHabit(ctx, request.(CreateHabitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateHabit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateHabitResponseObject); ok {
+		if err := validResponse.VisitCreateHabitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteHabit operation middleware
+func (sh *strictHandler) DeleteHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId) {
+	var request DeleteHabitRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.HabitId = habitId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteHabit(ctx, request.(DeleteHabitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteHabit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteHabitResponseObject); ok {
+		if err := validResponse.VisitDeleteHabitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RenameHabit operation middleware
+func (sh *strictHandler) RenameHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId) {
+	var request RenameHabitRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.HabitId = habitId
+
+	var body RenameHabitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RenameHabit(ctx, request.(RenameHabitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RenameHabit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RenameHabitResponseObject); ok {
+		if err := validResponse.VisitRenameHabitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UntickHabit operation middleware
+func (sh *strictHandler) UntickHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId, day openapi_types.Date) {
+	var request UntickHabitRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.HabitId = habitId
+	request.Day = day
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UntickHabit(ctx, request.(UntickHabitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UntickHabit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UntickHabitResponseObject); ok {
+		if err := validResponse.VisitUntickHabitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TickHabit operation middleware
+func (sh *strictHandler) TickHabit(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, habitId HabitId, day openapi_types.Date) {
+	var request TickHabitRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.HabitId = habitId
+	request.Day = day
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TickHabit(ctx, request.(TickHabitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TickHabit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TickHabitResponseObject); ok {
+		if err := validResponse.VisitTickHabitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMoodEntries operation middleware
+func (sh *strictHandler) ListMoodEntries(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListMoodEntriesParams) {
+	var request ListMoodEntriesRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMoodEntries(ctx, request.(ListMoodEntriesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMoodEntries")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMoodEntriesResponseObject); ok {
+		if err := validResponse.VisitListMoodEntriesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateMoodEntry operation middleware
+func (sh *strictHandler) CreateMoodEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId) {
+	var request CreateMoodEntryRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body CreateMoodEntryJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateMoodEntry(ctx, request.(CreateMoodEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateMoodEntry")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateMoodEntryResponseObject); ok {
+		if err := validResponse.VisitCreateMoodEntryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteMoodEntry operation middleware
+func (sh *strictHandler) DeleteMoodEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId MoodEntryId) {
+	var request DeleteMoodEntryRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.EntryId = entryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteMoodEntry(ctx, request.(DeleteMoodEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteMoodEntry")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteMoodEntryResponseObject); ok {
+		if err := validResponse.VisitDeleteMoodEntryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateMoodEntry operation middleware
+func (sh *strictHandler) UpdateMoodEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId MoodEntryId) {
+	var request UpdateMoodEntryRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.EntryId = entryId
+
+	var body UpdateMoodEntryJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UpdateMoodEntry(ctx, request.(UpdateMoodEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateMoodEntry")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateMoodEntryResponseObject); ok {
+		if err := validResponse.VisitUpdateMoodEntryResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -9,6 +9,8 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/habits"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/mood"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/notes"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/ratelimit"
@@ -46,6 +48,12 @@ type Dependencies struct {
 
 	// Notes holds the journal notes of a user.
 	Notes *notes.Service
+
+	// Habits holds the daily habits of a user and the days they were done.
+	Habits *habits.Service
+
+	// Mood holds the mood log of a user.
+	Mood *mood.Service
 
 	// CORSOrigins are the origins whose browser pages may call the API. Without any, no page
 	// from another origin can.

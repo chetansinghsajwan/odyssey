@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"errors"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/notes"
@@ -26,12 +25,12 @@ func (s Server) ListNotes(ctx context.Context, request api.ListNotesRequestObjec
 		return nil, err
 	}
 
-	user, ok := currentUser(ctx)
-	if !ok {
-		return nil, errors.New("list-notes ran without a user in the context")
+	userID, err := currentUserID(ctx, "list-notes")
+	if err != nil {
+		return nil, err
 	}
 
-	list, err := s.Notes.List(ctx, request.WorkspaceId, user.ID, request.Params.From, request.Params.To)
+	list, err := s.Notes.List(ctx, request.WorkspaceId, userID, request.Params.From, request.Params.To)
 	if err != nil {
 		return nil, err
 	}
@@ -51,12 +50,12 @@ func (s Server) CreateNote(ctx context.Context, request api.CreateNoteRequestObj
 		return nil, err
 	}
 
-	user, ok := currentUser(ctx)
-	if !ok {
-		return nil, errors.New("create-note ran without a user in the context")
+	userID, err := currentUserID(ctx, "create-note")
+	if err != nil {
+		return nil, err
 	}
 
-	note, err := s.Notes.Create(ctx, request.WorkspaceId, user.ID, notes.NoteInput{
+	note, err := s.Notes.Create(ctx, request.WorkspaceId, userID, notes.NoteInput{
 		Body:    request.Body.Body,
 		NotedAt: request.Body.NotedAt,
 	})
@@ -74,12 +73,12 @@ func (s Server) UpdateNote(ctx context.Context, request api.UpdateNoteRequestObj
 		return nil, err
 	}
 
-	user, ok := currentUser(ctx)
-	if !ok {
-		return nil, errors.New("update-note ran without a user in the context")
+	userID, err := currentUserID(ctx, "update-note")
+	if err != nil {
+		return nil, err
 	}
 
-	note, err := s.Notes.Update(ctx, request.WorkspaceId, user.ID, request.NoteId, notes.NoteInput{
+	note, err := s.Notes.Update(ctx, request.WorkspaceId, userID, request.NoteId, notes.NoteInput{
 		Body:    request.Body.Body,
 		NotedAt: request.Body.NotedAt,
 	})
@@ -97,12 +96,12 @@ func (s Server) DeleteNote(ctx context.Context, request api.DeleteNoteRequestObj
 		return nil, err
 	}
 
-	user, ok := currentUser(ctx)
-	if !ok {
-		return nil, errors.New("delete-note ran without a user in the context")
+	userID, err := currentUserID(ctx, "delete-note")
+	if err != nil {
+		return nil, err
 	}
 
-	err = s.Notes.Delete(ctx, request.WorkspaceId, user.ID, request.NoteId)
+	err = s.Notes.Delete(ctx, request.WorkspaceId, userID, request.NoteId)
 	if err != nil {
 		return nil, err
 	}

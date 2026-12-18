@@ -224,6 +224,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{workspaceId}/habits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** List the signed-in user's habits, oldest first, with the days each was done in a range. */
+        get: operations["listHabits"];
+        put?: never;
+        /** Add a habit. */
+        post: operations["createHabit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/habits/{habitId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                habitId: components["parameters"]["HabitId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a habit's name. */
+        put: operations["renameHabit"];
+        post?: never;
+        /** Remove a habit. */
+        delete: operations["deleteHabit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/habits/{habitId}/days/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                habitId: components["parameters"]["HabitId"];
+                day: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a habit as done on a day. Doing it twice changes nothing. */
+        put: operations["tickHabit"];
+        post?: never;
+        /** Remove the done mark of a habit on a day. */
+        delete: operations["untickHabit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/mood": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** List the signed-in user's mood entries, the newest first. At most 1000 are returned. */
+        get: operations["listMoodEntries"];
+        put?: never;
+        /** Log a mood. */
+        post: operations["createMoodEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/mood/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["MoodEntryId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a mood entry's level, note and time. */
+        put: operations["updateMoodEntry"];
+        post?: never;
+        /** Remove a mood entry. */
+        delete: operations["deleteMoodEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{workspaceId}/statuses": {
         parameters: {
             query?: never;
@@ -892,6 +996,38 @@ export interface components {
              */
             expectedUpdatedAt?: string;
         };
+        Habit: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The days in the asked range on which the habit was done, oldest first. */
+            doneOn: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        HabitInput: {
+            name: string;
+        };
+        MoodEntry: {
+            /** Format: uuid */
+            id: string;
+            level: number;
+            note: string;
+            /** Format: date-time */
+            loggedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MoodEntryInput: {
+            /** @description 1 is the worst mood and 5 the best. */
+            level: number;
+            note?: string;
+            /**
+             * Format: date-time
+             * @description The point in time the mood is about. Left out, it is now.
+             */
+            loggedAt?: string;
+        };
         Note: {
             /** Format: uuid */
             id: string;
@@ -1323,6 +1459,8 @@ export interface components {
         AccountId: string;
         CategoryId: string;
         TransactionId: string;
+        HabitId: string;
+        MoodEntryId: string;
         NoteId: string;
         ProjectId: string;
         RecurringRuleId: string;
@@ -1744,6 +1882,260 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The note is removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    listHabits: {
+        parameters: {
+            query: {
+                /** @description The first day of the range. */
+                from: string;
+                /** @description The last day of the range, included. */
+                to: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The habits. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    createHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitInput"];
+            };
+        };
+        responses: {
+            /** @description The new habit. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    renameHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                habitId: components["parameters"]["HabitId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitInput"];
+            };
+        };
+        responses: {
+            /** @description The habit is renamed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    deleteHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                habitId: components["parameters"]["HabitId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The habit is removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    tickHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                habitId: components["parameters"]["HabitId"];
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The habit is marked done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    untickHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                habitId: components["parameters"]["HabitId"];
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mark is removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    listMoodEntries: {
+        parameters: {
+            query?: {
+                /** @description Only entries at or after this time. */
+                from?: string;
+                /** @description Only entries before this time. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodEntry"][];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    createMoodEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoodEntryInput"];
+            };
+        };
+        responses: {
+            /** @description The new entry. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodEntry"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    updateMoodEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["MoodEntryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoodEntryInput"];
+            };
+        };
+        responses: {
+            /** @description The changed entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodEntry"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    deleteMoodEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["MoodEntryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry is removed. */
             204: {
                 headers: {
                     [name: string]: unknown;

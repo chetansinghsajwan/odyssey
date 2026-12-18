@@ -298,6 +298,186 @@ paths:
           description: The note is removed.
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/habits:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listHabits
+      summary: List the signed-in user's habits, oldest first, with the days each was done in a range.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: The first day of the range.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          description: The last day of the range, included.
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: The habits.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createHabit
+      summary: Add a habit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitInput"
+      responses:
+        "201":
+          description: The new habit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/habits/{habitId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/HabitId"
+    put:
+      operationId: renameHabit
+      summary: Change a habit's name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitInput"
+      responses:
+        "204":
+          description: The habit is renamed.
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteHabit
+      summary: Remove a habit.
+      responses:
+        "204":
+          description: The habit is removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/habits/{habitId}/days/{day}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/HabitId"
+      - name: day
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+    put:
+      operationId: tickHabit
+      summary: Mark a habit as done on a day. Doing it twice changes nothing.
+      responses:
+        "204":
+          description: The habit is marked done.
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: untickHabit
+      summary: Remove the done mark of a habit on a day.
+      responses:
+        "204":
+          description: The mark is removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/mood:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listMoodEntries
+      summary: List the signed-in user's mood entries, the newest first. At most 1000 are returned.
+      parameters:
+        - name: from
+          in: query
+          description: Only entries at or after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Only entries before this time.
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: The entries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MoodEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createMoodEntry
+      summary: Log a mood.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoodEntryInput"
+      responses:
+        "201":
+          description: The new entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoodEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/mood/{entryId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/MoodEntryId"
+    put:
+      operationId: updateMoodEntry
+      summary: Replace a mood entry's level, note and time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoodEntryInput"
+      responses:
+        "200":
+          description: The changed entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoodEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteMoodEntry
+      summary: Remove a mood entry.
+      responses:
+        "204":
+          description: The entry is removed.
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/statuses:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -1251,6 +1431,20 @@ components:
       schema:
         type: string
         format: uuid
+    HabitId:
+      name: habitId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MoodEntryId:
+      name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     NoteId:
       name: noteId
       in: path
@@ -1439,6 +1633,67 @@ components:
           type: string
           format: date-time
           description: The updatedAt of the project the client edited. When it differs from the stored one the server answers 409 and changes nothing.
+    Habit:
+      type: object
+      required: [id, name, doneOn, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        doneOn:
+          type: array
+          description: The days in the asked range on which the habit was done, oldest first.
+          items:
+            type: string
+            format: date
+        createdAt:
+          type: string
+          format: date-time
+    HabitInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    MoodEntry:
+      type: object
+      required: [id, level, note, loggedAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        level:
+          type: integer
+          minimum: 1
+          maximum: 5
+        note:
+          type: string
+        loggedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MoodEntryInput:
+      type: object
+      required: [level]
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: 1 is the worst mood and 5 the best.
+        note:
+          type: string
+          maxLength: 1000
+        loggedAt:
+          type: string
+          format: date-time
+          description: The point in time the mood is about. Left out, it is now.
     Note:
       type: object
       required: [id, body, notedAt, createdAt, updatedAt]

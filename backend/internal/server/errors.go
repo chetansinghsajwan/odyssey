@@ -10,6 +10,8 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/auth"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/habits"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/mood"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/notes"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
@@ -104,6 +106,32 @@ func noteStatusOf(kind notes.Kind) int {
 	return http.StatusInternalServerError
 }
 
+// habitStatusOf returns the HTTP status code for a kind of habits.Error.
+func habitStatusOf(kind habits.Kind) int {
+	switch kind {
+	case habits.KindNotFound:
+		return http.StatusNotFound
+	case habits.KindInvalid:
+		return http.StatusBadRequest
+	case habits.KindConflict:
+		return http.StatusConflict
+	}
+
+	return http.StatusInternalServerError
+}
+
+// moodStatusOf returns the HTTP status code for a kind of mood.Error.
+func moodStatusOf(kind mood.Kind) int {
+	switch kind {
+	case mood.KindNotFound:
+		return http.StatusNotFound
+	case mood.KindInvalid:
+		return http.StatusBadRequest
+	}
+
+	return http.StatusInternalServerError
+}
+
 // writeError answers an error a handler or the session middleware returned. A request that is not
 // signed in gets 401 and an error the user caused gets its own status with the message written for
 // them. Anything else is a server fault: 500, with the cause logged and not shown to the client.
@@ -158,6 +186,20 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var noteError *notes.Error
 	if errors.As(err, &noteError) {
 		writeJSONError(w, noteStatusOf(noteError.Kind), noteError.Message)
+
+		return
+	}
+
+	var habitError *habits.Error
+	if errors.As(err, &habitError) {
+		writeJSONError(w, habitStatusOf(habitError.Kind), habitError.Message)
+
+		return
+	}
+
+	var moodError *mood.Error
+	if errors.As(err, &moodError) {
+		writeJSONError(w, moodStatusOf(moodError.Kind), moodError.Message)
 
 		return
 	}

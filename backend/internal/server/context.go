@@ -2,6 +2,9 @@ package server
 
 import (
 	"context"
+	"errors"
+
+	"github.com/google/uuid"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 )
@@ -42,6 +45,18 @@ func currentUser(ctx context.Context) (accounts.User, bool) {
 	user, ok := ctx.Value(userKey).(accounts.User)
 
 	return user, ok
+}
+
+// currentUserID returns the ID of the signed-in user for a handler that needs a session. Having
+// none is a mistake in the code, so it is an error and not a failed request; the name is the
+// operation, for the message.
+func currentUserID(ctx context.Context, operation string) (uuid.UUID, error) {
+	user, ok := currentUser(ctx)
+	if !ok {
+		return uuid.Nil, errors.New(operation + " ran without a user in the context")
+	}
+
+	return user.ID, nil
 }
 
 // currentToken returns the session token the request came with. It reports false on a public
