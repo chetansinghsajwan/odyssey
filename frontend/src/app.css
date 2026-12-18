@@ -167,14 +167,14 @@ textarea,
     min-height: 100dvh;
     transform-origin: 50% var(--recede-y, 50%);
     transition:
-        transform 0.2s ease,
-        filter 0.2s ease;
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* While a popup is open the page behind it steps back and goes soft, so the popup reads as the
    front layer. The veil below tints what is left. */
 .shell.receded {
-    transform: scale(0.95);
+    transform: scale(0.985);
     filter: blur(6px);
 }
 
