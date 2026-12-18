@@ -1,5 +1,10 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
+    import Copy from "@lucide/svelte/icons/copy";
+    import Trash from "@lucide/svelte/icons/trash";
+    import { rightClick } from "#lib/context-menu/action.ts";
+    import { copyText } from "#lib/context-menu/clipboard.ts";
+    import type { MenuItem } from "#lib/context-menu/items.ts";
     import { finance } from "#lib/finance/current.ts";
     import { rowView } from "#lib/finance/row.ts";
     import type { Transaction } from "#lib/finance/types.ts";
@@ -20,6 +25,26 @@
     const picked = $derived(transactionSelection.has(tx.id));
 
     const row = $derived(rowView(tx, finance.lookup));
+
+    /** The right-click menu: copy the payee or the amount, or delete the transaction. */
+    function menu(): MenuItem[] {
+        return [
+            { type: "item", label: "Copy title", icon: Copy, onselect: async () => void (await copyText(row.title)) },
+            { type: "item", label: "Copy amount", icon: Copy, onselect: async () => void (await copyText(row.amount)) },
+            { type: "separator" },
+            {
+                type: "item",
+                label: "Delete",
+                icon: Trash,
+                danger: true,
+                onselect: async () => {
+                    if (confirm(`Delete "${row.title}"? This cannot be undone.`)) {
+                        await finance.deleteTransaction(tx.id);
+                    }
+                },
+            },
+        ];
+    }
 </script>
 
 <div class="wrap">
@@ -37,6 +62,7 @@
 </button>
 <button
     class="tx"
+    use:rightClick={menu}
     class:selected
     class:picked
     type="button"

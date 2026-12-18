@@ -1,7 +1,11 @@
 <script lang="ts">
+    import Copy from "@lucide/svelte/icons/copy";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import { formatDayHeading, todayDate } from "#lib/finance/dates.ts";
+    import { rightClick } from "#lib/context-menu/action.ts";
+    import { copyText } from "#lib/context-menu/clipboard.ts";
+    import type { MenuItem } from "#lib/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import IconButton from "#lib/components/IconButton.svelte";
     import NoteEditor from "#lib/components/notes/NoteEditor.svelte";
@@ -39,6 +43,16 @@
         }
 
         return answer.ok ? null : answer.message;
+    }
+
+    /** The right-click menu of a note: edit it, copy its text, or delete it. */
+    function menuOf(note: Note): MenuItem[] {
+        return [
+            { type: "item", label: "Edit", icon: Pencil, onselect: () => void (editing = note.id) },
+            { type: "item", label: "Copy text", icon: Copy, onselect: async () => void (await copyText(note.body)) },
+            { type: "separator" },
+            { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => remove(note) },
+        ];
     }
 
     /** Asks before removing a note, because it cannot be brought back. */
@@ -81,7 +95,7 @@
 
             <ul class="list">
                 {#each day.notes as note (note.id)}
-                    <li>
+                    <li use:rightClick={() => menuOf(note)}>
                         {#if editing === note.id}
                             <NoteEditor
                                 body={note.body}

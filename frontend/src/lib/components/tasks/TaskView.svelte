@@ -10,6 +10,7 @@
     import { dependencyLinesOf, describeDependency } from "#lib/tasks/dependencies.ts";
     import { formatDayAndTime, formatHours, formatShortDate, formatWhen } from "#lib/tasks/format.ts";
     import { priorityColor, priorityName } from "#lib/tasks/grouping.ts";
+    import { confirmDeleteTask } from "#lib/tasks/delete.ts";
     import { closePanel, editTask, openTask } from "#lib/tasks/navigate.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
     import { isDone, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
@@ -44,15 +45,9 @@
         }
     }
 
-    /** Asks before removing the task, because its sub-tasks go with it. */
+    /** Asks before removing the task, because its sub-tasks go with it, and closes the dialog once it is gone. */
     async function remove() {
-        const warning = subtasks.length > 0 ? " and its sub-tasks" : "";
-
-        if (!confirm(`Delete "${task.title}"${warning}? This cannot be undone.`)) {
-            return;
-        }
-
-        if (await board.deleteTask(task.id)) {
+        if (await confirmDeleteTask(task)) {
             await closePanel();
         }
     }

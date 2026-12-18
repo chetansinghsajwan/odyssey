@@ -1,8 +1,13 @@
 <script lang="ts">
+    import Copy from "@lucide/svelte/icons/copy";
     import Flame from "@lucide/svelte/icons/flame";
+    import Pencil from "@lucide/svelte/icons/pencil";
     import Plus from "@lucide/svelte/icons/plus";
     import Trash from "@lucide/svelte/icons/trash";
     import { formatDayMonth, todayDate, weekdayOf } from "#lib/finance/dates.ts";
+    import { rightClick } from "#lib/context-menu/action.ts";
+    import { copyText } from "#lib/context-menu/clipboard.ts";
+    import type { MenuItem } from "#lib/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import IconButton from "#lib/components/IconButton.svelte";
     import { lastDays, streakOf } from "#lib/habits/days.ts";
@@ -60,6 +65,25 @@
         if (confirm(`Delete "${habit.name}"? Its history is no longer shown.`)) {
             report(await habits.delete(habit.id));
         }
+    }
+
+    /** Asks for a new name and renames the habit. */
+    async function renameHabit(habit: Habit) {
+        const name = prompt("New name for the habit", habit.name)?.trim();
+
+        if (name && name !== habit.name) {
+            report(await habits.rename(habit.id, name));
+        }
+    }
+
+    /** The right-click menu of a habit: rename it, copy its name, or delete it. */
+    function menuOf(habit: Habit): MenuItem[] {
+        return [
+            { type: "item", label: "Rename", icon: Pencil, onselect: () => renameHabit(habit) },
+            { type: "item", label: "Copy name", icon: Copy, onselect: async () => void (await copyText(habit.name)) },
+            { type: "separator" },
+            { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => removeHabit(habit) },
+        ];
     }
 
     /** Writes when a mood was logged, such as `Today, 9:42 am`. */
@@ -146,7 +170,7 @@
 
                 {#each habits.items as habit (habit.id)}
                     {@const streak = streakOf(habit.doneOn, today)}
-                    <span class="name">{habit.name}</span>
+                    <span class="name" use:rightClick={() => menuOf(habit)}>{habit.name}</span>
                     {#each days as day (day)}
                         {@const done = habit.doneOn.includes(day)}
                         <button

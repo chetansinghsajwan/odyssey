@@ -159,6 +159,7 @@ Colors are decided separately from the rest of the design: they are theme palett
 14. **Logo:** a ring cut by a diagonal path, like a black hole or a planet with a ring, drawn as a thick O with a thin line through the gap. It shows beside the name in the sidebar and on the sign-in pages, is the favicon, and is the app icon on every platform, white on the navy accent.
 15. **Today:** the first page after signing in. It shows the date and one vertical line with the day's tasks on the left and the day's money on the right: overdue and planned tasks around a now marker, and the transactions of the day. Below it a line says how many tasks start tomorrow. Open tasks are open rings, done tasks are filled, and transactions are diamonds.
 16. **Bulk editing:** the task list, the task board and the transaction list can edit or delete many items at once. On a computer, Ctrl or Cmd-click picks an item and shift-click picks a range. On a touch screen each item has a checkbox. A bar shows how many are picked and the changes: for tasks the status, priority, assignee, start date and tags, for transactions the category, account and tags, and Delete for both. A change applies to all picked items or to none, because the server has batch endpoints that run in one database transaction. Dropping a picked card on another board column moves every picked card.
+17. **Context menu:** a right-click on an item shows the options for that item. For a task they include tags, delete and copy.
 
 ## 14. Health, habits, mood and notes
 

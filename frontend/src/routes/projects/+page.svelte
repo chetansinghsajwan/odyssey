@@ -1,5 +1,11 @@
 <script lang="ts">
+    import Copy from "@lucide/svelte/icons/copy";
+    import Pencil from "@lucide/svelte/icons/pencil";
     import Plus from "@lucide/svelte/icons/plus";
+    import Trash from "@lucide/svelte/icons/trash";
+    import { rightClick } from "#lib/context-menu/action.ts";
+    import { copyText } from "#lib/context-menu/clipboard.ts";
+    import type { MenuItem } from "#lib/context-menu/items.ts";
     import { onMount } from "svelte";
     import { flip } from "svelte/animate";
     import { goto } from "$app/navigation";
@@ -44,6 +50,26 @@
 
         return counts;
     });
+
+    /** The right-click menu of a project: edit it, copy its name, or delete it. */
+    function menuOf(project: Project): MenuItem[] {
+        return [
+            { type: "item", label: "Edit", icon: Pencil, onselect: () => void (open = project) },
+            { type: "item", label: "Copy name", icon: Copy, onselect: async () => void (await copyText(project.name)) },
+            { type: "separator" },
+            {
+                type: "item",
+                label: "Delete",
+                icon: Trash,
+                danger: true,
+                onselect: async () => {
+                    if (confirm(`Delete "${project.name}"? Its tasks and transactions stay, without a project.`)) {
+                        await projects.delete(project.id);
+                    }
+                },
+            },
+        ];
+    }
 
     /** Writes the dates of a project, such as `14 Dec to 20 Jan`, or an empty text when it has none. */
     function datesOf(project: Project): string {
@@ -100,7 +126,7 @@
         <ul class="list">
             {#each group.items as { project, depth } (project.id)}
                 <li animate:flip={{ duration: ms(quick) }} style:--depth={depth}>
-                    <button class="row" type="button" onclick={() => (open = project)}>
+                    <button class="row" type="button" use:rightClick={() => menuOf(project)} onclick={() => (open = project)}>
                         <span class="dot big" style:background={projectColor(project.colorIndex)} aria-hidden="true"></span>
                         <span class="name">{project.name}</span>
                         <span class="meta">{datesOf(project)}</span>

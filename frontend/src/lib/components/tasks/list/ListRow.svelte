@@ -1,5 +1,7 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
+    import { rightClick } from "#lib/context-menu/action.ts";
+    import { taskMenu } from "#lib/tasks/menu.ts";
     import Flag from "@lucide/svelte/icons/flag";
     import Link from "@lucide/svelte/icons/link";
     import ListChecks from "@lucide/svelte/icons/list-checks";
@@ -56,6 +58,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
     class="row"
+    use:rightClick={() => taskMenu(task)}
     class:selected={isSelected}
     class:picked={isPicked}
     onclick={(event) => onclickrow(event, task)}

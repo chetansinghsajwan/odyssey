@@ -1,5 +1,7 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
+    import { rightClick } from "#lib/context-menu/action.ts";
+    import { taskMenu } from "#lib/tasks/menu.ts";
     import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
     import { shownCardsIn } from "#lib/tasks/shown.ts";
@@ -38,6 +40,7 @@
 <div class="slot">
 <button
     class="task-card"
+    use:rightClick={() => taskMenu(task)}
     class:picked={isPicked}
     class:pending={isPending}
     type="button"
