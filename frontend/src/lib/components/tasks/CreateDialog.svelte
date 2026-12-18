@@ -14,6 +14,7 @@
     } from "#lib/tasks/draft.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
     import { closePanel, openTask } from "#lib/tasks/navigate.ts";
+    import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskFields from "./TaskFields.svelte";
     import IconButton from "../IconButton.svelte";
@@ -64,7 +65,7 @@
         isSaving = true;
         board.message = null;
 
-        const created = await board.createTask(draftToInput(draft));
+        const created = await board.createTask(quickAdd(draftToInput(draft)));
 
         isSaving = false;
 

@@ -307,11 +307,19 @@
         background: transparent;
         color: var(--text-muted);
         cursor: pointer;
+        transition:
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .step:hover {
         background: color-mix(in srgb, var(--accent) 10%, transparent);
         color: var(--text);
+    }
+
+    .step:active {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        transform: scale(0.92);
     }
 
     .grid {

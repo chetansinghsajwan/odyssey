@@ -246,6 +246,11 @@
         color: var(--text);
     }
 
+    .add:active {
+        background: color-mix(in srgb, var(--text) 16%, transparent);
+        transform: scale(0.92);
+    }
+
     .allday {
         border-top: 1px solid var(--border);
     }

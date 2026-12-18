@@ -10,8 +10,11 @@
     import { priorityColor, priorityName } from "#lib/tasks/grouping.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
     import { isDone, isOverdue, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
+    import { tagsByIds } from "#lib/tasks/tags.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
+    import ProjectBadge from "../../projects/ProjectBadge.svelte";
     import Avatar from "../Avatar.svelte";
+    import TagChip from "../TagChip.svelte";
 
     let {
         task,
@@ -38,11 +41,7 @@
             (dependency) => dependency.predecessorId === task.id || dependency.successorId === task.id,
         ).length,
     );
-    const tagNames = $derived(
-        task.tagIds
-            .map((tagId) => board.tags.find((tag) => tag.id === tagId)?.name)
-            .filter((name): name is string => name !== undefined),
-    );
+    const taskTags = $derived(tagsByIds(board.tags, task.tagIds));
     const dotColor = $derived(
         toneColor(statusTone(board.statuses.find((status) => status.id === task.statusId))),
     );
@@ -103,6 +102,9 @@
         <button class="name" class:done type="button" onclick={(event) => { event.stopPropagation(); onclickrow(event, task); }}>
             {task.title}
         </button>
+        {#if !isCompact}
+            <ProjectBadge projectId={task.projectId} />
+        {/if}
         {#if progress.total > 0}
             <span class="count" title="Sub-tasks done">
                 <ListChecks size={13} aria-hidden="true" />
@@ -127,8 +129,8 @@
     <span class="who"><Avatar {assignee} /></span>
 
     <span class="tags">
-        {#each tagNames as name (name)}
-            <span class="tag">{name}</span>
+        {#each taskTags as tag (tag.id)}
+            <TagChip name={tag.name} color={tag.color} />
         {/each}
     </span>
 
@@ -290,15 +292,6 @@
         display: flex;
         gap: 0.25rem;
         overflow: hidden;
-    }
-
-    .tag {
-        padding: 0 0.5rem;
-        border: 1px solid var(--purple);
-        border-radius: 999px;
-        color: var(--purple);
-        font-size: var(--text-xs);
-        white-space: nowrap;
     }
 
     .date,

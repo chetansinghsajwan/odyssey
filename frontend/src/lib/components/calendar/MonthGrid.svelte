@@ -227,6 +227,11 @@
         color: var(--text);
     }
 
+    .add:active {
+        background: color-mix(in srgb, var(--text) 16%, transparent);
+        transform: scale(0.92);
+    }
+
     .cell:hover .add,
     .add:focus-visible {
         opacity: 1;

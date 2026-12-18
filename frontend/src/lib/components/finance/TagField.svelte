@@ -11,6 +11,7 @@
         tagIds.map((id) => ({
             id,
             name: finance.tags.find((tag) => tag.id === id)?.name ?? "tag",
+            color: finance.tags.find((tag) => tag.id === id)?.color,
         })),
     );
 
@@ -55,7 +56,7 @@
 
     <div class="box">
         {#each chosen as tag (tag.id)}
-            <span class="tag">
+            <span class="tag" style:--tag-color={tag.color}>
                 {tag.name}
                 <button
                     type="button"
@@ -122,9 +123,9 @@
         align-items: center;
         gap: 0.25rem;
         padding: 0 0.375rem 0 0.5rem;
-        border: 1px solid var(--purple);
+        border: 1px solid var(--tag-color, var(--purple));
         border-radius: 999px;
-        color: var(--purple);
+        color: var(--tag-color, var(--purple));
         font-size: var(--text-xs);
     }
 

@@ -171,12 +171,22 @@
         padding: 0.125rem;
         border: 0;
         background: none;
+        border-radius: var(--radius);
         color: var(--text-muted);
         cursor: pointer;
+        transition:
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .clear:hover {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
         color: var(--text);
+    }
+
+    .clear:active {
+        background: color-mix(in srgb, var(--text) 16%, transparent);
+        transform: scale(0.92);
     }
 
     .problem {

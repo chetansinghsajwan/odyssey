@@ -1,12 +1,16 @@
 <script lang="ts">
     import Plus from "@lucide/svelte/icons/plus";
+    import { onMount } from "svelte";
     import { flip } from "svelte/animate";
+    import { goto } from "$app/navigation";
+    import { page } from "$app/state";
     import { formatDayMonth } from "#lib/finance/dates.ts";
     import Avatar from "#lib/components/tasks/Avatar.svelte";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import ProjectDialog from "#lib/components/projects/ProjectDialog.svelte";
     import { ms, quick } from "#lib/motion.ts";
     import { projectColor } from "#lib/projects/colors.ts";
+    import { projectRows } from "#lib/projects/tree.ts";
     import { projects } from "#lib/projects/current.ts";
     import { ownerOf } from "#lib/projects/draft.ts";
     import type { Project } from "#lib/projects/projects.svelte.ts";
@@ -15,9 +19,17 @@
     /** The dialog that is open: a project to edit, `new` for a new one, or null. */
     let open = $state<Project | "new" | null>(null);
 
+    // The command palette sends people here with `?new` to start a project.
+    onMount(() => {
+        if (page.url.searchParams.has("new")) {
+            open = "new";
+            void goto("/projects", { replaceState: true });
+        }
+    });
+
     const groups = $derived([
-        { key: "active", name: "Active", color: "var(--accent)", items: projects.active },
-        { key: "archived", name: "Archived", color: "var(--text-muted)", items: projects.archived },
+        { key: "active", name: "Active", color: "var(--accent)", items: projectRows(projects.active) },
+        { key: "archived", name: "Archived", color: "var(--text-muted)", items: projectRows(projects.archived) },
     ].filter((group) => group.items.length > 0));
 
     /** How many tasks each project has, counted from the tasks already loaded. */
@@ -86,8 +98,8 @@
         </h2>
 
         <ul class="list">
-            {#each group.items as project (project.id)}
-                <li animate:flip={{ duration: ms(quick) }}>
+            {#each group.items as { project, depth } (project.id)}
+                <li animate:flip={{ duration: ms(quick) }} style:--depth={depth}>
                     <button class="row" type="button" onclick={() => (open = project)}>
                         <span class="dot big" style:background={projectColor(project.colorIndex)} aria-hidden="true"></span>
                         <span class="name">{project.name}</span>
@@ -161,7 +173,7 @@
         align-items: center;
         gap: 0.75rem;
         width: 100%;
-        padding: 0.75rem 1rem;
+        padding: 0.75rem 1rem 0.75rem calc(1rem + var(--depth, 0) * 1.5rem);
         border: 0;
         background: transparent;
         color: var(--text);

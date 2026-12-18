@@ -83,7 +83,9 @@
 {/if}
 
 <style>
+    /* The room left under the header: the board and the panel scroll inside it, not the page. */
     .work {
+        --work-height: calc(100dvh - 5.75rem);
         display: flex;
         align-items: flex-start;
         gap: 1rem;

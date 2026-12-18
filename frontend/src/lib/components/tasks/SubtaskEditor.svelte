@@ -4,6 +4,7 @@
     import X from "@lucide/svelte/icons/x";
     import { board } from "#lib/session/current.ts";
     import { type Task, toInput } from "#lib/board/board.svelte.ts";
+    import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { firstStatusOf, isDone, statusAfterTick } from "#lib/tasks/status.ts";
 
     let { task }: { task: Task } = $props();
@@ -35,11 +36,13 @@
         }
 
         await attempt(async () => {
-            const created = await board.createTask({
-                title,
-                statusId: status.id,
-                parentId: task.id,
-            });
+            const created = await board.createTask(
+                quickAdd({
+                    title,
+                    statusId: status.id,
+                    parentId: task.id,
+                }),
+            );
 
             if (created) {
                 newTitle = "";
@@ -170,10 +173,19 @@
         background: none;
         color: var(--text-muted);
         cursor: pointer;
+        transition:
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .icon:hover {
+        background: color-mix(in srgb, var(--red) 14%, transparent);
         color: var(--red);
+    }
+
+    .icon:active {
+        background: color-mix(in srgb, var(--red) 26%, transparent);
+        transform: scale(0.92);
     }
 
     @media (pointer: coarse) {

@@ -12,7 +12,8 @@
         xOfTime,
     } from "#lib/gantt/scale.ts";
     import { ganttState } from "#lib/gantt/state.svelte.ts";
-    import { activeFilterCount, anyValue, matchingWithAncestors } from "#lib/tasks/filters.ts";
+    import { activeFilterCount, matchingWithAncestors } from "#lib/tasks/filters.ts";
+    import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { openTask } from "#lib/tasks/navigate.ts";
     import { parsePanel } from "#lib/tasks/route.ts";
     import GanttNames from "./GanttNames.svelte";
@@ -36,13 +37,12 @@
 
     // A filter keeps the matching tasks and their parents, so sub-tasks stay under their parent.
     const visibleIds = $derived(
-        activeFilterCount({ ...ganttState.filter, priority: anyValue, search: "" }) === 0
+        activeFilterCount(listState.filter) === 0
             ? null
-            : matchingWithAncestors(
-                  board.tasks,
-                  { ...ganttState.filter, priority: anyValue, search: "" },
-                  { viewerId: session.user?.id, tags: board.tags },
-              ),
+            : matchingWithAncestors(board.tasks, listState.filter, {
+                  viewerId: session.user?.id,
+                  tags: board.tags,
+              }),
     );
     const rows = $derived(buildRows(board.tasks, visibleIds, ganttState.collapsedTaskIds));
     const links = $derived(linkDependencies(rows, board.dependencies, range, dayWidth));

@@ -3,12 +3,12 @@
     import ListTable from "#lib/components/tasks/list/ListTable.svelte";
     import ListToolbar from "#lib/components/tasks/list/ListToolbar.svelte";
     import type { Task } from "#lib/board/board.svelte.ts";
-    import { board, session } from "#lib/session/current.ts";
-    import { matchesFilter } from "#lib/tasks/filters.ts";
+    import { board } from "#lib/session/current.ts";
     import { groupTasks } from "#lib/tasks/grouping.ts";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { openTask } from "#lib/tasks/navigate.ts";
     import { parsePanel } from "#lib/tasks/route.ts";
+    import { passesFilter } from "#lib/tasks/shown.ts";
 
     const panel = $derived(parsePanel(page.url.searchParams));
     const selectedTaskId = $derived(
@@ -16,16 +16,7 @@
     );
 
     // Sub-tasks stay inside their parent, so the list holds top-level tasks only.
-    const shown = $derived(
-        board.tasks.filter(
-            (task) =>
-                !task.parentId &&
-                matchesFilter(task, listState.filter, {
-                    viewerId: session.user?.id,
-                    tags: board.tags,
-                }),
-        ),
-    );
+    const shown = $derived(board.tasks.filter((task) => !task.parentId && passesFilter(task)));
     const groups = $derived(groupTasks(shown, listState.groupBy, listState.sortBy, board.statuses));
 
     /** The moment overdue ends are measured against. */

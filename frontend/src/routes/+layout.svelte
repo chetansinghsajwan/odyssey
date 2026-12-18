@@ -9,9 +9,11 @@
     import favicon from "#lib/assets/favicon.svg";
     import { unreachableMessage } from "#lib/api/errors.ts";
     import { appName } from "#lib/app-name.ts";
+    import CommandPalette from "#lib/components/CommandPalette.svelte";
     import Sidebar from "#lib/components/Sidebar.svelte";
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
+    import { palette } from "#lib/palette/palette.svelte.ts";
     import { projects } from "#lib/projects/current.ts";
     import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
@@ -69,7 +71,17 @@
             void projects.load(workspaceId);
         }
     });
+
+    /** Ctrl+K, or Cmd+K on a Mac, opens the command palette from any page once signed in. */
+    function onkeydown(event: KeyboardEvent) {
+        if (session.status === "signed-in" && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            palette.toggle();
+        }
+    }
 </script>
+
+<svelte:window {onkeydown} />
 
 <svelte:head>
     <link rel="icon" href={favicon} />
@@ -111,4 +123,8 @@
             </div>
         </main>
     </div>
+
+    {#if palette.isOpen}
+        <CommandPalette />
+    {/if}
 {/if}

@@ -15,6 +15,8 @@
     import { isDone, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
+    import TagChip from "./TagChip.svelte";
+    import { tagsByIds } from "#lib/tasks/tags.ts";
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
     import PanelShell from "./PanelShell.svelte";
@@ -29,11 +31,7 @@
     const subtasks = $derived(board.subtasksOf(task.id));
     const progress = $derived(subtaskProgress(task.id, board.tasks, board.statuses));
     const lines = $derived(dependencyLinesOf(task.id, board.dependencies));
-    const tagNames = $derived(
-        task.tagIds
-            .map((tagId) => board.tags.find((tag) => tag.id === tagId)?.name)
-            .filter((name): name is string => name !== undefined),
-    );
+    const taskTags = $derived(tagsByIds(board.tags, task.tagIds));
     const crumb = $derived(
         ["Tasks", parent?.title, task.title].filter((part): part is string => part !== undefined).join(" / "),
     );
@@ -137,8 +135,8 @@
 
         <dt>Tags</dt>
         <dd>
-            {#each tagNames as name (name)}
-                <span class="tag">{name}</span>
+            {#each taskTags as tag (tag.id)}
+                <TagChip name={tag.name} color={tag.color} />
             {:else}
                 <span class="none">No tags</span>
             {/each}
@@ -268,14 +266,6 @@
         width: 8px;
         height: 8px;
         border-radius: 999px;
-    }
-
-    .tag {
-        padding: 0 0.5rem;
-        border: 1px solid var(--purple);
-        border-radius: 999px;
-        color: var(--purple);
-        font-size: var(--text-xs);
     }
 
     .meta {

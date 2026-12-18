@@ -12,7 +12,9 @@
         type ProjectDraft,
         validateProjectDraft,
     } from "#lib/projects/draft.ts";
+    import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
+    import { descendantProjectIds } from "#lib/projects/tree.ts";
     import type { Project } from "#lib/projects/projects.svelte.ts";
     import { board, session } from "#lib/session/current.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
@@ -57,6 +59,18 @@
             ? [{ value: draft.ownerId, label: "Someone else" }]
             : []),
     ]);
+
+    /** The projects this one can sit inside: not itself and not one of its own sub-projects. */
+    const parentOptions = $derived.by(() => {
+        const blocked = project
+            ? new Set([project.id, ...descendantProjectIds(project.id, projects.items)])
+            : new Set<string>();
+
+        return projectOptions(
+            projects.items.filter((candidate) => !blocked.has(candidate.id)),
+            { noneLabel: "No parent", keep: draft.parentId },
+        );
+    });
 
     onMount(() => {
         dialog?.showModal();
@@ -181,6 +195,11 @@
                     <Select options={ownerOptions} bind:value={draft.ownerId} />
                 </label>
             </div>
+
+            <label class="field">
+                <span>Sits inside</span>
+                <Select options={parentOptions} bind:value={draft.parentId} />
+            </label>
 
             <div class="row">
                 <label class="field">

@@ -190,10 +190,19 @@
         background: none;
         color: var(--text-muted);
         cursor: pointer;
+        transition:
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .icon:hover {
+        background: color-mix(in srgb, var(--red) 14%, transparent);
         color: var(--red);
+    }
+
+    .icon:active {
+        background: color-mix(in srgb, var(--red) 26%, transparent);
+        transform: scale(0.92);
     }
 
     @media (pointer: coarse) {

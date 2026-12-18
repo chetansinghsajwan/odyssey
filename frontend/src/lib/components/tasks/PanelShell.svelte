@@ -20,7 +20,7 @@
 </script>
 
 <!-- The global .panel class makes this a full-screen sheet on phones; the rest is local. -->
-<aside class="panel shell" class:editing={isEditing} aria-label={isEditing ? "Edit task" : "Task details"}>
+<aside class="panel frame" class:editing={isEditing} aria-label={isEditing ? "Edit task" : "Task details"}>
     <header>
         <span class="crumb">{crumb}</span>
         {@render actions?.()}
@@ -37,19 +37,19 @@
 </aside>
 
 <style>
-    .shell {
+    .frame {
         display: flex;
         flex: 0 0 28.75rem;
         flex-direction: column;
         position: sticky;
         top: 4.25rem;
         width: 28.75rem;
-        max-height: calc(100dvh - 5.25rem);
+        height: var(--work-height);
         padding: 0;
         overflow: hidden;
     }
 
-    .shell.editing {
+    .frame.editing {
         border-color: var(--accent);
     }
 
@@ -95,10 +95,10 @@
     }
 
     @media (max-width: 48rem) {
-        .shell {
+        .frame {
             position: fixed;
             width: auto;
-            max-height: none;
+            height: auto;
         }
 
         header {

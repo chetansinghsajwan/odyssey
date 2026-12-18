@@ -1,17 +1,12 @@
 import { SvelteSet } from "svelte/reactivity";
-import { emptyFilter, type TaskFilter } from "../tasks/filters";
 import type { Zoom } from "./scale";
 
 /**
- * What the Gantt chart is showing: its zoom, its filters, and which tasks have their sub-tasks
- * hidden. It lives outside the page so it survives a switch to another view and back.
+ * What the Gantt chart is showing: its zoom and which tasks have their sub-tasks hidden. It lives outside the page so it survives a switch to another view and back.
  */
 class GanttState {
     /** How much of the timeline one screen shows. */
     zoom = $state<Zoom>("day");
-
-    /** The filters. The chart uses the assignee, status and tag parts. */
-    filter = $state<TaskFilter>(emptyFilter());
 
     /** The IDs of the tasks whose sub-tasks are hidden. */
     readonly collapsedTaskIds = new SvelteSet<string>();
@@ -19,7 +14,6 @@ class GanttState {
     /** Goes back to the starting view, for when the user signs out. */
     reset(): void {
         this.zoom = "day";
-        this.filter = emptyFilter();
         this.collapsedTaskIds.clear();
     }
 

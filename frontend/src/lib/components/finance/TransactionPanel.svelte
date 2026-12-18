@@ -16,6 +16,8 @@
     import type { Transaction } from "#lib/finance/types.ts";
     import { panel } from "#lib/motion.ts";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
+    import TagChip from "../tasks/TagChip.svelte";
+    import { tagsByIds } from "#lib/tasks/tags.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import IconButton from "../IconButton.svelte";
 
@@ -35,11 +37,7 @@
     const tx = $derived(finance.transactionById(id) ?? (fetched?.id === id ? fetched : null));
     const rule = $derived(tx?.recurringRuleId ? finance.rulesById.get(tx.recurringRuleId) : undefined);
     const look = $derived(tx ? lookOf(tx.categoryId, finance.categoriesById) : null);
-    const tagNames = $derived(
-        tx
-            ? tx.tagIds.map((tagId) => finance.tags.find((tag) => tag.id === tagId)?.name ?? "tag")
-            : [],
-    );
+    const txTags = $derived(tx ? tagsByIds(finance.tags, tx.tagIds) : []);
     const stats = $derived(tx ? payeeStats(finance.monthTransactions, tx.payee, tx.kind) : null);
 
     // Ask the server for a transaction the loaded month does not hold, once the month has loaded.
@@ -212,8 +210,8 @@
 
                 <dt>Tags</dt>
                 <dd>
-                    {#each tagNames as name (name)}
-                        <span class="tag">{name}</span>
+                    {#each txTags as tag (tag.id)}
+                        <TagChip name={tag.name} color={tag.color} />
                     {:else}
                         <span class="muted">None</span>
                     {/each}
@@ -418,14 +416,6 @@
         align-items: center;
         gap: 0.5rem;
         margin: 0;
-    }
-
-    .tag {
-        padding: 0 0.5rem;
-        border: 1px solid var(--purple);
-        border-radius: 999px;
-        color: var(--purple);
-        font-size: var(--text-xs);
     }
 
     .sec {

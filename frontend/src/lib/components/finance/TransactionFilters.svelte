@@ -139,11 +139,21 @@
         border: 0;
         background: none;
         color: var(--text-muted);
+        border-radius: var(--radius);
         font-size: var(--text-xs);
         cursor: pointer;
+        transition:
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .clear:hover {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
         color: var(--text);
+    }
+
+    .clear:active {
+        background: color-mix(in srgb, var(--text) 16%, transparent);
+        transform: scale(0.96);
     }
 </style>

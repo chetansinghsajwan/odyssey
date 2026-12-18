@@ -317,19 +317,28 @@
         align-items: center;
         justify-content: center;
         padding: 0.25rem;
-        border: 1px solid transparent;
+        border: 0;
         border-radius: var(--radius);
         background: transparent;
         color: var(--text-muted);
         cursor: pointer;
+        transition:
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .icon-button:hover:not(:disabled) {
-        border-color: var(--border);
+        background: color-mix(in srgb, var(--text) 8%, transparent);
         color: var(--text);
     }
 
+    .icon-button:active:not(:disabled) {
+        background: color-mix(in srgb, var(--text) 16%, transparent);
+        transform: scale(0.92);
+    }
+
     .icon-button.danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--red) 14%, transparent);
         color: var(--red);
     }
 

@@ -8,8 +8,8 @@ export type Section =
     | "settings"
     | "other";
 
-/** The pages of the Tasks area: the board, the list and the gantt chart. */
-const taskPaths = ["/", "/list", "/gantt"];
+/** The pages of the Tasks area: the board, the list, the gantt chart and the tags. */
+const taskPaths = ["/", "/list", "/gantt", "/tags"];
 
 /** Returns the area a page belongs to: Tasks has three views and Finance every page under /finance. */
 export function sectionOf(pathname: string): Section {

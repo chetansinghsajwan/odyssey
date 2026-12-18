@@ -1,16 +1,18 @@
 <script lang="ts">
     import { projectColor } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
+    import { projectPath } from "#lib/projects/tree.ts";
 
     let { projectId }: { projectId: string | undefined } = $props();
 
     const project = $derived(projectId ? projects.byId.get(projectId) : undefined);
+    const path = $derived(project ? projectPath(project, projects.byId) : "");
 </script>
 
 {#if project}
     <span class="badge">
         <i class="dot" style:background={projectColor(project.colorIndex)} aria-hidden="true"></i>
-        {project.name}
+        {path}
     </span>
 {/if}
 

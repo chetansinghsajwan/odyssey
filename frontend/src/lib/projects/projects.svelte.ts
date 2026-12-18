@@ -29,6 +29,7 @@ export function toInput(project: Project): ProjectInput {
         endsOn: project.endsOn,
         ownerId: project.ownerId,
         colorIndex: project.colorIndex,
+        parentId: project.parentId,
         expectedUpdatedAt: project.updatedAt,
     };
 }

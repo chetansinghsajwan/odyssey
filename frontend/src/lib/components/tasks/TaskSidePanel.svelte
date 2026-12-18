@@ -12,7 +12,9 @@
 
     const panel = $derived(parsePanel(page.url.searchParams));
     const panelTask = $derived(
-        panel.kind === "view" || panel.kind === "edit" ? board.taskById(panel.taskId) : undefined,
+        (panel.kind === "view" || panel.kind === "edit") && !board.isPending(panel.taskId)
+            ? board.taskById(panel.taskId)
+            : undefined,
     );
 
     // Ask before a navigation, such as Cancel, Escape, another view or the back button, throws

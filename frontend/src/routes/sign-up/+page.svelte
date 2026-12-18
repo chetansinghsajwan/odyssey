@@ -188,7 +188,13 @@
     }
 
     .toggle:hover {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
         color: var(--text);
+    }
+
+    .toggle:active {
+        background: color-mix(in srgb, var(--text) 16%, transparent);
+        transform: translateY(-50%) scale(0.92);
     }
 
     .rule {

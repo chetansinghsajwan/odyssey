@@ -19,6 +19,8 @@
     import { flip } from "svelte/animate";
     import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
+    import { quickAdd } from "#lib/tasks/quick-add-current.ts";
+    import { shownCardsIn } from "#lib/tasks/shown.ts";
     import TaskCard from "#lib/components/TaskCard.svelte";
     import type { Status, Task } from "#lib/board/board.svelte.ts";
 
@@ -30,7 +32,7 @@
     /** True while a card is being dragged over the column. */
     let isDragTarget = $state(false);
 
-    const cards = $derived(board.cardsIn(status.id));
+    const cards = $derived(shownCardsIn(status.id));
 
     /** Adds a task with the typed title to this column. */
     async function add(event: SubmitEvent) {
@@ -41,9 +43,12 @@
             return;
         }
 
-        const task = await board.createTask({ title: trimmed, statusId: status.id });
-        if (task) {
-            title = "";
+        // The field empties at once, so a second Enter adds nothing, and the card shows as pending.
+        title = "";
+
+        const task = await board.createTask(quickAdd({ title: trimmed, statusId: status.id }));
+        if (!task && title === "") {
+            title = trimmed;
         }
     }
 
@@ -55,7 +60,7 @@
         const taskId = event.dataTransfer?.getData("text/plain");
         const task = taskId ? board.taskById(taskId) : undefined;
 
-        if (!task) {
+        if (!task || board.isPending(task.id)) {
             return;
         }
 

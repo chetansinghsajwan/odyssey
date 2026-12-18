@@ -31,8 +31,8 @@
 <style>
     /*
      * The header stays at the top of the screen while the page scrolls under it. It covers the
-     * page's top padding (1.5rem) and sticks 0.75rem above the screen's edge, so it keeps 0.75rem of
-     * room above the title.
+     * page's top padding (1.5rem) and sticks at the screen's edge, so it never moves when the page
+     * starts to scroll.
      */
     .bar {
         display: flex;
@@ -40,7 +40,7 @@
         align-items: center;
         gap: 0.75rem;
         position: sticky;
-        top: -0.75rem;
+        top: 0;
         z-index: 4;
         margin: -1.5rem 0 0;
         padding: 1.5rem 0 0.75rem;

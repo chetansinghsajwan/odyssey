@@ -1,4 +1,5 @@
 import type { Project } from "./projects.svelte";
+import { projectPath } from "./tree";
 
 /** The CSS color of a project's color number, such as `var(--c2)`. */
 export function projectColor(colorIndex: number): string {
@@ -33,6 +34,8 @@ export function projectOptions(
         all = false,
     }: ProjectOptionsConfig = {},
 ): { value: string; label: string; color?: number }[] {
+    const byId = new Map(projects.map((project) => [project.id, project]));
+
     return [
         { value: "", label: noneLabel },
         ...projects
@@ -44,8 +47,8 @@ export function projectOptions(
                 value: project.id,
                 label:
                     project.status === "archived"
-                        ? `${project.name} (archived)`
-                        : project.name,
+                        ? `${projectPath(project, byId)} (archived)`
+                        : projectPath(project, byId),
                 color: project.colorIndex,
             })),
     ];

@@ -3,8 +3,8 @@ import { defaultProjectColor } from "./colors";
 import type { Project, ProjectInput, ProjectStatus } from "./projects.svelte";
 
 /**
- * The fields of the project form, as the inputs hold them. An empty `startsOn`, `endsOn` or
- * `ownerId` means none.
+ * The fields of the project form, as the inputs hold them. An empty `startsOn`, `endsOn`,
+ * `ownerId` or `parentId` means none.
  */
 export type ProjectDraft = {
     name: string;
@@ -14,6 +14,7 @@ export type ProjectDraft = {
     endsOn: string;
     ownerId: string;
     colorIndex: number;
+    parentId: string;
 };
 
 /** Returns the form values of a project that is about to be created, owned by the viewer. */
@@ -26,6 +27,7 @@ export function newProjectDraft(ownerId: string): ProjectDraft {
         endsOn: "",
         ownerId,
         colorIndex: defaultProjectColor,
+        parentId: "",
     };
 }
 
@@ -39,6 +41,7 @@ export function draftFromProject(project: Project): ProjectDraft {
         endsOn: project.endsOn ?? "",
         ownerId: project.ownerId ?? "",
         colorIndex: project.colorIndex,
+        parentId: project.parentId ?? "",
     };
 }
 
@@ -76,6 +79,7 @@ export function projectDraftToInput(
         endsOn: draft.endsOn === "" ? undefined : draft.endsOn,
         ownerId: draft.ownerId === "" ? undefined : draft.ownerId,
         colorIndex: draft.colorIndex,
+        parentId: draft.parentId === "" ? undefined : draft.parentId,
         expectedUpdatedAt: original?.updatedAt,
     };
 }

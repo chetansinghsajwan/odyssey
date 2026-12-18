@@ -73,7 +73,7 @@
         justify-content: center;
         gap: 0.5rem;
         padding: 0.75rem;
-        border: 1px solid var(--border);
+        border: 0;
         border-radius: var(--radius);
         background: var(--surface);
         color: var(--text);
@@ -81,12 +81,17 @@
         font-weight: 500;
         cursor: pointer;
         transition:
-            border-color var(--motion),
-            background-color var(--motion);
+            background-color var(--motion),
+            transform 80ms ease-out;
     }
 
     .provider:hover {
-        border-color: var(--text-muted);
+        background: color-mix(in srgb, var(--text) 8%, var(--surface));
+    }
+
+    .provider:active {
+        background: color-mix(in srgb, var(--text) 16%, var(--surface));
+        transform: scale(0.98);
     }
 
     .notice {

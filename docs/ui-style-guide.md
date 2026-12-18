@@ -59,6 +59,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 5. **Side panel:** a task or transaction opens in a panel beside the list on a wide screen and in a full-screen sheet on a phone.
 6. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
 7. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
+8. **Fixed space:** a structural element, such as a panel, a column or a toolbar, covers a fixed amount of space and does not grow or shrink with its content, so the layout stays put while the content changes. The side panel is always as tall as the room under the header, and its body scrolls. Content-sized is for the small things inside, such as cards, chips and rows.
 
 ## 6. Components
 

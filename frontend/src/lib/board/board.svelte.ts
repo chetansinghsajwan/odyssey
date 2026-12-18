@@ -4,6 +4,7 @@ import { type Answer, type Outcome, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
 import { displayCurrency } from "../finance/currency.svelte";
 import { log } from "../log/current";
+import { findTagByName, splitTitleTags } from "../tasks/tags";
 
 /** A board column, such as "In progress". */
 export type Status = components["schemas"]["Status"];
@@ -86,6 +87,9 @@ export class Board {
     /** The message about the last failed action, or null. */
     message = $state<string | null>(null);
 
+    /** The IDs of the tasks shown before the server has confirmed them. */
+    pendingTaskIds = $state<string[]>([]);
+
     /** The API client that requests go through. */
     readonly #client: Client<paths>;
 
@@ -114,6 +118,11 @@ export class Board {
         return this.tasks.filter((task) => task.parentId === taskId);
     }
 
+    /** Tells whether the task is still on its way to the server, so it cannot be opened or moved yet. */
+    isPending(taskId: string): boolean {
+        return this.pendingTaskIds.includes(taskId);
+    }
+
     /** Returns a task by its ID, or undefined. */
     taskById(taskId: string): Task | undefined {
         return this.tasks.find((task) => task.id === taskId);
@@ -125,6 +134,7 @@ export class Board {
         this.workspace = null;
         this.statuses = [];
         this.tasks = [];
+        this.pendingTaskIds = [];
         this.tags = [];
         this.dependencies = [];
         this.state = "idle";
@@ -237,8 +247,47 @@ export class Board {
         return null;
     }
 
-    /** Adds a task. It returns the new task, or null when it fails. */
-    async createTask(input: TaskInput): Promise<Task | null> {
+    /**
+     * Adds a task. The task shows at once, marked as pending, and is replaced by the server's
+     * answer. It returns the new task, or null when it fails, and then the pending one goes away.
+     * A `#name` in the title is a tag: it leaves the title and joins the task, and a name that is
+     * new becomes a new tag.
+     */
+    async createTask(typed: TaskInput): Promise<Task | null> {
+        const { title, tagNames } = splitTitleTags(typed.title);
+        const input: TaskInput = { ...typed, title };
+        const now = new Date().toISOString();
+        const pending: Task = {
+            id: `pending-${crypto.randomUUID()}`,
+            parentId: input.parentId,
+            projectId: input.projectId,
+            title: input.title,
+            description: input.description ?? "",
+            assigneeId: input.assigneeId,
+            statusId: input.statusId,
+            priority: input.priority ?? "none",
+            startsAt: input.startsAt,
+            endsAt: input.endsAt,
+            durationHours: input.durationHours,
+            isEndPinned: input.isEndPinned ?? false,
+            tagIds: input.tagIds ?? [],
+            createdAt: now,
+            updatedAt: now,
+        };
+
+        this.tasks = [...this.tasks, pending];
+        this.pendingTaskIds = [...this.pendingTaskIds, pending.id];
+
+        const tagIds = await this.#tagIdsFor(tagNames);
+
+        if (tagIds === null) {
+            this.#dropPending(pending.id);
+
+            return null;
+        }
+
+        input.tagIds = [...new Set([...(input.tagIds ?? []), ...tagIds])];
+
         const task = await this.#run(() =>
             this.#client.POST("/workspaces/{workspaceId}/tasks", {
                 params: { path: { workspaceId: this.#workspaceId() } },
@@ -246,16 +295,49 @@ export class Board {
             }),
         );
 
-        if (task) {
-            // A reload may have brought the task in while the create was on its way.
-            this.tasks = this.tasks.some((existing) => existing.id === task.id)
-                ? this.tasks.map((existing) =>
-                      existing.id === task.id ? task : existing,
-                  )
-                : [...this.tasks, task];
+        this.#dropPending(pending.id);
+
+        // A reload may have brought the task in while the create was on its way.
+        const others = this.tasks;
+
+        if (!task) {
+            return null;
         }
 
+        this.tasks = others.some((existing) => existing.id === task.id)
+            ? others.map((existing) =>
+                  existing.id === task.id ? task : existing,
+              )
+            : [...others, task];
+
         return task;
+    }
+
+    /** Takes a pending task off the board, once the server has answered or the create failed. */
+    #dropPending(taskId: string): void {
+        this.pendingTaskIds = this.pendingTaskIds.filter((id) => id !== taskId);
+        this.tasks = this.tasks.filter((task) => task.id !== taskId);
+    }
+
+    /**
+     * Returns the IDs of the tags with the names, creating the ones that do not exist. It returns
+     * null when a tag cannot be created, and `message` says why.
+     */
+    async #tagIdsFor(names: string[]): Promise<string[] | null> {
+        const ids: string[] = [];
+
+        for (const name of names) {
+            const tag =
+                findTagByName(this.tags, name) ?? (await this.createTag(name));
+
+            if (!tag) {
+                return null;
+            }
+
+            ids.push(tag.id);
+        }
+
+        return ids;
     }
 
     /**
@@ -366,6 +448,53 @@ export class Board {
         }
 
         return tag;
+    }
+
+    /**
+     * Renames a tag and sets its color, which is left out for the default tag color. It returns
+     * the changed tag, or null when it fails.
+     */
+    async updateTag(
+        tagId: string,
+        input: { name: string; color?: string },
+    ): Promise<Tag | null> {
+        const tag = await this.#run(() =>
+            this.#client.PUT("/workspaces/{workspaceId}/tags/{tagId}", {
+                params: { path: { workspaceId: this.#workspaceId(), tagId } },
+                body: input,
+            }),
+        );
+
+        if (tag) {
+            this.tags = this.tags
+                .map((existing) => (existing.id === tag.id ? tag : existing))
+                .sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        return tag;
+    }
+
+    /** Removes a tag from the workspace and from every task that carries it. */
+    async deleteTag(tagId: string): Promise<boolean> {
+        const done = await this.#runEmpty(() =>
+            this.#client.DELETE("/workspaces/{workspaceId}/tags/{tagId}", {
+                params: { path: { workspaceId: this.#workspaceId(), tagId } },
+            }),
+        );
+
+        if (done) {
+            this.tags = this.tags.filter((tag) => tag.id !== tagId);
+            this.tasks = this.tasks.map((task) =>
+                task.tagIds.includes(tagId)
+                    ? {
+                          ...task,
+                          tagIds: task.tagIds.filter((id) => id !== tagId),
+                      }
+                    : task,
+            );
+        }
+
+        return done;
     }
 
     /** Makes one task wait for another. It returns the dependency, or null when it fails. */
