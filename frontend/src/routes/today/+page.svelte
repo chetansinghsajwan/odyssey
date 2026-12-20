@@ -104,7 +104,7 @@
                     {:else}
                         {@const done = isDone(stop.task, board.statuses)}
                         <li class="item" class:done class:late={stop.late} style:--i={index}>
-                            <a href="/?task={stop.task.id}">
+                            <a href="/tasks?task={stop.task.id}">
                                 <span class="title">{stop.task.title}</span>
                                 <span class="when">
                                     {stop.late ? "Overdue" : stop.task.startsAt ? clock(new Date(stop.task.startsAt)) : "Due today"}
@@ -116,7 +116,7 @@
                 {/each}
             </ol>
             {#if planned.length + overdue.length === 0}
-                <p class="empty">Nothing is due today. <a href="/">Open the tasks</a> to plan something.</p>
+                <p class="empty">Nothing is due today. <a href="/tasks">Open the tasks</a> to plan something.</p>
             {/if}
         </section>
 

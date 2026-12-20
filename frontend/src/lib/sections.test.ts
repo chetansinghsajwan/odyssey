@@ -2,13 +2,10 @@ import { describe, expect, test } from "vitest";
 import { sectionOf } from "./sections.ts";
 
 describe("sectionOf", () => {
-    test("puts the board, list, gantt chart and tags in Tasks", () => {
-        expect(["/", "/list", "/gantt", "/tags"].map(sectionOf)).toEqual([
-            "tasks",
-            "tasks",
-            "tasks",
-            "tasks",
-        ]);
+    test("puts the board, list and gantt chart in Tasks", () => {
+        expect(
+            ["/tasks", "/tasks/list", "/tasks/gantt"].map(sectionOf),
+        ).toEqual(["tasks", "tasks", "tasks"]);
     });
 
     test("puts every page under /finance in Finance", () => {

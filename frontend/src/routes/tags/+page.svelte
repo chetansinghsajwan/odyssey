@@ -2,6 +2,7 @@
     import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
     import Trash2 from "@lucide/svelte/icons/trash-2";
     import IconButton from "#lib/components/IconButton.svelte";
+    import PageHeader from "#lib/components/PageHeader.svelte";
     import TagChip from "#lib/components/tasks/TagChip.svelte";
     import type { Tag } from "#lib/board/board.svelte.ts";
     import { board } from "#lib/session/current.ts";
@@ -58,7 +59,11 @@
     <title>Tags - Odyssey</title>
 </svelte:head>
 
-{#if board.tags.length === 0}
+<PageHeader title="Tags" />
+
+{#if board.state === "loading" || board.state === "idle"}
+    <p role="status">Loading the tags…</p>
+{:else if board.tags.length === 0}
     <p class="empty">No tags yet. Type #name in a task title to make one.</p>
 {:else}
     <ul class="tags">

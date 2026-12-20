@@ -58,17 +58,17 @@
             label: "Search tasks",
             keywords: "find filter",
             run: run(async () => {
-                await goto("/list");
+                await goto("/tasks/list");
                 await tick();
                 document.getElementById("task-search")?.focus();
             }),
         },
         ...[
             { path: "/today", label: "Today" },
-            { path: "/", label: "Tasks: board" },
-            { path: "/list", label: "Tasks: list" },
-            { path: "/gantt", label: "Tasks: Gantt" },
-            { path: "/tags", label: "Tasks: tags" },
+            { path: "/tasks", label: "Tasks: board" },
+            { path: "/tasks/list", label: "Tasks: list" },
+            { path: "/tasks/gantt", label: "Tasks: Gantt" },
+            { path: "/tags", label: "Tags" },
             { path: "/calendar", label: "Calendar" },
             { path: "/finance", label: "Finance" },
             { path: "/finance/charts", label: "Finance: charts" },

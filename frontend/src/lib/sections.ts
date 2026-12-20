@@ -2,6 +2,7 @@
 export type Section =
     | "today"
     | "tasks"
+    | "tags"
     | "calendar"
     | "finance"
     | "projects"
@@ -10,13 +11,14 @@ export type Section =
     | "settings"
     | "other";
 
-/** The pages of the Tasks area: the board, the list, the gantt chart and the tags. */
-const taskPaths = ["/", "/list", "/gantt", "/tags"];
-
 /** Returns the area a page belongs to: Tasks has three views and Finance every page under /finance. */
 export function sectionOf(pathname: string): Section {
-    if (taskPaths.includes(pathname)) {
+    if (pathname === "/tasks" || pathname.startsWith("/tasks/")) {
         return "tasks";
+    }
+
+    if (pathname === "/tags") {
+        return "tags";
     }
 
     if (pathname === "/finance" || pathname.startsWith("/finance/")) {

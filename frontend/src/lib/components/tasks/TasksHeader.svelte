@@ -4,19 +4,17 @@
     import Plus from "@lucide/svelte/icons/plus";
     import Search from "@lucide/svelte/icons/search";
     import SquareKanban from "@lucide/svelte/icons/square-kanban";
-    import Tag from "@lucide/svelte/icons/tag";
     import { page } from "$app/state";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import Segmented from "#lib/components/Segmented.svelte";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { openCreateDialog } from "#lib/tasks/navigate.ts";
 
-    /** The views of the tasks and the page that manages their tags. They share the panel, so a switch keeps the open task. */
+    /** The views of the tasks. They share the panel, so a switch keeps the open task. */
     const views = [
-        { value: "/", label: "Board", icon: SquareKanban },
-        { value: "/list", label: "List", icon: List },
-        { value: "/gantt", label: "Gantt", icon: ChartGantt },
-        { value: "/tags", label: "Tags", icon: Tag },
+        { value: "/tasks", label: "Board", icon: SquareKanban },
+        { value: "/tasks/list", label: "List", icon: List },
+        { value: "/tasks/gantt", label: "Gantt", icon: ChartGantt },
     ];
 
     const options = $derived(views.map((view) => ({ ...view, href: `${view.value}${page.url.search}` })));
