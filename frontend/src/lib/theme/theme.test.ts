@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { assert, describe, expect, test, vi } from "vitest";
 import type { ThemeStorage } from "./storage";
 import { type DeviceMode, ThemeStore } from "./theme.svelte";
 import { defaultThemeIds, findTheme, themes, toCssVariables } from "./themes";
@@ -100,7 +100,10 @@ describe("the built-in themes", () => {
     });
 
     test("turn into CSS variables", () => {
-        const theme = findTheme("ink-dark")!;
+        const theme = findTheme("ink-dark");
+
+        assert(theme, "the ink-dark theme is missing");
+
         const variables = toCssVariables(theme);
 
         expect(variables["--bg"]).toBe(theme.colors.bg);

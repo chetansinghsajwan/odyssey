@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import type { Task, TaskInput } from "../board/board.svelte";
 import { makeTask } from "./fixtures";
 import { type MoveBoard, moveTask } from "./move";
@@ -23,10 +23,11 @@ function makeBoard(tasks: Task[], fails = false) {
                 return null;
             }
 
-            const saved = {
-                ...tasks.find((task) => task.id === id)!,
-                ...input,
-            };
+            const current = tasks.find((task) => task.id === id);
+
+            assert(current, `the board has no task ${id}`);
+
+            const saved = { ...current, ...input };
             board.tasks = board.tasks.map((task) =>
                 task.id === id ? (saved as Task) : task,
             );

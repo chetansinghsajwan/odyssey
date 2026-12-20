@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
+import type { Task } from "../board/board.svelte";
 import { accounts, categories, makeTx } from "../finance/fixtures";
 import type { RowLookup } from "../finance/row";
 import type { RecurringRule } from "../finance/types";
@@ -21,6 +22,15 @@ const lookup: RowLookup = {
     categories: new Map(categories.map((category) => [category.id, category])),
     rules: new Map(),
 };
+
+/** The calendar item of a task that has a start, as every task in these tests does. */
+function itemOf(task: Task) {
+    const item = taskItem(task, statuses);
+
+    assert(item, `the task ${task.id} has no start`);
+
+    return item;
+}
 
 function makeRule(overrides: Partial<RecurringRule> = {}): RecurringRule {
     return {
@@ -192,10 +202,9 @@ describe("money items", () => {
 });
 
 describe("days", () => {
-    const item = taskItem(
+    const item = itemOf(
         makeTask({ endsAt: new Date(2026, 11, 16, 17).toISOString() }),
-        statuses,
-    )!;
+    );
 
     test("a task is on every day of its span", () => {
         expect(isOnDay(item, "2026-12-13")).toBe(false);
@@ -209,25 +218,19 @@ describe("days", () => {
         expect(spanPosition(item, "2026-12-15")).toBe("middle");
         expect(spanPosition(item, "2026-12-16")).toBe("end");
         expect(spanDay(item, "2026-12-15")).toEqual({ day: 2, total: 3 });
-        expect(
-            spanPosition(taskItem(makeTask(), statuses)!, "2026-12-14"),
-        ).toBe("single");
+        expect(spanPosition(itemOf(makeTask()), "2026-12-14")).toBe("single");
     });
 
     test("orders a day: timed tasks, all-day tasks, transactions, due items", () => {
-        const timed = taskItem(makeTask({ id: "a" }), statuses)!;
-        const early = taskItem(
+        const timed = itemOf(makeTask({ id: "a" }));
+        const early = itemOf(
             makeTask({
                 id: "b",
                 startsAt: new Date(2026, 11, 14, 8).toISOString(),
                 endsAt: new Date(2026, 11, 14, 8, 30).toISOString(),
             }),
-            statuses,
-        )!;
-        const allDay = taskItem(
-            makeTask({ id: "c", endsAt: undefined }),
-            statuses,
-        )!;
+        );
+        const allDay = itemOf(makeTask({ id: "c", endsAt: undefined }));
         const [tx] = transactionItems(
             [makeTx({ occurredOn: "2026-12-14" })],
             lookup,

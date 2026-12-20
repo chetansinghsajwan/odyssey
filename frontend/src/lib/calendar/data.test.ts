@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import { makeTx } from "../finance/fixtures";
 import type { Outcome, Transaction } from "../finance/types";
 import { CalendarData } from "./data.svelte";
@@ -11,6 +11,19 @@ function deferred() {
     });
 
     return { promise, answer };
+}
+
+/** A fetch that hands out each request in turn, in the order given. */
+function inOrder(...requests: ReturnType<typeof deferred>[]) {
+    const queue = [...requests];
+
+    return () => {
+        const request = queue.shift();
+
+        assert(request, "the test made more requests than it set up");
+
+        return request.promise;
+    };
 }
 
 const december = { from: "2026-11-30", to: "2027-01-10" };
@@ -47,8 +60,7 @@ describe("CalendarData", () => {
     test("drops the answer of a range the person already left", async () => {
         const slow = deferred();
         const fast = deferred();
-        const replies = [slow, fast];
-        const data = new CalendarData(() => replies.shift()!.promise);
+        const data = new CalendarData(inOrder(slow, fast));
 
         const first = data.load(december);
         const second = data.load(january);
@@ -65,8 +77,7 @@ describe("CalendarData", () => {
     test("drops a failure of a range the person already left", async () => {
         const slow = deferred();
         const fast = deferred();
-        const replies = [slow, fast];
-        const data = new CalendarData(() => replies.shift()!.promise);
+        const data = new CalendarData(inOrder(slow, fast));
 
         const first = data.load(december);
         const second = data.load(january);
