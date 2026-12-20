@@ -15,8 +15,8 @@ Enter the dev shell with `nix develop` (or direnv), then:
 ```sh
 task setup           # install the git hooks and the dependencies
 task migrate         # create the tables in the local Postgres (starts it if needed)
-task dev-backend     # the API on port 8080
-task dev-frontend    # the app on port 5173, which forwards /api to the backend
+task start-backend   # the API on port 8080
+task start-frontend  # the app on port 5173, which forwards /api to the backend
 ```
 
 The backend reads `PORT`, `DATABASE_URL` and `RECEIPTS_DIR`, and these optional settings:

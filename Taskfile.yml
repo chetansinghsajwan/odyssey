@@ -51,21 +51,55 @@ tasks:
       - bun run generate
 
   fmt:
-    desc: Format every file.
+    desc: Format every file, or only the files given after `--`, for example `task fmt -- docs/releasing.md`.
     cmds:
-      - hk fix --all
+      - hk fix {{default "--all" .CLI_ARGS}}
 
   check:
     aliases: [ck]
     desc: Check formatting and lint. Pre-commit and CI call this.
     cmds:
-      - hk check --all
+      - hk check {{default "--all" .CLI_ARGS}}
 
   build-frontend:
     desc: Build the frontend into frontend/build. The Tauri shell embeds this build.
     dir: frontend
     cmds:
       - bun run build
+
+  clean:
+    desc: Delete the backend and frontend build outputs. Installed dependencies, .tmp and the dev database stay.
+    cmds:
+      - task: clean-backend
+      - task: clean-frontend
+
+  clean-backend:
+    desc: Delete the backend build leftovers and the Go test cache. The shared Go build cache stays.
+    dir: backend
+    cmds:
+      - go clean ./...
+      - go clean -testcache
+
+  clean-frontend:
+    desc: Delete the frontend, Tauri, iOS and Android build outputs. The generated mobile projects stay.
+    dir: frontend
+    cmds:
+      - rm -rf build .svelte-kit node_modules
+      - cargo clean --manifest-path src-tauri/Cargo.toml
+      - rm -rf src-tauri/gen/apple/build src-tauri/gen/apple/Externals "$HOME"/Library/Developer/Xcode/DerivedData/odyssey-*
+      - rm -rf src-tauri/gen/android/.gradle src-tauri/gen/android/build src-tauri/gen/android/app/build src-tauri/gen/android/buildSrc/build
+
+  clean-deps:
+    desc: Delete the installed frontend dependencies. Run `task setup-frontend` to install them again.
+    dir: frontend
+    cmds:
+      - rm -rf node_modules
+
+  clean-all:
+    desc: Delete the build outputs and the installed dependencies.
+    cmds:
+      - task: clean
+      - task: clean-deps
 
   clippy:
     desc: Lint the Tauri shell with clippy.
@@ -104,7 +138,7 @@ tasks:
     cmds:
       - bun run test
 
-  dev-backend:
+  start-backend:
     desc: Run the backend server locally on BACKEND_PORT, against the local dev database.
     deps: [db-start]
     dir: backend
@@ -119,13 +153,13 @@ tasks:
     cmds:
       - go run ./cmd/odyssey
 
-  dev-frontend:
+  start-frontend:
     desc: Run the frontend dev server.
     dir: frontend
     cmds:
       - bun run dev
 
-  dev-app:
+  start-app:
     desc: Run the desktop app (the Tauri shell around the frontend dev server).
     dir: frontend
     cmds:
