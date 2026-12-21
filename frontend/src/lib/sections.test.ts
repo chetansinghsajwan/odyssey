@@ -4,13 +4,15 @@ import { sectionOf } from "./sections.ts";
 describe("sectionOf", () => {
     test("puts the board, list and gantt chart in Tasks", () => {
         expect(
-            ["/tasks", "/tasks/list", "/tasks/gantt"].map(sectionOf),
+            ["/tasks/board", "/tasks/list", "/tasks/gantt"].map(sectionOf),
         ).toEqual(["tasks", "tasks", "tasks"]);
     });
 
     test("puts every page under /finance in Finance", () => {
         expect(
-            ["/finance", "/finance/charts", "/finance/manage"].map(sectionOf),
+            ["/finance/transactions", "/finance/charts", "/finance/manage"].map(
+                sectionOf,
+            ),
         ).toEqual(["finance", "finance", "finance"]);
     });
 

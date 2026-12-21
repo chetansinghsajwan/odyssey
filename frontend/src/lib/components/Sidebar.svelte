@@ -21,10 +21,10 @@
     /** The places the sidebar links to. Time is added when it exists. */
     const links: { href: string; label: string; icon: typeof Calendar; section: Section }[] = [
         { href: "/today", label: "Today", icon: CalendarCheck, section: "today" },
-        { href: "/tasks", label: "Tasks", icon: SquareKanban, section: "tasks" },
+        { href: "/tasks/board", label: "Tasks", icon: SquareKanban, section: "tasks" },
         { href: "/tags", label: "Tags", icon: Tag, section: "tags" },
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
-        { href: "/finance", label: "Finance", icon: Wallet, section: "finance" },
+        { href: "/finance/transactions", label: "Finance", icon: Wallet, section: "finance" },
         { href: "/projects", label: "Projects", icon: FolderKanban, section: "projects" },
         { href: "/habits", label: "Habits", icon: ListChecks, section: "habits" },
         { href: "/notes", label: "Notes", icon: NotebookPen, section: "notes" },

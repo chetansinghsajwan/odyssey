@@ -95,7 +95,7 @@
     {/if}
 
     <div class="actions">
-        <a class="link" href="/finance">Open finance</a>
+        <a class="link" href="/finance/transactions">Open finance</a>
         <span class="grow"></span>
         <IconButton icon={X} label="Close" onclick={onclose} />
         <IconButton icon={SkipForward} label="Skip this one" disabled={isBusy} onclick={() => settle("skip")} />

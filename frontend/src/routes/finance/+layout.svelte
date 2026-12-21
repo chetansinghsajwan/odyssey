@@ -17,7 +17,7 @@
     let { children }: LayoutProps = $props();
 
     const open = $derived(parseTxQuery(page.url.searchParams));
-    const isTransactionsPage = $derived(page.url.pathname.replace(/\/$/, "") === "/finance");
+    const isTransactionsPage = $derived(page.url.pathname.replace(/\/$/, "") === "/finance/transactions");
 
     // Load the finance data once someone is signed in. Signing out forgets it, in the root layout.
     $effect(() => {

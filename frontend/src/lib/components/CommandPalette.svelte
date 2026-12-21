@@ -43,7 +43,7 @@
             group: "Create",
             label: "Add a transaction",
             keywords: "new create money expense income",
-            run: run(() => void goto(withTxState({ pathname: "/finance", search: "" }, { mode: "new" }))),
+            run: run(() => void goto(withTxState({ pathname: "/finance/transactions", search: "" }, { mode: "new" }))),
         },
         {
             id: "add-project",
@@ -65,12 +65,12 @@
         },
         ...[
             { path: "/today", label: "Today" },
-            { path: "/tasks", label: "Tasks: board" },
+            { path: "/tasks/board", label: "Tasks: board" },
             { path: "/tasks/list", label: "Tasks: list" },
             { path: "/tasks/gantt", label: "Tasks: Gantt" },
             { path: "/tags", label: "Tags" },
             { path: "/calendar", label: "Calendar" },
-            { path: "/finance", label: "Finance" },
+            { path: "/finance/transactions", label: "Finance" },
             { path: "/finance/charts", label: "Finance: charts" },
             { path: "/finance/budgets", label: "Finance: budgets" },
             { path: "/finance/manage", label: "Finance: manage" },

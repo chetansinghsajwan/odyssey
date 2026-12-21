@@ -8,7 +8,7 @@
 
     /** The tabs of the finance area. */
     const tabs = [
-        { value: "/finance", label: "Transactions", href: "/finance" },
+        { value: "/finance/transactions", label: "Transactions", href: "/finance/transactions" },
         { value: "/finance/charts", label: "Charts", href: "/finance/charts" },
         { value: "/finance/budgets", label: "Budgets", href: "/finance/budgets" },
     ];

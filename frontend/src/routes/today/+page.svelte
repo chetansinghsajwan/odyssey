@@ -79,7 +79,7 @@
         </p>
     </div>
 
-    <a class="month" href="/finance">
+    <a class="month" href="/finance/transactions">
         <span>This month</span>
         <strong>{formatMoney(net, { sign: "always", decimals: false })}</strong>
     </a>
@@ -104,7 +104,7 @@
                     {:else}
                         {@const done = isDone(stop.task, board.statuses)}
                         <li class="item" class:done class:late={stop.late} style:--i={index}>
-                            <a href="/tasks?task={stop.task.id}">
+                            <a href="/tasks/board?task={stop.task.id}">
                                 <span class="title">{stop.task.title}</span>
                                 <span class="when">
                                     {stop.late ? "Overdue" : stop.task.startsAt ? clock(new Date(stop.task.startsAt)) : "Due today"}
@@ -116,7 +116,7 @@
                 {/each}
             </ol>
             {#if planned.length + overdue.length === 0}
-                <p class="empty">Nothing is due today. <a href="/tasks">Open the tasks</a> to plan something.</p>
+                <p class="empty">Nothing is due today. <a href="/tasks/board">Open the tasks</a> to plan something.</p>
             {/if}
         </section>
 
@@ -126,7 +126,7 @@
                 {#each money as row, index (index)}
                     <li class="item {row.tone}" style:--i={index}>
                         <span class="diamond"></span>
-                        <a href="/finance">
+                        <a href="/finance/transactions">
                             <span class="title">{row.title}</span>
                             <span class="when">{row.subtitle}</span>
                         </a>
@@ -135,7 +135,7 @@
                 {/each}
             </ol>
             {#if money.length === 0}
-                <p class="empty">No money moved today. <a href="/finance">Add a transaction</a> when it does.</p>
+                <p class="empty">No money moved today. <a href="/finance/transactions">Add a transaction</a> when it does.</p>
             {/if}
         </section>
     </div>

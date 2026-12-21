@@ -12,7 +12,7 @@
 
     /** The views of the tasks. They share the panel, so a switch keeps the open task. */
     const views = [
-        { value: "/tasks", label: "Board", icon: SquareKanban },
+        { value: "/tasks/board", label: "Board", icon: SquareKanban },
         { value: "/tasks/list", label: "List", icon: List },
         { value: "/tasks/gantt", label: "Gantt", icon: ChartGantt },
     ];
