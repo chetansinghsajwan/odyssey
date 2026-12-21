@@ -25,6 +25,10 @@ describe("sectionOf", () => {
         expect(sectionOf("/habits")).toBe("habits");
     });
 
+    test("names time", () => {
+        expect(sectionOf("/time")).toBe("time");
+    });
+
     test("names notes", () => {
         expect(sectionOf("/notes")).toBe("notes");
     });

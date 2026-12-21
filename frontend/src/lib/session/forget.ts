@@ -6,6 +6,7 @@ import { notes } from "../notes/current";
 import { projects } from "../projects/current";
 import { taskSelection, transactionSelection } from "../selection/current";
 import { listState } from "../tasks/list-state.svelte";
+import { time } from "../time/current";
 import { board } from "./current";
 
 /**
@@ -18,6 +19,7 @@ export function forgetUser(): void {
     finance.reset();
     projects.reset();
     notes.reset();
+    time.reset();
     habits.reset();
     mood.reset();
     taskSelection.clear();

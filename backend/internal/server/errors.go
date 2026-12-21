@@ -16,6 +16,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/timeentries"
 )
 
 // errTooManyRequests means a client or an email made too many sign-in or sign-up attempts.
@@ -106,6 +107,20 @@ func noteStatusOf(kind notes.Kind) int {
 	return http.StatusInternalServerError
 }
 
+// timeEntryStatusOf returns the HTTP status code for a kind of timeentries.Error.
+func timeEntryStatusOf(kind timeentries.Kind) int {
+	switch kind {
+	case timeentries.KindNotFound:
+		return http.StatusNotFound
+	case timeentries.KindInvalid:
+		return http.StatusBadRequest
+	case timeentries.KindConflict:
+		return http.StatusConflict
+	}
+
+	return http.StatusInternalServerError
+}
+
 // habitStatusOf returns the HTTP status code for a kind of habits.Error.
 func habitStatusOf(kind habits.Kind) int {
 	switch kind {
@@ -186,6 +201,13 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var noteError *notes.Error
 	if errors.As(err, &noteError) {
 		writeJSONError(w, noteStatusOf(noteError.Kind), noteError.Message)
+
+		return
+	}
+
+	var timeEntryError *timeentries.Error
+	if errors.As(err, &timeEntryError) {
+		writeJSONError(w, timeEntryStatusOf(timeEntryError.Kind), timeEntryError.Message)
 
 		return
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/ratelimit"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/timeentries"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
@@ -48,6 +49,9 @@ type Dependencies struct {
 
 	// Notes holds the journal notes of a user.
 	Notes *notes.Service
+
+	// TimeEntries holds the tracked time of a user and the timer.
+	TimeEntries *timeentries.Service
 
 	// Habits holds the daily habits of a user and the days they were done.
 	Habits *habits.Service

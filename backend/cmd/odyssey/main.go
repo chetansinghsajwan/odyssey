@@ -26,6 +26,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/timeentries"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/workspaces"
 )
 
@@ -92,6 +93,7 @@ func run() error {
 			Finance:      financeService,
 			Projects:     projects.New(pool),
 			Notes:        notes.New(pool),
+			TimeEntries:  timeentries.New(pool),
 			Habits:       habits.New(pool),
 			Mood:         mood.New(pool),
 			CORSOrigins:  cfg.CORSOrigins,

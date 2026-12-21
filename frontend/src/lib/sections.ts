@@ -3,6 +3,7 @@ export type Section =
     | "today"
     | "tasks"
     | "tags"
+    | "time"
     | "calendar"
     | "finance"
     | "projects"
@@ -31,6 +32,10 @@ export function sectionOf(pathname: string): Section {
 
     if (pathname === "/habits") {
         return "habits";
+    }
+
+    if (pathname === "/time") {
+        return "time";
     }
 
     if (pathname === "/notes") {

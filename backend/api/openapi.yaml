@@ -298,6 +298,121 @@ paths:
           description: The note is removed.
         default:
           $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/time:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      operationId: listTimeEntries
+      summary: List the signed-in user's time entries, the newest first, and always the running timer. At most 500 are returned.
+      parameters:
+        - name: from
+          in: query
+          description: Only entries that start at or after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Only entries that start before this time.
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: The entries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+    post:
+      operationId: createTimeEntry
+      summary: Add a finished entry by hand.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimeEntryInput"
+      responses:
+        "201":
+          description: The new entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/time/start:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      operationId: startTimer
+      summary: Start the timer. A timer that already runs is stopped first.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimerStart"
+      responses:
+        "201":
+          description: The running entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/time/{entryId}:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TimeEntryId"
+    put:
+      operationId: updateTimeEntry
+      summary: Replace the task, description, start and duration of a finished entry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimeEntryInput"
+      responses:
+        "200":
+          description: The changed entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteTimeEntry
+      summary: Remove an entry, running or finished.
+      responses:
+        "204":
+          description: The entry is removed.
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/time/{entryId}/stop:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TimeEntryId"
+    post:
+      operationId: stopTimer
+      summary: Stop the running timer and fill its duration.
+      responses:
+        "200":
+          description: The finished entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces/{workspaceId}/habits:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -1445,6 +1560,13 @@ components:
       schema:
         type: string
         format: uuid
+    TimeEntryId:
+      name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     NoteId:
       name: noteId
       in: path
@@ -1725,6 +1847,61 @@ components:
           type: string
           format: date-time
           description: The point in time the note is about. Left out, it is now.
+    TimeEntry:
+      type: object
+      required: [id, description, startedAt, isRunning, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+          description: The task the time was spent on. Left out when there is none.
+        description:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+          format: int64
+          description: How long the work took. Left out while the timer runs.
+        isRunning:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TimeEntryInput:
+      type: object
+      required: [startedAt, durationSeconds]
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 500
+        startedAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 86400
+    TimerStart:
+      type: object
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 500
     StatusCategory:
       type: string
       enum: [to_do, in_progress, done]
