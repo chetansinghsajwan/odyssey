@@ -33,6 +33,13 @@
                         openssl
                     ]);
 
+                    # The Neon CLI (neon), for the cloud Postgres and its object storage. Upstream has no
+                    # Linux arm64 build.
+                    nativeBuildInputs = pkgs.lib.optional (sys != "aarch64-linux") (import ./nix/neon.nix {
+                        inherit pkgs;
+                        system = sys;
+                    });
+
                     packages = with pkgs; [
                         # Task runner, git hooks and commit linting.
                         go-task
