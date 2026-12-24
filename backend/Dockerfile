@@ -10,7 +10,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/odyssey ./cmd/odyssey
 
-# Receipts are files in RECEIPTS_DIR. Mount a persistent volume there in production.
+# Receipts are files in RECEIPTS_DIR unless RECEIPTS_BUCKET is set. Mount a persistent volume there in production, or use the bucket.
 RUN mkdir /out/receipts
 
 FROM gcr.io/distroless/static-debian12:nonroot

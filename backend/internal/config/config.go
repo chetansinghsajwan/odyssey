@@ -22,8 +22,12 @@ type Config struct {
 	// postgres://user:password@host:5432/odyssey?sslmode=require.
 	DatabaseURL string
 
-	// ReceiptsDir is the directory on local disk where receipt files are kept.
+	// ReceiptsDir is the directory on local disk where receipt files are kept, when ObjectStorage is nil.
 	ReceiptsDir string
+
+	// ObjectStorage says where receipt files are kept instead of the disk, or is nil when
+	// RECEIPTS_BUCKET is not set.
+	ObjectStorage *ObjectStorage
 
 	// PoolMaxConns is the most connections the database pool opens.
 	PoolMaxConns int32
@@ -41,6 +45,25 @@ type Config struct {
 
 	// LogFormat is how a log entry is written: JSON for a log service, text for a terminal.
 	LogFormat logging.Format
+}
+
+// ObjectStorage holds the settings of an S3-compatible bucket, such as Neon object storage. The
+// variable names are the ones `neon env pull` writes.
+type ObjectStorage struct {
+	// Bucket is the bucket that holds the receipts (RECEIPTS_BUCKET).
+	Bucket string
+
+	// Endpoint is the service's URL (AWS_ENDPOINT_URL_S3).
+	Endpoint string
+
+	// Region is the service's region (AWS_REGION).
+	Region string
+
+	// AccessKeyID is the bucket credential's ID (AWS_ACCESS_KEY_ID).
+	AccessKeyID string
+
+	// SecretAccessKey is the bucket credential's secret (AWS_SECRET_ACCESS_KEY).
+	SecretAccessKey string
 }
 
 // tauriOrigins are the origins the Tauri app's web view calls from, on each platform. They are
@@ -74,6 +97,11 @@ func Load() (Config, error) {
 		receiptsDir = defaultReceiptsDir
 	}
 
+	objectStorage, err := loadObjectStorage()
+	if err != nil {
+		return Config{}, err
+	}
+
 	poolMaxConns, err := loadPoolMaxConns()
 	if err != nil {
 		return Config{}, err
@@ -105,15 +133,46 @@ func Load() (Config, error) {
 	}
 
 	return Config{
-		Port:         port,
-		DatabaseURL:  databaseURL,
-		ReceiptsDir:  receiptsDir,
-		PoolMaxConns: poolMaxConns,
-		CORSOrigins:  corsOrigins,
-		TrustedProxy: trustedProxy,
-		LogLevel:     logLevel,
-		LogFormat:    logFormat,
+		Port:          port,
+		DatabaseURL:   databaseURL,
+		ReceiptsDir:   receiptsDir,
+		ObjectStorage: objectStorage,
+		PoolMaxConns:  poolMaxConns,
+		CORSOrigins:   corsOrigins,
+		TrustedProxy:  trustedProxy,
+		LogLevel:      logLevel,
+		LogFormat:     logFormat,
 	}, nil
+}
+
+// loadObjectStorage reads the object storage settings. It returns nil when RECEIPTS_BUCKET is not
+// set, and fails when it is set but a setting it needs is missing.
+func loadObjectStorage() (*ObjectStorage, error) {
+	bucket := os.Getenv("RECEIPTS_BUCKET")
+	if bucket == "" {
+		return nil, nil //nolint:nilnil // nil means the disk store is used.
+	}
+
+	storage := &ObjectStorage{
+		Bucket:          bucket,
+		Endpoint:        os.Getenv("AWS_ENDPOINT_URL_S3"),
+		Region:          os.Getenv("AWS_REGION"),
+		AccessKeyID:     os.Getenv("AWS_ACCESS_KEY_ID"),
+		SecretAccessKey: os.Getenv("AWS_SECRET_ACCESS_KEY"),
+	}
+
+	for name, value := range map[string]string{
+		"AWS_ENDPOINT_URL_S3":   storage.Endpoint,
+		"AWS_REGION":            storage.Region,
+		"AWS_ACCESS_KEY_ID":     storage.AccessKeyID,
+		"AWS_SECRET_ACCESS_KEY": storage.SecretAccessKey,
+	} {
+		if value == "" {
+			return nil, fmt.Errorf("%s is not set: it is needed because RECEIPTS_BUCKET is set", name)
+		}
+	}
+
+	return storage, nil
 }
 
 // loadLogLevel reads LOG_LEVEL, which is debug, info, warn or error and defaults to info.

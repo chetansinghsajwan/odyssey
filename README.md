@@ -27,6 +27,6 @@ The backend reads `PORT`, `DATABASE_URL` and `RECEIPTS_DIR`, and these optional 
 - `LOG_FORMAT`: `json` (default, for Cloud Logging) or `text` (for a terminal).
 - `TRUSTED_PROXY`: `true` when a proxy sets `X-Forwarded-For`, so sign-in rate limits use the client address from it. Leave it unset otherwise, because a client can fake the header.
 
-In production `RECEIPTS_DIR` must be a persistent volume, because receipts are files on that disk and an object store is not built yet.
+Receipts go to the disk in `RECEIPTS_DIR` unless `RECEIPTS_BUCKET` is set, which sends them to an S3-compatible bucket such as Neon object storage. It needs `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, which `neon env pull` writes, and the bucket must exist. In production use the bucket, or make `RECEIPTS_DIR` a persistent volume.
 
 Run `task` to list every task. `task check`, `task test` and `task scan` are what CI runs.

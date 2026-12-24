@@ -72,7 +72,7 @@ func run() error {
 	}
 	defer pool.Close()
 
-	receiptStore, err := receipts.NewDiskStore(cfg.ReceiptsDir)
+	receiptStore, err := newReceiptStore(cfg)
 	if err != nil {
 		return err
 	}
@@ -143,4 +143,19 @@ func sweepReceipts(ctx context.Context, store receipts.Store, service *finance.S
 	}
 
 	slog.Info("swept the receipt files", "deleted", count)
+}
+
+// newReceiptStore returns the bucket store when object storage is set, and the disk store otherwise.
+func newReceiptStore(cfg config.Config) (receipts.Store, error) {
+	if cfg.ObjectStorage == nil {
+		return receipts.NewDiskStore(cfg.ReceiptsDir)
+	}
+
+	return receipts.NewS3Store(receipts.S3Settings{
+		Endpoint:        cfg.ObjectStorage.Endpoint,
+		Region:          cfg.ObjectStorage.Region,
+		Bucket:          cfg.ObjectStorage.Bucket,
+		AccessKeyID:     cfg.ObjectStorage.AccessKeyID,
+		SecretAccessKey: cfg.ObjectStorage.SecretAccessKey,
+	})
 }

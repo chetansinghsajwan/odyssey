@@ -117,3 +117,43 @@ func TestLoadLogging(t *testing.T) {
 		}
 	}
 }
+
+// TestLoadObjectStorage checks that the bucket settings are read together, that no bucket means
+// the disk store, and that a bucket without the rest of its settings fails.
+func TestLoadObjectStorage(t *testing.T) {
+	storage := map[string]string{
+		"RECEIPTS_BUCKET":       "receipts",
+		"AWS_ENDPOINT_URL_S3":   "https://br-x.storage.c-2.us-east-2.aws.neon.tech",
+		"AWS_REGION":            "us-east-2",
+		"AWS_ACCESS_KEY_ID":     "id",
+		"AWS_SECRET_ACCESS_KEY": "secret",
+	}
+
+	cfg, err := loadWithEnv(t, map[string]string{"RECEIPTS_BUCKET": ""})
+	if err != nil || cfg.ObjectStorage != nil {
+		t.Fatalf("Load without a bucket = %+v, %v, want no object storage", cfg.ObjectStorage, err)
+	}
+
+	cfg, err = loadWithEnv(t, storage)
+	if err != nil || cfg.ObjectStorage == nil || cfg.ObjectStorage.Bucket != "receipts" || cfg.ObjectStorage.Region != "us-east-2" {
+		t.Fatalf("Load = %+v, %v, want the bucket settings", cfg.ObjectStorage, err)
+	}
+
+	for name := range storage {
+		if name == "RECEIPTS_BUCKET" {
+			continue
+		}
+
+		without := map[string]string{}
+		for key, value := range storage {
+			without[key] = value
+		}
+
+		without[name] = ""
+
+		_, err = loadWithEnv(t, without)
+		if err == nil {
+			t.Errorf("Load without %s succeeded, want an error", name)
+		}
+	}
+}
