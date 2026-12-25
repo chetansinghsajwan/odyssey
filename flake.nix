@@ -17,6 +17,28 @@
         systems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
         forEachSystem = f: nixpkgs.lib.genAttrs systems (sys: f sys nixpkgs.legacyPackages.${sys});
     in {
+        packages = forEachSystem (
+            sys: pkgs: let
+                backend = import ./nix/backend.nix {inherit pkgs;};
+                # The web app bakes in the API address, read from API_URL. Reading it needs --impure; without
+                # it the address is empty and building the web app fails with a message.
+                frontend = import ./nix/frontend.nix {
+                    inherit pkgs;
+                    system = sys;
+                    apiUrl = builtins.getEnv "API_URL";
+                };
+            in
+                {
+                    backend = backend.package;
+                    frontend = frontend.package;
+                }
+                # The images are for Linux hosts, such as Cloud Run, so they are built only on Linux.
+                // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                    backend-image = backend.image;
+                    frontend-image = frontend.image;
+                }
+        );
+
         devShells = forEachSystem (
             sys: pkgs: {
                 default = pkgs.mkShell {
@@ -60,8 +82,10 @@
                         # Google Cloud CLI, to deploy the backend to Cloud Run.
                         google-cloud-sdk
 
-                        # Docker client, to build and test the backend image. It needs a Docker daemon.
+                        # Docker client, to run the backend image locally (it needs a Docker daemon), and
+                        # skopeo, to load and push the image that Nix builds.
                         docker
+                        skopeo
 
                         # Tauri shell (frontend/src-tauri). Only the Linux build runs here; the Windows,
                         # macOS, iOS and Android builds run in CI.

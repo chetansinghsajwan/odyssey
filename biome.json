@@ -23,6 +23,6 @@
         }
     ],
     "files": {
-        "includes": ["**", "!.direnv", "!.tmp", "!result"]
+        "includes": ["**", "!.direnv", "!.tmp", "!.out", "!result"]
     }
 }

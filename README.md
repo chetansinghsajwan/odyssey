@@ -29,4 +29,8 @@ The backend reads `PORT`, `DATABASE_URL` and `RECEIPTS_DIR`, and these optional 
 
 Receipts go to the disk in `RECEIPTS_DIR` unless `RECEIPTS_BUCKET` is set, which sends them to an S3-compatible bucket such as Neon object storage. It needs `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, which `neon env pull` writes, and the bucket must exist. In production use the bucket, or make `RECEIPTS_DIR` a persistent volume.
 
+The container images are built by Nix (`nix/backend.nix`, `nix/frontend.nix`), with no Dockerfile, so they use the same Go and bun as the dev shell. The backend image: `task build-image-backend` builds it to `.out/backend-image`, `task run-image-backend` runs it locally, and `task push-image-backend` pushes it to `IMAGE_REGISTRY`. Deploy the pushed image to Cloud Run with `gcloud run deploy --image`. After `go.mod` or `go.sum` change, update `vendorHash` in `nix/backend.nix`. The web app image works the same way (`build-image-frontend`, `run-image-frontend`, `push-image-frontend`), and `API_URL` must be set to bake in the API address. After `bun.lock` changes, update `nodeModulesHash` in `nix/frontend.nix`.
+
+To host the web app on Cloud Run, set `IMAGE_REGISTRY` (an Artifact Registry path), `FRONTEND_IMAGE`, `API_URL` (the backend's Cloud Run address), `FRONTEND_SERVICE` and `GCP_REGION`, log in with `gcloud auth login` and `gcloud auth configure-docker`, then run `task deploy-frontend`. Add the web app's address to the backend's `CORS_ORIGINS`.
+
 Run `task` to list every task. `task check`, `task test` and `task scan` are what CI runs.

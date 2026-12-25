@@ -165,12 +165,17 @@ tasks:
     cmds:
       - bun run tauri dev
 
-  build-image-backend:
-    desc: Build the backend container image, tagged BACKEND_IMAGE.
-    requires:
-      vars: [BACKEND_IMAGE]
+  build-backend:
+    dir: backend
     cmds:
-      - docker build -t {{.BACKEND_IMAGE}} backend
+      - go build -trimpath -ldflags="-s -w" -o .out/ ./cmd/odyssey
+
+  # skopeo needs a trust policy file, which Nix does not ship. It checks signatures only when it pulls
+  # images, and these tasks only copy the image Nix built.
+  build-image-backend:
+    desc: Build the backend container image with Nix, to .out/backend-image.
+    cmds:
+      - nix build .#backend-image --out-link .out/backend-image
 
   run-image-backend:
     desc: Run the backend image on BACKEND_PORT, with DATABASE_URL from the environment.
@@ -181,6 +186,7 @@ tasks:
     requires:
       vars: [BACKEND_PORT, BACKEND_IMAGE]
     cmds:
+      - skopeo --insecure-policy copy docker-archive:.out/backend-image docker-daemon:{{.BACKEND_IMAGE}}:latest
       - docker run --rm -p {{.BACKEND_PORT}}:{{.BACKEND_PORT}} -e PORT={{.BACKEND_PORT}} -e DATABASE_URL {{.BACKEND_IMAGE}}
 
   push-image-backend:
@@ -192,17 +198,17 @@ tasks:
     cmds:
       - |
         sha=$(git rev-parse --short HEAD)
-        docker tag {{.BACKEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:latest"
-        docker tag {{.BACKEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:${sha}"
-        docker push "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:latest"
-        docker push "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:${sha}"
+        for tag in latest "${sha}"; do
+          skopeo --insecure-policy copy docker-archive:.out/backend-image "docker://{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:${tag}"
+        done
 
   build-image-frontend:
-    desc: Build the web app image, tagged FRONTEND_IMAGE. API_URL is the address of the API the browser calls.
+    desc: Build the web app container image with Nix, to .out/frontend-image. API_URL is the address of the API the browser calls.
     requires:
-      vars: [FRONTEND_IMAGE, API_URL]
+      vars: [API_URL]
     cmds:
-      - docker build --build-arg VITE_API_URL={{.API_URL}} -t {{.FRONTEND_IMAGE}} frontend
+      # --impure lets the Nix build read API_URL.
+      - nix build --impure .#frontend-image --out-link .out/frontend-image
 
   run-image-frontend:
     desc: Run the web app image on FRONTEND_PORT.
@@ -210,6 +216,7 @@ tasks:
     requires:
       vars: [FRONTEND_PORT, FRONTEND_IMAGE]
     cmds:
+      - skopeo --insecure-policy copy docker-archive:.out/frontend-image docker-daemon:{{.FRONTEND_IMAGE}}:latest
       - docker run --rm -p {{.FRONTEND_PORT}}:8080 {{.FRONTEND_IMAGE}}
 
   push-image-frontend:
@@ -221,10 +228,21 @@ tasks:
     cmds:
       - |
         sha=$(git rev-parse --short HEAD)
-        docker tag {{.FRONTEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:latest"
-        docker tag {{.FRONTEND_IMAGE}} "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${sha}"
-        docker push "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:latest"
-        docker push "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${sha}"
+        for tag in latest "${sha}"; do
+          skopeo --insecure-policy copy docker-archive:.out/frontend-image "docker://{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${tag}"
+        done
+
+  deploy-frontend:
+    desc: Push the web app image and deploy it to Cloud Run as FRONTEND_SERVICE in GCP_REGION. Log in with gcloud and to the registry first.
+    prompt: This deploys the web app to Cloud Run and makes it public. Continue?
+    deps: [push-image-frontend]
+    requires:
+      vars: [FRONTEND_IMAGE, IMAGE_REGISTRY, FRONTEND_SERVICE, GCP_REGION]
+    cmds:
+      - |
+        sha=$(git rev-parse --short HEAD)
+        gcloud run deploy {{.FRONTEND_SERVICE}} --region {{.GCP_REGION}} \
+          --image "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${sha}" --port 8080 --allow-unauthenticated
 
   db-init:
     desc: Create the local dev Postgres cluster in .dev/postgres.

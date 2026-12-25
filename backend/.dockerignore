@@ -1,6 +1,0 @@
-Dockerfile
-.dockerignore
-migrations
-**/*_test.go
-**/testdata
-.env*

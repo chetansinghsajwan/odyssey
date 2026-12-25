@@ -24,6 +24,9 @@ logs/
 # Local scratch
 .tmp/
 
+# Build outputs of the Nix image tasks
+.out/
+
 # Local dev data (the dev Postgres cluster)
 .dev/
 
