@@ -98,7 +98,7 @@ Only what you have said. Everything else is undecided and is listed as a questio
 5. **Frontend tests:** Vitest.
 6. **Migration tool:** goose.
 7. **Hooks:** pre-commit runs fmt and check (quick checks only). Pre-push runs test and scan, only for the main branch. The `pkl` CLI is not used (hk's built-in evaluator is enough).
-8. **hk custom steps:** for tools hk has no built-in for (sqruff, statix, semgrep, trivy, svelte-check, Vitest), write them in `hk.pkl` at setup, once the repo has code.
+8. **hk custom steps:** for tools hk has no built-in for (sqruff, statix, semgrep, trivy, svelte-check, Vitest), write them in `.config/hk.pkl` at setup, once the repo has code.
 9. **hk and Taskfile:** hk runs the tools. The Taskfile tasks (`fmt`, `check`) call hk.
 10. **Rust (Tauri shell):** the global Rust defaults apply to `frontend/src-tauri/` (rustfmt, clippy, cargo-nextest, cargo-deny).
 

@@ -21,14 +21,23 @@ exclude = List(
 
 // Formatters. They rewrite files in `fix` mode and only report in `check` mode.
 local formatters = new Mapping<String, Config.Step> {
-    ["alejandra"] = Builtins.alejandra
-    ["biome"] = Builtins.biome
+    // The tool configs live in .config/. rumdl finds its own there. The others are told where it is.
+    ["alejandra"] = (Builtins.alejandra) {
+        check = "alejandra --experimental-config .config/alejandra.toml --check {{ files }}"
+        fix = "alejandra --experimental-config .config/alejandra.toml {{ files }}"
+    }
+    ["biome"] = (Builtins.biome) {
+        env { ["BIOME_CONFIG_PATH"] = ".config" }
+        // Biome reads a biome.json inside .config as a second root configuration, so it skips the folder. so it must not be given
+        // the files in .config.
+        exclude = ".config/**"
+    }
     ["gofumpt"] = Builtins.go_fumpt
     // sqruff formats and lints SQL in one tool, like Biome does for TypeScript.
     ["sqruff"] = new Config.Step {
         glob = "**/*.sql"
-        check = "sqruff lint {{ files }}"
-        fix = "sqruff fix {{ files }}"
+        check = "sqruff lint --config .config/sqruff {{ files }}"
+        fix = "sqruff fix --config .config/sqruff {{ files }}"
     }
     ["rustfmt"] = new Config.Step {
         glob = "frontend/src-tauri/**/*.rs"
@@ -47,8 +56,14 @@ local formatters = new Mapping<String, Config.Step> {
         types = null
         glob = "**/*.md"
         depends = "rumdl"
+        check = "dprint check --config .config/dprint.json --allow-no-files {{ files }}"
+        fix = "dprint fmt --config .config/dprint.json --allow-no-files {{ files }}"
     }
-    ["yamlfmt"] = Builtins.yamlfmt
+    ["yamlfmt"] = new Config.Step {
+        glob = List("**/*.yml", "**/*.yaml")
+        check = "yamlfmt -conf .config/yamlfmt.yaml -lint {{ files }}"
+        fix = "yamlfmt -conf .config/yamlfmt.yaml {{ files }}"
+    }
 }
 
 // Linters. Check only: a hook must not rewrite code a linter would change on its own.

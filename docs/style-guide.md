@@ -1,6 +1,6 @@
 # Style guide
 
-The source of truth for style in this repo. `hk.pkl` runs the tools below; `task fmt` formats and `task check` checks.
+The source of truth for style in this repo. `.config/hk.pkl` runs the tools below; `task fmt` formats and `task check` checks.
 
 ## 1. General
 
@@ -12,7 +12,7 @@ The source of truth for style in this repo. `hk.pkl` runs the tools below; `task
 
 ## 2. Tools by language
 
-Only the languages in the repo have steps in `hk.pkl`. The rest are added with their first code.
+Only the languages in the repo have steps in `.config/hk.pkl`. The rest are added with their first code.
 
 | Language           | Format               | Lint                | Status                 |
 | ------------------ | -------------------- | ------------------- | ---------------------- |
