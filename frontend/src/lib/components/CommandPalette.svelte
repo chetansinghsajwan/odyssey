@@ -1,26 +1,21 @@
 <script lang="ts">
-    import { popup } from "#lib/popup/action.ts";
     import Search from "@lucide/svelte/icons/search";
+    import { Command as Cmd } from "bits-ui";
     import { tick } from "svelte";
     import { goto } from "$app/navigation";
-    import { backdrop, dialog } from "#lib/motion.ts";
     import { type Command, filterCommands } from "#lib/palette/commands.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
     import { sidebar } from "#lib/layout/current.ts";
     import { withTxState } from "#lib/finance/tx-query.ts";
     import { board, session } from "#lib/session/current.ts";
     import { withPanel } from "#lib/tasks/route.ts";
+    import Modal from "./Modal.svelte";
 
     /** The most task results the palette lists under the commands. */
     const maxTaskResults = 8;
 
     /** The text typed in the search field. */
     let query = $state("");
-
-    /** The row the arrow keys are on. */
-    let activeIndex = $state(0);
-
-    let input = $state<HTMLInputElement>();
 
     /** Runs a command after closing the palette, so a dialog it opens is not covered by it. */
     function run(action: () => void): () => void {
@@ -121,123 +116,53 @@
 
     const rows = $derived([...matchingCommands, ...matchingTasks]);
 
-    // A new search starts on the first row.
-    $effect(() => {
-        void query;
-        activeIndex = 0;
-    });
+    /** The rows split by group, keeping the order they came in. */
+    const groups = $derived(
+        rows.reduce<{ name: string; rows: Command[] }[]>((list, row) => {
+            const last = list.at(-1);
 
-    // The field is focused as the palette opens, and the text from last time is cleared.
-    $effect(() => {
-        query = "";
-        void tick().then(() => input?.focus());
-    });
-
-    /** Moves through the rows with the arrow keys, runs the active row on Enter and closes on Escape. */
-    function onkeydown(event: KeyboardEvent) {
-        if (event.key === "Escape") {
-            event.preventDefault();
-            palette.close();
-
-            return;
-        }
-
-        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-
-            if (rows.length === 0) {
-                return;
+            if (last?.name === row.group) {
+                last.rows.push(row);
+            } else {
+                list.push({ name: row.group, rows: [row] });
             }
 
-            const step = event.key === "ArrowDown" ? 1 : -1;
-
-            activeIndex = (activeIndex + step + rows.length) % rows.length;
-            document.getElementById(`palette-row-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
-
-            return;
-        }
-
-        if (event.key === "Enter") {
-            event.preventDefault();
-            rows[activeIndex]?.run();
-        }
-    }
+            return list;
+        }, []),
+    );
 </script>
 
-<!-- The scrim closes the palette on a click, since nothing typed here is worth keeping. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="scrim" use:popup in:backdrop out:backdrop onclick={() => palette.close()}>
-    <div
-        class="palette"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command palette"
-        tabindex="-1"
-        {onkeydown}
-        onclick={(event) => event.stopPropagation()}
-        in:dialog
-        out:dialog
-    >
-        <label class="search">
+<!-- A click outside closes the palette, since nothing typed here is worth keeping. -->
+<Modal onclose={() => palette.close()} label="Command palette" width="min(100% - 2rem, 36rem)" height="min(28rem, 100% - 2rem)" top dismissOnOutside>
+    <Cmd.Root shouldFilter={false} loop class="palette">
+        <div class="search">
             <Search size={16} aria-hidden="true" />
-            <input
-                bind:this={input}
-                type="text"
-                placeholder="Type a command or search tasks"
-                aria-label="Type a command or search tasks"
-                role="combobox"
-                aria-expanded="true"
-                aria-controls="palette-rows"
-                bind:value={query}
-            />
+            <Cmd.Input bind:value={query} placeholder="Type a command or search tasks" aria-label="Type a command or search tasks" />
             <kbd>Esc</kbd>
-        </label>
-
-        <ul id="palette-rows" role="listbox">
-            {#each rows as row, index (row.id)}
-                {#if index === 0 || rows[index - 1]?.group !== row.group}
-                    <li class="group" role="presentation">{row.group}</li>
-                {/if}
-                <li role="presentation">
-                    <button
-                        id="palette-row-{index}"
-                        class="row"
-                        class:active={index === activeIndex}
-                        type="button"
-                        role="option"
-                        aria-selected={index === activeIndex}
-                        onmousemove={() => (activeIndex = index)}
-                        onclick={row.run}
-                    >
-                        {row.label}
-                    </button>
-                </li>
-            {:else}
-                <li class="none" role="presentation">Nothing matches "{query.trim()}".</li>
-            {/each}
-        </ul>
-    </div>
-</div>
+        </div>
+        <Cmd.List class="palette-list">
+            <Cmd.Viewport>
+                {#each groups as group (group.name)}
+                    <Cmd.Group>
+                        <Cmd.GroupHeading class="group">{group.name}</Cmd.GroupHeading>
+                        <Cmd.GroupItems>
+                            {#each group.rows as row (row.id)}
+                                <Cmd.Item class="row" value={row.id} onSelect={row.run}>{row.label}</Cmd.Item>
+                            {/each}
+                        </Cmd.GroupItems>
+                    </Cmd.Group>
+                {/each}
+                <Cmd.Empty class="none">Nothing matches "{query.trim()}".</Cmd.Empty>
+            </Cmd.Viewport>
+        </Cmd.List>
+    </Cmd.Root>
+</Modal>
 
 <style>
-    .scrim {
-        z-index: 40;
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 6rem 1rem 1rem;
-    }
-
-    /* A fixed height, so the palette does not grow and shrink as the results change. */
-    .palette {
+    :global(.palette) {
         display: flex;
         flex-direction: column;
-        width: min(100%, 36rem);
-        height: min(28rem, 100%);
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
+        height: 100%;
     }
 
     .search {
@@ -250,7 +175,7 @@
         color: var(--text-muted);
     }
 
-    .search input {
+    .search :global(input) {
         flex: 1;
         min-width: 0;
         border: 0;
@@ -268,45 +193,33 @@
         font-size: var(--text-2xs);
     }
 
-    ul {
+    :global(.palette-list) {
         flex: 1;
         min-height: 0;
-        margin: 0;
         padding: 0.375rem;
         overflow-y: auto;
-        list-style: none;
     }
 
-    .group {
+    :global(.group) {
         padding: 0.5rem 0.625rem 0.25rem;
         color: var(--text-muted);
         font-size: var(--text-xs);
     }
 
-    .row {
-        display: block;
-        width: 100%;
+    :global(.row) {
         padding: 0.5rem 0.625rem;
         overflow: hidden;
-        border: 0;
         border-radius: var(--radius);
-        background: transparent;
-        color: var(--text);
-        text-align: left;
         text-overflow: ellipsis;
         white-space: nowrap;
         cursor: pointer;
     }
 
-    .row.active {
+    :global(.row[data-selected]) {
         background: color-mix(in srgb, var(--accent) 14%, transparent);
     }
 
-    .row:active {
-        background: color-mix(in srgb, var(--accent) 26%, transparent);
-    }
-
-    .none {
+    :global(.none) {
         padding: 1rem 0.625rem;
         color: var(--text-muted);
     }

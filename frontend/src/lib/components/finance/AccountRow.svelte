@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -55,7 +56,7 @@
 
     /** Deletes the account after asking. The server refuses while transactions use it. */
     async function remove() {
-        if (!confirm(`Delete the account "${account.name}"?`)) {
+        if (!await ask(`Delete the account "${account.name}"?`)) {
             return;
         }
 

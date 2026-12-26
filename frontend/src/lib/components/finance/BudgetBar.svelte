@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { Progress } from "bits-ui";
     import { budgetColors, budgetLabel, budgetProgress } from "#lib/finance/budgets.ts";
 
     let {
@@ -18,17 +19,15 @@
         <span class="label" class:over={progress.state === "over"}>{label}</span>
     </div>
 
-    <div
-        class="track"
-        role="progressbar"
+    <Progress.Root
+        class="budget-track"
+        value={Math.min(100, progress.spentPercent)}
+        max={100}
         aria-label="{name} budget"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow={Math.min(100, progress.spentPercent)}
         aria-valuetext={label}
     >
         <i style:width="{progress.barPercent}%" style:background={budgetColors[progress.state]}></i>
-    </div>
+    </Progress.Root>
 </div>
 
 <style>
@@ -64,7 +63,7 @@
         font-weight: 600;
     }
 
-    .track {
+    :global(.budget-track) {
         height: 8px;
         overflow: hidden;
         border-radius: 999px;

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { Tooltip } from "bits-ui";
     import type { Component } from "svelte";
 
     let {
@@ -30,14 +31,29 @@
     } = $props();
 </script>
 
-<button
-    class="icon-button icon-{kind}"
-    {type}
-    {form}
-    {disabled}
-    {onclick}
-    aria-label={label}
-    title={hint ? `${label} (${hint})` : label}
->
-    <Icon size={20} aria-hidden="true" />
-</button>
+<Tooltip.Root disableHoverableContent>
+    <Tooltip.Trigger {disabled}>
+        {#snippet child({ props })}
+            <button {...props} class="icon-button icon-{kind}" {type} {form} {disabled} {onclick} aria-label={label}>
+                <Icon size={20} aria-hidden="true" />
+            </button>
+        {/snippet}
+    </Tooltip.Trigger>
+    <Tooltip.Portal>
+        <Tooltip.Content class="tip" sideOffset={6}>{hint ? `${label} (${hint})` : label}</Tooltip.Content>
+    </Tooltip.Portal>
+</Tooltip.Root>
+
+<style>
+    :global(.tip) {
+        z-index: 90;
+        max-width: 18rem;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        font-size: var(--text-xs);
+        pointer-events: none;
+    }
+</style>

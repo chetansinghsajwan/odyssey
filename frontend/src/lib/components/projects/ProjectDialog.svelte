@@ -1,11 +1,8 @@
 <script lang="ts">
-    import { popup } from "#lib/popup/action.ts";
     import Check from "@lucide/svelte/icons/check";
     import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
-    import { onMount } from "svelte";
     import { finance } from "#lib/finance/current.ts";
-    import { backdrop, dialog as dialogMotion } from "#lib/motion.ts";
     import {
         draftFromProject,
         newProjectDraft,
@@ -22,6 +19,7 @@
     import ColorPicker from "../finance/ColorPicker.svelte";
     import DatePicker from "../DatePicker.svelte";
     import IconButton from "../IconButton.svelte";
+    import Modal from "../Modal.svelte";
     import Select from "../Select.svelte";
 
     let {
@@ -41,7 +39,6 @@
     // svelte-ignore state_referenced_locally
     let expectedUpdatedAt = $state(project?.updatedAt);
 
-    let dialog = $state<HTMLDialogElement>();
     let form = $state<HTMLFormElement>();
     let message = $state<string | null>(null);
     let isSaving = $state(false);
@@ -71,10 +68,6 @@
             projects.items.filter((candidate) => !blocked.has(candidate.id)),
             { noneLabel: "No parent", keep: draft.parentId },
         );
-    });
-
-    onMount(() => {
-        dialog?.showModal();
     });
 
     /** Creates the project, or saves the changes to it, then closes. */
@@ -146,26 +139,7 @@
     }
 </script>
 
-<!-- The native backdrop cannot be animated, so this dim layer fades instead and the native one is clear. -->
-<div class="scrim" use:popup in:backdrop out:backdrop></div>
-
-<!-- Esc is the dialog's own cancel event. A click on the backdrop lands on the dialog itself. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog
-    bind:this={dialog}
-    aria-labelledby="project-dialog-title"
-    in:dialogMotion
-    out:dialogMotion
-    oncancel={(event) => {
-        event.preventDefault();
-        onclose();
-    }}
-    onclick={(event) => {
-        if (event.target === dialog) {
-            onclose();
-        }
-    }}
->
+<Modal onclose={onclose} labelledby="project-dialog-title" width="min(32rem, calc(100% - 2rem))" sheet dismissOnOutside>
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form bind:this={form} class="form" novalidate onsubmit={save} {onkeydown}>
         <header class="head">
@@ -253,24 +227,9 @@
             />
         </footer>
     </form>
-</dialog>
+</Modal>
 
 <style>
-    dialog {
-        width: min(32rem, calc(100% - 2rem));
-        max-height: calc(100dvh - 2rem);
-        padding: 0;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
-        color: var(--text);
-    }
-
-    dialog::backdrop {
-        background: transparent;
-    }
-
     .form {
         display: flex;
         flex-direction: column;
@@ -353,15 +312,6 @@
     }
 
     @media (max-width: 48rem) {
-        dialog {
-            width: 100%;
-            max-width: none;
-            height: 100dvh;
-            max-height: none;
-            border: 0;
-            border-radius: 0;
-        }
-
         .form {
             height: 100dvh;
             max-height: none;

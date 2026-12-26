@@ -166,17 +166,6 @@ textarea,
 .shell {
     display: flex;
     min-height: 100dvh;
-    transform-origin: 50% var(--recede-y, 50%);
-    transition:
-        transform 0.6s cubic-bezier(0.25, 0.5, 0.4, 1),
-        filter 0.6s cubic-bezier(0.25, 0.5, 0.4, 1);
-}
-
-/* While a popup is open the page behind it steps back and goes soft, so the popup reads as the
-   front layer. The veil below tints what is left. */
-.shell.receded {
-    transform: scale(0.985);
-    filter: blur(6px);
 }
 
 /* The one veil behind every popup: the page's own background color, so it is a frost in a light
@@ -187,16 +176,6 @@ textarea,
     inset: 0;
     z-index: 30;
     background: color-mix(in srgb, var(--bg) 45%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .shell {
-        transition: none;
-    }
-
-    .shell.receded {
-        transform: none;
-    }
 }
 
 .sidebar {
@@ -1009,4 +988,25 @@ input[type="checkbox"]:checked::after {
     min-width: 3.5rem;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+}
+
+/* A Bits UI checkbox drawn as a ring, like the native ones above. */
+.ring {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+.ring[data-state="checked"] {
+    border-color: var(--accent);
+    background: var(--accent);
 }

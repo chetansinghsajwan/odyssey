@@ -1,12 +1,11 @@
 <script lang="ts">
-    import { popup } from "#lib/popup/action.ts";
     import { beforeNavigate, goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { backdrop, dialog } from "#lib/motion.ts";
     import { board } from "#lib/session/current.ts";
     import { editGuard } from "#lib/tasks/edit-guard.svelte.ts";
     import { closePanel } from "#lib/tasks/navigate.ts";
     import { parsePanel, withPanel } from "#lib/tasks/route.ts";
+    import Modal from "../Modal.svelte";
     import TaskEdit from "./TaskEdit.svelte";
     import TaskView from "./TaskView.svelte";
 
@@ -49,80 +48,27 @@
             });
         }
     });
-
-    /** Puts the keyboard inside the dialog when it opens, so Tab does not run on under the scrim. */
-    function focusOnOpen(node: HTMLElement) {
-        node.focus();
-    }
 </script>
 
-<!-- The scrim and the dialog live while any task is open, so switching tasks swaps the content in
-     place and only opening and closing animate. A press on the scrim closes, and an unsaved edit
-     still asks first through the navigation guard above. -->
+<!-- The dialog lives while any task is open, so switching tasks swaps the content in place. A press
+     outside closes, and an unsaved edit still asks first through the navigation guard above. -->
 {#if panelTask}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-        class="scrim"
-        use:popup
-        onpointerdown={(event) => event.target === event.currentTarget && void closePanel()}
-        in:backdrop
-        out:backdrop
+    <Modal
+        onclose={closePanel}
+        label={panel.kind === "edit" ? "Edit task" : "Task details"}
+        width="min(100% - 3rem, 60rem)"
+        height="min(100% - 3rem, 46rem)"
+        sheet
+        dismissOnOutside
+        handlesEscape={false}
     >
-        <div
-            class="dialog"
-            class:editing={panel.kind === "edit"}
-            role="dialog"
-            aria-modal="true"
-            aria-label={panel.kind === "edit" ? "Edit task" : "Task details"}
-            tabindex="-1"
-            use:focusOnOpen
-            in:dialog
-            out:dialog
-        >
-            {#key `${panelTask.id}:${panel.kind}`}
-                {#if panel.kind === "edit"}
-                    <TaskEdit task={panelTask} />
-                {:else}
-                    <TaskView task={panelTask} />
-                {/if}
-            {/key}
-        </div>
-    </div>
+        {#key `${panelTask.id}:${panel.kind}`}
+            {#if panel.kind === "edit"}
+                <TaskEdit task={panelTask} />
+            {:else}
+                <TaskView task={panelTask} />
+            {/if}
+        {/key}
+    </Modal>
 {/if}
 
-<style>
-    .scrim {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-    }
-
-    /* One size for every task, short or long: the parts inside scroll, not the dialog. */
-    .dialog {
-        width: min(100%, 60rem);
-        height: min(100%, 46rem);
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
-        outline: none;
-    }
-
-    .dialog.editing {
-        border-color: var(--accent);
-    }
-
-    @media (max-width: 48rem) {
-        .scrim {
-            padding: 0;
-        }
-
-        .dialog {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            border-radius: 0;
-        }
-    }
-</style>

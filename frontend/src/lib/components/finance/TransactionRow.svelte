@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import Check from "@lucide/svelte/icons/check";
     import Copy from "@lucide/svelte/icons/copy";
     import Trash from "@lucide/svelte/icons/trash";
@@ -38,7 +39,7 @@
                 icon: Trash,
                 danger: true,
                 onselect: async () => {
-                    if (confirm(`Delete "${row.title}"? This cannot be undone.`)) {
+                    if (await ask(`Delete "${row.title}"? This cannot be undone.`)) {
                         await finance.deleteTransaction(tx.id);
                     }
                 },

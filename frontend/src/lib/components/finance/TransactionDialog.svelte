@@ -1,14 +1,13 @@
 <script lang="ts">
-    import { popup } from "#lib/popup/action.ts";
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
     import { finance } from "#lib/finance/current.ts";
     import { todayDate } from "#lib/finance/dates.ts";
     import { emptyFields, fieldsFromTransaction } from "#lib/finance/tx-form.ts";
     import type { Transaction } from "#lib/finance/types.ts";
-    import { backdrop, dialog as dialogMotion } from "#lib/motion.ts";
     import TransactionForm from "./TransactionForm.svelte";
     import IconButton from "../IconButton.svelte";
+    import Modal from "../Modal.svelte";
 
     let {
         id,
@@ -23,15 +22,12 @@
         ondelete: () => void;
     } = $props();
 
-    let dialog = $state<HTMLDialogElement>();
     let tx = $state<Transaction>();
     let loadMessage = $state<string | null>(null);
 
     const isReady = $derived(id === undefined || tx !== undefined);
 
     onMount(() => {
-        dialog?.showModal();
-
         if (id === undefined) {
             return;
         }
@@ -51,26 +47,7 @@
     }
 </script>
 
-<!-- The native backdrop cannot be animated, so this dim layer fades instead and the native one is clear. -->
-<div class="scrim" use:popup in:backdrop out:backdrop></div>
-
-<!-- Esc is the dialog's own cancel event. A click on the backdrop lands on the dialog itself. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog
-    bind:this={dialog}
-    aria-label={id === undefined ? "Add transaction" : "Edit transaction"}
-    in:dialogMotion
-    out:dialogMotion
-    oncancel={(event) => {
-        event.preventDefault();
-        onclose();
-    }}
-    onclick={(event) => {
-        if (event.target === dialog) {
-            onclose();
-        }
-    }}
->
+<Modal onclose={onclose} label={id === undefined ? "Add transaction" : "Edit transaction"} width="min(35rem, calc(100% - 2rem))" sheet dismissOnOutside>
     {#if loadMessage}
         <div class="state">
             <p class="form-error" role="alert">{loadMessage}</p>
@@ -87,24 +64,9 @@
             {ondelete}
         />
     {/if}
-</dialog>
+</Modal>
 
 <style>
-    dialog {
-        width: min(35rem, calc(100% - 2rem));
-        max-height: calc(100dvh - 2rem);
-        padding: 0;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
-        color: var(--text);
-    }
-
-    dialog::backdrop {
-        background: transparent;
-    }
-
     .state {
         margin: 0;
         padding: 1.25rem;
@@ -115,21 +77,12 @@
     }
 
     @media (max-width: 48rem) {
-        dialog {
-            width: 100%;
-            max-width: none;
-            height: 100dvh;
-            max-height: none;
-            border: 0;
-            border-radius: 0;
-        }
-
-        dialog :global(.form) {
+        :global(.modal) :global(.form) {
             height: 100dvh;
             max-height: none;
         }
 
-        dialog :global(.body) {
+        :global(.modal) :global(.body) {
             flex: 1;
         }
     }

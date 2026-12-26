@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import Check from "@lucide/svelte/icons/check";
     import Repeat from "@lucide/svelte/icons/repeat";
     import Trash from "@lucide/svelte/icons/trash";
@@ -17,7 +18,7 @@
     import AmountField from "./AmountField.svelte";
     import ReceiptField from "./ReceiptField.svelte";
     import Segmented from "../Segmented.svelte";
-    import TagField from "./TagField.svelte";
+    import TagPicker from "../TagPicker.svelte";
     import IconButton from "../IconButton.svelte";
 
     let {
@@ -115,7 +116,7 @@
 
     /** Asks before deleting the transaction being edited. */
     async function remove() {
-        if (!tx || !confirm("Delete this transaction?")) {
+        if (!tx || !await ask("Delete this transaction?")) {
             return;
         }
 
@@ -210,7 +211,16 @@
             <textarea rows="2" bind:value={fields.note}></textarea>
         </label>
 
-        <TagField bind:tagIds={fields.tagIds} />
+        <TagPicker
+            label="Tags"
+            tags={finance.tags}
+            bind:tagIds={fields.tagIds}
+            create={async (name) => {
+                const answer = await finance.ensureTag(name);
+
+                return answer.ok ? { ok: true, id: answer.data.id } : answer;
+            }}
+        />
 
         <ReceiptField
             bind:file={receiptFile}

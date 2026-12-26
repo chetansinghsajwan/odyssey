@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -54,7 +55,7 @@
     async function remove() {
         const warning = `Delete the category "${category.name}"? Its transactions become uncategorized and its budget is removed.`;
 
-        if (!confirm(warning)) {
+        if (!await ask(warning)) {
             return;
         }
 

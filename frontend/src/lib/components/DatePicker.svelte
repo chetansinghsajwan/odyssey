@@ -1,20 +1,10 @@
 <script lang="ts">
+    import { CalendarDate, type DateValue, parseDate } from "@internationalized/date";
     import CalendarDays from "@lucide/svelte/icons/calendar-days";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import { tick } from "svelte";
-    import { visibleDays } from "#lib/calendar/range.ts";
-    import { isWithin, moveFocus } from "#lib/date-pick.ts";
-    import {
-        addMonthsToDate,
-        formatDayWithYear,
-        formatMonth,
-        type IsoDate,
-        monthOf,
-        todayDate,
-        weekdayOf,
-    } from "#lib/finance/dates.ts";
-    import { placePopover } from "#lib/popover.ts";
+    import { Calendar, Popover } from "bits-ui";
+    import { formatDayWithYear, type IsoDate, todayDate } from "#lib/finance/dates.ts";
 
     let {
         value = $bindable(""),
@@ -33,108 +23,88 @@
         label?: string;
     } = $props();
 
-    const id = $props.id();
-
-    let trigger = $state<HTMLButtonElement>();
-    let popover = $state<HTMLDivElement>();
     let isOpen = $state(false);
-
-    /** Any day of the month on show, and the day the keyboard is on. */
-    let view = $state<IsoDate>(todayDate());
-    let focused = $state<IsoDate>(todayDate());
+    let trigger = $state<HTMLButtonElement | null>(null);
 
     const today = todayDate();
-    const days = $derived(visibleDays("month", view));
-    const weekdays = $derived(days.slice(0, 7).map((day) => weekdayOf(day).slice(0, 2)));
 
-    /** Puts the keyboard on a day, showing its month. */
-    async function focusDay(day: IsoDate) {
-        focused = day;
-
-        if (monthOf(day) !== monthOf(view)) {
-            view = day;
-        }
-
-        await tick();
-        popover?.querySelector<HTMLButtonElement>(`[data-date="${day}"]`)?.focus();
-    }
-
-    /** Starts on the chosen day, or today, or the nearest day inside the limits. */
-    async function opened() {
-        if (!popover || !trigger) {
-            return;
-        }
-
-        const start = value !== "" ? value : today;
-        const inside = isWithin(start, min, max) ? start : min !== "" && start < min ? min : max;
-
-        view = inside;
-        placePopover(popover, trigger);
-        await focusDay(inside);
-        placePopover(popover, trigger);
-    }
-
-    function close() {
-        popover?.hidePopover();
-        trigger?.focus();
-    }
+    /** The calendar speaks dates of its own, so the app's ISO text is converted at this edge. */
+    const toDate = (day: IsoDate): CalendarDate | undefined => (day === "" ? undefined : parseDate(day));
 
     function pick(day: IsoDate) {
         value = day;
-        close();
-    }
-
-    function clear() {
-        value = "";
-        close();
-    }
-
-    function gridKeydown(event: KeyboardEvent) {
-        const next = moveFocus(focused, event.key);
-
-        if (next !== null) {
-            event.preventDefault();
-
-            if (isWithin(next, min, max)) {
-                void focusDay(next);
-            }
-        }
-    }
-
-    function popoverKeydown(event: KeyboardEvent) {
-        // Keys inside the picker belong to it: they must not reach the page's own shortcuts.
-        event.stopPropagation();
-
-        if (event.key === "Escape") {
-            event.preventDefault();
-            close();
-        }
-    }
-
-    function windowMoved(event: Event) {
-        if (isOpen && !popover?.contains(event.target as Node)) {
-            popover?.hidePopover();
-        }
+        isOpen = false;
+        trigger?.focus();
     }
 </script>
 
-<svelte:window onresize={windowMoved} onscrollcapture={windowMoved} />
-
 <div class="date">
-    <button
-        bind:this={trigger}
-        class="trigger"
-        type="button"
-        popovertarget="{id}-calendar"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-label={label}
-    >
-        <span class="text" class:empty={value === ""}>
-            {value === "" ? "Pick a date" : formatDayWithYear(value)}
-        </span>
-        <CalendarDays size={16} aria-hidden="true" />
-    </button>
+    <Popover.Root bind:open={isOpen}>
+        <Popover.Trigger bind:ref={trigger} class="trigger" aria-label={label}>
+            <span class="text" class:empty={value === ""}>
+                {value === "" ? "Pick a date" : formatDayWithYear(value)}
+            </span>
+            <CalendarDays size={16} aria-hidden="true" />
+        </Popover.Trigger>
+
+        <Popover.Portal>
+            <Popover.Content class="calendar" sideOffset={4} align="start" aria-label="Choose a date">
+                <Calendar.Root
+                    type="single"
+                    weekStartsOn={1}
+                    weekdayFormat="short"
+                    fixedWeeks
+                    value={toDate(value)}
+                    placeholder={toDate(value ?? today) ?? parseDate(today)}
+                    minValue={toDate(min)}
+                    maxValue={toDate(max)}
+                    onValueChange={(next: DateValue | undefined) => next && pick(next.toString())}
+                >
+                    {#snippet children({ months, weekdays })}
+                        <Calendar.Header class="cal-head">
+                            <Calendar.PrevButton class="cal-step" aria-label="Previous month">
+                                <ChevronLeft size={16} aria-hidden="true" />
+                            </Calendar.PrevButton>
+                            <Calendar.Heading class="cal-title" />
+                            <Calendar.NextButton class="cal-step" aria-label="Next month">
+                                <ChevronRight size={16} aria-hidden="true" />
+                            </Calendar.NextButton>
+                        </Calendar.Header>
+
+                        {#each months as month (month.value.toString())}
+                            <Calendar.Grid class="cal-grid">
+                                <Calendar.GridHead>
+                                    <Calendar.GridRow class="cal-row">
+                                        {#each weekdays as weekday (weekday)}
+                                            <Calendar.HeadCell class="cal-weekday">{weekday.slice(0, 2)}</Calendar.HeadCell>
+                                        {/each}
+                                    </Calendar.GridRow>
+                                </Calendar.GridHead>
+                                <Calendar.GridBody>
+                                    {#each month.weeks as week, index (index)}
+                                        <Calendar.GridRow class="cal-row">
+                                            {#each week as date (date.toString())}
+                                                <Calendar.Cell {date} month={month.value} class="cal-cell">
+                                                    <Calendar.Day class="cal-day" />
+                                                </Calendar.Cell>
+                                            {/each}
+                                        </Calendar.GridRow>
+                                    {/each}
+                                </Calendar.GridBody>
+                            </Calendar.Grid>
+                        {/each}
+                    {/snippet}
+                </Calendar.Root>
+
+                <div class="cal-foot">
+                    <button class="cal-link" type="button" disabled={(min !== "" && today < min) || (max !== "" && today > max)} onclick={() => pick(today)}>Today</button>
+                    {#if !required && value !== ""}
+                        <button class="cal-link" type="button" onclick={() => pick("")}>Clear</button>
+                    {/if}
+                </div>
+            </Popover.Content>
+        </Popover.Portal>
+    </Popover.Root>
 
     <!-- The browser checks a required date through this hidden field, which sends focus to the button. -->
     <input
@@ -149,74 +119,12 @@
     />
 </div>
 
-<div
-    bind:this={popover}
-    id="{id}-calendar"
-    class="calendar"
-    popover="auto"
-    role="dialog"
-    aria-label="Choose a date"
-    tabindex="-1"
-    onkeydown={popoverKeydown}
-    ontoggle={(event) => {
-        isOpen = event.newState === "open";
-
-        if (isOpen) {
-            void opened();
-        }
-    }}
->
-    <div class="head">
-        <button class="step" type="button" aria-label="Previous month" onclick={() => (view = addMonthsToDate(view, -1))}>
-            <ChevronLeft size={16} aria-hidden="true" />
-        </button>
-        <span class="title" aria-live="polite">{formatMonth(monthOf(view))}</span>
-        <button class="step" type="button" aria-label="Next month" onclick={() => (view = addMonthsToDate(view, 1))}>
-            <ChevronRight size={16} aria-hidden="true" />
-        </button>
-    </div>
-
-    <!-- The arrow keys move between days, so the grid takes the key presses of its buttons. -->
-    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <div class="grid" role="grid" tabindex="-1" aria-label={formatMonth(monthOf(view))} onkeydown={gridKeydown}>
-        {#each weekdays as weekday (weekday)}
-            <span class="weekday" role="columnheader">{weekday}</span>
-        {/each}
-
-        {#each days as day (day)}
-            <button
-                class="day"
-                class:outside={monthOf(day) !== monthOf(view)}
-                class:today={day === today}
-                class:selected={day === value}
-                type="button"
-                role="gridcell"
-                data-date={day}
-                tabindex={day === focused ? 0 : -1}
-                aria-selected={day === value}
-                aria-current={day === today ? "date" : undefined}
-                disabled={!isWithin(day, min, max)}
-                onclick={() => pick(day)}
-            >
-                {Number(day.slice(8))}
-            </button>
-        {/each}
-    </div>
-
-    <div class="foot">
-        <button class="link" type="button" disabled={!isWithin(today, min, max)} onclick={() => pick(today)}>Today</button>
-        {#if !required && value !== ""}
-            <button class="link" type="button" onclick={clear}>Clear</button>
-        {/if}
-    </div>
-</div>
-
 <style>
     .date {
         position: relative;
     }
 
-    .trigger {
+    :global(.trigger) {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -232,14 +140,14 @@
         cursor: pointer;
     }
 
-    .trigger:focus-visible,
-    .trigger[aria-expanded="true"] {
+    :global(.trigger:focus-visible),
+    :global(.trigger[data-state="open"]) {
         border-color: var(--accent);
         outline: 1px solid var(--accent);
         outline-offset: 0;
     }
 
-    .trigger :global(svg) {
+    :global(.trigger svg) {
         flex: none;
         color: var(--text-muted);
     }
@@ -260,43 +168,30 @@
         pointer-events: none;
     }
 
-    /* The calendar is a popover, which the browser draws above the page. The rest resets its plain look. */
-    .calendar {
-        position: fixed;
-        inset: auto;
-        margin: 0;
-        padding: 0.75rem;
+    :global(.calendar) {
+        z-index: 70;
         width: 17.5rem;
+        padding: 0.75rem;
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
         color: var(--text);
         font-size: var(--text-md);
+        outline: none;
     }
 
-    .calendar:popover-open {
-        animation: calendar-in var(--slide);
-    }
-
-    @keyframes calendar-in {
-        from {
-            opacity: 0;
-            transform: translateY(-4px);
-        }
-    }
-
-    .head {
+    :global(.cal-head) {
         display: flex;
         align-items: center;
         justify-content: space-between;
         margin-bottom: 0.5rem;
     }
 
-    .title {
+    :global(.cal-title) {
         font-weight: 600;
     }
 
-    .step {
+    :global(.cal-step) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -307,35 +202,38 @@
         background: transparent;
         color: var(--text-muted);
         cursor: pointer;
-        transition:
-            background-color var(--motion),
-            transform 80ms ease-out;
     }
 
-    .step:hover {
+    :global(.cal-step:hover) {
         background: color-mix(in srgb, var(--accent) 10%, transparent);
         color: var(--text);
     }
 
-    .step:active {
-        background: color-mix(in srgb, var(--accent) 22%, transparent);
-        transform: scale(0.92);
+    :global(.cal-grid) {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 2px;
+        table-layout: fixed;
     }
 
-    .grid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 2px;
-    }
-
-    .weekday {
+    :global(.cal-weekday) {
         padding: 0.25rem 0;
         color: var(--text-muted);
         font-size: var(--text-xs);
+        font-weight: 400;
         text-align: center;
     }
 
-    .day {
+    :global(.cal-cell) {
+        padding: 0;
+        text-align: center;
+    }
+
+    :global(.cal-day) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
         aspect-ratio: 1;
         border: 1px solid transparent;
         border-radius: 8px;
@@ -345,37 +243,37 @@
         cursor: pointer;
     }
 
-    .day:hover:not(:disabled, .selected) {
+    :global(.cal-day:hover:not([data-selected], [data-disabled])) {
         background: color-mix(in srgb, var(--accent) 10%, transparent);
     }
 
-    .day:focus-visible {
+    :global(.cal-day:focus-visible) {
         outline: 2px solid var(--accent);
         outline-offset: 1px;
     }
 
-    .day.outside {
+    :global(.cal-day[data-outside-month]) {
         color: var(--text-muted);
         opacity: 0.6;
     }
 
-    .day.today {
+    :global(.cal-day[data-today]) {
         border-color: var(--accent);
     }
 
-    .day.selected {
+    :global(.cal-day[data-selected]) {
         background: var(--accent);
         color: var(--accent-text);
         font-weight: 600;
         opacity: 1;
     }
 
-    .day:disabled {
+    :global(.cal-day[data-disabled]) {
         opacity: 0.3;
         cursor: default;
     }
 
-    .foot {
+    :global(.cal-foot) {
         display: flex;
         justify-content: space-between;
         margin-top: 0.5rem;
@@ -383,7 +281,7 @@
         border-top: 1px solid var(--border);
     }
 
-    .link {
+    :global(.cal-link) {
         padding: 0.25rem 0.5rem;
         border: 0;
         border-radius: 6px;
@@ -394,11 +292,11 @@
         cursor: pointer;
     }
 
-    .link:hover:not(:disabled) {
+    :global(.cal-link:hover:not(:disabled)) {
         background: color-mix(in srgb, var(--accent) 10%, transparent);
     }
 
-    .link:disabled {
+    :global(.cal-link:disabled) {
         color: var(--text-muted);
         cursor: default;
     }

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Plus from "@lucide/svelte/icons/plus";
@@ -63,7 +64,7 @@
                 icon: Trash,
                 danger: true,
                 onselect: async () => {
-                    if (confirm(`Delete "${project.name}"? Its tasks and transactions stay, without a project.`)) {
+                    if (await ask(`Delete "${project.name}"? Its tasks and transactions stay, without a project.`)) {
                         await projects.delete(project.id);
                     }
                 },

@@ -1,5 +1,5 @@
 import { cubicOut } from "svelte/easing";
-import { fade, fly, scale, slide } from "svelte/transition";
+import { fade, fly, slide } from "svelte/transition";
 
 /** True when the person asked their device for less motion. */
 export function prefersReducedMotion(): boolean {
@@ -27,16 +27,6 @@ export function panel(
         duration: ms(quick + 20),
         easing: cubicOut,
     });
-}
-
-/** A dialog that grows a little from its centre while it fades. */
-export function dialog(node: Element) {
-    return scale(node, { start: 0.97, duration: ms(quick), easing: cubicOut });
-}
-
-/** The dim layer behind a dialog. */
-export function backdrop(node: Element) {
-    return fade(node, { duration: ms(quick), easing: cubicOut });
 }
 
 /** A new item that fades in, such as a comment that was just posted. */

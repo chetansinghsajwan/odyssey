@@ -75,10 +75,11 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 ### 6.2 Fields
 
 1. **Text fields** use `.field`: a muted label above, then the input in `--bg` with a 1px border. Focus draws a 1px accent border and outline.
-2. **Dropdowns** use `Select`, which keeps the native picker on phones. A `field` dropdown fills a form row, a `compact` one sits in a toolbar, and a `chip` is a small pill with a caption, used for filters and in the bulk bar.
-3. **Dates** use `DatePicker` and `DateTimePicker`. The time drops under the date when the row is narrow.
-4. **Checkboxes:** every checkbox is a ring, filled with the accent and ticked when checked. `input[type="checkbox"]` is styled globally, and the touch checkboxes that pick rows for a bulk edit (`.pick`) are rings too. Never use a native or a square checkbox.
-5. **Errors:** a message in `--red` under the form, with `role="alert"`, saying what went wrong and how to fix it.
+2. **Dropdowns** use `Select`, built on Bits UI, with the same popup on every device. A `field` dropdown fills a form row, a `compact` one sits in a toolbar, and a `chip` is a small pill with a caption, used for filters and in the bulk bar.
+3. **Tags** use `TagPicker`, a Bits UI combobox that picks existing tags or creates a new one.
+4. **Dates** use `DatePicker` and `DateTimePicker`. The time drops under the date when the row is narrow.
+5. **Checkboxes:** every checkbox is a ring, filled with the accent and ticked when checked. `input[type="checkbox"]` is styled globally, and the touch checkboxes that pick rows for a bulk edit (`.pick`) are rings too. Never use a native or a square checkbox.
+6. **Errors:** a message in `--red` under the form, with `role="alert"`, saying what went wrong and how to fix it.
 
 ### 6.3 Lists and rows
 
@@ -108,14 +109,14 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
 2. **Always ease out:** use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms, a gentler ease out) for the pill that slides between tabs in CSS, and `cubicOut` in Svelte transitions. Never `linear` or the default `ease`.
-3. **Helpers:** use `panel`, `dialog`, `backdrop`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
+3. **Helpers:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
 4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
 5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
-6. **Popup depth:** every popup opens as two moves at the same time, a foreground one and a background one. This is the one place motion is slower than 200ms, and it is agreed.
-   - **Foreground:** the popup grows from 97% to full size while it fades in, and the veil fades in (`dialog` and `backdrop`, 160ms, `cubicOut`).
-   - **Background:** the whole page behind steps back and goes soft: it scales down to 98.5% and blurs by 6px over 0.6s with `cubic-bezier(0.25, 0.5, 0.4, 1)`, a gentle ease out that does not start abruptly. It returns the same way when the popup starts to close. It is the `.shell.receded` rule in `app.css`, switched by the count of open popups in `src/lib/popup`.
-   - **Veil:** one veil for every popup, the page's own `--bg` at 45% (the global `.scrim` in `app.css`), so it frosts a light theme and deepens a dark one. A popup never sets its own veil color.
-   - **Every popup:** a new popup puts `use:popup` on its scrim, which moves the scrim out of the shell and counts the popup. The palette sits over other popups with its own `z-index`.
+6. **Popups:** every popup comes from Bits UI, so focus, Escape, outside click, scroll lock and layering are not written by hand.
+   - **Dialogs:** use `Modal` (a Bits `Dialog`). It grows from 97% to full size while it fades in, over `var(--slide)`, and it fills the screen on phones when `sheet` is set.
+   - **Veil:** one veil for every popup, the page's own `--bg` at 45% (the global `.scrim` in `app.css`). A popup never sets its own veil color.
+   - **Confirm:** ask with `ask()` from `src/lib/confirm`, never the native `confirm()`, except where the answer must be synchronous.
+   - **Menus, tooltips, selects:** use `ContextMenu`, `IconButton`, `Select` and `CommandPalette`, not new hand-built popups.
 
 ## 8. Writing
 

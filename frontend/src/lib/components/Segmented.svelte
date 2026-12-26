@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts" generics="T extends string">
-    import SlideHighlight from "./SlideHighlight.svelte";
+    import { ToggleGroup } from "bits-ui";
 
     let {
         options,
@@ -29,31 +29,39 @@
     } = $props();
 </script>
 
-<div class="seg {tone}" role="group" aria-label={label}>
-    <SlideHighlight selector=".on" />
+{#snippet content(option: SegmentedOption<string>)}
+    {#if option.icon}
+        <option.icon size={14} aria-hidden="true" />
+    {/if}
+    {option.label}
+{/snippet}
 
-    {#each options as option (option.value)}
-        {@const on = option.value === value}
-        {#if option.href !== undefined}
-            <a class:on href={option.href} aria-current={on ? "page" : undefined}>
-                {#if option.icon}
-                    <option.icon size={14} aria-hidden="true" />
-                {/if}
-                {option.label}
+{#if options.some((option) => option.href !== undefined)}
+    <nav class="seg {tone}" aria-label={label}>
+        {#each options as option (option.value)}
+            <a href={option.href} data-state={option.value === value ? "on" : "off"} aria-current={option.value === value ? "page" : undefined}>
+                {@render content(option)}
             </a>
-        {:else}
-            <button type="button" class:on aria-pressed={on} onclick={() => onchange?.(option.value)}>
-                {#if option.icon}
-                    <option.icon size={14} aria-hidden="true" />
-                {/if}
-                {option.label}
-            </button>
-        {/if}
-    {/each}
-</div>
+        {/each}
+    </nav>
+{:else}
+    <ToggleGroup.Root
+        type="single"
+        class="seg {tone}"
+        aria-label={label}
+        {value}
+        onValueChange={(next) => next && onchange?.(next as T)}
+    >
+        {#each options as option (option.value)}
+            <ToggleGroup.Item value={option.value} class="seg-item">
+                {@render content(option)}
+            </ToggleGroup.Item>
+        {/each}
+    </ToggleGroup.Root>
+{/if}
 
 <style>
-    .seg {
+    :global(.seg) {
         position: relative;
         display: flex;
         gap: 2px;
@@ -61,20 +69,10 @@
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg);
-        --highlight-radius: 6px;
     }
 
-    .solid {
-        --highlight: var(--accent);
-    }
-
-    .soft {
-        --highlight: color-mix(in srgb, var(--accent) 16%, transparent);
-    }
-
-    button,
-    a {
-        position: relative;
+    :global(.seg-item),
+    .seg a {
         display: inline-flex;
         flex: 1;
         align-items: center;
@@ -92,22 +90,24 @@
         cursor: pointer;
     }
 
-    button:hover:not(.on),
-    a:hover:not(.on) {
+    :global(.seg-item:hover:not([data-state="on"])),
+    .seg a:hover:not([data-state="on"]) {
         color: var(--text);
     }
 
-    .solid .on {
+    :global(.seg.solid [data-state="on"]) {
+        background: var(--accent);
         color: var(--accent-text);
     }
 
-    .soft .on {
+    :global(.seg.soft [data-state="on"]) {
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
         color: var(--accent);
     }
 
     @media (pointer: coarse) {
-        button,
-        a {
+        :global(.seg-item),
+        .seg a {
             min-height: 2.25rem;
         }
     }

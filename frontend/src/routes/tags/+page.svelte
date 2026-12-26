@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
     import Trash2 from "@lucide/svelte/icons/trash-2";
     import IconButton from "#lib/components/IconButton.svelte";
@@ -49,7 +50,7 @@
         const count = taskCount(tag);
         const question = `Delete the tag "${tag.name}"? It will be removed from ${count} ${count === 1 ? "task" : "tasks"}.`;
 
-        if (confirm(question)) {
+        if (await ask(question)) {
             await board.deleteTag(tag.id);
         }
     }

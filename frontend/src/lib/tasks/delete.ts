@@ -1,4 +1,5 @@
 import type { Task } from "#lib/board/board.svelte.ts";
+import { ask } from "#lib/confirm/current.ts";
 import { board } from "#lib/session/current.ts";
 
 /**
@@ -9,7 +10,9 @@ export async function confirmDeleteTask(task: Task): Promise<boolean> {
     const warning =
         board.subtasksOf(task.id).length > 0 ? " and its sub-tasks" : "";
 
-    if (!confirm(`Delete "${task.title}"${warning}? This cannot be undone.`)) {
+    if (
+        !(await ask(`Delete "${task.title}"${warning}? This cannot be undone.`))
+    ) {
         return false;
     }
 

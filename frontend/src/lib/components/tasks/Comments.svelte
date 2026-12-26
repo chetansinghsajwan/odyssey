@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import SendHorizontal from "@lucide/svelte/icons/send-horizontal";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
@@ -115,7 +116,7 @@
 
     /** Asks before removing a comment. */
     async function remove(comment: Comment) {
-        if (!confirm("Delete this comment? This cannot be undone.")) {
+        if (!await ask("Delete this comment? This cannot be undone.")) {
             return;
         }
 

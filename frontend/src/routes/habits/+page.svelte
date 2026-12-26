@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Flame from "@lucide/svelte/icons/flame";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -62,7 +63,7 @@
 
     /** Asks before removing a habit, because its history goes with it. */
     async function removeHabit(habit: Habit) {
-        if (confirm(`Delete "${habit.name}"? Its history is no longer shown.`)) {
+        if (await ask(`Delete "${habit.name}"? Its history is no longer shown.`)) {
             report(await habits.delete(habit.id));
         }
     }

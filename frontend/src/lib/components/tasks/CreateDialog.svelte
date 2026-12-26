@@ -1,9 +1,8 @@
 <script lang="ts">
-    import { popup } from "#lib/popup/action.ts";
     import Check from "@lucide/svelte/icons/check";
+    import { Checkbox, Label } from "bits-ui";
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
-    import { backdrop, dialog } from "#lib/motion.ts";
     import { board, session } from "#lib/session/current.ts";
     import {
         type TaskDraft,
@@ -19,6 +18,7 @@
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskFields from "./TaskFields.svelte";
     import IconButton from "../IconButton.svelte";
+    import Modal from "../Modal.svelte";
 
     /** The day to start the new task on, such as one picked on the calendar. Without it, today. */
     let { startDate }: { startDate?: string } = $props();
@@ -100,19 +100,9 @@
     }
 </script>
 
-<!-- The scrim only dims the page: closing is by the button, Cancel or Esc, so a stray click
-     cannot throw away what was typed. -->
-<div class="scrim" use:popup in:backdrop out:backdrop>
-    <div
-        class="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="create-task-title"
-        tabindex="-1"
-        {onkeydown}
-        in:dialog
-        out:dialog
-    >
+<!-- Closing is by the button, Cancel or Esc, so a stray click cannot throw away what was typed. -->
+<Modal onclose={closePanel} labelledby="create-task-title" width="min(100% - 2rem, 40rem)" top handlesEscape={false}>
+    <div role="presentation" {onkeydown}>
         <header>
             <h2 id="create-task-title">New task</h2>
             <kbd>Esc</kbd>
@@ -131,10 +121,16 @@
             </div>
 
             <footer>
-                <label class="toggle">
-                    <input type="checkbox" bind:checked={createAnother} />
-                    Create another
-                </label>
+                <div class="toggle">
+                    <Checkbox.Root id="create-another" class="ring" bind:checked={createAnother}>
+                        {#snippet children({ checked })}
+                            {#if checked}
+                                <Check size={12} strokeWidth={3} aria-hidden="true" />
+                            {/if}
+                        {/snippet}
+                    </Checkbox.Root>
+                    <Label.Root for="create-another">Create another</Label.Root>
+                </div>
                 {#if lastCreated}
                     <span class="created" role="status">Created "{lastCreated}"</span>
                 {/if}
@@ -143,24 +139,9 @@
             </footer>
         </form>
     </div>
-</div>
+</Modal>
 
 <style>
-    .scrim {
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 2.75rem 1rem 1rem;
-        overflow-y: auto;
-    }
-
-    .dialog {
-        width: min(100%, 40rem);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
-        background: var(--surface);
-    }
-
     header {
         display: flex;
         align-items: center;

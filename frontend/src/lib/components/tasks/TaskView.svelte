@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { Progress } from "bits-ui";
     import Check from "@lucide/svelte/icons/check";
     import Flag from "@lucide/svelte/icons/flag";
     import Link from "@lucide/svelte/icons/link";
@@ -80,9 +81,9 @@
         {#if subtasks.length === 0}
             <p class="none">No sub-tasks</p>
         {:else}
-            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="Sub-tasks done">
+            <Progress.Root class="subtask-progress" value={progress.done} max={progress.total} aria-label="Sub-tasks done">
                 <i style:width="{(progress.done / progress.total) * 100}%"></i>
-            </div>
+            </Progress.Root>
             {#each subtasks as subtask (subtask.id)}
                 {@const done = isDone(subtask, board.statuses)}
                 {@const subStatus = board.statuses.find((entry) => entry.id === subtask.statusId)}
@@ -328,14 +329,14 @@
         overflow-wrap: anywhere;
     }
 
-    .progress {
+    :global(.subtask-progress) {
         height: 4px;
         overflow: hidden;
         border-radius: 999px;
         background: var(--border);
     }
 
-    .progress i {
+    :global(.subtask-progress) i {
         display: block;
         height: 100%;
         background: var(--green);

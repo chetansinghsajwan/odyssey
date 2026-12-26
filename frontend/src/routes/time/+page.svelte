@@ -1,6 +1,8 @@
 <script lang="ts">
+    import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
+    import { AlertDialog, Collapsible } from "bits-ui";
     import { formatDayHeading, todayDate } from "#lib/finance/dates.ts";
     import { rightClick } from "#lib/context-menu/action.ts";
     import type { MenuItem } from "#lib/context-menu/items.ts";
@@ -19,6 +21,9 @@
 
     /** The message about a failed delete, or null. */
     let message = $state<string | null>(null);
+
+    /** The entry waiting for the answer to the delete question, or null. */
+    let deleting = $state<TimeEntry | null>(null);
 
     const days = $derived(groupByDay(time.items));
     const today = $derived(todayDate());
@@ -51,18 +56,19 @@
         return [
             { type: "item", label: "Edit", icon: Pencil, onselect: () => void (editing = entry.id) },
             { type: "separator" },
-            { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => remove(entry) },
+            { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => void (deleting = entry) },
         ];
     }
 
-    /** Asks before removing an entry, because it cannot be brought back. */
-    async function remove(entry: TimeEntry) {
-        if (!confirm("Delete this time entry? This cannot be undone.")) {
+    /** Removes the entry the dialog asked about. */
+    async function confirmRemove() {
+        if (!deleting) {
             return;
         }
 
-        const answer = await time.delete(entry.id);
+        const answer = await time.delete(deleting.id);
         message = answer.ok ? null : answer.message;
+        deleting = null;
     }
 </script>
 
@@ -75,10 +81,15 @@
 <div class="page">
     <TimerBar />
 
-    <details class="manual">
-        <summary>Add an entry by hand</summary>
-        <TimeEntryForm submitLabel="Add entry" onsave={add} />
-    </details>
+    <Collapsible.Root class="manual">
+        <Collapsible.Trigger class="manual-toggle">
+            <ChevronRight size={16} aria-hidden="true" />
+            Add an entry by hand
+        </Collapsible.Trigger>
+        <Collapsible.Content class="manual-body">
+            <TimeEntryForm submitLabel="Add entry" onsave={add} />
+        </Collapsible.Content>
+    </Collapsible.Root>
 
     {#if message}
         <p class="form-error" role="alert">{message}</p>
@@ -125,7 +136,7 @@
                                 {#if !entry.isRunning}
                                     <IconButton icon={Pencil} label="Edit entry" onclick={() => (editing = entry.id)} />
                                 {/if}
-                                <IconButton icon={Trash} label="Delete entry" kind="danger" onclick={() => remove(entry)} />
+                                <IconButton icon={Trash} label="Delete entry" kind="danger" onclick={() => (deleting = entry)} />
                             </span>
                         {/if}
                     </li>
@@ -135,19 +146,87 @@
     {/each}
 </div>
 
+<AlertDialog.Root open={deleting !== null} onOpenChange={(open) => !open && (deleting = null)}>
+    <AlertDialog.Portal>
+        <AlertDialog.Overlay class="confirm-scrim" />
+        <AlertDialog.Content class="confirm">
+            <AlertDialog.Title class="confirm-title">Delete this time entry?</AlertDialog.Title>
+            <AlertDialog.Description class="confirm-text">This cannot be undone.</AlertDialog.Description>
+            <div class="confirm-actions">
+                <AlertDialog.Cancel class="button button-quiet">Cancel</AlertDialog.Cancel>
+                <AlertDialog.Action class="button button-danger" onclick={confirmRemove}>Delete</AlertDialog.Action>
+            </div>
+        </AlertDialog.Content>
+    </AlertDialog.Portal>
+</AlertDialog.Root>
+
 <style>
     .page {
         max-width: 44rem;
     }
 
-    .manual {
+    :global(.manual) {
         margin-bottom: 1.5rem;
     }
 
-    .manual summary {
+    :global(.manual-toggle) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
         margin-bottom: 0.5rem;
-        cursor: pointer;
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: var(--text-muted);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    :global(.manual-toggle svg) {
+        transition: rotate var(--motion);
+    }
+
+    :global(.manual-toggle[data-state="open"] svg) {
+        rotate: 90deg;
+    }
+
+    :global(.confirm-scrim) {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+
+    :global(.confirm) {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        z-index: 81;
+        width: min(22rem, calc(100vw - 2rem));
+        padding: 1.25rem;
+        translate: -50% -50%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    :global(.confirm-title) {
+        margin: 0 0 0.5rem;
+        font-family: var(--font-display);
+        font-size: var(--text-base);
+    }
+
+    :global(.confirm-text) {
+        margin: 0 0 1rem;
+        color: var(--text-muted);
+        font-size: var(--text-sm);
+    }
+
+    :global(.confirm-actions) {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
     }
 
     .muted {

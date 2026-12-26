@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
@@ -57,7 +58,7 @@
 
     /** Asks before removing a note, because it cannot be brought back. */
     async function remove(note: Note) {
-        if (!confirm("Delete this note? This cannot be undone.")) {
+        if (!await ask("Delete this note? This cannot be undone.")) {
             return;
         }
 

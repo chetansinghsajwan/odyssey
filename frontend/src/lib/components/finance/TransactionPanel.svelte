@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ask } from "#lib/confirm/current.ts";
     import FileText from "@lucide/svelte/icons/file-text";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
@@ -81,7 +82,7 @@
 
     /** Asks before deleting, then removes the transaction and closes the panel. */
     async function remove() {
-        if (!tx || !confirm(`Delete this ${tx.kind} of ${formatMoney(tx.amountMinor, { currency: tx.currencyCode })}?`)) {
+        if (!tx || !await ask(`Delete this ${tx.kind} of ${formatMoney(tx.amountMinor, { currency: tx.currencyCode })}?`)) {
             return;
         }
 
@@ -138,7 +139,7 @@
 
     /** Removes the receipt after asking. */
     async function removeReceipt() {
-        if (!tx || !confirm("Remove the receipt from this transaction?")) {
+        if (!tx || !await ask("Remove the receipt from this transaction?")) {
             return;
         }
 

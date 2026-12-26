@@ -9,7 +9,7 @@
     import { descendantIds } from "#lib/tasks/tree.ts";
     import DateTimePicker from "../DateTimePicker.svelte";
     import Select from "../Select.svelte";
-    import TagsField from "./TagsField.svelte";
+    import TagPicker from "../TagPicker.svelte";
 
     let {
         draft = $bindable(),
@@ -108,7 +108,17 @@
 
     <div class="field">
         <span>Tags</span>
-        <TagsField bind:tagIds={draft.tagIds} />
+        <TagPicker
+            tags={board.tags}
+            bind:tagIds={draft.tagIds}
+            create={async (name) => {
+                const tag = await board.createTag(name);
+
+                return tag
+                    ? { ok: true, id: tag.id }
+                    : { ok: false, message: board.message ?? "The tag could not be created." };
+            }}
+        />
     </div>
 
     <div class="schedule">
