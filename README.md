@@ -33,4 +33,6 @@ The container images are built by Nix (`nix/backend.nix`, `nix/frontend.nix`), w
 
 To host the web app on Cloud Run, set `IMAGE_REGISTRY` (an Artifact Registry path), `FRONTEND_IMAGE`, `API_URL` (the backend's Cloud Run address), `FRONTEND_SERVICE` and `GCP_REGION`, log in with `gcloud auth login` and `gcloud auth configure-docker`, then run `task deploy-frontend`. Add the web app's address to the backend's `CORS_ORIGINS`.
 
+When CI passes on main, `.github/workflows/deploy.yml` runs: `task migrate-prod` (goose on Neon), then `task deploy-backend` and `task deploy-frontend`. It signs in to Google Cloud with Workload Identity Federation and runs in the `production` GitHub environment. Set these repository variables: `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `GCP_REGION`, `IMAGE_REGISTRY`, `BACKEND_IMAGE`, `BACKEND_SERVICE`, `FRONTEND_IMAGE`, `FRONTEND_SERVICE` and `API_URL`. Set the secret `NEON_DATABASE_URL` (the direct, non-pooled connection string). The service account needs `roles/run.admin`, `roles/artifactregistry.writer` and `roles/iam.serviceAccountUser` on the Cloud Run runtime account. The backend service keeps its own `DATABASE_URL` and other settings between deploys.
+
 Run `task` to list every task. `task check`, `task test` and `task scan` are what CI runs.

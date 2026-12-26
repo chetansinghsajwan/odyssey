@@ -1,0 +1,68 @@
+name: Deploy
+
+# Migrates the Neon database, then deploys the backend and the web app to Cloud Run. It runs after CI
+# succeeds on main, so a failing check never deploys, and no secret meets code from a pull request.
+# A manual run redeploys the chosen commit without a code change. The deploy tasks ask for
+# confirmation, which --yes answers.
+on:
+  # zizmor: ignore[dangerous-triggers] Only a CI run of a push to main deploys (see the job `if`), so no pull request code runs with the secrets.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploys never overlap and never cancel each other, since a half-finished deploy is worse than a queued one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      IMAGE_REGISTRY: ${{ vars.IMAGE_REGISTRY }}
+      BACKEND_IMAGE: ${{ vars.BACKEND_IMAGE }}
+      BACKEND_SERVICE: ${{ vars.BACKEND_SERVICE }}
+      FRONTEND_IMAGE: ${{ vars.FRONTEND_IMAGE }}
+      FRONTEND_SERVICE: ${{ vars.FRONTEND_SERVICE }}
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      # The commit that CI passed, not the latest main, so the deployed code is the tested code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Log in to the registry
+        run: nix develop --command task registry-login
+
+      # The database changes first, so the new backend never runs on an old schema.
+      - name: Migrate the database
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: nix develop --command task --yes migrate-prod
+
+      - name: Deploy the backend
+        run: nix develop --command task --yes deploy-backend
+
+      - name: Deploy the web app
+        run: nix develop --command task --yes deploy-frontend

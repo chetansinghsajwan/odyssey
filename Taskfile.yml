@@ -308,6 +308,37 @@ tasks:
         gcloud run deploy {{.FRONTEND_SERVICE}} --region {{.GCP_REGION}} \
           --image "{{.IMAGE_REGISTRY}}/{{.FRONTEND_IMAGE}}:${sha}" --port 8080 --allow-unauthenticated
 
+  deploy-backend:
+    desc: Push the backend image and deploy it to Cloud Run as BACKEND_SERVICE in GCP_REGION. The service keeps its settings and secrets. Log in with gcloud and to the registry first.
+    prompt: This deploys the backend to Cloud Run. Continue?
+    deps: [push-image-backend]
+    requires:
+      vars: [BACKEND_IMAGE, IMAGE_REGISTRY, BACKEND_SERVICE, GCP_REGION]
+    cmds:
+      - |
+        sha=$(git rev-parse --short HEAD)
+        gcloud run deploy {{.BACKEND_SERVICE}} --region {{.GCP_REGION}} \
+          --image "{{.IMAGE_REGISTRY}}/{{.BACKEND_IMAGE}}:${sha}"
+
+  registry-login:
+    desc: Let skopeo push to the Artifact Registry of GCP_REGION with the gcloud login.
+    requires:
+      vars: [GCP_REGION]
+    cmds:
+      - gcloud auth configure-docker --quiet {{.GCP_REGION}}-docker.pkg.dev
+
+  migrate-prod:
+    desc: Apply the pending migrations to the Neon database in NEON_DATABASE_URL. Use the direct connection, not the pooled one.
+    prompt: This migrates the production database. Continue?
+    requires:
+      vars: [NEON_DATABASE_URL]
+    env:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: "{{.NEON_DATABASE_URL}}"
+      GOOSE_MIGRATION_DIR: "{{.ROOT_DIR}}/backend/migrations"
+    cmds:
+      - goose up
+
   db-init:
     desc: Create the local dev Postgres cluster in .dev/postgres.
     status:
