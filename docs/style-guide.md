@@ -47,7 +47,7 @@ SQL keywords, data types and literals are in capital letters (`CREATE TABLE`, `U
 
 ## 6. App builds
 
-The Linux desktop build runs locally. The Windows, macOS, Android and iOS builds run in `.github/workflows/apps.yml`. Those jobs use the runner's own tools and Bun, not the Nix dev shell, because Nix does not run on Windows. The builds are unsigned.
+Every app build runs in the Nix dev shell, locally and in `.github/workflows/apps.yml`, through the `build-desktop`, `build-android` and `build-ios` tasks. The Windows installer is cross-compiled on Linux, and the macOS and iOS builds use the Xcode of the machine. The release publish jobs use the runner's own `gh`, since they only upload files. The builds are unsigned.
 
 ## 7. Frontend design
 

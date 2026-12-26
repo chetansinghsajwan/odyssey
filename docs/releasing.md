@@ -7,10 +7,10 @@ The Apps workflow (`.github/workflows/apps.yml`) builds the installers.
 | Platform    | Installers                             | Where                     |
 | ----------- | -------------------------------------- | ------------------------- |
 | Android     | one APK for every phone architecture   | `odyssey-android`         |
-| Linux x64   | `.deb`, `.rpm`, `.AppImage`            | `odyssey-linux-x64`       |
-| Linux arm64 | `.deb`, `.rpm`, `.AppImage`            | `odyssey-linux-arm64`     |
+| Linux x64   | `.deb`, `.rpm`                         | `odyssey-linux-x64`       |
+| Linux arm64 | `.deb`, `.rpm`                         | `odyssey-linux-arm64`     |
 | macOS       | one `.dmg` for Apple silicon and Intel | `odyssey-macos-universal` |
-| Windows x64 | `.msi` and an NSIS `.exe`              | `odyssey-windows-x64`     |
+| Windows x64 | an NSIS `.exe`                         | `odyssey-windows-x64`     |
 
 1. **Pull requests:** the apps are built to prove they compile. Nothing is uploaded.
 2. **Pushes to main:** the installers are uploaded as run artifacts, kept for 14 days, and also replace the files of the `latest` pre-release. That release is deleted and made again on each push, so it always holds the newest build of main and its notes name the commit. It is a pre-release, so it is never the "Latest" release of the repository.

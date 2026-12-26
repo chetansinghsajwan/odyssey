@@ -57,15 +57,79 @@ tasks:
 
   check:
     aliases: [ck]
-    desc: Check formatting and lint. Pre-commit and CI call this.
+    desc: Check formatting, lint and that the generated code is current. CI calls this.
     cmds:
       - hk check {{default "--all" .CLI_ARGS}}
+      - task: check-generated
+
+  check-generated:
+    desc: Regenerate the code and fail when it differs from the committed files, so every generated artifact is up to date.
+    cmds:
+      - task: generate
+      - git diff --exit-code -- '*.gen.go' frontend/src/lib/api/schema.d.ts
 
   build-frontend:
     desc: Build the frontend into frontend/build. The Tauri shell embeds this build.
     dir: frontend
     cmds:
       - bun run build
+
+  build-desktop:
+    desc: Build the desktop app and its installers. Tauri build flags go after `--`, for example `task build-desktop -- --no-bundle`.
+    dir: frontend
+    cmds:
+      - bun run tauri build {{.CLI_ARGS}}
+
+  build-android:
+    desc: Create the Android project and build the app. Tauri build flags go after `--`, for example `task build-android -- --debug --apk`.
+    dir: frontend
+    cmds:
+      - bun run tauri android init
+      - bun run tauri android build {{.CLI_ARGS}}
+
+  check-release-tag:
+    desc: Fail when the release tag TAG is not v plus the app version in tauri.conf.json.
+    dir: frontend
+    requires:
+      vars: [TAG]
+    cmds:
+      - |
+        version="$(jq -r .version src-tauri/tauri.conf.json)"
+        if [ "$TAG" != "v$version" ]; then
+          echo "::error::The tag is $TAG but src-tauri/tauri.conf.json says version $version."
+          exit 1
+        fi
+
+  package-android:
+    desc: Copy the built APK to dist. MODE is debug, or release to sign it with the keystore in the KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD variables.
+    dir: frontend
+    requires:
+      vars: [MODE]
+    cmds:
+      - |
+        set -eu
+        version="$(jq -r .version src-tauri/tauri.conf.json)"
+        mkdir -p ../dist
+        if [ "$MODE" = release ]; then
+          unsigned="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-unsigned.apk' | head -n 1)"
+          apksigner="$(find -L "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1)"
+          keystore="$(mktemp)"
+          echo "$KEYSTORE" | base64 -d > "$keystore"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "../dist/Odyssey_${version}_android.apk" "$unsigned"
+          rm -f "$keystore"
+        else
+          apk="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          cp "$apk" "../dist/Odyssey_${version}_android-debug.apk"
+        fi
+
+  build-ios:
+    desc: Create the iOS project and build the app. Tauri build flags go after `--`, for example `task build-ios -- --debug --target aarch64-sim`.
+    dir: frontend
+    cmds:
+      - bun run tauri ios init
+      - bun run tauri ios build {{.CLI_ARGS}}
 
   clean:
     desc: Delete the backend and frontend build outputs. Installed dependencies, .tmp and the dev database stay.
