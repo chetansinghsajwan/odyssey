@@ -40,6 +40,7 @@ jobs:
       API_URL: ${{ vars.API_URL }}
     steps:
       # The commit that CI passed, not the latest main, so the deployed code is the tested code.
+      # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout -- the job `if` allows only a CI run of a push to main, so this is never pull request code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
