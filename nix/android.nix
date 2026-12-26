@@ -21,6 +21,8 @@ in {
     # tools, since the SDK folder is read-only.
     env = pkgs.lib.optionalAttrs supported {
         ANDROID_HOME = home;
+        # Gradle fails when the two differ, and some CI runners preset this one.
+        ANDROID_SDK_ROOT = home;
         NDK_HOME = "${home}/ndk-bundle";
         JAVA_HOME = "${pkgs.jdk17}";
         GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${home}/build-tools/36.1.0/aapt2";

@@ -163,6 +163,17 @@
                         # The registry defaults to ghcr.io under the owner of the origin remote, so no owner
                         # is written in this repo.
                         shellHook = ''
+                            # The Tauri CLI asks rustup, when it is on PATH, which targets are installed, and
+                            # rustup knows nothing of the Nix toolchain. Drop the host's rustup (CI runners
+                            # have one preinstalled) so the CLI reads the Nix toolchain instead.
+                            PATH=$(printf %s "$PATH" | tr ':' '\n' | grep -v '/\.cargo/bin$' | paste -sd: -)
+                            export PATH
+                            ${pkgs.lib.optionalString isDarwin ''
+                                # Use the Xcode of the machine, not the macOS SDK that Nix points at. Only Xcode has
+                                # the iOS SDKs.
+                                unset SDKROOT
+                                export DEVELOPER_DIR="$(/usr/bin/xcode-select -p)"
+                            ''}
                             export BACKEND_PORT="''${BACKEND_PORT:-8080}"
                             export BACKEND_IMAGE="''${BACKEND_IMAGE:-odyssey-backend}"
                             export FRONTEND_PORT="''${FRONTEND_PORT:-8081}"
