@@ -154,4 +154,36 @@
         color: var(--text-muted);
         font-weight: 400;
     }
+
+    /* A phone has no columns to line up, so the head goes and the rows fill the width. */
+    @media (max-width: 48rem) {
+        .scroll {
+            overflow-x: visible;
+        }
+
+        .grid {
+            min-width: 0;
+        }
+
+        .head {
+            display: none;
+        }
+
+        /* A section label, small and in the accent colour, with its fold arrow at the end. */
+        .group {
+            height: 2.5rem;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: var(--text-sm);
+        }
+
+        .group .dot {
+            display: none;
+        }
+
+        .group .chevron {
+            order: 3;
+            margin-left: auto;
+        }
+    }
 </style>

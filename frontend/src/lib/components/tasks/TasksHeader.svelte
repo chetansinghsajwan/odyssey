@@ -23,7 +23,10 @@
 
 <PageHeader title="Tasks">
     {#snippet views()}
-        <Segmented {options} value={page.url.pathname} label="Task views" />
+        <div class="view-segmented">
+            <Segmented {options} value={page.url.pathname} label="Task views" />
+        </div>
+
     {/snippet}
 
     {#snippet actions()}
@@ -38,9 +41,9 @@
                 />
             </label>
 
-        <button type="button" onclick={openCreateDialog}>
+        <button type="button" data-fab onclick={openCreateDialog}>
             <Plus size={16} aria-hidden="true" />
-            Add task
+            <span class="fab-label">Add task</span>
         </button>
     {/snippet}
 </PageHeader>
@@ -83,6 +86,39 @@
     }
 
     @media (max-width: 48rem) {
+        /* The phone's switch is a dropdown beside the filters, so the header's row has nothing in it. */
+        :global(.views:has(> .view-segmented)) {
+            display: none;
+        }
+
+        /* The add button floats over the page, bottom right, above the tab bar, as a round icon. */
+        button[data-fab] {
+            position: fixed;
+            right: 1rem;
+            bottom: calc(4.5rem + env(safe-area-inset-bottom));
+            z-index: 9;
+            justify-content: center;
+            width: 3.5rem;
+            height: 3.5rem;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        button[data-fab] > :global(svg) {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        /* The name stays for screen readers. */
+        .fab-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
         .search {
             flex: 1;
             width: auto;

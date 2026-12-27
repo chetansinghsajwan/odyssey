@@ -10,7 +10,7 @@
     /** The four places a phone reaches in one tap. Every other place is in the sidebar drawer. */
     const tabs: { href: string; label: string; icon: typeof Timer; section: Section }[] = [
         { href: "/today", label: "Today", icon: CalendarCheck, section: "today" },
-        { href: "/tasks/board", label: "Tasks", icon: CheckCheck, section: "tasks" },
+        { href: "/tasks", label: "Tasks", icon: CheckCheck, section: "tasks" },
         { href: "/time", label: "Time", icon: Timer, section: "time" },
         { href: "/finance/transactions", label: "Money", icon: Wallet, section: "finance" },
     ];

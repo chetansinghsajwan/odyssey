@@ -30,7 +30,7 @@
         tab?: boolean;
     }[] = [
         { href: "/today", label: "Today", icon: CalendarCheck, section: "today", tab: true },
-        { href: "/tasks/board", label: "Tasks", icon: CheckCheck, section: "tasks", tab: true },
+        { href: "/tasks", label: "Tasks", icon: CheckCheck, section: "tasks", tab: true },
         { href: "/tags", label: "Tags", icon: Tag, section: "tags" },
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
         { href: "/finance/transactions", label: "Money", icon: Wallet, section: "finance", tab: true },

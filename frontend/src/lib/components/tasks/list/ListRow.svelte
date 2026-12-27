@@ -1,4 +1,5 @@
 <script lang="ts">
+    import CalendarDays from "@lucide/svelte/icons/calendar-days";
     import Check from "@lucide/svelte/icons/check";
     import { rightClick } from "#lib/context-menu/action.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
@@ -111,10 +112,11 @@
         {/if}
     </span>
 
+    <span class="meta">
     <span class="priority" style:color={priorityColor(task.priority)}>
         {#if task.priority !== "none"}
             <Flag size={14} aria-hidden="true" />
-            {priorityName(task.priority)}
+            <span class="priority-name">{priorityName(task.priority)}</span>
         {/if}
     </span>
 
@@ -127,8 +129,14 @@
     </span>
 
     <span class="date starts">{formatDay(task.startsAt)}</span>
-    <span class="date ends" class:overdue>{formatDay(task.endsAt)}</span>
+    <span class="date ends" class:overdue>
+        {#if task.endsAt}
+            <CalendarDays class="date-icon" size={12} aria-hidden="true" />
+            {formatDay(task.endsAt)}
+        {/if}
+    </span>
     <span class="hours">{formatHours(task.durationHours)}{task.durationHours === undefined ? "" : "h"}</span>
+    </span>
 </div>
 
 <style>
@@ -195,6 +203,11 @@
         }
     }
 
+    /* On a wide screen the details are cells of the row's grid, as if there were no wrapper. */
+    .meta {
+        display: contents;
+    }
+
     .title {
         display: flex;
         align-items: center;
@@ -249,6 +262,10 @@
         white-space: nowrap;
     }
 
+    .ends :global(.date-icon) {
+        display: none;
+    }
+
     .date.overdue {
         color: var(--red);
         font-weight: 600;
@@ -256,5 +273,73 @@
 
     .hours {
         text-align: right;
+    }
+
+    /*
+     * On a phone a row is flat, like a to-do app: a circle, the title, a small due date under it
+     * and the priority flag at the end. The rest is in the task's panel.
+     */
+    @media (max-width: 48rem) {
+        .row {
+            grid-template-columns: 2rem minmax(0, 1fr) auto;
+            grid-template-areas:
+                "tick title priority"
+                ". due .";
+            align-items: center;
+            gap: 0.125rem 0.5rem;
+            height: auto;
+            min-height: 3.5rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .row::before,
+        .title > :not(.name):not(.pick),
+        .who,
+        .tags,
+        .starts,
+        .hours,
+        .priority-name,
+        .date:empty {
+            display: none;
+        }
+
+        .row :global(.tick-box) {
+            grid-area: tick;
+        }
+
+        .meta {
+            display: contents;
+        }
+
+        .title {
+            grid-area: title;
+        }
+
+        .name {
+            display: -webkit-box;
+            overflow: hidden;
+            font-size: var(--text-base);
+            line-height: 1.3;
+            white-space: normal;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
+        .priority {
+            grid-area: priority;
+        }
+
+        .ends :global(.date-icon) {
+            display: block;
+        }
+
+        .ends {
+            display: inline-flex;
+            grid-area: due;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: var(--text-xs);
+        }
     }
 </style>

@@ -13,12 +13,14 @@
 </script>
 
 <div class="filters">
-    <TaskFilters />
+    <TaskFilters toggleLabel="Filters and sort">
+        {#snippet extra()}
+            <span class="grow"></span>
 
-    <span class="grow"></span>
-
-    <FilterSelect label="Group by" bind:value={listState.groupBy} options={fieldOptions} />
-    <FilterSelect label="Sort by" bind:value={listState.sortBy} options={fieldOptions} />
+            <FilterSelect label="Group by" bind:value={listState.groupBy} options={fieldOptions} />
+            <FilterSelect label="Sort by" bind:value={listState.sortBy} options={fieldOptions} />
+        {/snippet}
+    </TaskFilters>
 </div>
 
 <style>
@@ -32,5 +34,12 @@
 
     .grow {
         flex: 1;
+    }
+
+    /* Folded into the filters on a phone, where the spacer would only force a new row. */
+    @media (max-width: 48rem) {
+        .grow {
+            display: none;
+        }
     }
 </style>
