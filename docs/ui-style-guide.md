@@ -46,7 +46,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 1. **Radius:** 6px (`--radius`) for controls, 10px (`--radius-large`) for panels and dialogs. Pills, dots, avatars and rings are fully round.
 2. **Borders:** 1px in `--border`. A ring or a route line is 1.5px.
-3. **No shadows:** a selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`.
+3. **No shadows:** a selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`. This includes the floating add button on phones.
 4. **Page padding:** 1.5rem top and bottom and 2rem at the sides, with room under the content for the phone bar.
 5. **Breakpoint:** one, at `48rem`. Below it the layout is the phone layout.
 
@@ -54,12 +54,14 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 1. **Shell:** on a wide screen a 13rem sidebar on the left and the page to its right. The sidebar is a route: a ring per page on a vertical line, with the current page filled in `--now`.
 2. **Hide and show:** a `<` button in the sidebar header hides it, and a `>` button at the top left of the page shows it again. The choice is kept on the device.
-3. **Phone bar:** below the breakpoint the sidebar becomes a bottom bar of six icons (Today, Tasks, Calendar, Finance, Projects, Settings) with no labels and no border. Projects uses Lucide `folder-kanban`. A soft pill (9% of `--text`) slides behind the current one, and the icons shrink together below 360px. The names stay in the markup for screen readers.
-4. **Page header:** the title, then the switch between the views of the page, then the page's actions. It stays at the top of the screen while the page scrolls under it. The one page-level action is a filled `button` with an icon and words, such as Add task.
-5. **Side panel:** a task or transaction opens in a panel beside the list on a wide screen and in a full-screen sheet on a phone.
-6. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
-7. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
-8. **Fixed space:** a structural element, such as a panel, a column or a toolbar, covers a fixed amount of space and does not grow or shrink with its content, so the layout stays put while the content changes. The side panel is always as tall as the room under the header, and its body scrolls. Content-sized is for the small things inside, such as cards, chips and rows.
+3. **Phone bar:** below the breakpoint the bottom bar has at most four tabs (Today, Tasks, Time and Money) as icons, with no labels and no border. Tasks uses Lucide `check-check`. A soft pill (9% of `--text`) slides behind the current one. The names stay in the markup for screen readers. Never add a fifth tab.
+4. **Phone drawer:** every other page is in the sidebar, which becomes a drawer on a phone. A menu button in a 3rem top bar opens it. It slides in from the left over a scrim, and closes on the scrim, its close button, Escape and every navigation. Its open state is not stored. Sticky page headers sit under the top bar through `--bar-height`.
+5. **Page header:** the title, then the switch between the views of the page, then the page's actions. It stays at the top of the screen while the page scrolls under it. The one page-level action is a filled `button` with an icon and words, such as Add task. On a phone it is a round icon-only button floating at the bottom right above the tab bar.
+6. **Side panel:** a task or transaction opens in a panel beside the list on a wide screen and in a full-screen sheet on a phone.
+7. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
+8. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
+9. **Fixed space:** a structural element, such as a panel, a column or a toolbar, covers a fixed amount of space and does not grow or shrink with its content, so the layout stays put while the content changes. The side panel is always as tall as the room under the header, and its body scrolls. Content-sized is for the small things inside, such as cards, chips and rows.
+10. **Tasks on a phone:** the switch between views is a dropdown (list by default) in one row with a Filters button. The filters, and on the list group by and sort by, fold under that button. A list row is flat: a circle, the title, a small due date under it, a priority flag at the end, and a checkbox to pick it. Tags, assignee, project, counts, start date and hours are left to the task panel.
 
 ## 6. Components
 
