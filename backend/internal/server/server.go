@@ -59,6 +59,9 @@ type Dependencies struct {
 	// Mood holds the mood log of a user.
 	Mood *mood.Service
 
+	// Social signs users in with providers such as Google. Leave it zero to turn that off.
+	Social SocialSignIn
+
 	// CORSOrigins are the origins whose browser pages may call the API. Without any, no page
 	// from another origin can.
 	CORSOrigins []string

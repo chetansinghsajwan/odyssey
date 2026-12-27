@@ -22,6 +22,7 @@ import (
 	"github.com/chetansinghsajwan/odyssey/backend/internal/logging"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/mood"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/notes"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/oauth"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/receipts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/server"
@@ -96,6 +97,7 @@ func run() error {
 			TimeEntries:  timeentries.New(pool),
 			Habits:       habits.New(pool),
 			Mood:         mood.New(pool),
+			Social:       newSocialSignIn(cfg),
 			CORSOrigins:  cfg.CORSOrigins,
 			TrustedProxy: cfg.TrustedProxy,
 		}),
@@ -158,4 +160,20 @@ func newReceiptStore(cfg config.Config) (receipts.Store, error) {
 		AccessKeyID:     cfg.ObjectStorage.AccessKeyID,
 		SecretAccessKey: cfg.ObjectStorage.SecretAccessKey,
 	})
+}
+
+// newSocialSignIn sets up the providers that the configuration enables.
+func newSocialSignIn(cfg config.Config) server.SocialSignIn {
+	social := server.SocialSignIn{
+		Client:        oauth.NewClient(nil),
+		Providers:     map[string]oauth.Provider{},
+		PublicBaseURL: cfg.PublicBaseURL,
+		RedirectURIs:  cfg.AuthRedirectURIs,
+	}
+
+	if cfg.Google != nil {
+		social.Providers["google"] = oauth.Google(cfg.Google.ClientID, cfg.Google.ClientSecret)
+	}
+
+	return social
 }

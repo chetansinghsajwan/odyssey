@@ -91,6 +91,128 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /auth/{provider}/start:
+    get:
+      operationId: startSocialSignIn
+      summary: Start a sign-in with a provider such as Google. The browser is redirected to the provider.
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The provider, for example `google`.
+        - name: redirectUri
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 512
+          description: Where the result is sent. It must be one of the addresses the server allows.
+        - name: codeChallenge
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 43
+            maxLength: 43
+          description: The S256 PKCE challenge of a secret the client keeps, the unpadded base64url of its SHA-256 hash.
+        - name: timeZone
+          in: query
+          schema:
+            type: string
+          description: The IANA time zone for the workspace of a new user. It defaults to UTC.
+      responses:
+        "302":
+          description: Redirect to the provider's sign-in page.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+        "400":
+          description: The redirect address, the challenge or the time zone is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The provider is unknown or not set up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/Failure"
+  /auth/{provider}/callback:
+    get:
+      operationId: finishSocialSignIn
+      summary: Where the provider sends the browser back. It redirects to the client's redirect address with a one-time `code`, or with an `error`.
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: code
+          in: query
+          schema:
+            type: string
+        - name: error
+          in: query
+          schema:
+            type: string
+          description: Set by the provider when the person refused or the sign-in failed.
+      responses:
+        "302":
+          description: Redirect to the client with `code`, or with `error` set to `access_denied`, `email_unverified` or `failed`.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+        "400":
+          description: The state is unknown, expired or already used, so there is no client to return to.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The provider is unknown or not set up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /auth/exchange:
+    post:
+      operationId: exchangeSocialSignIn
+      summary: Trade the one-time code from a social sign-in for a session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeRequest"
+      responses:
+        "200":
+          description: The client is signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          description: The code is unknown, expired, already used, or the verifier does not match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /auth/sign-out:
     post:
       operationId: signOut
@@ -1631,6 +1753,18 @@ components:
         token:
           type: string
           description: The session token. It is shown once, so the client must keep it.
+    ExchangeRequest:
+      type: object
+      required: [code, codeVerifier]
+      properties:
+        code:
+          type: string
+          maxLength: 128
+        codeVerifier:
+          type: string
+          minLength: 43
+          maxLength: 128
+          description: The secret whose S256 hash was sent as `codeChallenge` when the sign-in started.
     SignUpRequest:
       type: object
       required: [email, password, displayName]

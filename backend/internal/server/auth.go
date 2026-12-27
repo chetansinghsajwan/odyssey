@@ -71,12 +71,7 @@ func (l *authLimits) allow(ctx context.Context, email string) error {
 
 // isInvalidInput reports whether an error means the email or the password the user typed is not
 // acceptable, which is a 400 and not a server fault.
-func isInvalidInput(err error) bool {
-	return errors.Is(err, accounts.ErrInvalidEmail) ||
-		errors.Is(err, accounts.ErrPasswordTooShort) ||
-		errors.Is(err, accounts.ErrPasswordTooLong) ||
-		errors.Is(err, accounts.ErrInvalidTimeZone)
-}
+func isInvalidInput(err error) bool { return accounts.IsInvalidInput(err) }
 
 // SignIn checks the email and the password and signs the client in.
 func (s Server) SignIn(ctx context.Context, request api.SignInRequestObject) (api.SignInResponseObject, error) {

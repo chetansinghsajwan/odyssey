@@ -40,11 +40,31 @@ type Config struct {
 	// client address comes from that header and not from the connection.
 	TrustedProxy bool
 
+	// PublicBaseURL is the address the API is reachable at from outside, without a trailing slash.
+	// Social sign-in providers call back to it. It is empty when no provider is configured.
+	PublicBaseURL string
+
+	// AuthRedirectURIs are the client addresses a social sign-in may return to, matched exactly:
+	// the web app's page and the apps' deep links (AUTH_REDIRECT_URIS).
+	AuthRedirectURIs []string
+
+	// Google is the Google sign-in client, or nil when GOOGLE_CLIENT_ID is not set.
+	Google *OAuthClient
+
 	// LogLevel is the lowest level the server logs. Debug adds an entry for every request.
 	LogLevel slog.Level
 
 	// LogFormat is how a log entry is written: JSON for a log service, text for a terminal.
 	LogFormat logging.Format
+}
+
+// OAuthClient is this server's registration at a social sign-in provider.
+type OAuthClient struct {
+	// ClientID is the provider's ID of this server.
+	ClientID string
+
+	// ClientSecret is the secret that proves the server is that client.
+	ClientSecret string
 }
 
 // ObjectStorage holds the settings of an S3-compatible bucket, such as Neon object storage. The
@@ -122,6 +142,11 @@ func Load() (Config, error) {
 		}
 	}
 
+	social, err := loadSocialSignIn()
+	if err != nil {
+		return Config{}, err
+	}
+
 	logLevel, err := loadLogLevel()
 	if err != nil {
 		return Config{}, err
@@ -142,6 +167,10 @@ func Load() (Config, error) {
 		TrustedProxy:  trustedProxy,
 		LogLevel:      logLevel,
 		LogFormat:     logFormat,
+
+		PublicBaseURL:    social.publicBaseURL,
+		AuthRedirectURIs: social.redirectURIs,
+		Google:           social.google,
 	}, nil
 }
 
@@ -226,4 +255,47 @@ func loadCORSOrigins() ([]string, error) {
 	}
 
 	return origins, nil
+}
+
+// socialSignIn holds the settings of the social sign-in providers.
+type socialSignIn struct {
+	publicBaseURL string
+	redirectURIs  []string
+	google        *OAuthClient
+}
+
+// loadSocialSignIn reads the social sign-in settings. A provider is on when its client ID is set,
+// and then its secret, PUBLIC_BASE_URL and AUTH_REDIRECT_URIS must be set too.
+func loadSocialSignIn() (socialSignIn, error) {
+	var social socialSignIn
+
+	clientID := os.Getenv("GOOGLE_CLIENT_ID")
+	if clientID == "" {
+		return social, nil
+	}
+
+	social.google = &OAuthClient{ClientID: clientID, ClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET")}
+	social.publicBaseURL = strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")), "/")
+
+	for uri := range strings.SplitSeq(os.Getenv("AUTH_REDIRECT_URIS"), ",") {
+		uri = strings.TrimSpace(uri)
+		if uri != "" {
+			social.redirectURIs = append(social.redirectURIs, uri)
+		}
+	}
+
+	for name, value := range map[string]string{
+		"GOOGLE_CLIENT_SECRET": social.google.ClientSecret,
+		"PUBLIC_BASE_URL":      social.publicBaseURL,
+	} {
+		if value == "" {
+			return socialSignIn{}, fmt.Errorf("%s is not set: it is needed because GOOGLE_CLIENT_ID is set", name)
+		}
+	}
+
+	if len(social.redirectURIs) == 0 {
+		return socialSignIn{}, fmt.Errorf("AUTH_REDIRECT_URIS is not set: list the client addresses a sign-in may return to")
+	}
+
+	return social, nil
 }

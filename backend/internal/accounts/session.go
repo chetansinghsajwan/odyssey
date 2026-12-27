@@ -123,7 +123,7 @@ func (s *Service) PurgeSessions(ctx context.Context) (int64, error) {
 	return tag.RowsAffected(), nil
 }
 
-// RunSessionPurge purges old sessions now and then once a day, until the context ends. A failure
+// RunSessionPurge purges old sessions and expired sign-in flows now and then once a day, until the context ends. A failure
 // is logged and the next day tries again.
 func (s *Service) RunSessionPurge(ctx context.Context) {
 	ticker := time.NewTicker(purgeEvery)
@@ -135,6 +135,13 @@ func (s *Service) RunSessionPurge(ctx context.Context) {
 			slog.Error("purge the old sessions", "error", err)
 		} else {
 			slog.Info("purged the old sessions", "count", count)
+		}
+
+		count, err = s.PurgeFlows(ctx)
+		if err != nil {
+			slog.Error("purge the expired sign-in flows", "error", err)
+		} else {
+			slog.Info("purged the expired sign-in flows", "count", count)
 		}
 
 		select {

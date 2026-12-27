@@ -56,3 +56,12 @@ type Service struct {
 func New(pool *pgxpool.Pool) *Service {
 	return &Service{pool: pool}
 }
+
+// IsInvalidInput reports whether an error means the email, the password or the time zone is not
+// acceptable, which is the person's mistake and not a server fault.
+func IsInvalidInput(err error) bool {
+	return errors.Is(err, ErrInvalidEmail) ||
+		errors.Is(err, ErrPasswordTooShort) ||
+		errors.Is(err, ErrPasswordTooLong) ||
+		errors.Is(err, ErrInvalidTimeZone)
+}

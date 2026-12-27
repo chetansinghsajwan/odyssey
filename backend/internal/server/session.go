@@ -23,6 +23,10 @@ var publicOperations = map[string]bool{
 	"GetReady":  true,
 	"SignUp":    true,
 	"SignIn":    true,
+
+	"StartSocialSignIn":    true,
+	"FinishSocialSignIn":   true,
+	"ExchangeSocialSignIn": true,
 }
 
 // requireSession is the strict-handler middleware that checks the bearer token of every operation

@@ -31,3 +31,11 @@ func HashSessionToken(token string) []byte {
 
 	return sum[:]
 }
+
+// PKCEChallenge returns the S256 code challenge of a PKCE verifier: the unpadded base64url of its
+// SHA-256 hash.
+func PKCEChallenge(verifier string) string {
+	sum := sha256.Sum256([]byte(verifier))
+
+	return base64.RawURLEncoding.EncodeToString(sum[:])
+}

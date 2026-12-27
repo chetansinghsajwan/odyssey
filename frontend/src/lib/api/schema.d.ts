@@ -72,6 +72,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/{provider}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Start a sign-in with a provider such as Google. The browser is redirected to the provider. */
+        get: operations["startSocialSignIn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/{provider}/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the provider sends the browser back. It redirects to the client's redirect address with a one-time `code`, or with an `error`. */
+        get: operations["finishSocialSignIn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trade the one-time code from a social sign-in for a session. */
+        post: operations["exchangeSocialSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/sign-out": {
         parameters: {
             query?: never;
@@ -998,6 +1049,11 @@ export interface components {
             /** @description The session token. It is shown once, so the client must keep it. */
             token: string;
         };
+        ExchangeRequest: {
+            code: string;
+            /** @description The secret whose S256 hash was sent as `codeChallenge` when the sign-in started. */
+            codeVerifier: string;
+        };
         SignUpRequest: {
             email: string;
             password: string;
@@ -1702,6 +1758,131 @@ export interface operations {
                 };
             };
             /** @description The email or the password is wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    startSocialSignIn: {
+        parameters: {
+            query: {
+                /** @description Where the result is sent. It must be one of the addresses the server allows. */
+                redirectUri: string;
+                /** @description The S256 PKCE challenge of a secret the client keeps, the unpadded base64url of its SHA-256 hash. */
+                codeChallenge: string;
+                /** @description The IANA time zone for the workspace of a new user. It defaults to UTC. */
+                timeZone?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The provider, for example `google`. */
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to the provider's sign-in page. */
+            302: {
+                headers: {
+                    Location: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The redirect address, the challenge or the time zone is not valid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The provider is unknown or not set up. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["Failure"];
+        };
+    };
+    finishSocialSignIn: {
+        parameters: {
+            query?: {
+                state?: string;
+                code?: string;
+                /** @description Set by the provider when the person refused or the sign-in failed. */
+                error?: string;
+            };
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to the client with `code`, or with `error` set to `access_denied`, `email_unverified` or `failed`. */
+            302: {
+                headers: {
+                    Location: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The state is unknown, expired or already used, so there is no client to return to. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The provider is unknown or not set up. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    exchangeSocialSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeRequest"];
+            };
+        };
+        responses: {
+            /** @description The client is signed in. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description The code is unknown, expired, already used, or the verifier does not match. */
             401: {
                 headers: {
                     [name: string]: unknown;

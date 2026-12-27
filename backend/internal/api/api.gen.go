@@ -370,6 +370,14 @@ type Error struct {
 	Message string `json:"message"`
 }
 
+// ExchangeRequest defines model for ExchangeRequest.
+type ExchangeRequest struct {
+	Code string `json:"code"`
+
+	// CodeVerifier The secret whose S256 hash was sent as `codeChallenge` when the sign-in started.
+	CodeVerifier string `json:"codeVerifier"`
+}
+
 // FinanceReport defines model for FinanceReport.
 type FinanceReport struct {
 	Buckets      []ReportBucket `json:"buckets"`
@@ -803,6 +811,27 @@ type WorkspaceId = openapi_types.UUID
 // Failure defines model for Failure.
 type Failure = Error
 
+// FinishSocialSignInParams defines parameters for FinishSocialSignIn.
+type FinishSocialSignInParams struct {
+	State *string `form:"state,omitempty" json:"state,omitempty"`
+	Code  *string `form:"code,omitempty" json:"code,omitempty"`
+
+	// Error Set by the provider when the person refused or the sign-in failed.
+	Error *string `form:"error,omitempty" json:"error,omitempty"`
+}
+
+// StartSocialSignInParams defines parameters for StartSocialSignIn.
+type StartSocialSignInParams struct {
+	// RedirectUri Where the result is sent. It must be one of the addresses the server allows.
+	RedirectUri string `form:"redirectUri" json:"redirectUri"`
+
+	// CodeChallenge The S256 PKCE challenge of a secret the client keeps, the unpadded base64url of its SHA-256 hash.
+	CodeChallenge string `form:"codeChallenge" json:"codeChallenge"`
+
+	// TimeZone The IANA time zone for the workspace of a new user. It defaults to UTC.
+	TimeZone *string `form:"timeZone,omitempty" json:"timeZone,omitempty"`
+}
+
 // GetFinanceReportParams defines parameters for GetFinanceReport.
 type GetFinanceReportParams struct {
 	// From The first date of the range.
@@ -889,6 +918,9 @@ type PutReceiptParams struct {
 	// FileName The name of the file, shown to the user.
 	FileName string `form:"fileName" json:"fileName"`
 }
+
+// ExchangeSocialSignInJSONRequestBody defines body for ExchangeSocialSignIn for application/json ContentType.
+type ExchangeSocialSignInJSONRequestBody = ExchangeRequest
 
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInRequest
@@ -1000,6 +1032,9 @@ type UpdateTransactionJSONRequestBody = TransactionInput
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// ExchangeSocialSignIn Trade the one-time code from a social sign-in for a session.
+	// (POST /auth/exchange)
+	ExchangeSocialSignIn(w http.ResponseWriter, r *http.Request)
 	// SignIn Sign in with an email and a password.
 	// (POST /auth/sign-in)
 	SignIn(w http.ResponseWriter, r *http.Request)
@@ -1009,6 +1044,12 @@ type ServerInterface interface {
 	// SignUp Create an account with an email and a password, and sign in.
 	// (POST /auth/sign-up)
 	SignUp(w http.ResponseWriter, r *http.Request)
+	// FinishSocialSignIn Where the provider sends the browser back. It redirects to the client's redirect address with a one-time `code`, or with an `error`.
+	// (GET /auth/{provider}/callback)
+	FinishSocialSignIn(w http.ResponseWriter, r *http.Request, provider string, params FinishSocialSignInParams)
+	// StartSocialSignIn Start a sign-in with a provider such as Google. The browser is redirected to the provider.
+	// (GET /auth/{provider}/start)
+	StartSocialSignIn(w http.ResponseWriter, r *http.Request, provider string, params StartSocialSignInParams)
 	// GetHealth Report that the server is up.
 	// (GET /healthz)
 	GetHealth(w http.ResponseWriter, r *http.Request)
@@ -1251,6 +1292,20 @@ type ServerInterfaceWrapper struct {
 
 type MiddlewareFunc func(http.Handler) http.Handler
 
+// ExchangeSocialSignIn operation middleware
+func (siw *ServerInterfaceWrapper) ExchangeSocialSignIn(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ExchangeSocialSignIn(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // SignIn operation middleware
 func (siw *ServerInterfaceWrapper) SignIn(w http.ResponseWriter, r *http.Request) {
 
@@ -1284,6 +1339,142 @@ func (siw *ServerInterfaceWrapper) SignUp(w http.ResponseWriter, r *http.Request
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SignUp(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FinishSocialSignIn operation middleware
+func (siw *ServerInterfaceWrapper) FinishSocialSignIn(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "provider" -------------
+	var provider string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "provider", r.PathValue("provider"), &provider, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "provider", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FinishSocialSignInParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "code" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "code", r.URL.Query(), &params.Code, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "code"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "error" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "error", r.URL.Query(), &params.Error, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "error"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "error", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FinishSocialSignIn(w, r, provider, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartSocialSignIn operation middleware
+func (siw *ServerInterfaceWrapper) StartSocialSignIn(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "provider" -------------
+	var provider string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "provider", r.PathValue("provider"), &provider, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "provider", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartSocialSignInParams
+
+	// ------------- Required query parameter "redirectUri" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "redirectUri", r.URL.Query(), &params.RedirectUri, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "redirectUri"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "redirectUri", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "codeChallenge" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "codeChallenge", r.URL.Query(), &params.CodeChallenge, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "codeChallenge"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "codeChallenge", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "timeZone" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "timeZone", r.URL.Query(), &params.TimeZone, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "timeZone"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "timeZone", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartSocialSignIn(w, r, provider, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4103,6 +4294,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/readyz", wrapper.GetReady)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/auth/sign-up", wrapper.SignUp)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/auth/sign-in", wrapper.SignIn)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/{provider}/start", wrapper.StartSocialSignIn)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/{provider}/callback", wrapper.FinishSocialSignIn)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/auth/exchange", wrapper.ExchangeSocialSignIn)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/auth/sign-out", wrapper.SignOut)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/me", wrapper.GetMe)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces", wrapper.ListWorkspaces)
@@ -4184,6 +4378,42 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 }
 
 type FailureJSONResponse Error
+
+type ExchangeSocialSignInRequestObject struct {
+	Body *ExchangeSocialSignInJSONRequestBody
+}
+
+type ExchangeSocialSignInResponseObject interface {
+	VisitExchangeSocialSignInResponse(w http.ResponseWriter) error
+}
+
+type ExchangeSocialSignIn200JSONResponse Session
+
+func (response ExchangeSocialSignIn200JSONResponse) VisitExchangeSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ExchangeSocialSignIn401JSONResponse Error
+
+func (response ExchangeSocialSignIn401JSONResponse) VisitExchangeSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type SignInRequestObject struct {
 	Body *SignInJSONRequestBody
@@ -4299,6 +4529,134 @@ func (response SignUp409JSONResponse) VisitSignUpResponse(w http.ResponseWriter)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishSocialSignInRequestObject struct {
+	Provider string `json:"provider"`
+	Params   FinishSocialSignInParams
+}
+
+type FinishSocialSignInResponseObject interface {
+	VisitFinishSocialSignInResponse(w http.ResponseWriter) error
+}
+
+type FinishSocialSignIn302ResponseHeaders struct {
+	Location string
+}
+
+type FinishSocialSignIn302Response struct {
+	Headers FinishSocialSignIn302ResponseHeaders
+}
+
+func (response FinishSocialSignIn302Response) VisitFinishSocialSignInResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Location", response.Headers.Location, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Location: %w", err)
+		}
+		w.Header().Set("Location", v)
+	}
+	w.WriteHeader(302)
+	return nil
+}
+
+type FinishSocialSignIn400JSONResponse Error
+
+func (response FinishSocialSignIn400JSONResponse) VisitFinishSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishSocialSignIn404JSONResponse Error
+
+func (response FinishSocialSignIn404JSONResponse) VisitFinishSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSocialSignInRequestObject struct {
+	Provider string `json:"provider"`
+	Params   StartSocialSignInParams
+}
+
+type StartSocialSignInResponseObject interface {
+	VisitStartSocialSignInResponse(w http.ResponseWriter) error
+}
+
+type StartSocialSignIn302ResponseHeaders struct {
+	Location string
+}
+
+type StartSocialSignIn302Response struct {
+	Headers StartSocialSignIn302ResponseHeaders
+}
+
+func (response StartSocialSignIn302Response) VisitStartSocialSignInResponse(w http.ResponseWriter) error {
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Location", response.Headers.Location, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Location: %w", err)
+		}
+		w.Header().Set("Location", v)
+	}
+	w.WriteHeader(302)
+	return nil
+}
+
+type StartSocialSignIn400JSONResponse Error
+
+func (response StartSocialSignIn400JSONResponse) VisitStartSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSocialSignIn404JSONResponse Error
+
+func (response StartSocialSignIn404JSONResponse) VisitStartSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSocialSignIn429JSONResponse struct{ FailureJSONResponse }
+
+func (response StartSocialSignIn429JSONResponse) VisitStartSocialSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.FailureJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(429)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -7291,6 +7649,9 @@ func (response PutReceiptdefaultJSONResponse) VisitPutReceiptResponse(w http.Res
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// ExchangeSocialSignIn Trade the one-time code from a social sign-in for a session.
+	// (POST /auth/exchange)
+	ExchangeSocialSignIn(ctx context.Context, request ExchangeSocialSignInRequestObject) (ExchangeSocialSignInResponseObject, error)
 	// SignIn Sign in with an email and a password.
 	// (POST /auth/sign-in)
 	SignIn(ctx context.Context, request SignInRequestObject) (SignInResponseObject, error)
@@ -7300,6 +7661,12 @@ type StrictServerInterface interface {
 	// SignUp Create an account with an email and a password, and sign in.
 	// (POST /auth/sign-up)
 	SignUp(ctx context.Context, request SignUpRequestObject) (SignUpResponseObject, error)
+	// FinishSocialSignIn Where the provider sends the browser back. It redirects to the client's redirect address with a one-time `code`, or with an `error`.
+	// (GET /auth/{provider}/callback)
+	FinishSocialSignIn(ctx context.Context, request FinishSocialSignInRequestObject) (FinishSocialSignInResponseObject, error)
+	// StartSocialSignIn Start a sign-in with a provider such as Google. The browser is redirected to the provider.
+	// (GET /auth/{provider}/start)
+	StartSocialSignIn(ctx context.Context, request StartSocialSignInRequestObject) (StartSocialSignInResponseObject, error)
 	// GetHealth Report that the server is up.
 	// (GET /healthz)
 	GetHealth(ctx context.Context, request GetHealthRequestObject) (GetHealthResponseObject, error)
@@ -7575,6 +7942,37 @@ type strictHandler struct {
 	options     StrictHTTPServerOptions
 }
 
+// ExchangeSocialSignIn operation middleware
+func (sh *strictHandler) ExchangeSocialSignIn(w http.ResponseWriter, r *http.Request) {
+	var request ExchangeSocialSignInRequestObject
+
+	var body ExchangeSocialSignInJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ExchangeSocialSignIn(ctx, request.(ExchangeSocialSignInRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ExchangeSocialSignIn")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ExchangeSocialSignInResponseObject); ok {
+		if err := validResponse.VisitExchangeSocialSignInResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // SignIn operation middleware
 func (sh *strictHandler) SignIn(w http.ResponseWriter, r *http.Request) {
 	var request SignInRequestObject
@@ -7654,6 +8052,60 @@ func (sh *strictHandler) SignUp(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SignUpResponseObject); ok {
 		if err := validResponse.VisitSignUpResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FinishSocialSignIn operation middleware
+func (sh *strictHandler) FinishSocialSignIn(w http.ResponseWriter, r *http.Request, provider string, params FinishSocialSignInParams) {
+	var request FinishSocialSignInRequestObject
+
+	request.Provider = provider
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FinishSocialSignIn(ctx, request.(FinishSocialSignInRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FinishSocialSignIn")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FinishSocialSignInResponseObject); ok {
+		if err := validResponse.VisitFinishSocialSignInResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartSocialSignIn operation middleware
+func (sh *strictHandler) StartSocialSignIn(w http.ResponseWriter, r *http.Request, provider string, params StartSocialSignInParams) {
+	var request StartSocialSignInRequestObject
+
+	request.Provider = provider
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartSocialSignIn(ctx, request.(StartSocialSignInRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartSocialSignIn")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartSocialSignInResponseObject); ok {
+		if err := validResponse.VisitStartSocialSignInResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
