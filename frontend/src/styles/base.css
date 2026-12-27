@@ -22,6 +22,24 @@ a {
     color: inherit;
 }
 
+/* No blue tap flash on a touch screen: the controls show their own pressed state. */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* A control's label is not text to select, so a long press or a double tap never selects it. */
+button,
+a[href],
+summary,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="option"] {
+    -webkit-touch-callout: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+
 /* Controls keep the body line height, which the reset would shorten to 1.1. */
 button,
 input,
