@@ -108,7 +108,7 @@
         />
         <output for="column-width">{columnWidth.rem} rem</output>
         <button
-            class="button button-quiet"
+            class="quiet"
             type="button"
             disabled={!columnWidth.isChanged}
             onclick={() => columnWidth.reset()}
@@ -149,7 +149,7 @@
 <section class="theme-section">
     <h2>Account</h2>
     <p>Signed in as {session.user?.email}.</p>
-    <button class="button button-quiet" type="button" onclick={() => session.signOut()}>
+    <button class="quiet" type="button" onclick={() => session.signOut()}>
         Sign out
     </button>
 </section>

@@ -94,7 +94,7 @@
                         <input type="email" autocomplete="email" required bind:value={email} />
                     </label>
 
-                    <button class="button wide" type="submit">Continue</button>
+                    <button class="wide" type="submit">Continue</button>
                 </form>
 
                 <SocialButtons />
@@ -138,8 +138,8 @@
                     {/if}
 
                     <div class="actions">
-                        <button class="button button-quiet" type="button" onclick={back}>Back</button>
-                        <button class="button" type="submit" disabled={busy}>Create account</button>
+                        <button class="quiet" type="button" onclick={back}>Back</button>
+                        <button type="submit" disabled={busy}>Create account</button>
                     </div>
                 </form>
             {/if}
@@ -215,7 +215,7 @@
         gap: 0.5rem;
     }
 
-    .actions .button:last-child {
+    .actions :global(button:last-child) {
         flex: 1;
     }
 </style>

@@ -43,7 +43,7 @@
             <p class="form-error" role="alert">{message}</p>
         {/if}
 
-        <button class="button wide" type="submit" disabled={busy}>Sign in</button>
+        <button class="wide" type="submit" disabled={busy}>Sign in</button>
     </form>
 
     <SocialButtons />

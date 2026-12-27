@@ -106,7 +106,7 @@
     <main class="auth-main">
         <div class="card">
             <p class="form-error">{unreachableMessage}</p>
-            <button class="button" onclick={() => session.restore()}>Try again</button>
+            <button onclick={() => session.restore()}>Try again</button>
         </div>
     </main>
 {:else if isPublicPage}

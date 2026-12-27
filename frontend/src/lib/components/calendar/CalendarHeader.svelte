@@ -51,7 +51,7 @@
     {/snippet}
 
     {#snippet actions()}
-        <button class="button" type="button" onclick={onnew}>
+        <button type="button" onclick={onnew}>
             <Plus size={16} aria-hidden="true" />
             New task
         </button>
@@ -61,7 +61,7 @@
 <div class="bar controls">
     {#if isCalendar}
         <div class="period">
-            <button class="button button-quiet today" type="button" onclick={() => onchange(todayRoute(route, today))}>
+            <button class="quiet today" type="button" onclick={() => onchange(todayRoute(route, today))}>
                 Today
             </button>
             <button class="icon-button" type="button" aria-label="Previous {unit}" onclick={() => step(-1)}>

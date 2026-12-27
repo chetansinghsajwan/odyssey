@@ -1,0 +1,139 @@
+/* Buttons: the filled button and its variants, icon buttons and link buttons. */
+/*
+ * The button element is the filled button. A button with a class of its own has its own look and
+ * is left alone, except the variants: quiet, danger and wide. Zero specificity, so a rule of their
+ * own wins. In dev, Svelte adds its hash class to every element of a component with a style block, so
+ * a class that is only the hash (svelte-xyz, one word) still counts as no class of its own.
+ */
+:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color var(--motion),
+        transform 80ms ease-out;
+}
+
+/* Source Sans sets its letters high in the line box, so an icon centered in the button looks low. */
+:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide) > svg {
+    position: relative;
+    top: -0.08em;
+}
+
+:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):active:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 74%, var(--text));
+    transform: scale(0.96);
+}
+
+:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+/* A quiet or danger button has no border: the colored words are enough, and the tint answers. */
+button.quiet {
+    --tone: var(--text);
+    background: transparent;
+    color: var(--tone);
+}
+
+button.danger:not(.icon-button) {
+    --tone: var(--red);
+    background: transparent;
+    color: var(--tone);
+}
+
+button.quiet:hover:not(:disabled),
+button.danger:not(.icon-button):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+
+button.quiet:active:not(:disabled),
+button.danger:not(.icon-button):active:not(:disabled) {
+    background: color-mix(in srgb, var(--tone) 26%, transparent);
+}
+
+/*
+ * An icon button is just a colored icon. Each state answers the user: a tint of the color fills the
+ * button on hover, a stronger tint and a small press-down show a click, and a ring shows focus.
+ */
+.icon-button {
+    --tone: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--tone);
+    cursor: pointer;
+    transition:
+        background-color var(--motion),
+        transform 80ms ease-out;
+}
+
+/* The buttons that accept, reject, edit and delete are larger than the plain icon buttons. */
+.icon-primary,
+.icon-danger,
+.icon-quiet {
+    padding: 0.5rem;
+}
+
+.icon-primary {
+    --tone: var(--accent);
+}
+
+.icon-danger {
+    --tone: var(--red);
+}
+
+.icon-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+@media (hover: hover) {
+    .icon-button:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--tone) 14%, transparent);
+    }
+}
+
+.icon-button:active:not(:disabled) {
+    background: color-mix(in srgb, var(--tone) 26%, transparent);
+    transform: scale(0.92);
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Touch screens get larger targets. */
+@media (pointer: coarse) {
+    :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide),
+    .icon-button,
+    .field input,
+    .field select {
+        min-height: 2.5rem;
+    }
+
+    .icon-button {
+        min-width: 2.5rem;
+    }
+}

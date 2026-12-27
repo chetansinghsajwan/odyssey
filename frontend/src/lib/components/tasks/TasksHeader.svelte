@@ -38,7 +38,7 @@
                 />
             </label>
 
-        <button class="button" type="button" onclick={openCreateDialog}>
+        <button type="button" onclick={openCreateDialog}>
             <Plus size={16} aria-hidden="true" />
             Add task
         </button>

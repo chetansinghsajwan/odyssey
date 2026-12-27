@@ -79,9 +79,9 @@
         <DateTimePicker bind:value={when} label="Note" />
         <span class="grow"></span>
         {#if oncancel}
-            <button class="button button-quiet" type="button" onclick={oncancel}>Cancel</button>
+            <button class="quiet" type="button" onclick={oncancel}>Cancel</button>
         {/if}
-        <button class="button" type="submit" disabled={saving || text.trim() === ""}>{submitLabel}</button>
+        <button type="submit" disabled={saving || text.trim() === ""}>{submitLabel}</button>
     </div>
 
     {#if message}

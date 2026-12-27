@@ -101,7 +101,7 @@
 
 <PageHeader title="Projects">
     {#snippet actions()}
-        <button class="button" type="button" onclick={() => (open = "new")}>
+        <button type="button" onclick={() => (open = "new")}>
             <Plus size={16} aria-hidden="true" />
             Add project
         </button>

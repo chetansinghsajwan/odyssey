@@ -58,7 +58,7 @@
 {:else if board.state === "failed"}
     <div class="card">
         <p class="form-error" role="alert">{board.message}</p>
-        <button class="button" type="button" onclick={() => board.load()}>Try again</button>
+        <button type="button" onclick={() => board.load()}>Try again</button>
     </div>
 {:else}
     <div class="work">

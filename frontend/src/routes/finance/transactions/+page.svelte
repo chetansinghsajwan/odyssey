@@ -60,7 +60,7 @@
         {#if finance.monthState === "failed"}
             <div class="card">
                 <p class="form-error" role="alert">{finance.monthMessage}</p>
-                <button class="button" type="button" onclick={() => finance.loadMonth()}>
+                <button type="button" onclick={() => finance.loadMonth()}>
                     Try again
                 </button>
             </div>

@@ -65,7 +65,7 @@
         gap: 0.75rem;
     }
 
-    .actions :global(.button) {
+    .actions :global(button:not(.icon-button)) {
         font-size: var(--text-sm);
     }
 

@@ -55,7 +55,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 1. **Shell:** on a wide screen a 13rem sidebar on the left and the page to its right. The sidebar is a route: a ring per page on a vertical line, with the current page filled in `--now`.
 2. **Hide and show:** a `<` button in the sidebar header hides it, and a `>` button at the top left of the page shows it again. The choice is kept on the device.
 3. **Phone bar:** below the breakpoint the sidebar becomes a bottom bar of six icons (Today, Tasks, Calendar, Finance, Projects, Settings) with no labels and no border. Projects uses Lucide `folder-kanban`. A soft pill (9% of `--text`) slides behind the current one, and the icons shrink together below 360px. The names stay in the markup for screen readers.
-4. **Page header:** the title, then the switch between the views of the page, then the page's actions. It stays at the top of the screen while the page scrolls under it. The one page-level action is a filled `.button` with an icon and words, such as Add task.
+4. **Page header:** the title, then the switch between the views of the page, then the page's actions. It stays at the top of the screen while the page scrolls under it. The one page-level action is a filled `button` with an icon and words, such as Add task.
 5. **Side panel:** a task or transaction opens in a panel beside the list on a wide screen and in a full-screen sheet on a phone.
 6. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
 7. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
@@ -65,7 +65,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 ### 6.1 Buttons
 
-1. **Words:** a filled `.button` for a page-level action, `.button-quiet` for a secondary one and `.button-danger` for a destructive one. Sign-in and sign-up buttons, "Try again" and "Today" keep their words.
+1. **Words:** a filled `button` (no class) for a page-level action, `button.quiet` for a secondary one and `button.danger` for a destructive one. A button with a class of its own has its own look. Sign-in and sign-up buttons, "Try again" and "Today" keep their words.
 2. **Icons:** inside a dialog, panel, form or inline editor use `IconButton`, a 20px icon in a 2.25rem square. `kind="primary"` is filled with the accent and is for confirm and save, `kind="danger"` is outlined in red and is for delete, and the default is outlined and is for cancel, close, edit, add and skip.
 3. **Icons used:** a check confirms and saves, an X cancels and closes, a pencil edits, a trash can deletes, a plus adds and a skip arrow skips. All come from Lucide, imported one by one from `@lucide/svelte/icons/<name>`.
 4. **Name:** every `IconButton` has a `label`, which is both the accessible name and the tooltip, with the shortcut after it, such as "Create task (Ctrl+Enter)".

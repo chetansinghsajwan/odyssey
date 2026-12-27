@@ -12,7 +12,7 @@
 
     <span class="grow"></span>
 
-    <button class="button button-quiet today" type="button" onclick={ontoday}>Today</button>
+    <button class="quiet today" type="button" onclick={ontoday}>Today</button>
 
     <Segmented
         tone="soft"

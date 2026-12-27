@@ -93,7 +93,7 @@
     {#if finance.state === "failed"}
         <div class="card">
             <p class="form-error" role="alert">{finance.message}</p>
-            <button class="button" type="button" onclick={() => finance.load()}>Try again</button>
+            <button type="button" onclick={() => finance.load()}>Try again</button>
         </div>
     {:else if finance.state !== "ready"}
         <p class="muted">Loading…</p>

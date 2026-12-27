@@ -105,9 +105,9 @@
     <div class="row">
         <span class="grow"></span>
         {#if oncancel}
-            <button class="button button-quiet" type="button" onclick={oncancel}>Cancel</button>
+            <button class="quiet" type="button" onclick={oncancel}>Cancel</button>
         {/if}
-        <button class="button" type="submit" disabled={saving}>{submitLabel}</button>
+        <button type="submit" disabled={saving}>{submitLabel}</button>
     </div>
 
     {#if message}

@@ -10,8 +10,8 @@
             <AlertDialog.Title class="confirm-title">Are you sure?</AlertDialog.Title>
             <AlertDialog.Description class="confirm-text">{confirmation.question}</AlertDialog.Description>
             <div class="confirm-actions">
-                <AlertDialog.Cancel class="button button-quiet">Cancel</AlertDialog.Cancel>
-                <AlertDialog.Action class="button button-danger" onclick={() => confirmation.answer(true)}>Delete</AlertDialog.Action>
+                <AlertDialog.Cancel class="quiet">Cancel</AlertDialog.Cancel>
+                <AlertDialog.Action class="danger" onclick={() => confirmation.answer(true)}>Delete</AlertDialog.Action>
             </div>
         </AlertDialog.Content>
     </AlertDialog.Portal>

@@ -1,0 +1,98 @@
+/* The base: scrollbars, the page, links, headings, motion and the reduced-motion switch. */
+* {
+    scrollbar-width: none;
+}
+
+/* The scrollbars are hidden everywhere. Wheel, touch and keys still scroll. */
+*::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+}
+
+/* Controls keep the body line height, which the reset would shorten to 1.1. */
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+}
+
+h1,
+h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+/*
+ * Motion: short and subtle, and off for people who ask for less. Controls change color and border
+ * only. Anything that moves answers an action and comes from src/lib/motion.ts.
+ */
+a,
+button,
+input,
+select,
+textarea,
+.column,
+.nav-link {
+    transition:
+        background-color var(--motion),
+        border-color var(--motion),
+        color var(--motion);
+}
+
+/*
+ * Source Sans sets its capitals and digits high in the line box, so a few characters centered in a
+ * circle look high. Wrap them in .cap to move them down by the difference.
+ */
+.cap {
+    position: relative;
+    top: 0.13em;
+}
+
+/* The tick that appears inside a checkbox when it is ticked. */
+@keyframes tick-in {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+/* Progress fills grow and shrink instead of jumping. */
+.progress > i {
+    transition: width 200ms ease-out;
+}
+
+/* Kept for the finance transaction panel, which still uses it. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

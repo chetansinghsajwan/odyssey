@@ -1,0 +1,220 @@
+/* The board: columns of cards, with the task panel beside them. */
+.board-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.board {
+    display: flex;
+    flex: 1;
+    gap: 0.75rem;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+}
+
+/*
+ * On a wide screen the board scrolls inside the room under the header, so the column titles can
+ * stay at its top. A box that scrolls sideways also scrolls up and down, so the titles could not
+ * stick to the page otherwise.
+ */
+@media (min-width: 48.0625rem) {
+    .board {
+        max-height: var(--work-height);
+        overflow-y: auto;
+    }
+}
+
+.column {
+    flex: 1 0 var(--column-width, 18rem);
+    transition:
+        flex-basis var(--motion),
+        background-color var(--motion),
+        border-color var(--motion);
+    border-radius: 0;
+    background: transparent;
+}
+
+/* The bar over the title belongs to the sticky title, so the two stay together while scrolling. */
+.column.drag-target .column-title {
+    border-color: var(--now);
+}
+
+.column-title {
+    display: flex;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0.75rem 0;
+    border-top: 2px solid var(--text);
+    background: var(--bg);
+    font-size: var(--text-base);
+}
+
+.column-count {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.column-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.column-add input,
+.inline-form input {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+}
+
+/* The focus border takes the place of the dashed one, so the field does not get a second outline. */
+.column-add input:focus-visible,
+.inline-form input:focus-visible {
+    border-style: solid;
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
+}
+
+.task-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    width: 100%;
+    padding: 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.task-card:hover {
+    border-color: var(--accent);
+}
+
+.task-card.pending {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.task-card.picked {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.task-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.column-empty {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.badge {
+    padding: 0 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.priority-urgent,
+.priority-high {
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.priority-medium {
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+/* The task panel is beside the board on wide screens and a full-screen sheet on phones. */
+.panel {
+    flex: 0 0 22rem;
+    max-width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    background: var(--surface);
+}
+
+@media (max-width: 48rem) {
+    .board-layout {
+        flex-direction: column;
+    }
+
+    .panel {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        flex: none;
+        overflow-y: auto;
+        border: 0;
+        border-radius: 0;
+        padding-top: max(1rem, env(safe-area-inset-top));
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.panel-head h2 {
+    margin: 0;
+    font-size: var(--text-base);
+}
+
+.panel-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.group {
+    margin: 0 0 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.group h3 {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-base);
+}
+
+.plain-list {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.inline-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}

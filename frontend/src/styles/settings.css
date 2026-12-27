@@ -1,0 +1,77 @@
+/* Settings: the theme picker. */
+.theme-section {
+    margin-bottom: 1.5rem;
+}
+
+.theme-section h2 {
+    margin: 0 0 0.25rem;
+    font-size: var(--text-base);
+}
+
+.theme-section p {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    max-width: 60ch;
+    font-size: var(--text-md);
+}
+
+.theme-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+}
+
+.theme-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.theme-option[aria-pressed="true"] {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+}
+
+.theme-swatches {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.theme-swatches i {
+    flex: 1;
+    height: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.width-setting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-md);
+}
+
+.width-setting label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.width-setting input[type="range"] {
+    flex: 0 1 16rem;
+    accent-color: var(--accent);
+}
+
+.width-setting output {
+    min-width: 3.5rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}

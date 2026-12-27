@@ -135,7 +135,7 @@
             <p class="note">Loading comments...</p>
         {:else if comments.state === "failed"}
             <p class="form-error" role="alert">{comments.message}</p>
-            <button class="button button-quiet small" type="button" onclick={() => comments.load(task.id)}>
+            <button class="quiet small" type="button" onclick={() => comments.load(task.id)}>
                 Try again
             </button>
         {:else if count === 0}

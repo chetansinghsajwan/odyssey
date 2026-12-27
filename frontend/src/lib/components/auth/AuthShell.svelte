@@ -221,7 +221,7 @@
         font-size: var(--text-md);
     }
 
-    .auth-form :global(.button) {
+    .auth-form :global(:is(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.wide, button.quiet)) {
         justify-content: center;
         padding: 0.75rem 1rem;
         font-size: var(--text-base);

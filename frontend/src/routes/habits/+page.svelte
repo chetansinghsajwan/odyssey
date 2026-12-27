@@ -149,7 +149,7 @@
             }}
         >
             <input type="text" maxlength="100" placeholder="New habit, such as Read 20 pages" aria-label="New habit" bind:value={newHabit} />
-            <button class="button" type="submit" disabled={newHabit.trim() === ""}>
+            <button type="submit" disabled={newHabit.trim() === ""}>
                 <Plus size={16} aria-hidden="true" />
                 Add
             </button>

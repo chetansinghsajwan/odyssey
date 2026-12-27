@@ -171,7 +171,7 @@
             bind:value={removeTag}
             onchange={(value) => pick(value, (id) => ({ removeTagIds: [id] }), () => (removeTag = ""))}
         />
-        <button class="button button-quiet" type="button" onclick={() => (isPickingStart = !isPickingStart)}>
+        <button class="quiet" type="button" onclick={() => (isPickingStart = !isPickingStart)}>
             Start date
         </button>
         <IconButton icon={Trash} label="Delete the selected tasks" kind="danger" onclick={() => (isConfirmingDelete = true)} />

@@ -23,7 +23,7 @@
     {:else if charts.state === "failed"}
         <div class="card">
             <p class="form-error" role="alert">{charts.message}</p>
-            <button class="button" type="button" onclick={() => charts.load()}>Try again</button>
+            <button type="button" onclick={() => charts.load()}>Try again</button>
         </div>
     {:else if charts.state !== "ready" || charts.report === null}
         <p class="muted">Loading…</p>

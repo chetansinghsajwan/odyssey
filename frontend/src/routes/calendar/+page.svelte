@@ -253,7 +253,7 @@
 {:else if board.state === "failed"}
     <div class="card">
         <p class="form-error" role="alert">{board.message}</p>
-        <button class="button" type="button" onclick={() => board.load()}>Try again</button>
+        <button type="button" onclick={() => board.load()}>Try again</button>
     </div>
 {:else}
     <CalendarHeader
@@ -285,14 +285,14 @@
         {#if finance.state === "failed"}
             <p class="notice error" role="alert">
                 <span>{finance.message}</span>
-                <button class="button button-quiet small" type="button" onclick={() => finance.load()}>
+                <button class="quiet small" type="button" onclick={() => finance.load()}>
                     Try again
                 </button>
             </p>
         {:else if data.state === "failed"}
             <p class="notice error" role="alert">
                 <span>Transactions did not load: {data.message}</span>
-                <button class="button button-quiet small" type="button" onclick={() => data.reload()}>
+                <button class="quiet small" type="button" onclick={() => data.reload()}>
                     Try again
                 </button>
             </p>

@@ -153,8 +153,8 @@
             <AlertDialog.Title class="confirm-title">Delete this time entry?</AlertDialog.Title>
             <AlertDialog.Description class="confirm-text">This cannot be undone.</AlertDialog.Description>
             <div class="confirm-actions">
-                <AlertDialog.Cancel class="button button-quiet">Cancel</AlertDialog.Cancel>
-                <AlertDialog.Action class="button button-danger" onclick={confirmRemove}>Delete</AlertDialog.Action>
+                <AlertDialog.Cancel class="quiet">Cancel</AlertDialog.Cancel>
+                <AlertDialog.Action class="danger" onclick={confirmRemove}>Delete</AlertDialog.Action>
             </div>
         </AlertDialog.Content>
     </AlertDialog.Portal>

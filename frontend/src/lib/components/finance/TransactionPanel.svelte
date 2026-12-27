@@ -239,7 +239,7 @@
                             <span class="file-name">{tx.receipt.fileName}</span>
                             <span class="hint">{formatBytes(tx.receipt.sizeBytes)}</span>
                         </span>
-                        <button class="button button-quiet small" type="button" onclick={open}>
+                        <button class="quiet small" type="button" onclick={open}>
                             Open
                         </button>
                     </div>

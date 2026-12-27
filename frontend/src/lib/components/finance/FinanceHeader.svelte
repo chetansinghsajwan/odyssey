@@ -33,7 +33,7 @@
             Manage
         </a>
 
-        <button class="button" type="button" onclick={addTransaction}>
+        <button type="button" onclick={addTransaction}>
             <Plus size={16} aria-hidden="true" />
             Add transaction
             <kbd title="Press N to add a transaction">N</kbd>

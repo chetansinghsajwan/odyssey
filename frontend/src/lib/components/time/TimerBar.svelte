@@ -67,7 +67,7 @@
             {/if}
         </div>
         <span class="clock" role="timer" aria-live="off">{formatClock(elapsed)}</span>
-        <button class="button" type="button" onclick={stop}><Square size={16} /> Stop</button>
+        <button type="button" onclick={stop}><Square size={16} /> Stop</button>
     {:else}
         <form
             class="start"
@@ -78,7 +78,7 @@
         >
             <input aria-label="Description" bind:value={text} maxlength="500" placeholder="What are you working on?" />
             <Select bind:value={task} options={taskOptions} label="Task" variant="compact" />
-            <button class="button" type="submit"><Play size={16} /> Start</button>
+            <button type="submit"><Play size={16} /> Start</button>
         </form>
     {/if}
 
