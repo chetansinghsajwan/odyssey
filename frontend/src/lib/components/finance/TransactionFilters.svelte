@@ -113,7 +113,7 @@
         padding: 0.25rem 0.625rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        background: var(--surface);
+        background: var(--bg);
         color: var(--text-muted);
     }
 

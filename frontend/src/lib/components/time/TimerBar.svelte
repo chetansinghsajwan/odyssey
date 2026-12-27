@@ -77,7 +77,7 @@
             }}
         >
             <input aria-label="Description" bind:value={text} maxlength="500" placeholder="What are you working on?" />
-            <Select bind:value={task} options={taskOptions} label="Task" variant="compact" />
+            <Select bind:value={task} options={taskOptions} label="Task" variant="field" />
             <button type="submit"><Play size={16} /> Start</button>
         </form>
     {/if}
@@ -110,6 +110,10 @@
     .start input {
         flex: 1;
         min-width: 12rem;
+    }
+
+    .start :global(.select.as-field) {
+        width: auto;
     }
 
     .what {
