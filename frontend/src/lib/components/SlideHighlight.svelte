@@ -42,7 +42,7 @@
             subtree: true,
             childList: true,
             attributes: true,
-            attributeFilter: ["class", "aria-current"],
+            attributeFilter: ["class", "aria-current", "data-state"],
         });
 
         const frame = requestAnimationFrame(() => (placed = true));

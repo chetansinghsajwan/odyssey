@@ -40,7 +40,7 @@
         align-items: center;
         gap: 0.75rem;
         position: sticky;
-        top: 0;
+        top: var(--bar-height, 0px);
         z-index: 4;
         margin: -1.5rem 0 0;
         padding: 1.5rem 0 0.75rem;

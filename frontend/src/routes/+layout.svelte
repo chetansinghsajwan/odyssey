@@ -6,12 +6,15 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { Tooltip } from "bits-ui";
+    import Menu from "@lucide/svelte/icons/menu";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import favicon from "#lib/assets/favicon.svg";
     import { unreachableMessage } from "#lib/api/errors.ts";
     import { appName } from "#lib/app-name.ts";
     import ConfirmHost from "#lib/components/ConfirmHost.svelte";
     import CommandPalette from "#lib/components/CommandPalette.svelte";
+    import BottomTabs from "#lib/components/BottomTabs.svelte";
+    import Logo from "#lib/components/Logo.svelte";
     import Sidebar from "#lib/components/Sidebar.svelte";
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
@@ -37,6 +40,12 @@
 
     /** Moving to another area swaps the page. Moving inside an area keeps it. */
     const section = $derived(sectionOf(page.url.pathname));
+
+    // A phone's drawer closes when a page opens, so it never covers the page it led to.
+    $effect(() => {
+        void page.url.pathname;
+        sidebar.setDrawer(false);
+    });
 
     /** The ID of the loaded workspace, which changes only when another workspace loads. */
     const workspaceId = $derived(board.workspace?.id);
@@ -113,7 +122,22 @@
     {@render children()}
 {:else}
     <div class="shell" class:collapsed={!sidebar.isOpen}>
+        <header class="mobile-bar">
+            <button
+                class="icon-button"
+                type="button"
+                aria-label="Open the menu"
+                onclick={() => sidebar.setDrawer(true)}
+            >
+                <Menu size={20} aria-hidden="true" />
+            </button>
+            <span class="brand"><Logo size={20} />{appName}</span>
+        </header>
+        {#if sidebar.isDrawerOpen}
+            <button class="scrim drawer-scrim" type="button" aria-label="Close the menu" onclick={() => sidebar.setDrawer(false)}></button>
+        {/if}
         <Sidebar />
+        <BottomTabs />
         {#if !sidebar.isOpen}
             <button
                 class="icon-button sidebar-open"

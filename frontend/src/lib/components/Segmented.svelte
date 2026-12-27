@@ -12,6 +12,7 @@
 
 <script lang="ts" generics="T extends string">
     import { ToggleGroup } from "bits-ui";
+    import SlideHighlight from "./SlideHighlight.svelte";
 
     let {
         options,
@@ -38,6 +39,7 @@
 
 {#if options.some((option) => option.href !== undefined)}
     <nav class="seg {tone}" aria-label={label}>
+        <SlideHighlight selector='[data-state="on"]' />
         {#each options as option (option.value)}
             <a href={option.href} data-state={option.value === value ? "on" : "off"} aria-current={option.value === value ? "page" : undefined}>
                 {@render content(option)}
@@ -52,6 +54,7 @@
         {value}
         onValueChange={(next) => next && onchange?.(next as T)}
     >
+        <SlideHighlight selector='[data-state="on"]' />
         {#each options as option (option.value)}
             <ToggleGroup.Item value={option.value} class="seg-item">
                 {@render content(option)}
@@ -71,8 +74,18 @@
         background: var(--bg);
     }
 
+    :global(.seg.solid) {
+        --highlight: var(--accent);
+    }
+
+    :global(.seg.soft) {
+        --highlight: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
     :global(.seg-item),
     .seg a {
+        position: relative;
+        z-index: 1;
         display: inline-flex;
         flex: 1;
         align-items: center;
@@ -96,12 +109,10 @@
     }
 
     :global(.seg.solid [data-state="on"]) {
-        background: var(--accent);
         color: var(--accent-text);
     }
 
     :global(.seg.soft [data-state="on"]) {
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
         color: var(--accent);
     }
 
