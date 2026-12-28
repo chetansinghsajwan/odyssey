@@ -70,8 +70,14 @@
     }
 
     @media (max-width: 48rem) {
+        /* The phone's top bar already shows the name of the page, so the heading is for screen readers only. */
         h1 {
-            min-width: 0;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
 
         .views {

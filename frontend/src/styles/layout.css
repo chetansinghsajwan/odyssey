@@ -216,6 +216,13 @@
         background: var(--bg);
     }
 
+    .bar-title {
+        color: var(--text);
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        font-weight: 600;
+    }
+
     /* The sidebar is a drawer for the places the four tabs do not cover. */
     .sidebar {
         position: fixed;

@@ -52,3 +52,18 @@ export function sectionOf(pathname: string): Section {
 
     return pathname === "/settings" ? "settings" : "other";
 }
+
+/** The name of each area, as the sidebar and the phone's top bar show it. A page outside them has none. */
+export const sectionLabels: Record<Section, string | null> = {
+    today: "Today",
+    tasks: "Tasks",
+    tags: "Tags",
+    time: "Time",
+    calendar: "Calendar",
+    finance: "Money",
+    projects: "Projects",
+    notes: "Notes",
+    habits: "Habits",
+    settings: "Settings",
+    other: null,
+};
