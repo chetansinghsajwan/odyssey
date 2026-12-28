@@ -1,9 +1,9 @@
 <script lang="ts">
     import { ask } from "#lib/confirm/current.ts";
-    import Check from "@lucide/svelte/icons/check";
     import Copy from "@lucide/svelte/icons/copy";
     import Trash from "@lucide/svelte/icons/trash";
     import { rightClick } from "#lib/context-menu/action.ts";
+    import { hold } from "#lib/selection/hold.ts";
     import { copyText } from "#lib/context-menu/clipboard.ts";
     import type { MenuItem } from "#lib/context-menu/items.ts";
     import { finance } from "#lib/finance/current.ts";
@@ -50,20 +50,9 @@
 
 <div class="wrap">
 <button
-    class="pick"
-    type="button"
-    role="checkbox"
-    aria-checked={picked}
-    aria-label="Select {row.title}"
-    onclick={() => transactionSelection.toggle(tx.id)}
->
-    {#if picked}
-        <Check size={11} strokeWidth={3} aria-hidden="true" />
-    {/if}
-</button>
-<button
     class="tx"
     use:rightClick={menu}
+    use:hold={() => transactionSelection.toggle(tx.id)}
     class:selected
     class:picked
     type="button"
@@ -89,34 +78,6 @@
     .wrap {
         display: flex;
         align-items: center;
-    }
-
-    /* A checkbox to pick the row for a bulk edit, for touch screens where there is no shift-click. */
-    .pick {
-        display: none;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 1.25rem;
-        height: 1.25rem;
-        margin-left: 0.875rem;
-        padding: 0;
-        border: 1.5px solid var(--text-muted);
-        border-radius: 50%;
-        background: var(--surface);
-        color: var(--accent-text);
-        cursor: pointer;
-    }
-
-    .pick[aria-checked="true"] {
-        border-color: var(--accent);
-        background: var(--accent);
-    }
-
-    @media (pointer: coarse) {
-        .pick {
-            display: inline-flex;
-        }
     }
 
     .tx {

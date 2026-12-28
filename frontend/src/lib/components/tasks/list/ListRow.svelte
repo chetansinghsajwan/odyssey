@@ -2,6 +2,7 @@
     import CalendarDays from "@lucide/svelte/icons/calendar-days";
     import Check from "@lucide/svelte/icons/check";
     import { rightClick } from "#lib/context-menu/action.ts";
+    import { hold } from "#lib/selection/hold.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
     import Flag from "@lucide/svelte/icons/flag";
     import Link from "@lucide/svelte/icons/link";
@@ -60,6 +61,7 @@
 <div
     class="row"
     use:rightClick={() => taskMenu(task)}
+    use:hold={() => taskSelection.toggle(task.id)}
     class:selected={isSelected}
     class:picked={isPicked}
     onclick={(event) => onclickrow(event, task)}
@@ -79,21 +81,6 @@
     </button>
 
     <span class="title">
-        <button
-            class="pick"
-            type="button"
-            role="checkbox"
-            aria-checked={isPicked}
-            aria-label="Select {task.title}"
-            onclick={(event) => {
-                event.stopPropagation();
-                taskSelection.toggle(task.id);
-            }}
-        >
-            {#if isPicked}
-                <Check size={11} strokeWidth={3} aria-hidden="true" />
-            {/if}
-        </button>
         <button class="name" class:done type="button" onclick={(event) => { event.stopPropagation(); onclickrow(event, task); }}>
             {task.title}
         </button>
@@ -144,6 +131,7 @@
         position: relative;
         display: grid;
         user-select: none;
+        -webkit-touch-callout: none;
         grid-template-columns: var(--list-columns);
         align-items: center;
         gap: 0.75rem;
@@ -151,17 +139,6 @@
         padding: 0 1rem;
         border-bottom: 1px solid var(--border);
         cursor: pointer;
-    }
-
-    /* The line the rings sit on. */
-    .row::before {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: calc(1.5rem - 0.75px);
-        width: 1.5px;
-        background: var(--border);
-        content: "";
     }
 
     .row.picked {
@@ -174,33 +151,6 @@
 
     .row.selected {
         background: color-mix(in srgb, var(--accent) 10%, transparent);
-    }
-
-    /* A checkbox to pick the row for a bulk edit, for touch screens where there is no shift-click. */
-    .pick {
-        display: none;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 1.25rem;
-        height: 1.25rem;
-        padding: 0;
-        border: 1.5px solid var(--text-muted);
-        border-radius: 50%;
-        background: var(--surface);
-        color: var(--accent-text);
-        cursor: pointer;
-    }
-
-    .pick[aria-checked="true"] {
-        border-color: var(--accent);
-        background: var(--accent);
-    }
-
-    @media (pointer: coarse) {
-        .pick {
-            display: inline-flex;
-        }
     }
 
     /* On a wide screen the details are cells of the row's grid, as if there were no wrapper. */
@@ -292,8 +242,7 @@
             padding: 0.5rem 1rem;
         }
 
-        .row::before,
-        .title > :not(.name):not(.pick),
+        .title > :not(.name),
         .who,
         .tags,
         .starts,

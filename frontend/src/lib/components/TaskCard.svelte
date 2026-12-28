@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Check from "@lucide/svelte/icons/check";
     import { rightClick } from "#lib/context-menu/action.ts";
+    import { hold } from "#lib/selection/hold.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
     import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
@@ -41,6 +41,7 @@
 <button
     class="task-card"
     use:rightClick={() => taskMenu(task)}
+    use:hold={() => taskSelection.toggle(task.id)}
     class:picked={isPicked}
     class:pending={isPending}
     type="button"
@@ -78,19 +79,6 @@
         </span>
     {/if}
 </button>
-    <button
-        class="pick"
-        type="button"
-        role="checkbox"
-        aria-checked={isPicked}
-        aria-label="Select {task.title}"
-        disabled={isPending}
-        onclick={() => taskSelection.toggle(task.id)}
-    >
-        {#if isPicked}
-            <Check size={11} strokeWidth={3} aria-hidden="true" />
-        {/if}
-    </button>
 </div>
 
 <style>
@@ -101,35 +89,5 @@
 
     .slot > :global(.task-card) {
         user-select: none;
-    }
-
-    /* A checkbox to pick the row for a bulk edit, for touch screens where there is no shift-click. */
-    .pick {
-        position: absolute;
-        top: 0.625rem;
-        right: 0.625rem;
-        display: none;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 1.25rem;
-        height: 1.25rem;
-        padding: 0;
-        border: 1.5px solid var(--text-muted);
-        border-radius: 50%;
-        background: var(--surface);
-        color: var(--accent-text);
-        cursor: pointer;
-    }
-
-    .pick[aria-checked="true"] {
-        border-color: var(--accent);
-        background: var(--accent);
-    }
-
-    @media (pointer: coarse) {
-        .pick {
-            display: inline-flex;
-        }
     }
 </style>

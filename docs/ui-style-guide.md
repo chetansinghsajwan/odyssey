@@ -61,7 +61,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 7. **Dialog:** a title and one close button at the top, the fields, and a footer with the confirm button. Pressing Escape closes it, and Ctrl+Enter confirms.
 8. **Landing page:** Today is the first page after signing in. One vertical line, the day's tasks on its left and the day's money on its right, around the orange now marker.
 9. **Fixed space:** a structural element, such as a panel, a column or a toolbar, covers a fixed amount of space and does not grow or shrink with its content, so the layout stays put while the content changes. The side panel is always as tall as the room under the header, and its body scrolls. Content-sized is for the small things inside, such as cards, chips and rows.
-10. **Tasks on a phone:** the switch between views is a dropdown (list by default) in one row with a Filters button. The filters, and on the list group by and sort by, fold under that button. A list row is flat: a circle, the title, a small due date under it, a priority flag at the end, and a checkbox to pick it. Tags, assignee, project, counts, start date and hours are left to the task panel.
+10. **Tasks on a phone:** the switch between views is a dropdown (list by default) in one row with a Filters button. The filters, and on the list group by and sort by, fold under that button. A list row is flat: a circle, the title, a small due date under it, and a priority flag at the end. Tags, assignee, project, counts, start date and hours are left to the task panel.
 
 ## 6. Components
 
@@ -80,7 +80,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 2. **Dropdowns** use `Select`, built on Bits UI, with the same popup on every device. A `field` dropdown fills a form row, a `compact` one sits in a toolbar, and a `chip` is a small pill with a caption, used for filters and in the bulk bar.
 3. **Tags** use `TagPicker`, a Bits UI combobox that picks existing tags or creates a new one.
 4. **Dates** use `DatePicker` and `DateTimePicker`. The time drops under the date when the row is narrow.
-5. **Checkboxes:** every checkbox is a ring, filled with the accent and ticked when checked. `input[type="checkbox"]` is styled globally, and the touch checkboxes that pick rows for a bulk edit (`.pick`) are rings too. Never use a native or a square checkbox.
+5. **Checkboxes:** every checkbox is a ring, filled with the accent and ticked when checked. `input[type="checkbox"]` is styled globally. Never use a native or a square checkbox.
 6. **Errors:** a message in `--red` under the form, with `role="alert"`, saying what went wrong and how to fix it.
 
 ### 6.3 Lists and rows
@@ -94,7 +94,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 ### 6.4 Bulk selection
 
-1. **Picking:** Ctrl or Cmd-click toggles a row and shift-click picks a range. On a touch screen every row has a ring checkbox. Once something is picked a plain click toggles too.
+1. **Picking:** Ctrl or Cmd-click toggles a row and shift-click picks a range. On a touch screen holding a row picks it, and rows have no checkboxes. Once something is picked a plain click toggles too.
 2. **Look:** a picked row has a 12% accent background, and a picked board card an accent border and outline.
 3. **Bar:** a bar floats at the bottom of the content with a 1px border, a clear button first, then "N tasks selected" and the changes as chip dropdowns. Delete asks for confirmation with a red check and a cross. Escape clears the selection.
 4. **State:** `src/lib/selection` holds one `Selection` for tasks and one for transactions.
@@ -133,7 +133,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 1. **Focus:** every control shows a 2px accent outline on keyboard focus, offset by 2px.
 2. **Names:** every icon-only control has an accessible name, and every dialog has a title that names it.
 3. **Keyboard:** N adds an item on the task and finance pages, Escape closes or clears, Ctrl+Enter confirms a form, and rows open with Enter.
-4. **Touch:** targets are at least 2.5rem on a coarse pointer, and shift-click features have a checkbox alternative.
+4. **Touch:** targets are at least 2.5rem on a coarse pointer, and a shift-click or Ctrl-click feature has a hold alternative.
 5. **Phones:** check every change at 390px wide. Nothing scrolls sideways except a table that says it does.
 
 ## 10. Money, dates and places
