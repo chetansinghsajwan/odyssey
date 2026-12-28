@@ -169,6 +169,10 @@
             display: none;
         }
 
+        .group {
+            padding: 0 0.75rem;
+        }
+
         /* A section label, small and in the accent colour, with its fold arrow at the end. */
         .group {
             height: 2.5rem;
