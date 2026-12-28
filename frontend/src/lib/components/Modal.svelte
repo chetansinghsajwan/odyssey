@@ -1,3 +1,27 @@
+<script lang="ts" module>
+    /** The dialog that opened in this frame, or null. It tells a swap of two dialogs from a close. */
+    let justOpened: HTMLElement | null = null;
+
+    /** Plays the closing animation on a dialog the owner has already removed, then drops it. */
+    function playClosing(node: HTMLElement, scrolled: Map<Element, number>): void {
+        // The owner removes the dialog in this same task, so it goes back in right after, before a paint.
+        queueMicrotask(() => {
+            if (justOpened) {
+                // Another dialog took this one's place, so it stands there at once instead of sliding up.
+                for (const animation of justOpened.getAnimations()) animation.finish();
+
+                return;
+            }
+
+            node.inert = true;
+            node.classList.add("closing");
+            document.body.append(node);
+            for (const [element, top] of scrolled) element.scrollTop = top;
+            void Promise.allSettled(node.getAnimations().map((animation) => animation.finished)).then(() => node.remove());
+        });
+    }
+</script>
+
 <script lang="ts">
     import { Dialog } from "bits-ui";
     import type { Snippet } from "svelte";
@@ -32,12 +56,40 @@
         handlesEscape?: boolean;
         children: Snippet;
     } = $props();
+
+    let content = $state<HTMLElement | null>(null);
+
+    $effect(() => {
+        const node = content;
+        if (!node) return;
+
+        // Removing the dialog resets its scroll positions, so they are noted as they change.
+        const scrolled = new Map<Element, number>();
+        node.addEventListener(
+            "scroll",
+            ({ target }) => {
+                if (target instanceof Element) scrolled.set(target, target.scrollTop);
+            },
+            { capture: true, passive: true },
+        );
+
+        justOpened = node;
+        requestAnimationFrame(() => {
+            if (justOpened === node) justOpened = null;
+        });
+
+        return () => {
+            if (justOpened === node) justOpened = null;
+            playClosing(node, scrolled);
+        };
+    });
 </script>
 
 <Dialog.Root open onOpenChange={(next) => !next && onclose()}>
     <Dialog.Portal>
         <Dialog.Overlay class="scrim" />
         <Dialog.Content
+            bind:ref={content}
             class="modal {top ? 'top' : ''} {sheet ? 'sheet' : ''}"
             style="--w: {width};{height ? ` --h: ${height};` : ''}"
             aria-label={label}
@@ -73,7 +125,13 @@
         bottom: auto;
         margin-top: 2.75rem;
         max-height: calc(100dvh - 3.75rem);
-        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* A wide screen has no closing animation, so the dialog is gone at once. */
+    :global(.modal.closing) {
+        animation: none;
     }
 
     @keyframes modal-in {
@@ -90,6 +148,12 @@
         }
     }
 
+    @keyframes sheet-out {
+        to {
+            translate: 0 100%;
+        }
+    }
+
     @media (max-width: 48rem) {
         :global(.modal),
         :global(.modal.top) {
@@ -99,11 +163,12 @@
             max-height: calc(100dvh - 2rem);
             border-width: 1px 0 0;
             border-radius: var(--radius-large) var(--radius-large) 0 0;
-            animation: sheet-in var(--glide);
+            animation: sheet-in var(--sheet);
         }
 
-        :global(.modal.top) {
-            overflow-y: auto;
+        :global(.modal.closing),
+        :global(.modal[data-state="closed"]) {
+            animation: sheet-out var(--sheet) forwards;
         }
 
         :global(.modal.sheet) {

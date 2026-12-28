@@ -313,7 +313,7 @@
 
     @media (max-width: 48rem) {
         .form {
-            height: 100dvh;
+            height: 100%;
             max-height: none;
         }
 

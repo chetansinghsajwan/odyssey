@@ -78,7 +78,7 @@
 
     @media (max-width: 48rem) {
         :global(.modal) :global(.form) {
-            height: 100dvh;
+            height: 100%;
             max-height: none;
         }
 

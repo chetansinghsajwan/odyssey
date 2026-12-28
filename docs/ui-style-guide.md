@@ -110,12 +110,12 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 ## 7. Motion
 
 1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
-2. **Always ease in and out:** every curve is `easeInOutExpo`, `var(--ease)` in CSS. Use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the pill that slides between tabs in CSS, and `expoInOut` in Svelte transitions. Never `linear` or the default `ease`.
+2. **Always ease in and out:** every curve is `easeInOutExpo`, `var(--ease)` in CSS. The one exception is `var(--sheet)` (320ms, ease out) for a bottom sheet, because a full-height move on `easeInOutExpo` looks like a jump. Use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the pill that slides between tabs in CSS, and `expoInOut` in Svelte transitions. Never `linear` or the default `ease`.
 3. **Helpers:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
 4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
 5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
 6. **Popups:** every popup comes from Bits UI, so focus, Escape, outside click, scroll lock and layering are not written by hand.
-   - **Dialogs:** use `Modal` (a Bits `Dialog`). It grows from 97% to full size while it fades in, over `var(--slide)`, and on phones it is a bottom sheet that slides up over `var(--glide)`, nearly full height when `sheet` is set.
+   - **Dialogs:** use `Modal` (a Bits `Dialog`). It grows from 97% to full size while it fades in, over `var(--slide)`, and on phones it is a bottom sheet that slides up and back down over `var(--sheet)`, nearly full height when `sheet` is set. A dialog that replaces another takes its place without sliding. The header and footer stay in view and only the fields scroll.
    - **Veil:** one veil for every popup, the page's own `--bg` at 45% (the global `.scrim` in `app.css`). A popup never sets its own veil color.
    - **Confirm:** ask with `ask()` from `src/lib/confirm`, never the native `confirm()`, except where the answer must be synchronous.
    - **Menus, tooltips, selects:** use `ContextMenu`, `IconButton`, `Select` and `CommandPalette`, not new hand-built popups.

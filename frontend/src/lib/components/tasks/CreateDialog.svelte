@@ -102,7 +102,7 @@
 
 <!-- Closing is by the button, Cancel or Esc, so a stray click cannot throw away what was typed. -->
 <Modal onclose={closePanel} labelledby="create-task-title" width="min(100% - 2rem, 40rem)" top handlesEscape={false}>
-    <div role="presentation" {onkeydown}>
+    <div class="frame" role="presentation" {onkeydown}>
         <header>
             <h2 id="create-task-title">New task</h2>
             <kbd>Esc</kbd>
@@ -142,6 +142,19 @@
 </Modal>
 
 <style>
+    /* Only the fields scroll, so the title, the close button and the create button stay in view. */
+    .frame,
+    form {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    header,
+    footer {
+        flex: none;
+    }
+
     header {
         display: flex;
         align-items: center;
@@ -172,7 +185,9 @@
     }
 
     .body {
+        min-height: 0;
         padding: 1.25rem 1.25rem 0.25rem;
+        overflow-y: auto;
     }
 
     .more {
