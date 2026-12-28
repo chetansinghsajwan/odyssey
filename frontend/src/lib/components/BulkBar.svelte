@@ -87,7 +87,7 @@
 
     @media (max-width: 48rem) {
         .dock {
-            bottom: 5rem;
+            bottom: 5.5rem;
             left: 0;
         }
     }

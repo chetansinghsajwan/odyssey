@@ -259,7 +259,7 @@
 
     .content {
         padding-top: calc(var(--bar-height) + 1.5rem);
-        padding-bottom: 5.75rem;
+        padding-bottom: 6.25rem;
     }
 }
 

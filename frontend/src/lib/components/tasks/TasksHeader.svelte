@@ -91,12 +91,12 @@
             display: none;
         }
 
-        /* The add button floats over the page, bottom right, above the tab bar, as a round icon. */
+        /* The add button floats over the page and the tab bar fade, bottom right, as a round icon. */
         button[data-fab] {
             position: fixed;
             right: 1rem;
-            bottom: calc(4.75rem + env(safe-area-inset-bottom));
-            z-index: 9;
+            bottom: calc(5.25rem + env(safe-area-inset-bottom));
+            z-index: 11;
             justify-content: center;
             width: 3.5rem;
             height: 3.5rem;

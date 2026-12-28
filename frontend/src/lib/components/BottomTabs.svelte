@@ -43,10 +43,32 @@
             display: flex;
             align-items: center;
             justify-content: space-evenly;
-            padding: 0.375rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
-            background: var(--bg);
+            padding: 0.375rem 0.5rem max(1rem, env(safe-area-inset-bottom));
             --highlight: color-mix(in srgb, var(--text) 9%, transparent);
             --highlight-radius: 999px;
+        }
+
+        /* The bar has no solid fill. This layer covers it and reaches above it. The gradient stays solid behind the icons, then fades in eased steps, so there is no visible band. */
+        .bottom-tabs::before {
+            content: "";
+            position: absolute;
+            inset: -4rem 0 0 0;
+            background: linear-gradient(to top,
+                var(--bg) 0,
+                color-mix(in srgb, var(--bg) 100.0%, transparent) 40.0%,
+                color-mix(in srgb, var(--bg) 73.8%, transparent) 51.4%,
+                color-mix(in srgb, var(--bg) 54.1%, transparent) 60.4%,
+                color-mix(in srgb, var(--bg) 38.2%, transparent) 68.2%,
+                color-mix(in srgb, var(--bg) 27.8%, transparent) 73.9%,
+                color-mix(in srgb, var(--bg) 19.4%, transparent) 79.0%,
+                color-mix(in srgb, var(--bg) 12.6%, transparent) 83.8%,
+                color-mix(in srgb, var(--bg) 7.5%, transparent) 88.1%,
+                color-mix(in srgb, var(--bg) 4.2%, transparent) 91.7%,
+                color-mix(in srgb, var(--bg) 2.1%, transparent) 94.6%,
+                color-mix(in srgb, var(--bg) 0.8%, transparent) 97.1%,
+                color-mix(in srgb, var(--bg) 0.2%, transparent) 98.9%,
+                color-mix(in srgb, var(--bg) 0.0%, transparent) 100.0%);
+            pointer-events: none;
         }
 
         a {
