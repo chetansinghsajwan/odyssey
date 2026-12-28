@@ -239,7 +239,8 @@
             gap: 0.125rem 0.5rem;
             height: auto;
             min-height: 3.5rem;
-            padding: 0.5rem 1rem;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 0;
         }
 
         .title > :not(.name),
