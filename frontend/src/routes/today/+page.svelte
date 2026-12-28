@@ -234,7 +234,7 @@
         width: 1.5px;
         background: var(--border);
         transform-origin: top;
-        animation: draw 700ms cubic-bezier(0.33, 1, 0.68, 1) both;
+        animation: draw 700ms var(--ease) both;
     }
 
     .item {
@@ -270,7 +270,7 @@
         width: 0.875rem;
         height: 0.875rem;
         box-sizing: border-box;
-        animation: pop 240ms ease-out both;
+        animation: pop 240ms var(--ease) both;
         animation-delay: calc(var(--i) * 70ms + 150ms);
     }
 

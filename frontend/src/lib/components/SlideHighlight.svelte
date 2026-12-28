@@ -110,15 +110,15 @@
         transition-property: left, right, top, height, opacity;
         transition-duration: 230ms, 130ms, 180ms, 180ms, 100ms;
         transition-timing-function:
-            cubic-bezier(0.25, 0.5, 0.4, 1), cubic-bezier(0.25, 0.5, 0.4, 1), ease-out, ease-out,
-            ease-out;
+            var(--ease), var(--ease), var(--ease), var(--ease),
+            var(--ease);
     }
 
     .highlight.wobble.slides[data-heading="back"] {
         transition-property: left, right, top, height, opacity;
         transition-duration: 130ms, 230ms, 180ms, 180ms, 100ms;
         transition-timing-function:
-            cubic-bezier(0.25, 0.5, 0.4, 1), cubic-bezier(0.25, 0.5, 0.4, 1), ease-out, ease-out,
-            ease-out;
+            var(--ease), var(--ease), var(--ease), var(--ease),
+            var(--ease);
     }
 </style>

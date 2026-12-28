@@ -55,7 +55,7 @@
         color: var(--text-muted);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
-        transition: color 200ms ease-out;
+        transition: color 200ms var(--ease);
     }
 
     .label.over {
@@ -76,7 +76,7 @@
         height: 100%;
         border-radius: 999px;
         transition:
-            width 200ms ease-out,
-            background-color 200ms ease-out;
+            width 200ms var(--ease),
+            background-color 200ms var(--ease);
     }
 </style>

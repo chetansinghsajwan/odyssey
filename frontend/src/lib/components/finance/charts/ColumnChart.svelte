@@ -150,21 +150,21 @@
         flex: 1;
         min-width: 1px;
         border-radius: 4px 4px 0 0;
-        transition: height 200ms ease-out;
+        transition: height 200ms var(--ease);
     }
 
     .stack {
         display: flex;
         flex-direction: column-reverse;
         width: 100%;
-        transition: height 200ms ease-out;
+        transition: height 200ms var(--ease);
     }
 
     .seg {
         display: block;
         box-sizing: border-box;
         border-top: 2px solid var(--surface);
-        transition: height 200ms ease-out;
+        transition: height 200ms var(--ease);
     }
 
     .seg.last {
@@ -183,7 +183,7 @@
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         pointer-events: none;
-        transition: bottom 200ms ease-out;
+        transition: bottom 200ms var(--ease);
         transform: translateX(-50%);
     }
 </style>

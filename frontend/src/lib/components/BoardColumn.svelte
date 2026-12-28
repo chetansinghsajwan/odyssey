@@ -1,5 +1,5 @@
 <script lang="ts" module>
-    import { cubicOut } from "svelte/easing";
+    import { expoInOut } from "svelte/easing";
     import { crossfade, fade } from "svelte/transition";
     import { arrive, ms, quick } from "#lib/motion.ts";
 
@@ -9,9 +9,9 @@
      */
     const [send, receive] = crossfade({
         duration: () => ms(quick),
-        easing: cubicOut,
+        easing: expoInOut,
         fallback: (node, _params, isIntro) =>
-            isIntro ? arrive(node) : fade(node, { duration: ms(quick), easing: cubicOut }),
+            isIntro ? arrive(node) : fade(node, { duration: ms(quick), easing: expoInOut }),
     });
 </script>
 

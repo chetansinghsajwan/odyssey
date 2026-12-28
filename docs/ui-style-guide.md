@@ -8,7 +8,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 2. **Scope gives context:** inside a dialog, panel or form the buttons are icons, because the scope says what they act on. Outside a scope the words stay.
 3. **Say it once:** one close button per dialog, one name per action in every place it appears, one way to do each thing.
 4. **Soft and flat:** 1px borders and no shadows. Depth comes from the page, surface and border tokens.
-5. **Fast and calm:** motion answers an action, eases out and takes under 200ms. Nothing moves on its own.
+5. **Fast and calm:** motion answers an action, eases in and out and takes under 200ms. Nothing moves on its own.
 
 ## 2. Color
 
@@ -110,7 +110,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 ## 7. Motion
 
 1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
-2. **Always ease out:** use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms, a gentler ease out) for the pill that slides between tabs in CSS, and `cubicOut` in Svelte transitions. Never `linear` or the default `ease`.
+2. **Always ease in and out:** every curve is `easeInOutExpo`, `var(--ease)` in CSS. Use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the pill that slides between tabs in CSS, and `expoInOut` in Svelte transitions. Never `linear` or the default `ease`.
 3. **Helpers:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
 4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
 5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.

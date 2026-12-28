@@ -18,7 +18,7 @@
     cursor: pointer;
     transition:
         background-color var(--motion),
-        transform 80ms ease-out;
+        transform 80ms var(--ease);
 }
 
 /* Source Sans sets its letters high in the line box, so an icon centered in the button looks low. */
@@ -81,7 +81,7 @@ button.danger:not(.icon-button):active:not(:disabled) {
     cursor: pointer;
     transition:
         background-color var(--motion),
-        transform 80ms ease-out;
+        transform 80ms var(--ease);
 }
 
 /* The buttons that accept, reject, edit and delete are larger than the plain icon buttons. */

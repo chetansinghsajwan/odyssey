@@ -192,7 +192,7 @@
         cursor: pointer;
         transition:
             background-color var(--motion),
-            transform 80ms ease-out;
+            transform 80ms var(--ease);
     }
 
     .icon:hover {

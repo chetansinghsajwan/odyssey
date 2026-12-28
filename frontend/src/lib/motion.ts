@@ -1,4 +1,4 @@
-import { cubicOut } from "svelte/easing";
+import { expoInOut } from "svelte/easing";
 import { fade, fly, slide } from "svelte/transition";
 
 /** True when the person asked their device for less motion. */
@@ -25,26 +25,26 @@ export function panel(
     return fly(node, {
         x: distance,
         duration: ms(quick + 20),
-        easing: cubicOut,
+        easing: expoInOut,
     });
 }
 
 /** A new item that fades in, such as a comment that was just posted. */
 export function arrive(node: Element) {
-    return fly(node, { y: 6, duration: ms(quick), easing: cubicOut });
+    return fly(node, { y: 6, duration: ms(quick), easing: expoInOut });
 }
 
 /** A section that opens and closes in place. */
 export function collapse(node: Element) {
-    return slide(node, { duration: ms(quick), easing: cubicOut });
+    return slide(node, { duration: ms(quick), easing: expoInOut });
 }
 
-/** A page, section or calendar period that fades in. It eases out, so it settles gently. */
+/** A page, section or calendar period that fades in. It eases in and out. */
 export function period(node: Element) {
-    return fade(node, { duration: ms(quick), easing: cubicOut });
+    return fade(node, { duration: ms(quick), easing: expoInOut });
 }
 
 /** The page or section that is replaced fades out as the next one fades in. */
 export function leave(node: Element) {
-    return fade(node, { duration: ms(quick), easing: cubicOut });
+    return fade(node, { duration: ms(quick), easing: expoInOut });
 }

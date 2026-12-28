@@ -81,7 +81,7 @@
         display: block;
         height: 12px;
         border-radius: 0 4px 4px 0;
-        transition: width 200ms ease-out;
+        transition: width 200ms var(--ease);
     }
 
     .amt {
