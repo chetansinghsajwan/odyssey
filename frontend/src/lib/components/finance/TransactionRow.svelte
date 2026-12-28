@@ -88,7 +88,7 @@
         min-width: 0;
         user-select: none;
         min-height: 3.25rem;
-        padding: 0.375rem 0.875rem;
+        padding: 0.375rem 0.75rem;
         border: 0;
         background: transparent;
         color: var(--text);

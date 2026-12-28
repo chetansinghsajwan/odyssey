@@ -231,6 +231,8 @@
 
     @media (max-width: 48rem) {
         .row {
+            padding-right: 0.75rem;
+            padding-left: calc(0.75rem + var(--depth, 0) * 1.5rem);
             grid-template-columns: auto minmax(0, 1fr) auto;
         }
 

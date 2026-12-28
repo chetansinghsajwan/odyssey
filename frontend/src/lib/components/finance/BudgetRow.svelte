@@ -243,6 +243,7 @@
 
     @media (max-width: 48rem) {
         .row {
+            padding-inline: 0.75rem;
             grid-template-columns: minmax(0, 1fr);
         }
     }

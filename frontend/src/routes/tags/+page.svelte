@@ -166,6 +166,7 @@
 
     @media (max-width: 48rem) {
         .row {
+            border-bottom: 0;
             grid-template-columns: minmax(0, 1fr) 2.5rem auto auto;
         }
 

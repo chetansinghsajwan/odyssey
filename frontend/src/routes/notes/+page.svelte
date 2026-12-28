@@ -167,6 +167,12 @@
         border-top: 1px solid var(--border);
     }
 
+    @media (max-width: 48rem) {
+        li {
+            padding-inline: 0.75rem;
+        }
+    }
+
     /* The editor fills the whole row. */
     li :global(.editor) {
         grid-column: 1 / -1;

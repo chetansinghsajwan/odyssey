@@ -80,6 +80,12 @@
         border-bottom: 0;
     }
 
+    @media (max-width: 48rem) {
+        .item {
+            border-bottom: 0;
+        }
+    }
+
     h3 {
         margin: 0;
         color: var(--text);

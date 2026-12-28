@@ -156,7 +156,7 @@
                 <ChevronRight size={16} aria-hidden="true" />
             </button>
         {/if}
-        <main class="content">
+        <main class="content" class:keeps-padding={section === "today"}>
             <div class="stage">
                 {#key section}
                     <div class="page" in:period out:leave>

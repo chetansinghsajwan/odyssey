@@ -166,4 +166,10 @@
         margin: 0;
         font-size: var(--text-sm);
     }
+
+    @media (max-width: 48rem) {
+        .row {
+            padding-inline: 0.75rem;
+        }
+    }
 </style>
