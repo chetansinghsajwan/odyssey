@@ -144,15 +144,15 @@
             <Cmd.Viewport>
                 {#each groups as group (group.name)}
                     <Cmd.Group>
-                        <Cmd.GroupHeading class="group">{group.name}</Cmd.GroupHeading>
+                        <Cmd.GroupHeading class="palette-group">{group.name}</Cmd.GroupHeading>
                         <Cmd.GroupItems>
                             {#each group.rows as row (row.id)}
-                                <Cmd.Item class="row" value={row.id} onSelect={row.run}>{row.label}</Cmd.Item>
+                                <Cmd.Item class="palette-row" value={row.id} onSelect={row.run}>{row.label}</Cmd.Item>
                             {/each}
                         </Cmd.GroupItems>
                     </Cmd.Group>
                 {/each}
-                <Cmd.Empty class="none">Nothing matches "{query.trim()}".</Cmd.Empty>
+                <Cmd.Empty class="palette-none">Nothing matches "{query.trim()}".</Cmd.Empty>
             </Cmd.Viewport>
         </Cmd.List>
     </Cmd.Root>
@@ -200,13 +200,13 @@
         overflow-y: auto;
     }
 
-    :global(.group) {
+    :global(.palette-group) {
         padding: 0.5rem 0.625rem 0.25rem;
         color: var(--text-muted);
         font-size: var(--text-xs);
     }
 
-    :global(.row) {
+    :global(.palette-row) {
         padding: 0.5rem 0.625rem;
         overflow: hidden;
         border-radius: var(--radius);
@@ -215,11 +215,11 @@
         cursor: pointer;
     }
 
-    :global(.row[data-selected]) {
+    :global(.palette-row[data-selected]) {
         background: color-mix(in srgb, var(--accent) 14%, transparent);
     }
 
-    :global(.none) {
+    :global(.palette-none) {
         padding: 1rem 0.625rem;
         color: var(--text-muted);
     }
