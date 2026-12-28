@@ -663,7 +663,10 @@ type TimeEntry struct {
 	DurationSeconds *int64             `json:"durationSeconds,omitempty"`
 	Id              openapi_types.UUID `json:"id"`
 	IsRunning       bool               `json:"isRunning"`
-	StartedAt       time.Time          `json:"startedAt"`
+
+	// ProjectId The project the time belongs to. Left out when there is none.
+	ProjectId *openapi_types.UUID `json:"projectId,omitempty"`
+	StartedAt time.Time           `json:"startedAt"`
 
 	// TaskId The task the time was spent on. Left out when there is none.
 	TaskId    *openapi_types.UUID `json:"taskId,omitempty"`
@@ -674,6 +677,7 @@ type TimeEntry struct {
 type TimeEntryInput struct {
 	Description     *string             `json:"description,omitempty"`
 	DurationSeconds int64               `json:"durationSeconds"`
+	ProjectId       *openapi_types.UUID `json:"projectId,omitempty"`
 	StartedAt       time.Time           `json:"startedAt"`
 	TaskId          *openapi_types.UUID `json:"taskId,omitempty"`
 }
@@ -681,6 +685,7 @@ type TimeEntryInput struct {
 // TimerStart defines model for TimerStart.
 type TimerStart struct {
 	Description *string             `json:"description,omitempty"`
+	ProjectId   *openapi_types.UUID `json:"projectId,omitempty"`
 	TaskId      *openapi_types.UUID `json:"taskId,omitempty"`
 }
 
@@ -1245,7 +1250,7 @@ type ServerInterface interface {
 	// DeleteTimeEntry Remove an entry, running or finished.
 	// (DELETE /workspaces/{workspaceId}/time/{entryId})
 	DeleteTimeEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId)
-	// UpdateTimeEntry Replace the task, description, start and duration of a finished entry.
+	// UpdateTimeEntry Replace the task, project, description, start and duration of a finished entry.
 	// (PUT /workspaces/{workspaceId}/time/{entryId})
 	UpdateTimeEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId)
 	// StopTimer Stop the running timer and fill its duration.
@@ -7862,7 +7867,7 @@ type StrictServerInterface interface {
 	// DeleteTimeEntry Remove an entry, running or finished.
 	// (DELETE /workspaces/{workspaceId}/time/{entryId})
 	DeleteTimeEntry(ctx context.Context, request DeleteTimeEntryRequestObject) (DeleteTimeEntryResponseObject, error)
-	// UpdateTimeEntry Replace the task, description, start and duration of a finished entry.
+	// UpdateTimeEntry Replace the task, project, description, start and duration of a finished entry.
 	// (PUT /workspaces/{workspaceId}/time/{entryId})
 	UpdateTimeEntry(ctx context.Context, request UpdateTimeEntryRequestObject) (UpdateTimeEntryResponseObject, error)
 	// StopTimer Stop the running timer and fill its duration.

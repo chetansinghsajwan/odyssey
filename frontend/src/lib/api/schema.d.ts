@@ -325,7 +325,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace the task, description, start and duration of a finished entry. */
+        /** Replace the task, project, description, start and duration of a finished entry. */
         put: operations["updateTimeEntry"];
         post?: never;
         /** Remove an entry, running or finished. */
@@ -1194,6 +1194,11 @@ export interface components {
              * @description The task the time was spent on. Left out when there is none.
              */
             taskId?: string;
+            /**
+             * Format: uuid
+             * @description The project the time belongs to. Left out when there is none.
+             */
+            projectId?: string;
             description: string;
             /** Format: date-time */
             startedAt: string;
@@ -1211,6 +1216,8 @@ export interface components {
         TimeEntryInput: {
             /** Format: uuid */
             taskId?: string;
+            /** Format: uuid */
+            projectId?: string;
             description?: string;
             /** Format: date-time */
             startedAt: string;
@@ -1220,6 +1227,8 @@ export interface components {
         TimerStart: {
             /** Format: uuid */
             taskId?: string;
+            /** Format: uuid */
+            projectId?: string;
             description?: string;
         };
         /** @enum {string} */

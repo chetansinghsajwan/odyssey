@@ -10,6 +10,10 @@
     import IconButton from "#lib/components/IconButton.svelte";
     import TimeEntryForm from "#lib/components/time/TimeEntryForm.svelte";
     import TimerBar from "#lib/components/time/TimerBar.svelte";
+    import ProjectBadge from "#lib/components/projects/ProjectBadge.svelte";
+    import Select from "#lib/components/Select.svelte";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";
     import { groupByDay } from "#lib/time/days.ts";
     import { formatDuration } from "#lib/time/durations.ts";
@@ -25,7 +29,15 @@
     /** The entry waiting for the answer to the delete question, or null. */
     let deleting = $state<TimeEntry | null>(null);
 
-    const days = $derived(groupByDay(time.items));
+    /** The project the list is narrowed to, or an empty text for all. */
+    let projectFilter = $state("");
+
+    const projectChoices = $derived([
+        { value: "", label: "All projects" },
+        ...projectOptions(projects.items, { all: true }).slice(1),
+    ]);
+    const shown = $derived(projectFilter === "" ? time.items : time.items.filter((entry) => entry.projectId === projectFilter));
+    const days = $derived(groupByDay(shown));
     const today = $derived(todayDate());
 
     /** Writes the start of an entry, such as `9:42 am`. */
@@ -103,6 +115,10 @@
         <p class="muted">No time tracked yet. Start the timer above, or add an entry by hand.</p>
     {/if}
 
+    {#if time.items.length > 0}
+        <div class="filter"><Select bind:value={projectFilter} options={projectChoices} label="Project" variant="compact" /></div>
+    {/if}
+
     {#each days as day (day.date)}
         <section class="day" aria-labelledby="day-{day.date}">
             <h2 id="day-{day.date}">
@@ -117,6 +133,7 @@
                             <TimeEntryForm
                                 description={entry.description}
                                 taskId={entry.taskId ?? ""}
+                                projectId={entry.projectId ?? ""}
                                 startedAt={entry.startedAt}
                                 durationSeconds={entry.durationSeconds}
                                 submitLabel="Save"
@@ -130,6 +147,7 @@
                                 {#if entry.taskId}
                                     <span class="muted">{board.taskById(entry.taskId)?.title ?? ""}</span>
                                 {/if}
+                                <ProjectBadge projectId={entry.projectId} />
                             </span>
                             <span class="length">{entry.isRunning ? "Running" : formatDuration(entry.durationSeconds ?? 0)}</span>
                             <span class="actions">
@@ -163,6 +181,10 @@
 <style>
     .page {
         max-width: 44rem;
+    }
+
+    .filter {
+        margin-bottom: 1rem;
     }
 
     :global(.manual) {

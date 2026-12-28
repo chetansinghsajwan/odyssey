@@ -495,7 +495,7 @@ paths:
       - $ref: "#/components/parameters/TimeEntryId"
     put:
       operationId: updateTimeEntry
-      summary: Replace the task, description, start and duration of a finished entry.
+      summary: Replace the task, project, description, start and duration of a finished entry.
       requestBody:
         required: true
         content:
@@ -1992,6 +1992,10 @@ components:
           type: string
           format: uuid
           description: The task the time was spent on. Left out when there is none.
+        projectId:
+          type: string
+          format: uuid
+          description: The project the time belongs to. Left out when there is none.
         description:
           type: string
         startedAt:
@@ -2016,6 +2020,9 @@ components:
         taskId:
           type: string
           format: uuid
+        projectId:
+          type: string
+          format: uuid
         description:
           type: string
           maxLength: 500
@@ -2031,6 +2038,9 @@ components:
       type: object
       properties:
         taskId:
+          type: string
+          format: uuid
+        projectId:
           type: string
           format: uuid
         description:

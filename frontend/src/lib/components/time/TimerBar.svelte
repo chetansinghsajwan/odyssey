@@ -1,13 +1,17 @@
 <script lang="ts">
     import Play from "@lucide/svelte/icons/play";
     import Square from "@lucide/svelte/icons/square";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";
     import { formatClock } from "#lib/time/durations.ts";
     import { time } from "#lib/time/current.ts";
+    import ProjectBadge from "../projects/ProjectBadge.svelte";
     import Select from "../Select.svelte";
 
     let text = $state("");
     let task = $state("");
+    let project = $state("");
     let message = $state<string | null>(null);
 
     /** The current moment, moved on every second while a timer runs so the clock ticks. */
@@ -20,6 +24,8 @@
         { value: "", label: "No task" },
         ...board.tasks.map((item) => ({ value: item.id, label: item.title })),
     ]);
+
+    const projectChoices = $derived(projectOptions(projects.items));
 
     $effect(() => {
         if (!running) {
@@ -37,6 +43,7 @@
         const answer = await time.start({
             description: text.trim(),
             taskId: task === "" ? undefined : task,
+            projectId: project === "" ? undefined : project,
         });
 
         message = answer.ok ? null : answer.message;
@@ -44,6 +51,7 @@
         if (answer.ok) {
             text = "";
             task = "";
+            project = "";
         }
     }
 
@@ -65,6 +73,7 @@
             {#if running.taskId}
                 <span class="muted">{board.taskById(running.taskId)?.title ?? ""}</span>
             {/if}
+            <ProjectBadge projectId={running.projectId} />
         </div>
         <span class="clock" role="timer" aria-live="off">{formatClock(elapsed)}</span>
         <button type="button" onclick={stop}><Square size={16} /> Stop</button>
@@ -78,6 +87,7 @@
         >
             <input aria-label="Description" bind:value={text} maxlength="500" placeholder="What are you working on?" />
             <Select bind:value={task} options={taskOptions} label="Task" variant="field" />
+            <Select bind:value={project} options={projectChoices} label="Project" variant="field" />
             <button type="submit"><Play size={16} /> Start</button>
         </form>
     {/if}

@@ -1,5 +1,7 @@
 <script lang="ts">
     import { fromInputValue, toInputValue } from "#lib/board/dates.ts";
+    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";
     import { durationHint, formatDuration, parseDuration } from "#lib/time/durations.ts";
     import type { TimeEntryInput } from "#lib/time/time.svelte.ts";
@@ -9,6 +11,7 @@
     let {
         description = "",
         taskId = "",
+        projectId = "",
         startedAt,
         durationSeconds,
         submitLabel,
@@ -20,6 +23,9 @@
 
         /** The task to start with, or an empty text for none. */
         taskId?: string;
+
+        /** The project to start with, or an empty text for none. */
+        projectId?: string;
 
         /** The start to start with, as the API sends it: now for a new entry. */
         startedAt?: string;
@@ -43,6 +49,8 @@
     // svelte-ignore state_referenced_locally
     let task = $state(taskId);
     // svelte-ignore state_referenced_locally
+    let project = $state(projectId);
+    // svelte-ignore state_referenced_locally
     let when = $state(toInputValue(startedAt ?? new Date().toISOString()));
     // svelte-ignore state_referenced_locally
     let length = $state(durationSeconds === undefined ? "" : formatDuration(durationSeconds));
@@ -53,6 +61,9 @@
         { value: "", label: "No task" },
         ...board.tasks.map((item) => ({ value: item.id, label: item.title })),
     ]);
+
+    // An archived project stays choosable while the entry is in it.
+    const projectChoices = $derived(projectOptions(projects.items, { keep: project }));
 
     /** Saves the entry, and clears the form when it is for a new entry. */
     async function save() {
@@ -73,6 +84,7 @@
         message = await onsave({
             description: text.trim(),
             taskId: task === "" ? undefined : task,
+            projectId: project === "" ? undefined : project,
             startedAt: start,
             durationSeconds: seconds,
         });
@@ -81,6 +93,7 @@
         if (message === null && !oncancel) {
             text = "";
             task = "";
+            project = "";
             length = "";
             when = toInputValue(new Date().toISOString());
         }
@@ -98,6 +111,7 @@
 
     <div class="row">
         <Select bind:value={task} options={taskOptions} label="Task" variant="compact" grow />
+        <Select bind:value={project} options={projectChoices} label="Project" variant="compact" grow />
         <DateTimePicker bind:value={when} label="Start" />
         <input class="length" aria-label="Duration" bind:value={length} placeholder="1h 30m" />
     </div>

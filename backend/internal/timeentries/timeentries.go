@@ -76,6 +76,9 @@ type Entry struct {
 	// TaskID is the task the time was spent on. Nil means no task.
 	TaskID *uuid.UUID
 
+	// ProjectID is the project the time belongs to. Nil means no project.
+	ProjectID *uuid.UUID
+
 	// Description says what the time was spent on.
 	Description string
 
@@ -100,6 +103,10 @@ type EntryInput struct {
 	// TaskID is the task the time was spent on. Nil means no task.
 	TaskID *uuid.UUID
 
+	// ProjectID is the project the time belongs to. Nil means no project. The project must be a
+	// live one of the workspace, and may be archived.
+	ProjectID *uuid.UUID
+
 	// Description says what the time was spent on. It may be empty.
 	Description string
 
@@ -114,6 +121,9 @@ type EntryInput struct {
 type StartInput struct {
 	// TaskID is the task the time is spent on. Nil means no task.
 	TaskID *uuid.UUID
+
+	// ProjectID is the project the time belongs to. Nil means no project.
+	ProjectID *uuid.UUID
 
 	// Description says what the time is spent on. It may be empty.
 	Description string

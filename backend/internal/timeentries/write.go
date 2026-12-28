@@ -51,6 +51,31 @@ func (s *Service) checkTask(ctx context.Context, workspaceID uuid.UUID, taskID *
 	return nil
 }
 
+// checkProject fails unless the project, when there is one, is a live project of the workspace.
+// It share-locks the project's row until the transaction ends, so the project cannot be deleted
+// before the entry that names it is written.
+func checkProject(ctx context.Context, q dbx.Querier, workspaceID uuid.UUID, projectID *uuid.UUID) error {
+	if projectID == nil {
+		return nil
+	}
+
+	var locked uuid.UUID
+
+	err := q.QueryRow(ctx,
+		`SELECT id FROM projects WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR SHARE`,
+		*projectID, workspaceID,
+	).Scan(&locked)
+	if dbx.IsNoRows(err) {
+		return invalid("The project does not exist in this workspace.")
+	}
+
+	if err != nil {
+		return fmt.Errorf("check the project: %w", err)
+	}
+
+	return nil
+}
+
 // checkInput checks an entry input and returns it with the description trimmed.
 func (s *Service) checkInput(ctx context.Context, workspaceID uuid.UUID, in EntryInput) (EntryInput, error) {
 	description, err := checkDescription(in.Description)
@@ -74,14 +99,30 @@ func (s *Service) Create(ctx context.Context, workspaceID, userID uuid.UUID, in 
 		return Entry{}, err
 	}
 
-	entry, err := scanEntry(s.pool.QueryRow(ctx,
-		`INSERT INTO time_entries (workspace_id, user_id, task_id, description, started_at, duration)
-		VALUES ($1, $2, $3, $4, $5, $6::bigint * interval '1 second')
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return Entry{}, fmt.Errorf("begin adding the time entry: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	err = checkProject(ctx, tx, workspaceID, in.ProjectID)
+	if err != nil {
+		return Entry{}, err
+	}
+
+	entry, err := scanEntry(tx.QueryRow(ctx,
+		`INSERT INTO time_entries (workspace_id, user_id, task_id, project_id, description, started_at, duration)
+		VALUES ($1, $2, $3, $4, $5, $6, $7::bigint * interval '1 second')
 		RETURNING `+entryColumns,
-		workspaceID, userID, in.TaskID, in.Description, in.StartedAt, in.DurationSeconds,
+		workspaceID, userID, in.TaskID, in.ProjectID, in.Description, in.StartedAt, in.DurationSeconds,
 	))
 	if err != nil {
 		return Entry{}, fmt.Errorf("insert the time entry: %w", err)
+	}
+
+	err = tx.Commit(ctx)
+	if err != nil {
+		return Entry{}, fmt.Errorf("commit adding the time entry: %w", err)
 	}
 
 	return entry, nil
@@ -106,16 +147,21 @@ func (s *Service) Start(ctx context.Context, workspaceID, userID uuid.UUID, in S
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
+	err = checkProject(ctx, tx, workspaceID, in.ProjectID)
+	if err != nil {
+		return Entry{}, err
+	}
+
 	_, err = tx.Exec(ctx, stopSQL+` WHERE user_id = $1 AND is_running AND deleted_at IS NULL`, userID)
 	if err != nil {
 		return Entry{}, fmt.Errorf("stop the running timer: %w", err)
 	}
 
 	entry, err := scanEntry(tx.QueryRow(ctx,
-		`INSERT INTO time_entries (workspace_id, user_id, task_id, description, started_at, is_running)
-		VALUES ($1, $2, $3, $4, now(), TRUE)
+		`INSERT INTO time_entries (workspace_id, user_id, task_id, project_id, description, started_at, is_running)
+		VALUES ($1, $2, $3, $4, $5, now(), TRUE)
 		RETURNING `+entryColumns,
-		workspaceID, userID, in.TaskID, description,
+		workspaceID, userID, in.TaskID, in.ProjectID, description,
 	))
 	if dbx.IsUniqueViolation(err) {
 		return Entry{}, conflict("A timer is already starting. Try again.")
@@ -155,7 +201,7 @@ func (s *Service) Stop(ctx context.Context, workspaceID, userID, entryID uuid.UU
 	return entry, nil
 }
 
-// Update replaces the task, description, start and duration of one of the user's finished
+// Update replaces the task, project, description, start and duration of one of the user's finished
 // entries. A running timer is changed by stopping it.
 func (s *Service) Update(ctx context.Context, workspaceID, userID, entryID uuid.UUID, in EntryInput) (Entry, error) {
 	in, err := s.checkInput(ctx, workspaceID, in)
@@ -163,12 +209,24 @@ func (s *Service) Update(ctx context.Context, workspaceID, userID, entryID uuid.
 		return Entry{}, err
 	}
 
-	entry, err := scanEntry(s.pool.QueryRow(ctx,
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return Entry{}, fmt.Errorf("begin updating the time entry: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	err = checkProject(ctx, tx, workspaceID, in.ProjectID)
+	if err != nil {
+		return Entry{}, err
+	}
+
+	entry, err := scanEntry(tx.QueryRow(ctx,
 		`UPDATE time_entries
-		SET task_id = $4, description = $5, started_at = $6, duration = $7::bigint * interval '1 second'
+		SET task_id = $4, project_id = $5, description = $6, started_at = $7,
+			duration = $8::bigint * interval '1 second'
 		WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND NOT is_running AND deleted_at IS NULL
 		RETURNING `+entryColumns,
-		entryID, workspaceID, userID, in.TaskID, in.Description, in.StartedAt, in.DurationSeconds,
+		entryID, workspaceID, userID, in.TaskID, in.ProjectID, in.Description, in.StartedAt, in.DurationSeconds,
 	))
 	if dbx.IsNoRows(err) {
 		return Entry{}, notFound("The entry does not exist, or its timer is still running.")
@@ -176,6 +234,11 @@ func (s *Service) Update(ctx context.Context, workspaceID, userID, entryID uuid.
 
 	if err != nil {
 		return Entry{}, fmt.Errorf("update the time entry: %w", err)
+	}
+
+	err = tx.Commit(ctx)
+	if err != nil {
+		return Entry{}, fmt.Errorf("commit updating the time entry: %w", err)
 	}
 
 	return entry, nil

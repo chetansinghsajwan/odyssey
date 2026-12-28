@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/projects"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/tasks"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/testdb"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/timeentries"
@@ -32,6 +33,9 @@ type fixture struct {
 
 	// taskID is a task in the workspace.
 	taskID uuid.UUID
+
+	// projectID is a project in the workspace.
+	projectID uuid.UUID
 }
 
 // newFixture signs up two fresh users and returns the first one's workspace with a task in it.
@@ -69,9 +73,14 @@ func newFixture(t *testing.T) fixture {
 		t.Fatalf("CreateTask: %v", err)
 	}
 
+	project, err := projects.New(pool).Create(ctx, list[0].ID, projects.ProjectInput{Name: "Launch"})
+	if err != nil {
+		t.Fatalf("Create project: %v", err)
+	}
+
 	return fixture{
 		service: timeentries.New(pool), workspaceID: list[0].ID,
-		userID: user.ID, otherUserID: other.ID, taskID: task.ID,
+		userID: user.ID, otherUserID: other.ID, taskID: task.ID, projectID: project.ID,
 	}
 }
 
@@ -313,5 +322,41 @@ func TestDeleteRemovesTheEntryAndFreesTheTimer(t *testing.T) {
 	_, err = f.service.Start(ctx, f.workspaceID, f.userID, timeentries.StartInput{})
 	if err != nil {
 		t.Errorf("Start after deleting the timer: %v", err)
+	}
+}
+
+func TestAnEntryCanBelongToAProjectAndLoseIt(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+
+	created, err := f.service.Create(ctx, f.workspaceID, f.userID, timeentries.EntryInput{
+		ProjectID: &f.projectID, StartedAt: at(0), DurationSeconds: 60,
+	})
+	if err != nil || created.ProjectID == nil || *created.ProjectID != f.projectID {
+		t.Fatalf("Create = %+v, %v, want an entry in the project", created, err)
+	}
+
+	started, err := f.service.Start(ctx, f.workspaceID, f.userID, timeentries.StartInput{ProjectID: &f.projectID})
+	if err != nil || started.ProjectID == nil || *started.ProjectID != f.projectID {
+		t.Fatalf("Start = %+v, %v, want a timer in the project", started, err)
+	}
+
+	updated, err := f.service.Update(ctx, f.workspaceID, f.userID, created.ID, timeentries.EntryInput{
+		StartedAt: at(0), DurationSeconds: 60,
+	})
+	if err != nil || updated.ProjectID != nil {
+		t.Errorf("Update = %+v, %v, want the project cleared", updated, err)
+	}
+}
+
+func TestAnEntryRejectsAProjectOfNoWorkspace(t *testing.T) {
+	f := newFixture(t)
+	missing := uuid.New()
+
+	_, err := f.service.Create(context.Background(), f.workspaceID, f.userID, timeentries.EntryInput{
+		ProjectID: &missing, StartedAt: at(0), DurationSeconds: 60,
+	})
+	if kindOf(err) != timeentries.KindInvalid {
+		t.Errorf("Create with an unknown project: %v, want KindInvalid", err)
 	}
 }

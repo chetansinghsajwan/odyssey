@@ -12,6 +12,7 @@ func toAPITimeEntry(entry timeentries.Entry) api.TimeEntry {
 	return api.TimeEntry{
 		Id:              entry.ID,
 		TaskId:          entry.TaskID,
+		ProjectId:       entry.ProjectID,
 		Description:     entry.Description,
 		StartedAt:       entry.StartedAt,
 		DurationSeconds: entry.DurationSeconds,
@@ -30,6 +31,7 @@ func toEntryInput(body *api.TimeEntryInput) timeentries.EntryInput {
 
 	return timeentries.EntryInput{
 		TaskID:          body.TaskId,
+		ProjectID:       body.ProjectId,
 		Description:     description,
 		StartedAt:       body.StartedAt,
 		DurationSeconds: body.DurationSeconds,
@@ -93,7 +95,7 @@ func (s Server) StartTimer(ctx context.Context, request api.StartTimerRequestObj
 		return nil, err
 	}
 
-	input := timeentries.StartInput{TaskID: request.Body.TaskId}
+	input := timeentries.StartInput{TaskID: request.Body.TaskId, ProjectID: request.Body.ProjectId}
 	if request.Body.Description != nil {
 		input.Description = *request.Body.Description
 	}

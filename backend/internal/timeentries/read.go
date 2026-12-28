@@ -14,14 +14,14 @@ import (
 const maxListed = 500
 
 // entryColumns are the columns of an entry row, in the order scanEntry reads them.
-const entryColumns = `id, task_id, description, started_at, EXTRACT(EPOCH FROM duration)::bigint, is_running, created_at, updated_at`
+const entryColumns = `id, task_id, project_id, description, started_at, EXTRACT(EPOCH FROM duration)::bigint, is_running, created_at, updated_at`
 
 // scanEntry reads one row of entryColumns.
 func scanEntry(row pgx.Row) (Entry, error) {
 	var entry Entry
 
 	err := row.Scan(
-		&entry.ID, &entry.TaskID, &entry.Description, &entry.StartedAt,
+		&entry.ID, &entry.TaskID, &entry.ProjectID, &entry.Description, &entry.StartedAt,
 		&entry.DurationSeconds, &entry.IsRunning, &entry.CreatedAt, &entry.UpdatedAt,
 	)
 
