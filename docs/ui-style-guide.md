@@ -115,7 +115,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
 5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
 6. **Popups:** every popup comes from Bits UI, so focus, Escape, outside click, scroll lock and layering are not written by hand.
-   - **Dialogs:** use `Modal` (a Bits `Dialog`). It grows from 97% to full size while it fades in, over `var(--slide)`, and it fills the screen on phones when `sheet` is set.
+   - **Dialogs:** use `Modal` (a Bits `Dialog`). It grows from 97% to full size while it fades in, over `var(--slide)`, and on phones it is a bottom sheet that slides up over `var(--glide)`, nearly full height when `sheet` is set.
    - **Veil:** one veil for every popup, the page's own `--bg` at 45% (the global `.scrim` in `app.css`). A popup never sets its own veil color.
    - **Confirm:** ask with `ask()` from `src/lib/confirm`, never the native `confirm()`, except where the answer must be synchronous.
    - **Menus, tooltips, selects:** use `ContextMenu`, `IconButton`, `Select` and `CommandPalette`, not new hand-built popups.

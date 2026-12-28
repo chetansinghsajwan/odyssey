@@ -24,7 +24,7 @@
         height?: string;
         /** Sits near the top of the window instead of the middle, for forms that grow. */
         top?: boolean;
-        /** Fills the whole screen on a phone. */
+        /** Fills most of the screen on a phone, as a bottom sheet. */
         sheet?: boolean;
         /** A press on the dim layer closes the dialog. */
         dismissOnOutside?: boolean;
@@ -83,14 +83,31 @@
         }
     }
 
+    /* On a phone every dialog is a bottom sheet that slides up. A sheet is the tall one. */
+    @keyframes sheet-in {
+        from {
+            translate: 0 100%;
+        }
+    }
+
     @media (max-width: 48rem) {
-        :global(.modal.sheet) {
+        :global(.modal),
+        :global(.modal.top) {
+            inset: auto 0 0 0;
             width: 100%;
-            height: 100dvh;
-            max-height: none;
             margin: 0;
-            border: 0;
-            border-radius: 0;
+            max-height: calc(100dvh - 2rem);
+            border-width: 1px 0 0;
+            border-radius: var(--radius-large) var(--radius-large) 0 0;
+            animation: sheet-in var(--glide);
+        }
+
+        :global(.modal.top) {
+            overflow-y: auto;
+        }
+
+        :global(.modal.sheet) {
+            height: calc(100dvh - 2rem);
         }
     }
 </style>
