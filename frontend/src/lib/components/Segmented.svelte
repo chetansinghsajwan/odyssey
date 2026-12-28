@@ -39,7 +39,7 @@
 
 {#if options.some((option) => option.href !== undefined)}
     <nav class="seg {tone}" aria-label={label}>
-        <SlideHighlight selector='[data-state="on"]' />
+        <SlideHighlight selector='[data-state="on"]' wobble />
         {#each options as option (option.value)}
             <a href={option.href} data-state={option.value === value ? "on" : "off"} aria-current={option.value === value ? "page" : undefined}>
                 {@render content(option)}
@@ -54,7 +54,7 @@
         {value}
         onValueChange={(next) => next && onchange?.(next as T)}
     >
-        <SlideHighlight selector='[data-state="on"]' />
+        <SlideHighlight selector='[data-state="on"]' wobble />
         {#each options as option (option.value)}
             <ToggleGroup.Item value={option.value} class="seg-item">
                 {@render content(option)}
@@ -70,8 +70,9 @@
         gap: 2px;
         padding: 2px;
         border: 1px solid var(--border);
-        border-radius: var(--radius);
+        border-radius: 999px;
         background: var(--bg);
+        --highlight-radius: 999px;
     }
 
     :global(.seg.solid) {
@@ -93,7 +94,7 @@
         gap: 0.375rem;
         padding: 0.3rem 0.75rem;
         border: 0;
-        border-radius: 6px;
+        border-radius: 999px;
         background: transparent;
         color: var(--text-muted);
         font-size: var(--text-sm);
