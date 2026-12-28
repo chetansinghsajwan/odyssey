@@ -15,6 +15,7 @@
     import CommandPalette from "#lib/components/CommandPalette.svelte";
     import BottomTabs from "#lib/components/BottomTabs.svelte";
     import Sidebar from "#lib/components/Sidebar.svelte";
+    import { watchEdgeSwipe } from "#lib/layout/edge-swipe.ts";
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "#lib/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
@@ -45,6 +46,13 @@
         void page.url.pathname;
         sidebar.setDrawer(false);
     });
+
+    // On a phone, a swipe in from the left edge opens the drawer. The menu button stays as the visible way.
+    $effect(() =>
+        watchEdgeSwipe(() => {
+            if (window.matchMedia("(max-width: 48rem)").matches) sidebar.setDrawer(true);
+        }),
+    );
 
     /** The ID of the loaded workspace, which changes only when another workspace loads. */
     const workspaceId = $derived(board.workspace?.id);
