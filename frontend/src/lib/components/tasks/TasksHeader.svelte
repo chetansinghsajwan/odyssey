@@ -95,7 +95,7 @@
         button[data-fab] {
             position: fixed;
             right: 1rem;
-            bottom: calc(4.5rem + env(safe-area-inset-bottom));
+            bottom: calc(4.75rem + env(safe-area-inset-bottom));
             z-index: 9;
             justify-content: center;
             width: 3.5rem;

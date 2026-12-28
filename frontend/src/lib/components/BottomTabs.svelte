@@ -23,7 +23,7 @@
 
     {#each tabs as tab (tab.href)}
         <a href={tab.href} aria-current={tab.section === current ? "page" : undefined}>
-            <tab.icon size={22} aria-hidden="true" />
+            <tab.icon size={24} aria-hidden="true" />
             <span class="label">{tab.label}</span>
         </a>
     {/each}
@@ -42,7 +42,7 @@
             z-index: 10;
             display: flex;
             align-items: center;
-            justify-content: space-around;
+            justify-content: space-evenly;
             padding: 0.375rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
             background: var(--bg);
             --highlight: color-mix(in srgb, var(--text) 9%, transparent);
@@ -53,11 +53,11 @@
             position: relative;
             z-index: 1;
             display: flex;
-            flex: 0 1 3.5rem;
+            flex: 0 1 5.5rem;
             align-items: center;
             justify-content: center;
             min-width: 0;
-            height: 2.5rem;
+            height: 2.75rem;
             color: var(--text-muted);
         }
 
