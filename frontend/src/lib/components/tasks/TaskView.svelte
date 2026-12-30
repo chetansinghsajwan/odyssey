@@ -1,11 +1,19 @@
 <script lang="ts">
     import { Progress } from "bits-ui";
     import Check from "@lucide/svelte/icons/check";
+    import CirclePlay from "@lucide/svelte/icons/circle-play";
+    import CircleStop from "@lucide/svelte/icons/circle-stop";
     import Flag from "@lucide/svelte/icons/flag";
     import Link from "@lucide/svelte/icons/link";
     import ListChecks from "@lucide/svelte/icons/list-checks";
+    import ListTree from "@lucide/svelte/icons/list-tree";
     import Pencil from "@lucide/svelte/icons/pencil";
-    import Trash from "@lucide/svelte/icons/trash";
+    import Tag from "@lucide/svelte/icons/tag";
+    import Timer from "@lucide/svelte/icons/timer";
+    import User from "@lucide/svelte/icons/user";
+    import { projectColor } from "#lib/projects/colors.ts";
+    import { projects } from "#lib/projects/current.ts";
+    import { projectPath } from "#lib/projects/tree.ts";
     import { board, session } from "#lib/session/current.ts";
     import type { Task } from "#lib/board/board.svelte.ts";
     import { dependencyLinesOf, describeDependency } from "#lib/tasks/dependencies.ts";
@@ -14,29 +22,26 @@
     import { confirmDeleteTask } from "#lib/tasks/delete.ts";
     import { closePanel, editTask, openTask } from "#lib/tasks/navigate.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
-    import { isDone, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
+    import { isDone, isOverdue, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
-    import ProjectBadge from "../projects/ProjectBadge.svelte";
-    import TagChip from "./TagChip.svelte";
     import { tagsByIds } from "#lib/tasks/tags.ts";
+    import TagChip from "./TagChip.svelte";
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
     import DialogShell from "./DialogShell.svelte";
-    import IconButton from "../IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 
     const status = $derived(board.statuses.find((entry) => entry.id === task.statusId));
     const statusColor = $derived(toneColor(statusTone(status)));
+    const project = $derived(task.projectId ? projects.byId.get(task.projectId) : undefined);
     const parent = $derived(task.parentId ? board.taskById(task.parentId) : undefined);
     const assignee = $derived(assigneeOf(task, session.user));
     const subtasks = $derived(board.subtasksOf(task.id));
     const progress = $derived(subtaskProgress(task.id, board.tasks, board.statuses));
     const lines = $derived(dependencyLinesOf(task.id, board.dependencies));
     const taskTags = $derived(tagsByIds(board.tags, task.tagIds));
-    const crumb = $derived(
-        ["Tasks", parent?.title, task.title].filter((part): part is string => part !== undefined).join(" / "),
-    );
+    const isLate = $derived(isOverdue(task, board.statuses, new Date()));
 
     /** Ticks or unticks a sub-task by moving it to a done or to-do status. */
     async function tick(subtask: Task) {
@@ -54,12 +59,101 @@
     }
 </script>
 
-<DialogShell {crumb}>
-    {#snippet actions()}
-        <IconButton icon={Pencil} label="Edit task" onclick={() => editTask(task.id)} />
+<DialogShell ondelete={remove}>
+    {#snippet primary()}
+        <button class="round" type="button" aria-label="Edit task" onclick={() => editTask(task.id)}>
+            <Pencil size={20} aria-hidden="true" />
+        </button>
     {/snippet}
 
-    <h2>{task.title}</h2>
+    {#snippet title()}
+        <h2>{task.title}</h2>
+    {/snippet}
+
+    {#snippet facts()}
+        <div class="pills">
+            {#if status}
+                <span class="pill" style:border-color={statusColor} style:color={statusColor}>
+                    <span class="dot" style:background={statusColor}></span>
+                    {status.name}
+                </span>
+            {/if}
+            {#if task.priority !== "none"}
+                <span class="pill" style:border-color={priorityColor(task.priority)} style:color={priorityColor(task.priority)}>
+                    <Flag size={13} aria-hidden="true" />
+                    {priorityName(task.priority)}
+                </span>
+            {/if}
+            {#if project}
+                <span class="pill">
+                    <span class="dot" style:background={projectColor(project.colorIndex)}></span>
+                    {projectPath(project, projects.byId)}
+                </span>
+            {/if}
+        </div>
+
+        <dl class="facts-box">
+            <div>
+                <dt><User size={16} aria-hidden="true" />Assignee</dt>
+                <dd>
+                    <span class="who">
+                        {assignee?.name ?? "Unassigned"}
+                        <Avatar {assignee} size={26} />
+                    </span>
+                </dd>
+            </div>
+
+            {#if parent}
+                <div>
+                    <dt><ListTree size={16} aria-hidden="true" />Parent</dt>
+                    <dd>
+                        <button class="link" type="button" onclick={() => openTask(parent.id)}>{parent.title}</button>
+                    </dd>
+                </div>
+            {/if}
+
+            <div>
+                <dt><Tag size={16} aria-hidden="true" />Tags</dt>
+                <dd>
+                    {#each taskTags as tag (tag.id)}
+                        <TagChip name={tag.name} color={tag.color} />
+                    {:else}
+                        <span class="muted">No tags</span>
+                    {/each}
+                </dd>
+            </div>
+
+            <div>
+                <dt><CirclePlay size={16} aria-hidden="true" />Starts</dt>
+                <dd>{task.startsAt ? formatDayAndTime(task.startsAt) : "Not scheduled"}</dd>
+            </div>
+
+            <div>
+                <dt><Timer size={16} aria-hidden="true" />Duration</dt>
+                <dd>
+                    {task.durationHours === undefined
+                        ? "Not set"
+                        : `${formatHours(task.durationHours)} working ${task.durationHours === 1 ? "hour" : "hours"}`}
+                </dd>
+            </div>
+
+            <div>
+                <dt><CircleStop size={16} aria-hidden="true" />Ends</dt>
+                <dd>
+                    {#if task.endsAt}
+                        <span class="ends">
+                            <span class:late={isLate}>{formatDayAndTime(task.endsAt)}{isLate ? " · overdue" : ""}</span>
+                            <span class="muted small">
+                                {task.isEndPinned ? "fixed by you" : "worked out from your working hours"}
+                            </span>
+                        </span>
+                    {:else}
+                        Not scheduled
+                    {/if}
+                </dd>
+            </div>
+        </dl>
+    {/snippet}
 
     <section class="section">
         <h3>Description</h3>
@@ -72,7 +166,7 @@
 
     <section class="section">
         <h3>
-            <ListChecks size={13} aria-hidden="true" />
+            <ListChecks size={16} aria-hidden="true" />
             Sub-tasks
             {#if progress.total > 0}
                 <span class="light">{progress.done} of {progress.total}</span>
@@ -84,52 +178,49 @@
             <Progress.Root class="subtask-progress" value={progress.done} max={progress.total} aria-label="Sub-tasks done">
                 <i style:width="{(progress.done / progress.total) * 100}%"></i>
             </Progress.Root>
-            {#each subtasks as subtask (subtask.id)}
-                {@const done = isDone(subtask, board.statuses)}
-                {@const subStatus = board.statuses.find((entry) => entry.id === subtask.statusId)}
-                <div class="line">
-                    <button
-                        class="box"
-                        class:done
-                        type="button"
-                        role="checkbox"
-                        aria-checked={done}
-                        aria-label={done ? "Mark {subtask.title} as not done" : "Mark {subtask.title} as done"}
-                        onclick={() => tick(subtask)}
-                    >
-                        {#if done}
-                            <Check size={11} strokeWidth={3} aria-hidden="true" />
-                        {/if}
-                    </button>
-                    <button class="link-title" class:done-title={done} type="button" onclick={() => openTask(subtask.id)}>
-                        {subtask.title}
-                    </button>
-                    <span class="push line-meta">
-                        {#if subStatus}
-                            <span class="kind">{subStatus.name}</span>
-                        {/if}
-                        {#if subtask.endsAt}
-                            <span class="hint">{formatShortDate(subtask.endsAt)}</span>
-                        {/if}
-                        <Avatar assignee={assigneeOf(subtask, session.user)} size={20} />
-                    </span>
-                </div>
-            {/each}
+            <div>
+                {#each subtasks as subtask (subtask.id)}
+                    {@const done = isDone(subtask, board.statuses)}
+                    <div class="sub">
+                        <button
+                            class="tick"
+                            class:done
+                            type="button"
+                            role="checkbox"
+                            aria-checked={done}
+                            aria-label={done ? `Mark as not done: ${subtask.title}` : `Mark as done: ${subtask.title}`}
+                            onclick={() => tick(subtask)}
+                        >
+                            <span>
+                                {#if done}
+                                    <Check size={11} strokeWidth={3} aria-hidden="true" />
+                                {/if}
+                            </span>
+                        </button>
+                        <button class="sub-pill" type="button" onclick={() => openTask(subtask.id)}>
+                            <span class="sub-title" class:done-title={done}>{subtask.title}</span>
+                            {#if subtask.endsAt}
+                                <span class="muted small">{formatShortDate(subtask.endsAt)}</span>
+                            {/if}
+                        </button>
+                    </div>
+                {/each}
+            </div>
         {/if}
     </section>
 
     <section class="section">
         <h3>
-            <Link size={13} aria-hidden="true" />
+            <Link size={16} aria-hidden="true" />
             Dependencies
         </h3>
         {#each lines as line (line.dependency.id)}
-            <div class="line">
-                <span class="kind">{line.direction === "waits-for" ? "Waits for" : "Blocks"}</span>
-                <button class="link-title" type="button" onclick={() => openTask(line.otherTaskId)}>
+            <div class="dep">
+                <span class="muted small">{line.direction === "waits-for" ? "Waits for" : "Blocks"}</span>
+                <button class="link grow" type="button" onclick={() => openTask(line.otherTaskId)}>
                     {board.taskById(line.otherTaskId)?.title ?? "(deleted task)"}
                 </button>
-                <span class="kind push">{describeDependency(line.dependency)}</span>
+                <span class="muted small">{describeDependency(line.dependency).toLowerCase()}</span>
             </div>
         {:else}
             <p class="none">No dependencies</p>
@@ -142,246 +233,72 @@
         <p class="form-error" role="alert">{board.message}</p>
     {/if}
 
-    {#snippet aside()}
-        <dl class="meta">
-            <div>
-                <dt>Status</dt>
-                <dd>
-                    {#if status}
-                        <span class="badge" style:border-color={statusColor} style:color={statusColor}>
-                            <span class="dot" style:background={statusColor}></span>
-                            {status.name}
-                        </span>
-                    {:else}
-                        <span class="none">No status</span>
-                    {/if}
-                </dd>
-            </div>
-
-            <div>
-                <dt>Priority</dt>
-                <dd>
-                    {#if task.priority === "none"}
-                        <span class="none">No priority</span>
-                    {:else}
-                        <span class="badge" style:border-color={priorityColor(task.priority)} style:color={priorityColor(task.priority)}>
-                            <Flag size={12} aria-hidden="true" />
-                            {priorityName(task.priority)}
-                        </span>
-                    {/if}
-                </dd>
-            </div>
-
-            <div>
-                <dt>Assignee</dt>
-                <dd>
-                    <Avatar {assignee} />
-                    {assignee?.name ?? "Unassigned"}
-                </dd>
-            </div>
-
-            <div>
-                <dt>Project</dt>
-                <dd>
-                    {#if task.projectId}
-                        <ProjectBadge projectId={task.projectId} />
-                    {:else}
-                        <span class="none">No project</span>
-                    {/if}
-                </dd>
-            </div>
-
-            {#if parent}
-                <div>
-                    <dt>Sub-task of</dt>
-                    <dd>
-                        <button class="link-title" type="button" onclick={() => openTask(parent.id)}>
-                            {parent.title}
-                        </button>
-                    </dd>
-                </div>
-            {/if}
-
-            <div>
-                <dt>Tags</dt>
-                <dd>
-                    {#each taskTags as tag (tag.id)}
-                        <TagChip name={tag.name} color={tag.color} />
-                    {:else}
-                        <span class="none">No tags</span>
-                    {/each}
-                </dd>
-            </div>
-
-            <div>
-                <dt>Starts</dt>
-                <dd>{task.startsAt ? formatDayAndTime(task.startsAt) : "Not scheduled"}</dd>
-            </div>
-
-            <div>
-                <dt>Duration</dt>
-                <dd>
-                    {task.durationHours === undefined
-                        ? "Not set"
-                        : `${formatHours(task.durationHours)} working hours`}
-                </dd>
-            </div>
-
-            <div>
-                <dt>Ends</dt>
-                <dd>
-                    {task.endsAt ? formatDayAndTime(task.endsAt) : "Not scheduled"}
-                    {#if task.endsAt}
-                        <span class="calc">
-                            {task.isEndPinned ? "fixed by you" : "worked out from your working hours"}
-                        </span>
-                    {/if}
-                </dd>
-            </div>
-        </dl>
-    {/snippet}
-
-    {#snippet footer()}
-        <IconButton icon={Trash} label="Delete task" kind="danger" onclick={remove} />
-        <span class="grow"></span>
-        <span class="hint">
-            Created {formatWhen(task.createdAt, new Date())}, updated {formatWhen(task.updatedAt, new Date())}
-        </span>
-    {/snippet}
+    <p class="stamp">
+        Created {formatWhen(task.createdAt, new Date())}, updated {formatWhen(task.updatedAt, new Date())}
+    </p>
 </DialogShell>
 
 <style>
-    h2 {
-        margin: 0;
-        font-size: var(--text-lg);
-        line-height: 1.25;
-        overflow-wrap: anywhere;
-    }
-
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-        padding: 1px 0.625rem;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        font-size: var(--text-xs);
-    }
-
-    .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-    }
-
-    .meta {
+    .who {
         display: flex;
-        flex-direction: column;
-        gap: 0.875rem;
-        margin: 0;
-        font-size: var(--text-sm);
-    }
-
-    dt {
-        margin-bottom: 0.25rem;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
-    }
-
-    dd {
-        display: flex;
-        flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
-        margin: 0;
     }
 
-    .calc,
-    .hint {
-        color: var(--text-muted);
-        font-size: var(--text-xs);
-    }
-
-    .section {
+    .ends {
         display: flex;
         flex-direction: column;
-        gap: 0.375rem;
+        align-items: flex-end;
+        gap: 2px;
     }
 
-    h3 {
-        display: flex;
-        align-items: center;
-        gap: 0.375rem;
-        margin: 0;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
+    .late {
+        color: var(--red);
         font-weight: 600;
     }
 
-    .light {
-        font-weight: 400;
+    .muted {
+        color: var(--text-muted);
+    }
+
+    .small {
+        font-size: var(--text-xs);
     }
 
     .description {
         margin: 0;
-        font-size: var(--text-sm);
+        line-height: 1.5;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
 
-    :global(.subtask-progress) {
-        height: 4px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: var(--border);
-    }
-
-    :global(.subtask-progress) i {
-        display: block;
-        height: 100%;
-        background: var(--green);
-    }
-
-    .line {
+    .sub {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.3125rem 0;
-        font-size: var(--text-sm);
+        min-height: 2.75rem;
     }
 
-    .box {
-        display: inline-flex;
-        flex: none;
+    .sub-pill {
+        display: flex;
+        flex: 1;
         align-items: center;
-        justify-content: center;
-        width: 1rem;
-        height: 1rem;
-        padding: 0;
-        border: 1.5px solid var(--border);
-        border-radius: 5px;
-        background: transparent;
-        color: var(--accent-text);
-        cursor: pointer;
-    }
-
-    .box.done {
-        border-color: var(--green);
-        background: var(--green);
-    }
-
-    .link-title {
+        gap: 0.5rem;
         min-width: 0;
-        padding: 0;
+        min-height: 2.25rem;
+        padding: 0.375rem 0.75rem;
         border: 0;
-        background: none;
+        border-radius: var(--radius);
+        background: var(--field);
         color: var(--text);
+        font-size: 0.9375rem;
         text-align: left;
         cursor: pointer;
     }
 
-    .link-title:hover {
-        color: var(--accent);
+    .sub-title {
+        flex: 1;
+        min-width: 0;
     }
 
     .done-title {
@@ -389,33 +306,38 @@
         text-decoration: line-through;
     }
 
-    .kind {
-        flex: none;
-        padding: 0 0.375rem;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: var(--text-muted);
-        font-size: var(--text-2xs);
-    }
-
-    .push {
-        margin-left: auto;
-    }
-
-    .line-meta {
-        display: inline-flex;
-        flex: none;
+    .dep {
+        display: flex;
         align-items: center;
         gap: 0.5rem;
+        min-height: 2.75rem;
+        font-size: 0.9375rem;
     }
 
-    .none {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: var(--text-sm);
+    .link {
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--accent);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .link:hover {
+        color: var(--text);
     }
 
     .grow {
         flex: 1;
+    }
+
+    .stamp {
+        margin: 0.5rem 0 0;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: var(--text-xs);
+        text-align: center;
     }
 </style>

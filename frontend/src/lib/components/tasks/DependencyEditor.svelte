@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Link from "@lucide/svelte/icons/link";
     import Plus from "@lucide/svelte/icons/plus";
     import X from "@lucide/svelte/icons/x";
     import Select from "#lib/components/Select.svelte";
@@ -80,7 +81,7 @@
 </script>
 
 <section class="section">
-    <h3>Dependencies <span class="light">saved as you change them</span></h3>
+    <h3><Link size={16} aria-hidden="true" />Dependencies</h3>
 
     {#each lines as line (line.dependency.id)}
         <div class="existing">
@@ -110,28 +111,12 @@
 </section>
 
 <style>
-    .section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    h3 {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
-        font-weight: 600;
-    }
-
-    .light {
-        font-weight: 400;
-    }
-
     .existing {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: var(--text-sm);
+        min-height: 2.75rem;
+        font-size: 0.9375rem;
     }
 
     .name {
@@ -144,11 +129,8 @@
 
     .kind {
         flex: none;
-        padding: 0 0.375rem;
-        border: 1px solid var(--border);
-        border-radius: 6px;
         color: var(--text-muted);
-        font-size: var(--text-2xs);
+        font-size: var(--text-xs);
     }
 
     .add {
@@ -156,18 +138,6 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.5rem;
-        border: 1px dashed var(--border);
-        border-radius: var(--radius);
-    }
-
-    .lag input {
-        padding: 0.3125rem 0.5rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--bg);
-        color: var(--text);
-        font-size: var(--text-sm);
     }
 
     .lag {
@@ -186,9 +156,9 @@
         display: inline-flex;
         padding: 0.25rem;
         border: 0;
-        border-radius: 6px;
+        border-radius: 50%;
         background: none;
-        color: var(--text-muted);
+        color: var(--red);
         cursor: pointer;
         transition:
             background-color var(--motion),

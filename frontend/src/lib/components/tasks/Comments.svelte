@@ -127,7 +127,6 @@
 <section class="comments" aria-labelledby="comments-heading-{task.id}">
     <h3 id="comments-heading-{task.id}">
         Comments
-        <span class="count">{count}</span>
     </h3>
 
     <div aria-live="polite">
@@ -242,16 +241,9 @@
         align-items: center;
         gap: 0.375rem;
         margin: 0;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
+        color: var(--text);
+        font-size: 1.125rem;
         font-weight: 600;
-    }
-
-    .count {
-        padding: 0 0.375rem;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        font-weight: 500;
     }
 
     .small {

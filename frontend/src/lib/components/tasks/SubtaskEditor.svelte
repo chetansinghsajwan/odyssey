@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { Progress } from "bits-ui";
+    import ListChecks from "@lucide/svelte/icons/list-checks";
     import Check from "@lucide/svelte/icons/check";
     import Plus from "@lucide/svelte/icons/plus";
     import X from "@lucide/svelte/icons/x";
@@ -6,6 +8,7 @@
     import { type Task, toInput } from "#lib/board/board.svelte.ts";
     import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { firstStatusOf, isDone, statusAfterTick } from "#lib/tasks/status.ts";
+    import { subtaskProgress } from "#lib/tasks/tree.ts";
 
     let { task }: { task: Task } = $props();
 
@@ -16,6 +19,7 @@
     let message = $state<string | null>(null);
 
     const subtasks = $derived(board.subtasksOf(task.id));
+    const progress = $derived(subtaskProgress(task.id, board.tasks, board.statuses));
 
     /** Runs a board action and keeps its failure message for this section. */
     async function attempt(action: () => Promise<unknown>) {
@@ -82,26 +86,40 @@
 </script>
 
 <section class="section">
-    <h3>Sub-tasks <span class="light">saved as you change them</span></h3>
+    <h3>
+        <ListChecks size={16} aria-hidden="true" />
+        Sub-tasks
+        {#if progress.total > 0}
+            <span class="light">{progress.done} of {progress.total}</span>
+        {/if}
+    </h3>
+    {#if progress.total > 0}
+        <Progress.Root class="subtask-progress" value={progress.done} max={progress.total} aria-label="Sub-tasks done">
+            <i style:width="{(progress.done / progress.total) * 100}%"></i>
+        </Progress.Root>
+    {/if}
 
     {#each subtasks as subtask (subtask.id)}
         {@const done = isDone(subtask, board.statuses)}
         <div class="line">
             <button
-                class="tick-box"
+                class="tick"
                 class:done
                 type="button"
                 role="checkbox"
                 aria-checked={done}
-                aria-label={done ? "Mark {subtask.title} as not done" : "Mark {subtask.title} as done"}
+                aria-label={done ? `Mark as not done: ${subtask.title}` : `Mark as done: ${subtask.title}`}
                 onclick={() => tick(subtask)}
             >
-                {#if done}
-                    <Check size={11} strokeWidth={3} aria-hidden="true" />
-                {/if}
+                <span>
+                    {#if done}
+                        <Check size={11} strokeWidth={3} aria-hidden="true" />
+                    {/if}
+                </span>
             </button>
             <input
                 class="small-input"
+                class:done-title={done}
                 type="text"
                 value={subtask.title}
                 aria-label="Sub-task title"
@@ -113,9 +131,9 @@
         </div>
     {/each}
 
-    <form class="line" onsubmit={add}>
-        <Plus size={14} aria-hidden="true" />
-        <input class="small-input" type="text" placeholder="Add a sub-task" aria-label="Add a sub-task" bind:value={newTitle} />
+    <form class="line add" onsubmit={add}>
+        <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+        <input class="add-input" type="text" placeholder="Add sub-task" aria-label="Add a sub-task" bind:value={newTitle} />
     </form>
 
     {#if message}
@@ -124,54 +142,57 @@
 </section>
 
 <style>
-    .section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    h3 {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
-        font-weight: 600;
-    }
-
-    .light {
-        font-weight: 400;
-    }
-
     .line {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        color: var(--text-muted);
+        height: 2.75rem;
     }
 
     .small-input {
         flex: 1;
         min-width: 0;
-        padding: 0.3125rem 0.5rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--bg);
-        color: var(--text);
-        font-size: var(--text-sm);
+        height: 2.25rem;
+        padding: 0 0.5rem;
+        font-size: 0.9375rem;
     }
 
-    .small-input:focus-visible {
-        border-color: var(--accent);
-        outline: 1px solid var(--accent);
-        outline-offset: 0;
+    .done-title {
+        color: var(--text-muted);
+        text-decoration: line-through;
+    }
+
+    /* The add row reads as a link: accent words, no field until it has focus. */
+    .add {
+        color: var(--accent);
+    }
+
+    .add-input {
+        flex: 1;
+        min-width: 0;
+        height: 2.25rem;
+        padding: 0 0.25rem;
+        background: transparent;
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+
+    .add-input::placeholder {
+        color: var(--accent);
+        opacity: 1;
+    }
+
+    .add-input:focus-visible {
+        background: var(--field);
     }
 
     .icon {
         display: inline-flex;
         padding: 0.25rem;
         border: 0;
-        border-radius: 6px;
+        border-radius: 50%;
         background: none;
-        color: var(--text-muted);
+        color: var(--red);
         cursor: pointer;
         transition:
             background-color var(--motion),

@@ -1,21 +1,32 @@
 <script lang="ts">
+    import { DropdownMenu } from "bits-ui";
+    import Ellipsis from "@lucide/svelte/icons/ellipsis";
+    import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
     import type { Snippet } from "svelte";
     import { closePanel } from "#lib/tasks/navigate.ts";
-    import IconButton from "../IconButton.svelte";
 
     let {
-        crumb,
-        actions,
-        aside,
-        footer,
+        closeLabel = "Close",
+        onclose = closePanel,
+        isCloseDanger = false,
+        ondelete,
+        primary,
+        title,
+        facts,
         children,
     }: {
-        crumb: string;
-        actions?: Snippet;
-        /** The facts beside the main column. Without it the body is one column. */
-        aside?: Snippet;
-        footer: Snippet;
+        closeLabel?: string;
+        onclose?: () => unknown;
+        /** True when closing throws changes away, so the cross is red. */
+        isCloseDanger?: boolean;
+        /** Offers "Delete task" in a menu beside the primary button. Without it there is no menu. */
+        ondelete?: () => unknown;
+        /** The button at the right end of the header: edit in the view, save in the edit form. */
+        primary: Snippet;
+        title: Snippet;
+        /** The pills and the facts box: beside the main column on a wide screen, under the title on a phone. */
+        facts: Snippet;
         children: Snippet;
     } = $props();
 </script>
@@ -23,26 +34,34 @@
 <!-- The frame inside the task dialog. The dialog keeps its size, so only these parts scroll. -->
 <div class="frame">
     <header>
-        <span class="crumb">{crumb}</span>
-        {@render actions?.()}
-        <IconButton icon={X} label="Close the task" hint="Esc" onclick={closePanel} />
+        <button class="handle" type="button" aria-label={closeLabel} onclick={onclose}><span></span></button>
+        <button class="round" class:danger={isCloseDanger} type="button" aria-label={closeLabel} onclick={onclose}>
+            <X size={20} aria-hidden="true" />
+        </button>
+        <span class="grow"></span>
+        {#if ondelete}
+            <DropdownMenu.Root>
+                <DropdownMenu.Trigger class="round" aria-label="More actions">
+                    <Ellipsis size={20} aria-hidden="true" />
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                    <DropdownMenu.Content class="menu" align="end" sideOffset={4} collisionPadding={8}>
+                        <DropdownMenu.Item class="menu-item danger" onSelect={ondelete}>
+                            <span class="menu-mark"><Trash size={14} aria-hidden="true" /></span>
+                            Delete task
+                        </DropdownMenu.Item>
+                    </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+        {/if}
+        {@render primary()}
     </header>
 
-    <div class="body" class:split={aside !== undefined}>
-        <div class="main">
-            {@render children()}
-        </div>
-
-        {#if aside}
-            <aside class="aside">
-                {@render aside()}
-            </aside>
-        {/if}
+    <div class="body">
+        <div class="title">{@render title()}</div>
+        <aside class="facts">{@render facts()}</aside>
+        <div class="main">{@render children()}</div>
     </div>
-
-    <footer>
-        {@render footer()}
-    </footer>
 </div>
 
 <style>
@@ -53,85 +72,328 @@
     }
 
     header {
+        position: relative;
+        z-index: 2;
         display: flex;
         flex: none;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.75rem 1.25rem;
-        border-bottom: 1px solid var(--border);
+        height: 3.75rem;
+        padding: 0 1rem;
     }
 
-    .crumb {
+    /* Content fades out under the header instead of meeting it at a hard edge. */
+    header::after {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        height: 1.75rem;
+        background: linear-gradient(var(--surface), color-mix(in srgb, var(--surface) 85%, transparent) 30%, transparent);
+        content: "";
+        pointer-events: none;
+    }
+
+    .grow {
         flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        color: var(--text-muted);
-        font-size: var(--text-xs);
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    }
+
+    /* The header buttons are borderless circles; pressing or focusing one fills it. */
+    header :global(.round) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    header :global(.round:active),
+    header :global(.round:focus-visible),
+    header :global(.round[data-state="open"]) {
+        border-color: var(--border);
+        background: var(--field);
+    }
+
+    header :global(.round.danger) {
+        color: var(--red);
+    }
+
+    header :global(.round.save) {
+        color: var(--green);
+    }
+
+    .handle {
+        display: none;
     }
 
     .body {
-        display: flex;
+        display: grid;
         flex: 1;
+        grid-template:
+            "title title" 8rem
+            "main facts" minmax(0, 1fr)
+            / minmax(0, 1fr) 23.75rem;
         min-height: 0;
+    }
+
+    .title {
+        display: flex;
+        grid-area: title;
+        align-items: center;
+        padding: 0 2rem 1rem;
+    }
+
+    .title :global(h2),
+    .title :global(textarea) {
+        display: -webkit-box;
+        width: 100%;
+        margin: 0;
+        overflow: hidden;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .title :global(textarea) {
+        display: block;
+        height: calc(2lh + 0.75rem + 2px);
+        padding: 0.375rem 0.625rem;
+        resize: none;
     }
 
     .main {
         display: flex;
-        flex: 1;
+        grid-area: main;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 2rem;
         min-width: 0;
-        padding: 1.25rem;
+        padding: 0.25rem 2rem 2rem;
         overflow-y: auto;
     }
 
-    .aside {
+    .facts {
         display: flex;
-        flex: none;
+        grid-area: facts;
         flex-direction: column;
-        gap: 1rem;
-        width: 17rem;
-        padding: 1.25rem;
+        gap: 0.75rem;
+        padding: 0.25rem 1.5rem 2rem;
         overflow-y: auto;
-        border-left: 1px solid var(--border);
-        background: color-mix(in srgb, var(--text) 3%, transparent);
     }
 
-    footer {
+    /* The parts the view and the edit form share, so both read alike. */
+    .frame :global(.section) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+    }
+
+    .frame :global(.section h3) {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin: 0;
+        color: var(--text);
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .frame :global(.section h3 .light) {
+        color: var(--text-muted);
+        font-size: var(--text-sm);
+        font-weight: 400;
+        letter-spacing: 0;
+    }
+
+    .frame :global(.pills) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .frame :global(.pill) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 2rem;
+        padding: 0 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        font-size: var(--text-sm);
+    }
+
+    .frame :global(.pill .dot) {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .frame :global(.facts-box) {
+        margin: 0;
+        border-radius: 18px;
+        background: var(--soft);
+        font-size: 0.9375rem;
+    }
+
+    .frame :global(.facts-box > div) {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 3rem;
+        padding: 0.625rem 0.875rem;
+    }
+
+    .frame :global(.facts-box > div + div) {
+        border-top: 1px solid var(--border);
+    }
+
+    .frame :global(.facts-box dt) {
         display: flex;
         flex: none;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.75rem 1.25rem;
-        border-top: 1px solid var(--border);
+        width: 6rem;
+        color: var(--text-muted);
     }
 
-    /* On a narrow screen the facts sit under the main column, and the body scrolls as one. */
+    .frame :global(.facts-box dd) {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.375rem;
+        min-width: 0;
+        margin: 0;
+        text-align: right;
+    }
+
+    .frame :global(.subtask-progress) {
+        height: 4px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--border);
+    }
+
+    .frame :global(.subtask-progress i) {
+        display: block;
+        height: 100%;
+        background: var(--green);
+        transition: width 200ms var(--ease);
+    }
+
+    .frame :global(.tick) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .frame :global(.tick > span) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1rem;
+        height: 1rem;
+        box-sizing: border-box;
+        border: 1.5px solid var(--text-muted);
+        border-radius: 50%;
+        background: var(--surface);
+        color: #ffffff;
+    }
+
+    .frame :global(.tick.done > span) {
+        border-color: var(--green);
+        background: var(--green);
+    }
+
+    .frame :global(.none) {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+    }
+
+    .frame :global(.form-error) {
+        margin: 0;
+    }
+
+    /* On a phone the sheet has a handle, the title is centered, and everything scrolls as one column. */
     @media (max-width: 48rem) {
-        .body.split {
-            display: block;
+        header {
+            height: 3.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .handle {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            display: flex;
+            justify-content: center;
+            width: 4rem;
+            height: 2.75rem;
+            margin-left: -2rem;
+            padding: 0.5rem 0 0;
+            border: 0;
+            background: transparent;
+            cursor: grab;
+        }
+
+        .handle span {
+            width: 2.5rem;
+            height: 5px;
+            border-radius: 999px;
+            background: var(--handle);
+        }
+
+        .body {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding: 0.25rem 1rem max(1.5rem, env(safe-area-inset-bottom));
             overflow-y: auto;
         }
 
-        .body.split .main,
-        .body.split .aside {
+        .title {
+            justify-content: center;
+            padding: 1rem 0.5rem 0;
+        }
+
+        .title :global(h2),
+        .title :global(textarea) {
+            text-align: center;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+        }
+
+        .title :global(textarea) {
+            height: calc(3lh + 0.75rem + 2px);
+        }
+
+        .facts,
+        .main {
+            padding: 0;
             overflow: visible;
         }
 
-        .aside {
-            width: auto;
-            border-top: 1px solid var(--border);
-            border-left: 0;
-        }
-
-        header {
-            padding-top: max(0.75rem, env(safe-area-inset-top));
-        }
-
-        footer {
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        .facts :global(.pills) {
+            justify-content: center;
         }
     }
 </style>

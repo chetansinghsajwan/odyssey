@@ -56,8 +56,8 @@
     <Modal
         onclose={closePanel}
         label={panel.kind === "edit" ? "Edit task" : "Task details"}
-        width="min(100% - 3rem, 60rem)"
-        height="min(100% - 3rem, 46rem)"
+        width="min(100% - 3rem, 62.5rem)"
+        height="min(100% - 3rem, 48.75rem)"
         sheet
         dismissOnOutside
         handlesEscape={false}
