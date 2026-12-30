@@ -17,6 +17,9 @@ class ListState {
     /** What the tasks are ordered by. */
     sortBy = $state<SortBy>("start");
 
+    /** True while the filters are unfolded on a phone, where the header's filters button folds them. */
+    areFiltersOpen = $state(false);
+
     /** The keys of the groups that are collapsed. */
     readonly collapsedGroups = new SvelteSet<string>();
 
@@ -25,6 +28,7 @@ class ListState {
         this.filter = emptyFilter();
         this.groupBy = "status";
         this.sortBy = "start";
+        this.areFiltersOpen = false;
         this.collapsedGroups.clear();
     }
 

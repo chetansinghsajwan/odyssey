@@ -53,7 +53,7 @@
     {#snippet actions()}
         <button type="button" onclick={onnew}>
             <Plus size={16} aria-hidden="true" />
-            New task
+            <span class="action-label">New task</span>
         </button>
     {/snippet}
 </PageHeader>

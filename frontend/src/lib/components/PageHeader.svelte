@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
+    import { formatLongDay } from "#lib/tasks/format.ts";
 
     let {
         title,
@@ -15,7 +16,10 @@
 </script>
 
 <header class="bar">
-    <h1>{title}</h1>
+    <div class="heading">
+        <h1>{title}</h1>
+        <div class="date">{formatLongDay(new Date())}</div>
+    </div>
 
     {#if views}
         <div class="views">{@render views()}</div>
@@ -47,6 +51,10 @@
         background: var(--bg);
     }
 
+    .date {
+        display: none;
+    }
+
     /* The same width on every page keeps the switch in the same place. */
     h1 {
         min-width: 6rem;
@@ -70,14 +78,38 @@
     }
 
     @media (max-width: 48rem) {
-        /* The phone's top bar already shows the name of the page, so the heading is for screen readers only. */
+        /* On a phone the header is not sticky: the title band scrolls away under the top bar. */
+        /* No z-index either: in a flex or grid parent it would trap the fixed actions under the top bar. */
+        .bar {
+            position: static;
+            z-index: auto;
+            margin: 0;
+            padding: 0 0 0.75rem;
+        }
+
+        /* A tall band with the page's name centered and large, and today's date under it. */
+        .heading {
+            display: flex;
+            flex: 1 1 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            height: 10rem;
+            text-align: center;
+        }
+
         h1 {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
+            min-width: 0;
+            font-size: 2.75rem;
+            font-weight: 400;
+            line-height: 1.15;
+        }
+
+        .date {
+            display: block;
+            color: var(--text-muted);
+            font-size: var(--text-xs);
         }
 
         .views {
@@ -85,10 +117,66 @@
             width: 100%;
         }
 
+        .grow {
+            display: none;
+        }
+
+        /* The page's buttons move up into the top bar, as round icons at its right end. */
         .actions {
-            order: 2;
-            flex: 1;
-            justify-content: flex-end;
+            position: fixed;
+            top: max(0.75rem, env(safe-area-inset-top));
+            right: 1rem;
+            z-index: 11;
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+        }
+
+        /* The main action is a filled circle; the rest are bordered circles, as in the top bar. */
+        .actions :global(button:not(.icon-button)),
+        .actions :global(a),
+        .actions :global(.round) {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .actions :global(a),
+        .actions :global(.round),
+        .actions :global(button.quiet) {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .actions :global(.round.on),
+        .actions :global(.round[data-state="open"]) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .actions :global(button:not(.icon-button) > svg),
+        .actions :global(a > svg) {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .actions :global(kbd) {
+            display: none;
+        }
+
+        /* The button's words stay for screen readers. */
+        .actions :global(.action-label) {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
     }
 </style>

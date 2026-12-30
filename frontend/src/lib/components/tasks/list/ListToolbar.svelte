@@ -13,7 +13,7 @@
 </script>
 
 <div class="filters">
-    <TaskFilters toggleLabel="Filters and sort">
+    <TaskFilters>
         {#snippet extra()}
             <span class="grow"></span>
 

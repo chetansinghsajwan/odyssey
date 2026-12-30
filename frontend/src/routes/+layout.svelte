@@ -24,7 +24,7 @@
     import { notes } from "#lib/notes/current.ts";
     import { time } from "#lib/time/current.ts";
     import { projects } from "#lib/projects/current.ts";
-    import { sectionLabels, sectionOf } from "#lib/sections.ts";
+    import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
     import { forgetUser } from "#lib/session/forget.ts";
     import { applyActiveTheme } from "#lib/theme/current.ts";
@@ -137,7 +137,6 @@
             >
                 <Menu size={20} aria-hidden="true" />
             </button>
-            <span class="bar-title">{sectionLabels[section] ?? appName}</span>
         </header>
         {#if sidebar.isDrawerOpen}
             <button class="scrim drawer-scrim" type="button" aria-label="Close the menu" onclick={() => sidebar.setDrawer(false)}></button>

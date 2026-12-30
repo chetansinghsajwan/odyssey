@@ -30,12 +30,12 @@
     {#snippet actions()}
         <a class="manage" href="/finance/manage" aria-current={isManage ? "page" : undefined}>
             <Settings size={16} aria-hidden="true" />
-            Manage
+            <span class="action-label">Manage</span>
         </a>
 
         <button type="button" onclick={addTransaction}>
             <Plus size={16} aria-hidden="true" />
-            Add transaction
+            <span class="action-label">Add transaction</span>
             <kbd title="Press N to add a transaction">N</kbd>
         </button>
     {/snippet}

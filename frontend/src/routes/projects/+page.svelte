@@ -103,7 +103,7 @@
     {#snippet actions()}
         <button type="button" onclick={() => (open = "new")}>
             <Plus size={16} aria-hidden="true" />
-            Add project
+            <span class="action-label">Add project</span>
         </button>
     {/snippet}
 </PageHeader>

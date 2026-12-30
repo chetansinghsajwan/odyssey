@@ -200,7 +200,7 @@
 @media (max-width: 48rem) {
     .shell {
         flex-direction: column;
-        --bar-height: 3rem;
+        --bar-height: 4.25rem;
     }
 
     /* The top bar holds the button that opens the sidebar drawer. */
@@ -212,15 +212,37 @@
         align-items: center;
         gap: 0.5rem;
         height: var(--bar-height);
-        padding: 0 0.75rem;
+        padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.5rem;
         background: var(--bg);
     }
 
-    .bar-title {
+    /* The page fades out under the bar instead of meeting it at a hard edge. */
+    .mobile-bar::after {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        height: 1.5rem;
+        background: linear-gradient(var(--bg), transparent);
+        content: "";
+        pointer-events: none;
+    }
+
+    /* The top bar's buttons are bordered circles. The page's own header shows its name. */
+    .mobile-bar .icon-button,
+    .mobile-bar .round {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
         color: var(--text);
-        font-family: var(--font-display);
-        font-size: var(--text-lg);
-        font-weight: 600;
+        cursor: pointer;
     }
 
     /* The sidebar is a drawer for the places the four tabs do not cover. */
@@ -259,7 +281,7 @@
 
     .content {
         padding-inline: 0.75rem;
-        padding-top: calc(var(--bar-height) + 1.5rem);
+        padding-top: calc(var(--bar-height) + 0.25rem);
         padding-bottom: 6.25rem;
     }
 

@@ -142,8 +142,9 @@
         font-size: var(--text-xs);
     }
 
-    /* A phone shows one column of cards under the date, without the tabs or the hint. */
+    /* A phone shows one column of cards; the header above already shows the date. */
     @media (max-width: 48rem) {
+        .today,
         .tabs,
         .hint {
             display: none;
