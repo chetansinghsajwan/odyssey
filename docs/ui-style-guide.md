@@ -7,7 +7,7 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 1. **One bold idea:** the route. A ring on a line marks a stop: a sidebar link, a day of transactions, a group of tasks, a task in the list. Everything else stays quiet.
 2. **Scope gives context:** inside a dialog, panel or form the buttons are icons, because the scope says what they act on. Outside a scope the words stay.
 3. **Say it once:** one close button per dialog, one name per action in every place it appears, one way to do each thing.
-4. **Soft and flat:** 1px borders and no shadows. Depth comes from the page, surface and border tokens.
+4. **Soft and rounded:** filled fields instead of outlined ones, round corners, and a soft shadow only on cards and dialogs. Depth comes from the page, surface and border tokens.
 5. **Fast and calm:** motion answers an action, eases in and out and takes under 200ms. Nothing moves on its own.
 
 ## 2. Color
@@ -34,19 +34,18 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 
 ## 3. Type
 
-1. **Two fonts**, both variable and bundled, imported once in `routes/+layout.svelte`. Literata is the display face (`var(--font-display)`) for page titles, group and day headings, the brand and big figures. Source Sans 3 is the body face (`var(--font-body)`) for everything else. Never name another family in a component.
+1. **One font:** Inter, variable and bundled, imported once in `routes/+layout.svelte`. Both `var(--font-display)` and `var(--font-body)` point to it, and headings get `letter-spacing: -0.02em`. Never name another family in a component.
 2. **Plain zero:** pick a font with a plain zero. Amounts are everywhere, and a slashed or dotted zero makes them noisy.
 3. **Scale:** sizes come from `--text-2xs` (12px), `--text-xs` (13px), `--text-sm` (14px), `--text-md` (16px, the body), `--text-base` (18px), `--text-lg` (22px), `--text-xl` (30px) and `--text-2xl` (44px). Never write a rem or px size in a component.
 4. **Case:** labels, headings and buttons are in sentence case, never all caps. Do not put an eyebrow label above a heading.
 5. **Numbers:** `font-variant-numeric: tabular-nums` is on for the whole body, so columns of amounts and dates line up.
 6. **Lines:** keep body text under about 70 characters a line.
-7. **Centering in a circle:** capitals and digits sit high in Source Sans, so wrap the few characters in a circle (initials, step numbers, day numbers) in `<span class="cap">`.
 
 ## 4. Shape and space
 
-1. **Radius:** 6px (`--radius`) for controls, 10px (`--radius-large`) for panels and dialogs. Pills, dots, avatars and rings are fully round.
+1. **Radius:** 12px (`--radius`) for controls and fields, 16px (`--radius-large`) for cards, panels and menus, 28px (`--radius-dialog`) for dialogs and 32px (`--radius-sheet`) for phone sheets. Pills, dots, avatars, rings and header icon buttons are fully round.
 2. **Borders:** 1px in `--border`. A ring or a route line is 1.5px.
-3. **No shadows:** a selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`. This includes the floating add button on phones.
+3. **Shadows:** only `--shadow-card` on cards and `--shadow-dialog` on dialogs. A selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`.
 4. **Page padding:** 1.5rem top and bottom and 2rem at the sides, with room under the content for the phone bar.
 5. **Breakpoint:** one, at `48rem`. Below it the layout is the phone layout.
 

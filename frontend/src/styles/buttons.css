@@ -21,12 +21,6 @@
         transform 80ms var(--ease);
 }
 
-/* Source Sans sets its letters high in the line box, so an icon centered in the button looks low. */
-:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide) > svg {
-    position: relative;
-    top: -0.08em;
-}
-
 :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }

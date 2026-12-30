@@ -113,9 +113,10 @@
         max-height: calc(100dvh - 2rem);
         margin: auto;
         overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
+        border: 0;
+        border-radius: var(--radius-dialog);
         background: var(--surface);
+        box-shadow: var(--shadow-dialog);
         color: var(--text);
         outline: none;
         animation: modal-in var(--slide);
@@ -161,8 +162,7 @@
             width: 100%;
             margin: 0;
             max-height: calc(100dvh - 2rem);
-            border-width: 1px 0 0;
-            border-radius: var(--radius-large) var(--radius-large) 0 0;
+            border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
             animation: sheet-in var(--sheet);
         }
 

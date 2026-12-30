@@ -120,17 +120,17 @@
     :global(.select.as-field) {
         width: 100%;
         padding: 0.5rem 0.625rem;
-        border: 1px solid var(--border);
+        border: 1px solid transparent;
         border-radius: var(--radius);
-        background: var(--bg);
+        background: var(--field);
     }
 
     /* A compact dropdown is a field for a toolbar row: smaller, and only as wide as its text. */
     :global(.select.as-compact) {
         padding: 0.3125rem 0.5rem;
-        border: 1px solid var(--border);
+        border: 1px solid transparent;
         border-radius: var(--radius);
-        background: var(--bg);
+        background: var(--field);
         font-size: var(--text-sm);
     }
 

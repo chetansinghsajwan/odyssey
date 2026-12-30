@@ -21,9 +21,9 @@
 /* Text controls look the same everywhere, in a .field or not. Zero specificity, so a rule of their own wins. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select) {
     padding: 0.5rem 0.625rem;
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
     border-radius: var(--radius);
-    background: var(--bg);
+    background: var(--field);
     color: var(--text);
 }
 

@@ -11,6 +11,10 @@
     --border: #cbd8d4;
     --accent: #145f5e;
     --accent-text: #ffffff;
+    /* Derived from the theme colors, so every picked theme gets them. */
+    --field: var(--bg);
+    --soft: color-mix(in srgb, var(--surface) 60%, var(--bg));
+    --handle: color-mix(in srgb, var(--text-muted) 55%, var(--surface));
     --now: #d4501a;
     --red: #b3261e;
     --green: #2d7a4b;
@@ -22,15 +26,19 @@
     --c4: #8a5cc7;
     --c5: #d6456b;
     --c6: #0f9aa8;
-    --radius: 6px;
-    --radius-large: 10px;
+    --radius: 12px;
+    --radius-large: 16px;
+    --radius-sheet: 32px;
+    --radius-dialog: 28px;
+    --shadow-card: 0 6px 20px rgb(12 43 53 / 7%);
+    --shadow-dialog: 0 24px 60px rgb(12 43 53 / 18%);
     --ease: cubic-bezier(0.87, 0, 0.13, 1);
     --motion: 120ms var(--ease);
     --slide: 160ms var(--ease);
     --glide: 260ms var(--ease);
     --sheet: 320ms cubic-bezier(0.32, 0.72, 0, 1);
-    --font-body: "Source Sans 3 Variable", system-ui, sans-serif;
-    --font-display: "Literata Variable", Georgia, serif;
+    --font-body: "Inter Variable", system-ui, sans-serif;
+    --font-display: "Inter Variable", system-ui, sans-serif;
     --text-2xs: 0.75rem;
     --text-xs: 0.8125rem;
     --text-sm: 0.875rem;

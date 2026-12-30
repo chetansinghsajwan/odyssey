@@ -57,6 +57,7 @@ h1,
 h2,
 h3 {
     line-height: 1.25;
+    letter-spacing: -0.02em;
 }
 
 h1,
@@ -80,15 +81,6 @@ textarea,
         background-color var(--motion),
         border-color var(--motion),
         color var(--motion);
-}
-
-/*
- * Source Sans sets its capitals and digits high in the line box, so a few characters centered in a
- * circle look high. Wrap them in .cap to move them down by the difference.
- */
-.cap {
-    position: relative;
-    top: 0.13em;
 }
 
 /* The tick that appears inside a checkbox when it is ticked. */

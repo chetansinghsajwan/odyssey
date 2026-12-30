@@ -1,6 +1,5 @@
 <script lang="ts">
-    import "@fontsource-variable/source-sans-3/wght.css";
-    import "@fontsource-variable/literata/wght.css";
+    import "@fontsource-variable/inter/wght.css";
     import "../app.css";
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
