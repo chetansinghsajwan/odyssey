@@ -9,16 +9,11 @@
 </div>
 
 <style>
+    /* Two columns when both fit at 22rem, else one. The max() keeps it from ever making a third. */
     .manage {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 22rem), (100% - var(--space-6)) / 2), 1fr));
         gap: var(--space-6);
         align-items: start;
-    }
-
-    @media (max-width: 64rem) {
-        .manage {
-            grid-template-columns: minmax(0, 1fr);
-        }
     }
 </style>

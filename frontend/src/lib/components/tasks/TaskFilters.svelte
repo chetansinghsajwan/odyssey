@@ -57,28 +57,28 @@
 </div>
 
 <style>
-    /* On a wide screen the chips sit in the toolbar row as if there were no wrapper. */
-    .task-filters,
-    .fields {
-        display: contents;
+    /* On a phone the chips fold away behind the filters button in the header. */
+    .task-filters {
+        flex: 1 1 100%;
     }
 
-    /* On a phone the chips fold away behind the filters button in the header. */
-    @media (max-width: 48rem) {
-        .task-filters {
-            display: block;
-            flex: 1 1 100%;
-        }
+    .fields {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+    }
 
-        .fields {
-            display: none;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: var(--space-2);
-        }
+    .fields.open {
+        display: flex;
+    }
 
+    /* On a wide screen the chips sit in the toolbar row as if there were no wrapper. */
+    @media (min-width: 48rem) {
+        .task-filters,
+        .fields,
         .fields.open {
-            display: flex;
+            display: contents;
         }
     }
 </style>

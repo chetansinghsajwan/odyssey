@@ -58,9 +58,14 @@
         list-style: none;
     }
 
+    /* A narrow list leaves out the share and tightens the columns. */
+    .cats {
+        container-type: inline-size;
+    }
+
     .cat {
         display: grid;
-        grid-template-columns: 7.25rem minmax(0, 1fr) 5.75rem 2.5rem;
+        grid-template-columns: 5.5rem minmax(0, 1fr) 5rem;
         align-items: center;
         gap: var(--space-2);
         font-size: var(--text-sm);
@@ -89,6 +94,7 @@
     }
 
     .pct {
+        display: none;
         color: var(--text-muted);
         font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
@@ -101,13 +107,13 @@
         font-size: var(--text-sm);
     }
 
-    @media (max-width: 30rem) {
+    @container (min-width: 26rem) {
         .cat {
-            grid-template-columns: 5.5rem minmax(0, 1fr) 5rem;
+            grid-template-columns: 7.25rem minmax(0, 1fr) 5.75rem 2.5rem;
         }
 
         .pct {
-            display: none;
+            display: block;
         }
     }
 </style>

@@ -198,11 +198,11 @@
 
     .row {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+        grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
         gap: var(--space-3);
         width: 100%;
-        padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + var(--depth, 0) * var(--space-6));
+        padding: var(--space-3) var(--row-pad) var(--space-3) calc(var(--row-pad) + var(--depth, 0) * var(--space-6));
         border: 0;
         background: transparent;
         color: var(--text);
@@ -223,30 +223,29 @@
         white-space: nowrap;
     }
 
+    /* On a phone the owner sits at the end of the first line and the dates go under the name. */
     .owner {
         display: inline-flex;
+        grid-column: 3;
+        grid-row: 1;
     }
 
     .meta {
+        grid-column: 2;
         color: var(--text-muted);
         font-size: var(--text-sm);
         white-space: nowrap;
     }
 
-    @media (max-width: 48rem) {
+    @media (min-width: 48rem) {
         .row {
-            padding-right: var(--space-3);
-            padding-left: calc(var(--space-3) + var(--depth, 0) * var(--space-6));
-            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-columns: auto minmax(0, 1fr) auto auto auto;
         }
 
-        .owner {
-            grid-column: 3;
-            grid-row: 1;
-        }
-
+        .owner,
         .meta {
-            grid-column: 2;
+            grid-column: auto;
+            grid-row: auto;
         }
     }
 </style>

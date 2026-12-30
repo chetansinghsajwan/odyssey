@@ -56,7 +56,7 @@
 <style>
     .names {
         flex: none;
-        width: 18.5rem;
+        width: 10rem;
         border-right: 1px solid var(--border);
     }
 
@@ -129,9 +129,9 @@
         color: var(--text-muted);
     }
 
-    @media (max-width: 48rem) {
+    @media (min-width: 48rem) {
         .names {
-            width: 10rem;
+            width: 18.5rem;
         }
     }
 </style>

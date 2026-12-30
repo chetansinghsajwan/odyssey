@@ -340,13 +340,15 @@
         margin-bottom: 0;
     }
 
+    /* The fields sit side by side when both fit, and stack when they do not. */
     .row {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--space-3);
     }
 
     .row > :global(*) {
-        flex: 1;
+        flex: 1 1 12rem;
         min-width: 0;
     }
 
@@ -380,11 +382,5 @@
     .form-error {
         margin: 0;
         font-size: var(--text-sm);
-    }
-
-    @media (max-width: 48rem) {
-        .row {
-            flex-direction: column;
-        }
     }
 </style>

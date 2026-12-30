@@ -138,7 +138,9 @@
         margin: 0;
     }
 
+    /* BudgetRow lays itself out by the width of this list. */
     .list {
+        container-type: inline-size;
         margin: 0;
         padding: 0;
         overflow: hidden;

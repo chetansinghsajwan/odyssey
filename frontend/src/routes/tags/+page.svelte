@@ -123,15 +123,19 @@
 
     .row {
         display: grid;
-        grid-template-columns: 9rem minmax(0, 1fr) 2.5rem 5rem auto auto;
+        grid-template-columns: minmax(0, 1fr) 2.5rem auto auto;
         align-items: center;
         gap: var(--space-3);
         padding: var(--space-2) 0;
-        border-bottom: 1px solid var(--border);
+    }
+
+    /* A phone leaves out the preview and the count. */
+    .preview,
+    .count {
+        display: none;
     }
 
     .preview {
-        display: flex;
         min-width: 0;
         overflow: hidden;
     }
@@ -168,15 +172,18 @@
         text-align: center;
     }
 
-    @media (max-width: 48rem) {
+    @media (min-width: 48rem) {
         .row {
-            border-bottom: 0;
-            grid-template-columns: minmax(0, 1fr) 2.5rem auto auto;
+            grid-template-columns: 9rem minmax(0, 1fr) 2.5rem 5rem auto auto;
+            border-bottom: 1px solid var(--border);
         }
 
-        .preview,
+        .preview {
+            display: flex;
+        }
+
         .count {
-            display: none;
+            display: block;
         }
     }
 </style>

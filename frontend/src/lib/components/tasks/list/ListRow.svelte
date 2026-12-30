@@ -127,18 +127,28 @@
 </div>
 
 <style>
+    /*
+     * On a phone a row is flat, like a to-do app: a circle, the title, a small due date under it
+     * and the priority flag at the end. The rest is in the task's panel.
+     */
     .row {
         position: relative;
         display: grid;
         user-select: none;
         -webkit-touch-callout: none;
-        grid-template-columns: var(--list-columns);
+        grid-template-columns: 2rem minmax(0, 1fr) auto;
+        grid-template-areas:
+            "tick title priority"
+            ". due .";
         align-items: center;
-        gap: var(--space-3);
-        height: 2.5rem;
-        padding: 0 var(--space-4);
-        border-bottom: 1px solid var(--border);
+        gap: var(--space-1) var(--space-2);
+        min-height: 3.5rem;
+        padding: var(--space-2) var(--space-3);
         cursor: pointer;
+    }
+
+    .row :global(.tick-box) {
+        grid-area: tick;
     }
 
     .row.picked {
@@ -155,29 +165,36 @@
         background: color-mix(in srgb, var(--accent) 10%, transparent);
     }
 
-    /* On a wide screen the details are cells of the row's grid, as if there were no wrapper. */
+    /* The details are cells of the row's grid, as if there were no wrapper. */
     .meta {
         display: contents;
     }
 
     .title {
         display: flex;
+        grid-area: title;
         align-items: center;
         gap: var(--space-2);
         min-width: 0;
     }
 
     .name {
+        display: -webkit-box;
         min-width: 0;
         padding: 0;
         overflow: hidden;
         border: 0;
         background: none;
         color: var(--text);
+        font-size: var(--text-md);
+        line-height: 1.3;
         text-align: left;
         text-overflow: ellipsis;
-        white-space: nowrap;
+        white-space: normal;
         cursor: pointer;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
     }
 
     .name.done {
@@ -196,9 +213,20 @@
 
     .priority {
         display: inline-flex;
+        grid-area: priority;
         align-items: center;
         gap: var(--space-1);
         font-size: var(--text-sm);
+    }
+
+    /* The flag shows the priority by color, so its name stays for screen readers. */
+    .priority-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     .tags {
@@ -214,8 +242,11 @@
         white-space: nowrap;
     }
 
-    .ends :global(.date-icon) {
-        display: none;
+    .ends {
+        display: inline-flex;
+        grid-area: due;
+        align-items: center;
+        gap: var(--space-1);
     }
 
     .date.overdue {
@@ -227,80 +258,68 @@
         text-align: right;
     }
 
-    /*
-     * On a phone a row is flat, like a to-do app: a circle, the title, a small due date under it
-     * and the priority flag at the end. The rest is in the task's panel.
-     */
-    @media (max-width: 48rem) {
+    .title > :not(.name),
+    .who,
+    .tags,
+    .starts,
+    .hours,
+    .date:empty {
+        display: none;
+    }
+
+    /* On a wide screen a row is a line of the table, with a cell for each detail. */
+    @media (min-width: 48rem) {
         .row {
-            grid-template-columns: 2rem minmax(0, 1fr) auto;
-            grid-template-areas:
-                "tick title priority"
-                ". due .";
-            align-items: center;
-            gap: var(--space-1) var(--space-2);
-            height: auto;
-            min-height: 3.5rem;
-            padding: var(--space-2) var(--space-3);
-            border-bottom: 0;
+            grid-template-columns: var(--list-columns);
+            grid-template-areas: none;
+            gap: var(--space-3);
+            height: 2.5rem;
+            min-height: 0;
+            padding: 0 var(--space-4);
+            border-bottom: 1px solid var(--border);
         }
 
-        .title > :not(.name),
-        .who,
-        .tags,
-        .starts,
-        .hours,
-        .date:empty {
-            display: none;
-        }
-
-        /* The flag shows the priority by color, so its name stays for screen readers. */
-        .priority-name {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
-
-        .row :global(.tick-box) {
-            grid-area: tick;
-        }
-
-        .meta {
-            display: contents;
-        }
-
-        .title {
-            grid-area: title;
+        .row :global(.tick-box),
+        .title,
+        .priority,
+        .ends {
+            grid-area: auto;
         }
 
         .name {
-            display: -webkit-box;
-            overflow: hidden;
-            font-size: var(--text-md);
-            line-height: 1.3;
+            display: inline-block;
+            font-size: inherit;
+            line-height: inherit;
+            white-space: nowrap;
+        }
+
+        .priority-name {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
             white-space: normal;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
         }
 
-        .priority {
-            grid-area: priority;
+        .title > :not(.name) {
+            display: inline-flex;
         }
 
-        .ends :global(.date-icon) {
+        .tags {
+            display: flex;
+        }
+
+        .who,
+        .starts,
+        .ends,
+        .hours,
+        .date:empty {
             display: block;
         }
 
-        .ends {
-            display: inline-flex;
-            grid-area: due;
-            align-items: center;
-            gap: var(--space-1);
-            font-size: var(--text-sm);
+        .ends :global(.date-icon) {
+            display: none;
         }
     }
 </style>

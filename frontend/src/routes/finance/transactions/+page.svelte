@@ -96,8 +96,16 @@
 <style>
     .work {
         display: flex;
-        align-items: flex-start;
+        flex-direction: column;
         gap: var(--space-4);
+    }
+
+    /* Side by side only from 64rem: below it the list would be crushed beside the side column. */
+    @media (min-width: 64rem) {
+        .work {
+            flex-direction: row;
+            align-items: flex-start;
+        }
     }
 
     .list {
@@ -123,12 +131,5 @@
     .empty {
         padding: var(--space-8) 0;
         text-align: center;
-    }
-
-    @media (max-width: 48rem) {
-        .work {
-            flex-direction: column;
-            align-items: stretch;
-        }
     }
 </style>

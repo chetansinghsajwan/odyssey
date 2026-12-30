@@ -73,14 +73,20 @@
         padding: var(--space-4);
     }
 
-    @media (max-width: 48rem) {
-        :global(.modal) :global(.form) {
-            height: 100%;
-            max-height: none;
-        }
+    /* On a phone the form fills the sheet. */
+    :global(.modal) :global(.form) {
+        height: 100%;
+        max-height: none;
+    }
 
-        :global(.modal) :global(.body) {
-            flex: 1;
+    :global(.modal) :global(.body) {
+        flex: 1;
+    }
+
+    @media (min-width: 48rem) {
+        :global(.modal) :global(.form) {
+            height: auto;
+            max-height: calc(100dvh - 2rem);
         }
     }
 </style>

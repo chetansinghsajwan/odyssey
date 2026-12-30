@@ -164,7 +164,7 @@
 
     h1 {
         margin: 0;
-        font-size: var(--text-2xl);
+        font-size: var(--text-xl);
         letter-spacing: -0.01em;
         line-height: 1.1;
     }
@@ -181,7 +181,7 @@
     .month {
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
+        align-items: flex-start;
         color: var(--text-muted);
         font-size: var(--text-sm);
         text-decoration: none;
@@ -193,26 +193,27 @@
         font-size: var(--text-lg);
     }
 
-    /* The day is one line with the tasks on its left and the money on its right. */
+    /* On a phone the day is one line down the left, with the tasks and then the money beside it. */
     .day {
         position: relative;
         display: grid;
-        grid-template-columns: 1fr 2.5rem 1fr;
+        grid-template-columns: 1fr;
+        gap: var(--space-8);
         max-width: 54rem;
+        padding-left: var(--space-6);
     }
 
     .lane {
-        grid-row: 1;
+        grid-column: 1;
         min-width: 0;
     }
 
     .tasks {
-        grid-column: 1;
-        text-align: right;
+        grid-row: 1;
     }
 
     .money {
-        grid-column: 3;
+        grid-row: 2;
     }
 
     h2 {
@@ -236,7 +237,7 @@
         position: absolute;
         top: 0;
         bottom: 0;
-        left: calc(50% - 0.75px);
+        left: 0.4375rem;
         width: 1.5px;
         background: var(--border);
         transform-origin: top;
@@ -283,7 +284,7 @@
     }
 
     .ring {
-        right: calc(-1.25rem - 0.4375rem);
+        left: -1.75rem;
         border: 2px solid var(--text);
         border-radius: 50%;
         background: var(--bg);
@@ -308,7 +309,7 @@
     }
 
     .diamond {
-        left: -0.5rem;
+        left: -1.5625rem;
         top: 0.4rem;
         width: 0.5rem;
         height: 0.5rem;
@@ -322,7 +323,6 @@
 
     .money .item {
         display: grid;
-        padding-left: var(--space-3);
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 0 var(--space-4);
     }
@@ -341,6 +341,7 @@
     .now {
         position: relative;
         display: flex;
+        flex-direction: row-reverse;
         align-items: center;
         gap: var(--space-3);
         padding-right: 0;
@@ -395,54 +396,53 @@
         }
     }
 
-    @media (max-width: 48rem) {
+    /* On a wide screen the day is one line down the middle, with the tasks on its left and the money on its right. */
+    @media (min-width: 48rem) {
         h1 {
-            font-size: var(--text-xl);
+            font-size: var(--text-2xl);
         }
 
         .month {
-            align-items: flex-start;
+            align-items: flex-end;
         }
 
         .day {
-            grid-template-columns: 1fr;
-            gap: var(--space-8);
-            padding-left: var(--space-6);
-        }
-
-        .line {
-            left: 0.4375rem;
-        }
-
-        .tasks,
-        .money {
-            grid-column: 1;
-            text-align: left;
-        }
-
-        .tasks {
-            grid-row: 1;
-        }
-
-        .money {
-            grid-row: 2;
-        }
-
-        .ring {
-            right: auto;
-            left: calc(-1.75rem);
-        }
-
-        .diamond {
-            left: -1.5625rem;
-        }
-
-        .money .item {
+            grid-template-columns: 1fr 2.5rem 1fr;
+            gap: 0;
             padding-left: 0;
         }
 
+        .line {
+            left: calc(50% - 0.75px);
+        }
+
+        .lane {
+            grid-row: 1;
+        }
+
+        .tasks {
+            text-align: right;
+        }
+
+        .money {
+            grid-column: 3;
+        }
+
+        .ring {
+            right: calc(-1.25rem - 0.4375rem);
+            left: auto;
+        }
+
+        .diamond {
+            left: -0.5rem;
+        }
+
+        .money .item {
+            padding-left: var(--space-3);
+        }
+
         .now {
-            flex-direction: row-reverse;
+            flex-direction: row;
         }
     }
 </style>

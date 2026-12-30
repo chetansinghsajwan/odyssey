@@ -44,6 +44,8 @@
     --space-12: 3rem;
     --space-16: 4rem;
     --space-24: 6rem;
+    /* Side padding of list rows: tighter on a phone, where the page itself has little padding. */
+    --row-pad: var(--space-3);
     --ease: cubic-bezier(0.87, 0, 0.13, 1);
     --motion: 150ms var(--ease);
     --slide: 160ms var(--ease);
@@ -84,5 +86,11 @@
         --shadow-card: none;
         --shadow-dialog: none;
         color-scheme: dark;
+    }
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --row-pad: var(--space-4);
     }
 }

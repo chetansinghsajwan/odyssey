@@ -32,14 +32,15 @@
         margin-bottom: var(--space-3);
     }
 
+    /* Folded into the filters on a phone, where the spacer would only force a new row. */
     .grow {
+        display: none;
         flex: 1;
     }
 
-    /* Folded into the filters on a phone, where the spacer would only force a new row. */
-    @media (max-width: 48rem) {
+    @media (min-width: 48rem) {
         .grow {
-            display: none;
+            display: block;
         }
     }
 </style>

@@ -91,16 +91,9 @@
         background: transparent;
     }
 
-    .scroll {
-        overflow-x: auto;
-    }
-
-    .grid {
-        min-width: 50rem;
-    }
-
+    /* A phone has no columns to line up, so the head goes and the rows fill the width. */
     .head {
-        display: grid;
+        display: none;
         grid-template-columns: var(--list-columns);
         align-items: center;
         gap: var(--space-3);
@@ -120,22 +113,25 @@
         align-items: center;
         gap: var(--space-2);
         width: 100%;
-        height: 3rem;
+        height: 2.5rem;
         margin: 0;
-        padding: 0 var(--space-4);
+        padding: 0 var(--row-pad);
         border: 0;
         border-radius: 0;
         background: transparent;
-        color: var(--text);
-        font-family: var(--font-display);
-        font-size: var(--text-md);
+        color: var(--accent);
+        font-family: inherit;
+        font-size: var(--text-sm);
         font-weight: 600;
         text-align: left;
         cursor: pointer;
     }
 
+    /* On a phone a group is a section label, small and in the accent colour, with its fold arrow at the end. */
     .chevron {
         display: inline-flex;
+        order: 3;
+        margin-left: auto;
         transition: transform var(--motion);
     }
 
@@ -150,44 +146,43 @@
         border-radius: 999px;
     }
 
+    .group .dot {
+        display: none;
+    }
+
     .count {
         color: var(--text-muted);
         font-weight: 400;
     }
 
-    /* A phone has no columns to line up, so the head goes and the rows fill the width. */
-    @media (max-width: 48rem) {
+    /* On a wide screen the rows are a table that scrolls sideways when it does not fit. */
+    @media (min-width: 48rem) {
         .scroll {
-            overflow-x: visible;
+            overflow-x: auto;
         }
 
         .grid {
-            min-width: 0;
+            min-width: 50rem;
         }
 
         .head {
-            display: none;
+            display: grid;
         }
 
         .group {
-            padding: 0 var(--space-3);
-        }
-
-        /* A section label, small and in the accent colour, with its fold arrow at the end. */
-        .group {
-            height: 2.5rem;
-            color: var(--accent);
-            font-family: inherit;
-            font-size: var(--text-sm);
+            height: 3rem;
+            color: var(--text);
+            font-family: var(--font-display);
+            font-size: var(--text-md);
         }
 
         .group .dot {
-            display: none;
+            display: block;
         }
 
-        .group .chevron {
-            order: 3;
-            margin-left: auto;
+        .chevron {
+            order: 0;
+            margin-left: 0;
         }
     }
 </style>

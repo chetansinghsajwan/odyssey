@@ -106,6 +106,17 @@
         gap: var(--space-2);
     }
 
+    /* On a phone the search and filters fold away behind the filters button in the top bar. */
+    .filters:not(.open) {
+        display: none;
+    }
+
+    @media (min-width: 48rem) {
+        .filters:not(.open) {
+            display: flex;
+        }
+    }
+
     .search {
         display: inline-flex;
         align-items: center;
@@ -157,12 +168,5 @@
     .clear:active {
         background: color-mix(in srgb, var(--text) 16%, transparent);
         transform: scale(0.96);
-    }
-
-    /* On a phone the search and filters fold away behind the filters button in the top bar. */
-    @media (max-width: 48rem) {
-        .filters:not(.open) {
-            display: none;
-        }
     }
 </style>

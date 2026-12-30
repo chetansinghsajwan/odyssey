@@ -161,10 +161,10 @@
 <style>
     .row {
         display: grid;
-        grid-template-columns: 11rem minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr);
         align-items: center;
         gap: var(--space-2) var(--space-4);
-        padding: var(--space-3) var(--space-4);
+        padding: var(--space-3) var(--row-pad);
         border-bottom: 1px solid var(--border);
     }
 
@@ -241,10 +241,10 @@
         white-space: nowrap;
     }
 
-    @media (max-width: 48rem) {
+    /* The list on the budgets page is the container: one column when narrow, three when there is room. */
+    @container (min-width: 40rem) {
         .row {
-            padding-inline: var(--space-3);
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: 11rem minmax(0, 1fr) auto;
         }
     }
 </style>

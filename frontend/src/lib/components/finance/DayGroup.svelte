@@ -72,16 +72,13 @@
         content: "";
     }
 
-    .item {
-        border-bottom: 1px solid var(--border);
-    }
-
-    .item:last-child {
-        border-bottom: 0;
-    }
-
-    @media (max-width: 48rem) {
+    /* Rows are divided by lines only on a wide screen. */
+    @media (min-width: 48rem) {
         .item {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .item:last-child {
             border-bottom: 0;
         }
     }

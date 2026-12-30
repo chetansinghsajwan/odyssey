@@ -314,17 +314,40 @@
 </aside>
 
 <style>
+    /* Below 64rem the panel covers the screen: beside a list it would leave the list too narrow. */
     .panel {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
         display: flex;
-        flex: 0 0 26.5rem;
         flex-direction: column;
-        align-self: flex-start;
-        max-height: calc(100dvh - 7rem);
         min-width: 0;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
         overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
         background: var(--surface);
+    }
+
+    .body {
+        flex: 1;
+    }
+
+    @media (min-width: 64rem) {
+        .panel {
+            position: static;
+            z-index: auto;
+            flex: 0 0 26.5rem;
+            align-self: flex-start;
+            max-height: calc(100dvh - 7rem);
+            padding-top: var(--space-4);
+            padding-bottom: var(--space-4);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-large);
+        }
+
+        .body {
+            flex: initial;
+        }
     }
 
     .head,
@@ -509,22 +532,5 @@
     .form-error {
         margin: 0;
         font-size: var(--text-sm);
-    }
-
-    @media (max-width: 48rem) {
-        .panel {
-            position: fixed;
-            inset: 0;
-            z-index: 20;
-            max-height: none;
-            border: 0;
-            border-radius: 0;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        .body {
-            flex: 1;
-        }
     }
 </style>

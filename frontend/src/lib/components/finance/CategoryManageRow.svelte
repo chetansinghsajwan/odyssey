@@ -118,7 +118,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-2) var(--space-3);
-        padding: var(--space-2) var(--space-4);
+        padding: var(--space-2) var(--row-pad);
         border-bottom: 1px solid var(--border);
     }
 
@@ -155,11 +155,5 @@
         width: 100%;
         margin: 0;
         font-size: var(--text-sm);
-    }
-
-    @media (max-width: 48rem) {
-        .row {
-            padding-inline: var(--space-3);
-        }
     }
 </style>

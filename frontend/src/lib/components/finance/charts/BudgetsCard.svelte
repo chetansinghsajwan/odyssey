@@ -34,9 +34,10 @@
 </ChartCard>
 
 <style>
+    /* Two columns when both fit at 16rem, else one. The max() keeps it from ever making a third. */
     .bud {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 16rem), (100% - var(--space-6)) / 2), 1fr));
         gap: var(--space-3) var(--space-6);
     }
 
@@ -46,11 +47,5 @@
         color: var(--text-muted);
         font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
-    }
-
-    @media (max-width: 48rem) {
-        .bud {
-            grid-template-columns: minmax(0, 1fr);
-        }
     }
 </style>

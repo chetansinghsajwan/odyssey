@@ -47,8 +47,8 @@
     .dock {
         position: fixed;
         right: 0;
-        bottom: 1.25rem;
-        left: 13rem;
+        bottom: 5.5rem;
+        left: 0;
         z-index: 15;
         display: flex;
         justify-content: center;
@@ -85,10 +85,11 @@
         font-size: var(--text-sm);
     }
 
-    @media (max-width: 48rem) {
+    /* On a wide screen the dock sits beside the sidebar and lower, with no bottom tabs under it. */
+    @media (min-width: 48rem) {
         .dock {
-            bottom: 5.5rem;
-            left: 0;
+            bottom: 1.25rem;
+            left: 13rem;
         }
     }
 </style>

@@ -80,8 +80,11 @@
         outline: none;
     }
 
-    /* On a phone the views, search and add live in PhoneTasksBar, so only the title band shows here. */
-    @media (max-width: 48rem) {
+    /*
+     * On a phone the views, search and add live in PhoneTasksBar, so only the title band shows here.
+     * Phone-only, since the wide layout could not restore PageHeader's own display values.
+     */
+    @media (width < 48rem) {
         .wide-header :global(.views),
         .wide-header :global(.actions) {
             display: none;

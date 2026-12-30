@@ -72,10 +72,16 @@
 <style>
     .side {
         display: flex;
-        flex: 0 0 20rem;
+        flex: none;
         flex-direction: column;
         gap: var(--space-3);
         min-width: 0;
+    }
+
+    @media (min-width: 64rem) {
+        .side {
+            flex: 0 0 20rem;
+        }
     }
 
     .card {
@@ -100,11 +106,5 @@
         margin: 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
-    }
-
-    @media (max-width: 48rem) {
-        .side {
-            flex: none;
-        }
     }
 </style>

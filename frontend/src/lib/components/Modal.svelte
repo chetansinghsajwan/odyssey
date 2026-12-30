@@ -103,36 +103,67 @@
 </Dialog.Root>
 
 <style>
-    /* Centered without a transform, so the open animation owns the transform. */
+    /* On a phone every dialog is a bottom sheet that slides up. A sheet is the tall one. */
     :global(.modal) {
         position: fixed;
-        inset: 0;
+        inset: auto 0 0 0;
         z-index: 31;
-        width: var(--w);
+        width: 100%;
         height: var(--h, fit-content);
         max-height: calc(100dvh - 2rem);
-        margin: auto;
+        margin: 0;
         overflow: hidden;
         border: 0;
-        border-radius: var(--radius-dialog);
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
         background: var(--surface);
         box-shadow: var(--shadow-dialog);
         color: var(--text);
         outline: none;
-        animation: modal-in var(--slide);
+        animation: sheet-in var(--sheet);
     }
 
     :global(.modal.top) {
-        bottom: auto;
-        margin-top: var(--space-12);
-        max-height: calc(100dvh - 3.75rem);
         display: flex;
         flex-direction: column;
     }
 
-    /* A wide screen has no closing animation, so the dialog is gone at once. */
-    :global(.modal.closing) {
-        animation: none;
+    :global(.modal.sheet) {
+        height: calc(100dvh - 2rem);
+    }
+
+    :global(.modal.closing),
+    :global(.modal[data-state="closed"]) {
+        animation: sheet-out var(--sheet) forwards;
+    }
+
+    /* On a wide screen a dialog is centered, without a transform, so the open animation owns the transform. */
+    @media (min-width: 48rem) {
+        :global(.modal) {
+            inset: 0;
+            width: var(--w);
+            margin: auto;
+            border-radius: var(--radius-dialog);
+            animation: modal-in var(--slide);
+        }
+
+        :global(.modal.top) {
+            bottom: auto;
+            margin-top: var(--space-12);
+            max-height: calc(100dvh - 3.75rem);
+        }
+
+        :global(.modal.sheet) {
+            height: var(--h, fit-content);
+        }
+
+        :global(.modal[data-state="closed"]) {
+            animation: modal-in var(--slide);
+        }
+
+        /* A wide screen has no closing animation, so the dialog is gone at once. */
+        :global(.modal.closing) {
+            animation: none;
+        }
     }
 
     @keyframes modal-in {
@@ -142,7 +173,6 @@
         }
     }
 
-    /* On a phone every dialog is a bottom sheet that slides up. A sheet is the tall one. */
     @keyframes sheet-in {
         from {
             translate: 0 100%;
@@ -152,27 +182,6 @@
     @keyframes sheet-out {
         to {
             translate: 0 100%;
-        }
-    }
-
-    @media (max-width: 48rem) {
-        :global(.modal),
-        :global(.modal.top) {
-            inset: auto 0 0 0;
-            width: 100%;
-            margin: 0;
-            max-height: calc(100dvh - 2rem);
-            border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-            animation: sheet-in var(--sheet);
-        }
-
-        :global(.modal.closing),
-        :global(.modal[data-state="closed"]) {
-            animation: sheet-out var(--sheet) forwards;
-        }
-
-        :global(.modal.sheet) {
-            height: calc(100dvh - 2rem);
         }
     }
 </style>

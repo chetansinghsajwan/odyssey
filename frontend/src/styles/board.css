@@ -1,10 +1,4 @@
 /* The board: columns of cards, with the task panel beside them. */
-.board-layout {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-}
-
 .board {
     display: flex;
     flex: 1;
@@ -19,7 +13,7 @@
  * stay at its top. A box that scrolls sideways also scrolls up and down, so the titles could not
  * stick to the page otherwise.
  */
-@media (min-width: 48.0625rem) {
+@media (min-width: 48rem) {
     .board {
         max-height: var(--work-height);
         overflow-y: auto;
@@ -154,29 +148,25 @@
 
 /* The task panel is beside the board on wide screens and a full-screen sheet on phones. */
 .panel {
-    flex: 0 0 22rem;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    flex: none;
     max-width: 100%;
-    padding: var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-large);
+    padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+    overflow-y: auto;
     background: var(--surface);
 }
 
-@media (max-width: 48rem) {
-    .board-layout {
-        flex-direction: column;
-    }
-
+@media (min-width: 48rem) {
     .panel {
-        position: fixed;
-        inset: 0;
-        z-index: 20;
-        flex: none;
-        overflow-y: auto;
-        border: 0;
-        border-radius: 0;
-        padding-top: max(var(--space-4), env(safe-area-inset-top));
-        padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+        position: static;
+        z-index: auto;
+        flex: 0 0 22rem;
+        padding: var(--space-4);
+        overflow-y: visible;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-large);
     }
 }
 

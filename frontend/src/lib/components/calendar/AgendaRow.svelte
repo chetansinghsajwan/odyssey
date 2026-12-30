@@ -67,9 +67,9 @@
 <style>
     .row {
         display: grid;
-        grid-template-columns: 5.5rem 0.75rem minmax(0, 1fr) auto;
+        grid-template-columns: 4.25rem 0.75rem minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--space-3);
+        gap: var(--space-2);
         width: 100%;
         min-height: 3rem;
         padding: var(--space-1) var(--space-3);
@@ -147,10 +147,10 @@
         color: var(--text-muted);
     }
 
-    @media (max-width: 48rem) {
+    @media (min-width: 48rem) {
         .row {
-            grid-template-columns: 4.25rem 0.75rem minmax(0, 1fr) auto;
-            gap: var(--space-2);
+            grid-template-columns: 5.5rem 0.75rem minmax(0, 1fr) auto;
+            gap: var(--space-3);
         }
     }
 </style>

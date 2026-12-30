@@ -70,13 +70,18 @@
         gap: var(--space-3);
     }
 
+    /* Wide screens only: on a phone the header above already shows the date. */
+    .today,
+    .tabs {
+        display: none;
+    }
+
     .today {
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
     .tabs {
-        display: flex;
         flex: none;
         align-items: center;
         gap: var(--space-1);
@@ -125,8 +130,22 @@
 
     .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(18.75rem, 1fr));
-        gap: var(--space-4);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+        gap: var(--space-3);
+    }
+
+    @media (min-width: 48rem) {
+        .today {
+            display: block;
+        }
+
+        .tabs {
+            display: flex;
+        }
+
+        .grid {
+            gap: var(--space-4);
+        }
     }
 
     .empty {
@@ -135,24 +154,18 @@
         text-align: center;
     }
 
+    /* The hint names keys and clicks, so it shows only with a mouse and keyboard. */
     .hint {
+        display: none;
         max-width: 65ch;
         margin: var(--space-4) 0 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
-    /* A phone shows one column of cards; the header above already shows the date. */
-    @media (max-width: 48rem) {
-        .today,
-        .tabs,
+    @media (hover: hover) and (pointer: fine) {
         .hint {
-            display: none;
-        }
-
-        .grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: var(--space-3);
+            display: block;
         }
     }
 </style>

@@ -289,17 +289,11 @@
         grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
         align-items: center;
         gap: var(--space-3);
-        padding: var(--space-3) var(--space-4);
+        padding: var(--space-3) var(--row-pad);
     }
 
     li + li {
         border-top: 1px solid var(--border);
-    }
-
-    @media (max-width: 48rem) {
-        li {
-            padding-inline: var(--space-3);
-        }
     }
 
     /* The form fills the whole row. */

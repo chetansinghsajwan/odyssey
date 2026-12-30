@@ -272,9 +272,14 @@
         list-style: none;
     }
 
+    /* A narrow list leaves out the note. */
+    .entries {
+        container-type: inline-size;
+    }
+
     .entries li {
         display: grid;
-        grid-template-columns: 6.5rem 9rem minmax(0, 1fr) auto;
+        grid-template-columns: 6rem minmax(0, 1fr) auto;
         align-items: center;
         gap: var(--space-2);
         padding: var(--space-1) 0;
@@ -375,13 +380,17 @@
         font-weight: 400;
     }
 
-    @media (max-width: 40rem) {
+    .entries .text {
+        display: none;
+    }
+
+    @container (min-width: 36rem) {
         .entries li {
-            grid-template-columns: 6rem minmax(0, 1fr) auto;
+            grid-template-columns: 6.5rem 9rem minmax(0, 1fr) auto;
         }
 
         .entries .text {
-            display: none;
+            display: block;
         }
     }
 </style>

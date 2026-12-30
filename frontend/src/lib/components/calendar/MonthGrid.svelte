@@ -140,9 +140,11 @@
         border-top: 1px solid var(--border);
     }
 
+    /* On a phone a day is a small cell with dots for its items. */
     .weekday {
-        padding: var(--space-1) var(--space-2);
+        padding: var(--space-1) 0;
         color: var(--text-muted);
+        text-align: center;
         font-size: var(--text-sm);
         font-weight: 600;
     }
@@ -152,10 +154,11 @@
         position: relative;
         display: flex;
         flex-direction: column;
+        align-items: center;
         gap: var(--space-1);
         min-width: 0;
-        min-height: 7.5rem;
-        padding: var(--space-1) var(--cell-pad) var(--space-1);
+        min-height: 4rem;
+        padding: var(--space-1);
     }
 
     .cell + .cell {
@@ -210,7 +213,7 @@
 
     /* Shown on hover and on focus, so 42 days do not each carry a button all the time. */
     .add {
-        display: inline-flex;
+        display: none;
         opacity: 0;
         align-items: center;
         justify-content: center;
@@ -253,7 +256,7 @@
     }
 
     .chips {
-        display: flex;
+        display: none;
         flex-direction: column;
         gap: var(--space-1);
         min-width: 0;
@@ -277,46 +280,54 @@
     }
 
     .dots {
-        display: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-1);
+        font-size: var(--text-2xs);
     }
 
-    @media (max-width: 48rem) {
-        .cell {
-            min-height: 4rem;
-            align-items: center;
-            padding: var(--space-1) var(--space-1);
+    .dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+    }
+
+    /* The day number covers the whole cell, so a tap anywhere opens the day. */
+    .number::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    /* On a wide screen each day lists its items as chips, with a button to add one. */
+    @media (min-width: 48rem) {
+        .weekday {
+            padding: var(--space-1) var(--space-2);
+            text-align: start;
         }
 
-        .chips,
+        .cell {
+            align-items: stretch;
+            min-height: 7.5rem;
+            padding: var(--space-1) var(--cell-pad);
+        }
+
+        .number::after {
+            content: none;
+        }
+
+        .chips {
+            display: flex;
+        }
+
         .add {
-            display: none !important;
+            display: inline-flex;
         }
 
         .dots {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-1);
-            font-size: var(--text-2xs);
-        }
-
-        .dots i {
-            width: 6px;
-            height: 6px;
-            border-radius: 999px;
-        }
-
-        /* The day number covers the whole cell, so a tap anywhere opens the day. */
-        .number::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-        }
-
-        .weekday {
-            padding: var(--space-1) 0;
-            text-align: center;
+            display: none;
         }
     }
 </style>

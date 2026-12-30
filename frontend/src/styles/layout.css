@@ -1,7 +1,9 @@
 /* The shell: a sidebar and the content, or on phones a drawer, a top bar and four bottom tabs. */
 .shell {
     display: flex;
+    flex-direction: column;
     min-height: 100dvh;
+    --bar-height: 4.25rem;
 }
 
 /* The one veil behind every popup: the page's own background color, so it is a frost in a light
@@ -14,18 +16,82 @@
     background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
 
+/* The top bar holds the button that opens the sidebar drawer. */
+.mobile-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--bar-height);
+    padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-2);
+    background: var(--bg);
+}
+
+/* The page fades out under the bar instead of meeting it at a hard edge. */
+.mobile-bar::after {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 1.5rem;
+    background: linear-gradient(var(--bg), transparent);
+    content: "";
+    pointer-events: none;
+}
+
+/* The top bar's buttons are bordered circles. The page's own header shows its name. */
+.mobile-bar .icon-button,
+.mobile-bar .round {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+}
+
+/* On a phone the sidebar is a drawer for the places the four tabs do not cover. */
 .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
     display: flex;
     flex: none;
     flex-direction: column;
-    position: sticky;
-    top: 0;
-    width: 13rem;
+    width: min(17rem, 85vw);
     height: 100dvh;
-    padding: var(--space-6) var(--space-4) var(--space-4) var(--space-4);
+    padding: var(--space-4);
+    overflow-y: auto;
     border-right: 1px solid var(--border);
+    background: var(--bg);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+        transform var(--slide),
+        visibility 0s linear 160ms;
     --highlight: transparent;
     --highlight-radius: var(--radius);
+}
+
+.sidebar.drawer-open {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--slide);
+}
+
+.drawer-scrim {
+    z-index: 35;
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
 
 .sidebar-head {
@@ -45,50 +111,12 @@
     font-weight: 600;
 }
 
-/* The reopen button is only for wide screens, where the sidebar can be hidden. */
-.sidebar-open {
+/* Hiding the sidebar and the reopen button are only for wide screens. Links in the bottom tabs
+   are left out of the drawer. */
+.hide-menu,
+.sidebar-open,
+.nav-link.in-tabs {
     display: none;
-}
-
-@media (min-width: 48.0625rem) {
-    .sidebar {
-        overflow: hidden;
-        transition:
-            width var(--slide),
-            padding var(--slide),
-            border-color var(--slide);
-    }
-
-    /* The sidebar slides shut at its own width, so its contents do not squeeze while it moves. */
-    .sidebar > :not(.sidebar-spacer) {
-        flex: none;
-        min-width: 10.75rem;
-    }
-
-    .shell.collapsed .sidebar {
-        width: 0;
-        padding-right: 0;
-        padding-left: 0;
-        border-right-color: transparent;
-        visibility: hidden;
-        transition:
-            width var(--slide),
-            padding var(--slide),
-            border-color var(--slide),
-            visibility 0s linear 160ms;
-    }
-
-    .sidebar-open {
-        position: fixed;
-        top: 1.25rem;
-        left: 0.75rem;
-        z-index: 5;
-        display: inline-flex;
-    }
-
-    .shell.collapsed .content {
-        padding-left: var(--space-16);
-    }
 }
 
 /* The links are stops on a route: a ring for each, joined by a line. The current stop is filled. */
@@ -171,7 +199,12 @@
 .content {
     flex: 1;
     min-width: 0;
-    padding: var(--space-6) var(--space-8);
+    padding: calc(var(--bar-height) + var(--space-1)) var(--space-3) var(--space-24);
+}
+
+/* Today keeps the roomy side padding. */
+.content.keeps-padding {
+    padding-inline: var(--space-8);
 }
 
 /*
@@ -199,103 +232,75 @@
     font-size: var(--text-lg);
 }
 
-@media (max-width: 48rem) {
+/* Wide screens: a sidebar beside the content, which can slide shut. */
+@media (min-width: 48rem) {
     .shell {
-        flex-direction: column;
-        --bar-height: 4.25rem;
+        flex-direction: row;
+        --bar-height: 0px;
     }
 
-    /* The top bar holds the button that opens the sidebar drawer. */
-    .mobile-bar {
-        position: fixed;
-        inset: 0 0 auto 0;
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        height: var(--bar-height);
-        padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-2);
-        background: var(--bg);
-    }
-
-    /* The page fades out under the bar instead of meeting it at a hard edge. */
-    .mobile-bar::after {
-        position: absolute;
-        top: 100%;
-        right: 0;
-        left: 0;
-        height: 1.5rem;
-        background: linear-gradient(var(--bg), transparent);
-        content: "";
-        pointer-events: none;
-    }
-
-    /* The top bar's buttons are bordered circles. The page's own header shows its name. */
-    .mobile-bar .icon-button,
-    .mobile-bar .round {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 2.75rem;
-        height: 2.75rem;
-        padding: 0;
-        border: 1px solid var(--border);
-        border-radius: 50%;
-        background: var(--surface);
-        color: var(--text);
-        cursor: pointer;
-    }
-
-    /* The sidebar is a drawer for the places the four tabs do not cover. */
-    .sidebar {
-        position: fixed;
-        inset: 0 auto 0 0;
-        z-index: 40;
-        width: min(17rem, 85vw);
-        padding-top: var(--space-4);
-        overflow-y: auto;
-        background: var(--bg);
-        transform: translateX(-100%);
-        visibility: hidden;
-        transition:
-            transform var(--slide),
-            visibility 0s linear 160ms;
-    }
-
-    .sidebar.drawer-open {
-        transform: none;
-        visibility: visible;
-        transition: transform var(--slide);
-    }
-
-    .drawer-scrim {
-        z-index: 35;
-        border: 0;
-        border-radius: 0;
-        background: color-mix(in srgb, var(--bg) 45%, transparent);
-    }
-
-    .hide-menu,
-    .nav-link.in-tabs {
-        display: none;
-    }
-
-    .content {
-        padding-inline: var(--space-3);
-        padding-top: calc(var(--bar-height) + var(--space-1));
-        padding-bottom: var(--space-24);
-    }
-
-    /* Today keeps the roomy side padding. */
-    .content.keeps-padding {
-        padding-inline: var(--space-8);
-    }
-}
-
-@media (min-width: 48.0625rem) {
     .mobile-bar,
     .close-drawer {
         display: none;
+    }
+
+    .sidebar,
+    .sidebar.drawer-open {
+        position: sticky;
+        inset: 0 auto auto auto;
+        z-index: auto;
+        width: 13rem;
+        padding-top: var(--space-6);
+        overflow: hidden;
+        background: none;
+        transform: none;
+        visibility: visible;
+        transition:
+            width var(--slide),
+            padding var(--slide),
+            border-color var(--slide);
+    }
+
+    /* The sidebar slides shut at its own width, so its contents do not squeeze while it moves. */
+    .sidebar > :not(.sidebar-spacer) {
+        flex: none;
+        min-width: 10.75rem;
+    }
+
+    .shell.collapsed .sidebar {
+        width: 0;
+        padding-right: 0;
+        padding-left: 0;
+        border-right-color: transparent;
+        visibility: hidden;
+        transition:
+            width var(--slide),
+            padding var(--slide),
+            border-color var(--slide),
+            visibility 0s linear 160ms;
+    }
+
+    .hide-menu {
+        display: inline-flex;
+    }
+
+    .nav-link.in-tabs {
+        display: flex;
+    }
+
+    .sidebar-open {
+        position: fixed;
+        top: 1.25rem;
+        left: 0.75rem;
+        z-index: 5;
+        display: inline-flex;
+    }
+
+    .content {
+        padding: var(--space-6) var(--space-8);
+    }
+
+    .shell.collapsed .content {
+        padding-left: var(--space-16);
     }
 }

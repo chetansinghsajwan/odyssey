@@ -127,22 +127,24 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--space-3);
+        gap: var(--space-2);
         margin-bottom: var(--space-3);
     }
 
     h2 {
-        min-width: 9rem;
+        min-width: 0;
         margin: 0 0 0 var(--space-2);
         font-size: var(--text-md);
     }
 
     .grow {
+        display: none;
         flex: 1;
     }
 
     .period {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: var(--space-1);
     }
@@ -151,9 +153,15 @@
         font-size: var(--text-sm);
     }
 
+    /* On a phone the layer filters fold away behind the filters button in the top bar. */
     .layers {
-        display: flex;
+        display: none;
         gap: var(--space-1);
+    }
+
+    .layers.open {
+        display: flex;
+        width: 100%;
     }
 
     .layer {
@@ -180,31 +188,27 @@
         }
     }
 
-    @media (max-width: 48rem) {
-        .controls {
-            gap: var(--space-2);
-        }
-
-        .grow {
-            display: none;
-        }
-
-        /* The layer filters fold away behind the filters button in the top bar. */
-        .layers {
-            display: none;
-        }
-
-        .layers.open {
-            display: flex;
-            width: 100%;
-        }
-
-        .period {
-            flex-wrap: wrap;
+    @media (min-width: 48rem) {
+        .bar {
+            gap: var(--space-3);
         }
 
         h2 {
-            min-width: 0;
+            min-width: 9rem;
+        }
+
+        .grow {
+            display: block;
+        }
+
+        .period {
+            flex-wrap: nowrap;
+        }
+
+        .layers,
+        .layers.open {
+            display: flex;
+            width: auto;
         }
     }
 </style>

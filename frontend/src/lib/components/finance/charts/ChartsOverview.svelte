@@ -92,10 +92,12 @@
     );
 </script>
 
-<div class="kpis">
-    {#each tiles as kpi (kpi.label)}
-        <KpiTile {kpi} />
-    {/each}
+<div class="kpi-slot">
+    <div class="kpis">
+        {#each tiles as kpi (kpi.label)}
+            <KpiTile {kpi} />
+        {/each}
+    </div>
 </div>
 
 <div class="grid2">
@@ -114,31 +116,33 @@
 {/if}
 
 <style>
+    /* The tiles go one, two or four to a row by the room they have, never three and one. */
+    .kpi-slot {
+        container-type: inline-size;
+    }
+
     .kpis {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-3);
     }
 
-    .grid2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-3);
-    }
-
-    @media (max-width: 64rem) {
+    @container (min-width: 26rem) {
         .kpis {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+    }
 
-        .grid2 {
-            grid-template-columns: minmax(0, 1fr);
+    @container (min-width: 46rem) {
+        .kpis {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
 
-    @media (max-width: 30rem) {
-        .kpis {
-            grid-template-columns: minmax(0, 1fr);
-        }
+    /* Two columns when both fit at 22rem, else one. The max() keeps it from ever making a third. */
+    .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 22rem), (100% - var(--space-3)) / 2), 1fr));
+        gap: var(--space-3);
     }
 </style>

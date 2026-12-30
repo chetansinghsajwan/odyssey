@@ -42,15 +42,10 @@
 <StackedCategoryCard months={stacked} {order} />
 
 <style>
+    /* Two columns when both fit at 22rem, else one. The max() keeps it from ever making a third. */
     .grid2 {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 22rem), (100% - var(--space-3)) / 2), 1fr));
         gap: var(--space-3);
-    }
-
-    @media (max-width: 64rem) {
-        .grid2 {
-            grid-template-columns: minmax(0, 1fr);
-        }
     }
 </style>

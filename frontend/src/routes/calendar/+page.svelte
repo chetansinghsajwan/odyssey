@@ -366,13 +366,25 @@
 <style>
     .work {
         display: flex;
+        flex-direction: column;
         align-items: flex-start;
-        gap: var(--space-4);
     }
 
     .view {
         flex: 1;
+        width: 100%;
         min-width: 0;
+    }
+
+    @media (min-width: 48rem) {
+        .work {
+            flex-direction: row;
+            gap: var(--space-4);
+        }
+
+        .view {
+            width: auto;
+        }
     }
 
     .muted {
@@ -401,16 +413,5 @@
     .small {
         padding: var(--space-1) var(--space-2);
         font-size: var(--text-sm);
-    }
-
-    @media (max-width: 48rem) {
-        .work {
-            flex-direction: column;
-            gap: 0;
-        }
-
-        .view {
-            width: 100%;
-        }
     }
 </style>

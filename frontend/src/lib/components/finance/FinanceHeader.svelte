@@ -95,10 +95,4 @@
         font-weight: 500;
         opacity: 0.8;
     }
-
-    @media (max-width: 48rem) {
-        kbd {
-            display: none;
-        }
-    }
 </style>

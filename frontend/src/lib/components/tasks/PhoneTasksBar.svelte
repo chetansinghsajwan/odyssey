@@ -64,15 +64,13 @@
 </header>
 
 <style>
-    /* The app's top bar styles this one; on the tasks pages it takes the place of the app's own. */
-    @media (max-width: 48rem) {
-        :global(.shell:has(.tasks-phone-bar) .mobile-bar:not(.tasks-phone-bar)) {
-            display: none;
-        }
+    /* The app's top bar styles this one, and hides it on wide screens. On the tasks pages it takes the place of the app's own. */
+    :global(.shell:has(.tasks-phone-bar) .mobile-bar:not(.tasks-phone-bar)) {
+        display: none;
+    }
 
-        .tasks-phone-bar {
-            justify-content: space-between;
-        }
+    .tasks-phone-bar {
+        justify-content: space-between;
     }
 
     .buttons {

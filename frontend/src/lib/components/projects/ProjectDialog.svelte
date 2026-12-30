@@ -230,10 +230,18 @@
 </Modal>
 
 <style>
+    /* On a phone the form fills the sheet. */
     .form {
         display: flex;
         flex-direction: column;
-        max-height: calc(100dvh - 2rem);
+        height: 100%;
+    }
+
+    @media (min-width: 48rem) {
+        .form {
+            height: auto;
+            max-height: calc(100dvh - 2rem);
+        }
     }
 
     .head,
@@ -279,6 +287,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
+        flex: 1;
         padding: var(--space-4) var(--space-4);
         overflow-y: auto;
     }
@@ -287,13 +296,15 @@
         margin-bottom: 0;
     }
 
+    /* The fields sit side by side when both fit, and stack when they do not. */
     .row {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--space-3);
     }
 
     .row > :global(*) {
-        flex: 1;
+        flex: 1 1 12rem;
         min-width: 0;
     }
 
@@ -309,20 +320,5 @@
     .form-error {
         margin: 0;
         font-size: var(--text-sm);
-    }
-
-    @media (max-width: 48rem) {
-        .form {
-            height: 100%;
-            max-height: none;
-        }
-
-        .body {
-            flex: 1;
-        }
-
-        .row {
-            flex-direction: column;
-        }
     }
 </style>

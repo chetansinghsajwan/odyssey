@@ -78,8 +78,8 @@
         flex: none;
         align-items: center;
         gap: var(--space-2);
-        height: 3.75rem;
-        padding: 0 var(--space-4);
+        height: 3.5rem;
+        padding: 0 var(--space-3);
     }
 
     /* Content fades out under the header instead of meeting it at a hard edge. */
@@ -129,25 +129,45 @@
         color: var(--success);
     }
 
+    /* On a phone the sheet has a handle, the title is centered, and everything scrolls as one column. */
     .handle {
-        display: none;
+        position: absolute;
+        top: 0;
+        left: 50%;
+        display: flex;
+        justify-content: center;
+        width: 4rem;
+        height: 2.75rem;
+        margin-left: calc(-1 * var(--space-8));
+        padding: var(--space-2) 0 0;
+        border: 0;
+        background: transparent;
+        cursor: grab;
+    }
+
+    .handle span {
+        width: 2.5rem;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--handle);
     }
 
     .body {
-        display: grid;
+        display: flex;
         flex: 1;
-        grid-template:
-            "title title" 8rem
-            "main facts" minmax(0, 1fr)
-            / minmax(0, 1fr) 23.75rem;
+        flex-direction: column;
+        gap: var(--space-8);
         min-height: 0;
+        padding: var(--space-1) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
+        overflow-y: auto;
     }
 
     .title {
         display: flex;
         grid-area: title;
         align-items: center;
-        padding: 0 var(--space-8) var(--space-4);
+        justify-content: center;
+        padding: var(--space-4) var(--space-2) 0;
     }
 
     .title :global(h2),
@@ -160,15 +180,16 @@
         font-weight: 600;
         line-height: 1.2;
         letter-spacing: -0.02em;
+        text-align: center;
         overflow-wrap: anywhere;
         -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
     }
 
     .title :global(textarea) {
         display: block;
-        height: calc(2lh + 0.75rem + 2px);
+        height: calc(3lh + 0.75rem + 2px);
         padding: var(--space-1) var(--space-2);
         resize: none;
     }
@@ -179,8 +200,6 @@
         flex-direction: column;
         gap: var(--space-8);
         min-width: 0;
-        padding: var(--space-1) var(--space-8) var(--space-8);
-        overflow-y: auto;
     }
 
     .facts {
@@ -188,8 +207,6 @@
         grid-area: facts;
         flex-direction: column;
         gap: var(--space-3);
-        padding: var(--space-1) var(--space-6) var(--space-8);
-        overflow-y: auto;
     }
 
     /* The parts the view and the edit form share, so both read alike. */
@@ -220,6 +237,10 @@
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-2);
+    }
+
+    .facts :global(.pills) {
+        justify-content: center;
     }
 
     .frame :global(.pill) {
@@ -335,67 +356,56 @@
         margin: 0;
     }
 
-    /* On a phone the sheet has a handle, the title is centered, and everything scrolls as one column. */
-    @media (max-width: 48rem) {
+    /* On a wide screen the dialog has a title band over two columns that scroll apart. */
+    @media (min-width: 48rem) {
         header {
-            height: 3.5rem;
-            padding: 0 var(--space-3);
+            height: 3.75rem;
+            padding: 0 var(--space-4);
         }
 
         .handle {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            display: flex;
-            justify-content: center;
-            width: 4rem;
-            height: 2.75rem;
-            margin-left: calc(-1 * var(--space-8));
-            padding: var(--space-2) 0 0;
-            border: 0;
-            background: transparent;
-            cursor: grab;
-        }
-
-        .handle span {
-            width: 2.5rem;
-            height: 5px;
-            border-radius: 999px;
-            background: var(--handle);
+            display: none;
         }
 
         .body {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-8);
-            padding: var(--space-1) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
-            overflow-y: auto;
+            display: grid;
+            grid-template:
+                "title title" 8rem
+                "main facts" minmax(0, 1fr)
+                / minmax(0, 1fr) 23.75rem;
+            gap: 0;
+            padding: 0;
+            overflow-y: visible;
         }
 
         .title {
-            justify-content: center;
-            padding: var(--space-4) var(--space-2) 0;
+            justify-content: normal;
+            padding: 0 var(--space-8) var(--space-4);
         }
 
         .title :global(h2),
         .title :global(textarea) {
-            text-align: center;
-            -webkit-line-clamp: 3;
-            line-clamp: 3;
+            text-align: start;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
         }
 
         .title :global(textarea) {
-            height: calc(3lh + 0.75rem + 2px);
+            height: calc(2lh + 0.75rem + 2px);
         }
 
-        .facts,
         .main {
-            padding: 0;
-            overflow: visible;
+            padding: var(--space-1) var(--space-8) var(--space-8);
+            overflow-y: auto;
+        }
+
+        .facts {
+            padding: var(--space-1) var(--space-6) var(--space-8);
+            overflow-y: auto;
         }
 
         .facts :global(.pills) {
-            justify-content: center;
+            justify-content: normal;
         }
     }
 </style>
