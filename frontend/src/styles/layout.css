@@ -1,9 +1,9 @@
-/* The shell: a sidebar and the content, or on phones a drawer, a top bar and four bottom tabs. */
+/* The shell: a sidebar and the content, or on phones a drawer, a floating menu button and four bottom tabs. */
 .shell {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    --bar-height: 4.25rem;
+    --bar-height: 4.75rem;
 }
 
 /* The one veil behind every popup: the page's own background color, so it is a frost in a light
@@ -16,7 +16,7 @@
     background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
 
-/* The top bar holds the button that opens the sidebar drawer. */
+/* On phones the drawer's button floats over the page's top corner; there is no bar behind it. */
 .mobile-bar {
     position: fixed;
     inset: 0 0 auto 0;
@@ -24,36 +24,30 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    height: var(--bar-height);
     padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-2);
-    background: var(--bg);
-}
-
-/* The page fades out under the bar instead of meeting it at a hard edge. */
-.mobile-bar::after {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    height: 1.5rem;
-    background: linear-gradient(var(--bg), transparent);
-    content: "";
+    /* The page scrolls under the row; only the buttons in it catch taps. */
     pointer-events: none;
 }
 
-/* The top bar's buttons are bordered circles. The page's own header shows its name. */
+.mobile-bar > * {
+    pointer-events: auto;
+}
+
+/* The top bar's buttons are frosted circles: the page shows through them, blurred. */
 .mobile-bar .icon-button,
 .mobile-bar .round {
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3.25rem;
+    height: 3.25rem;
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 50%;
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 35%, transparent);
+    -webkit-backdrop-filter: blur(6px) saturate(1.2);
+    backdrop-filter: blur(6px) saturate(1.2);
     color: var(--text);
     cursor: pointer;
 }

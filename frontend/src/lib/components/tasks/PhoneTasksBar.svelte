@@ -96,11 +96,13 @@
         align-items: center;
         gap: var(--space-2);
         min-width: 0;
-        height: 3rem;
+        height: 3.25rem;
         padding: 0 var(--space-1) 0 var(--space-4);
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface);
+        background: color-mix(in srgb, var(--surface) 35%, transparent);
+        -webkit-backdrop-filter: blur(6px) saturate(1.2);
+        backdrop-filter: blur(6px) saturate(1.2);
         color: var(--text-muted);
     }
 
