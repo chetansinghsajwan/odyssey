@@ -2,7 +2,7 @@
     import CalendarCheck from "@lucide/svelte/icons/calendar-check";
     import CheckCheck from "@lucide/svelte/icons/check-check";
     import Timer from "@lucide/svelte/icons/timer";
-    import Wallet from "@lucide/svelte/icons/wallet";
+    import DollarSign from "@lucide/svelte/icons/dollar-sign";
     import { page } from "$app/state";
     import { type Section, sectionOf } from "#lib/sections.ts";
     import SlideHighlight from "./SlideHighlight.svelte";
@@ -12,7 +12,7 @@
         { href: "/today", label: "Today", icon: CalendarCheck, section: "today" },
         { href: "/tasks", label: "Tasks", icon: CheckCheck, section: "tasks" },
         { href: "/time", label: "Time", icon: Timer, section: "time" },
-        { href: "/finance/transactions", label: "Money", icon: Wallet, section: "finance" },
+        { href: "/finance/transactions", label: "Money", icon: DollarSign, section: "finance" },
     ];
 
     const current = $derived(sectionOf(page.url.pathname));

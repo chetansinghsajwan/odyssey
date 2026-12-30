@@ -11,7 +11,7 @@
     import FolderKanban from "@lucide/svelte/icons/folder-kanban";
         import Timer from "@lucide/svelte/icons/timer";
     import Tag from "@lucide/svelte/icons/tag";
-    import Wallet from "@lucide/svelte/icons/wallet";
+    import DollarSign from "@lucide/svelte/icons/dollar-sign";
     import { page } from "$app/state";
     import { appName } from "#lib/app-name.ts";
     import { sidebar } from "#lib/layout/current.ts";
@@ -33,7 +33,7 @@
         { href: "/tasks", label: "Tasks", icon: CheckCheck, section: "tasks", tab: true },
         { href: "/tags", label: "Tags", icon: Tag, section: "tags" },
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
-        { href: "/finance/transactions", label: "Money", icon: Wallet, section: "finance", tab: true },
+        { href: "/finance/transactions", label: "Money", icon: DollarSign, section: "finance", tab: true },
         { href: "/time", label: "Time", icon: Timer, section: "time", tab: true },
         { href: "/projects", label: "Projects", icon: FolderKanban, section: "projects" },
         { href: "/habits", label: "Habits", icon: ListChecks, section: "habits" },
