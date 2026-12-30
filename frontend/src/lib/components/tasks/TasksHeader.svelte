@@ -2,6 +2,7 @@
     import ChartGantt from "@lucide/svelte/icons/chart-gantt";
     import List from "@lucide/svelte/icons/list";
     import Plus from "@lucide/svelte/icons/plus";
+    import Rows2 from "@lucide/svelte/icons/rows-2";
     import Search from "@lucide/svelte/icons/search";
     import SquareKanban from "@lucide/svelte/icons/square-kanban";
     import { page } from "$app/state";
@@ -15,6 +16,7 @@
         { value: "/tasks/board", label: "Board", icon: SquareKanban },
         { value: "/tasks/list", label: "List", icon: List },
         { value: "/tasks/gantt", label: "Gantt", icon: ChartGantt },
+        { value: "/tasks/cards", label: "Cards", icon: Rows2 },
     ];
 
     const options = $derived(views.map((view) => ({ ...view, href: `${view.value}${page.url.search}` })));

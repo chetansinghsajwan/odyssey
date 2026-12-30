@@ -63,6 +63,7 @@
             { path: "/tasks/board", label: "Tasks: board" },
             { path: "/tasks/list", label: "Tasks: list" },
             { path: "/tasks/gantt", label: "Tasks: Gantt" },
+            { path: "/tasks/cards", label: "Tasks: Cards" },
             { path: "/tags", label: "Tags" },
             { path: "/calendar", label: "Calendar" },
             { path: "/finance/transactions", label: "Finance" },

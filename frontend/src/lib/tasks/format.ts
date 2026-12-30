@@ -116,3 +116,8 @@ export function formatRelative(timestamp: string, now: Date): string {
 
     return formatShortDate(timestamp);
 }
+
+/** Formats a date as its full weekday, day and month, such as "Wednesday, 30 Dec". */
+export function formatLongDay(date: Date): string {
+    return `${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${date.getDate()} ${months[date.getMonth()]}`;
+}
