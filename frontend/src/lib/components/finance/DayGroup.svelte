@@ -42,8 +42,14 @@
 
 <style>
     /* Each day is a stop: a ring on the line, with its transactions hanging off it. */
+    /*
+     * The line runs on through the list's gap to the next day: the padding draws it over the gap,
+     * and the negative margin gives the gap back.
+     */
     .day {
         margin-left: var(--space-2);
+        margin-bottom: calc(-1 * var(--space-3));
+        padding-bottom: var(--space-3);
         padding-left: var(--space-4);
         border-left: 1.5px solid var(--border);
     }
@@ -61,7 +67,8 @@
     header::before {
         position: absolute;
         top: 50%;
-        left: calc(-1.25rem - 0.75px - 5.5px);
+        /* Centered on the day's border: back over the padding, then half the border and half the ring. */
+        left: calc(-1 * var(--space-4) - 0.75px - 5.5px);
         width: 11px;
         height: 11px;
         margin-top: -5.5px;

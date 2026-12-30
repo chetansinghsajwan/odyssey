@@ -283,8 +283,9 @@
         animation-delay: calc(var(--i) * 70ms + 150ms);
     }
 
+    /* Centered on the line: its center, less half the marker, less the lane's padding. */
     .ring {
-        left: -1.75rem;
+        left: calc(0.75px - var(--space-6));
         border: 2px solid var(--text);
         border-radius: 50%;
         background: var(--bg);
@@ -309,7 +310,7 @@
     }
 
     .diamond {
-        left: -1.5625rem;
+        left: calc(0.4375rem + 0.75px - 0.25rem - var(--space-6));
         top: 0.4rem;
         width: 0.5rem;
         height: 0.5rem;
@@ -433,6 +434,7 @@
             left: auto;
         }
 
+        /* Beside the line, not on it, so it never sits on a task's ring at the same height. */
         .diamond {
             left: -0.5rem;
         }
