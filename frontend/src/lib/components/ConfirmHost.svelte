@@ -20,17 +20,17 @@
 <style>
     :global(.modal.confirm) {
         z-index: 85;
-        padding: 1.25rem;
+        padding: var(--space-4);
     }
 
     :global(.confirm-title) {
-        margin: 0 0 0.5rem;
+        margin: 0 0 var(--space-2);
         font-family: var(--font-display);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     :global(.confirm-text) {
-        margin: 0 0 1rem;
+        margin: 0 0 var(--space-4);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -38,6 +38,6 @@
     :global(.confirm-actions) {
         display: flex;
         justify-content: flex-end;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 </style>

@@ -44,20 +44,22 @@
         width: 100%;
         min-width: 0;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.125rem 0.375rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-1);
         border: 1px solid var(--border);
         border-radius: 5px;
         background: var(--surface);
         color: var(--text);
-        font-size: var(--text-xs);
-        line-height: 1.4;
+        font-size: var(--text-sm);
+        line-height: 1.3;
         text-align: left;
         cursor: pointer;
     }
 
-    .chip:hover {
-        border-color: var(--text-muted);
+    @media (hover: hover) {
+        .chip:hover {
+            border-color: var(--text-muted);
+        }
     }
 
     /* A recurring transaction that is due has not happened yet, so it is outlined, not filled. */
@@ -82,7 +84,7 @@
     }
 
     .chip.income .amount {
-        color: var(--green);
+        color: var(--success);
     }
 
     .chip.transfer .amount,

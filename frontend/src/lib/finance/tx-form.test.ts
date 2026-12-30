@@ -116,16 +116,19 @@ describe("buildInput", () => {
         ).toEqual({
             ok: false,
             message: "The amount must be above zero.",
+            field: "amount",
         });
         expect(buildInput(filled({ date: "" }), "create", "INR")).toMatchObject(
             {
                 ok: false,
+                field: "date",
             },
         );
         expect(
             buildInput(filled({ accountId: "" }), "create", "INR"),
         ).toMatchObject({
             ok: false,
+            field: "account",
         });
     });
 });

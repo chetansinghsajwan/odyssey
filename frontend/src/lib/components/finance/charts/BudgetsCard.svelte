@@ -37,14 +37,14 @@
     .bud {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem 1.75rem;
+        gap: var(--space-3) var(--space-6);
     }
 
     .total,
     .empty {
         margin: 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
     }
 

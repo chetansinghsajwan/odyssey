@@ -103,15 +103,15 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .search {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.25rem 0.625rem;
-        border: 1px solid var(--border);
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--field-edge);
         border-radius: var(--radius);
         background: var(--bg);
         color: var(--text-muted);
@@ -123,7 +123,7 @@
         outline: 0;
         background: transparent;
         color: var(--text);
-        font-size: var(--text-sm);
+        font-size: var(--text-md);
     }
 
     .search:focus-within {
@@ -134,22 +134,24 @@
     .clear {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0.25rem 0.5rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-2);
         border: 0;
         background: none;
         color: var(--text-muted);
         border-radius: var(--radius);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         cursor: pointer;
         transition:
             background-color var(--motion),
             transform 80ms var(--ease);
     }
 
-    .clear:hover {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        .clear:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+        }
     }
 
     .clear:active {

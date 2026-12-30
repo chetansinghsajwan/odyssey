@@ -122,13 +122,13 @@
     .timeline {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
         max-width: 48rem;
     }
 
     .more {
         align-self: flex-start;
-        padding: 0.375rem 0.75rem;
+        padding: var(--space-1) var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: transparent;
@@ -137,8 +137,10 @@
         cursor: pointer;
     }
 
-    .more:hover {
-        color: var(--text);
+    @media (hover: hover) {
+        .more:hover {
+            color: var(--text);
+        }
     }
 
     .day,
@@ -153,11 +155,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.4rem 0.875rem;
+        padding: var(--space-2) var(--space-3);
         border-bottom: 1px solid var(--border);
         background: color-mix(in srgb, var(--text) 4%, transparent);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     h2 {
@@ -176,7 +178,7 @@
 
     .nothing {
         margin: 0;
-        padding: 0.75rem 0.875rem;
+        padding: var(--space-3) var(--space-3);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -189,9 +191,9 @@
     .toggle {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         width: 100%;
-        padding: 0.5rem 0.875rem;
+        padding: var(--space-2) var(--space-3);
         border: 0;
         background: transparent;
         color: var(--text);
@@ -218,9 +220,9 @@
     .plain {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         width: 100%;
-        padding: 0.5rem 0.875rem;
+        padding: var(--space-2) var(--space-3);
         border: 0;
         background: transparent;
         color: var(--text);
@@ -229,8 +231,10 @@
         cursor: pointer;
     }
 
-    .plain:hover {
-        background: color-mix(in srgb, var(--text) 4%, transparent);
+    @media (hover: hover) {
+        .plain:hover {
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+        }
     }
 
     .plain:focus-visible {
@@ -255,6 +259,6 @@
 
     .status {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 </style>

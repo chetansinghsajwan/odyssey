@@ -50,7 +50,7 @@
     .row {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .date {
@@ -61,7 +61,7 @@
     .time {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--space-1);
     }
 
     .time.off {

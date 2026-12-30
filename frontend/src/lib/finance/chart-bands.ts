@@ -94,7 +94,7 @@ export function monthlyBands(
         parts: [
             {
                 value: point.incomeMinor,
-                color: "var(--green)",
+                color: "var(--success)",
                 isFaded: point.isRunning,
             },
             {

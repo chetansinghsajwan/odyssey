@@ -8,8 +8,8 @@
 :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide) {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.5rem 0.875rem;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
     border: 1px solid transparent;
     border-radius: var(--radius);
     background: var(--accent);
@@ -21,8 +21,10 @@
         transform 80ms var(--ease);
 }
 
-:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 88%, var(--text));
+@media (hover: hover) {
+    :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent) 88%, var(--text));
+    }
 }
 
 :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):active:not(:disabled) {
@@ -32,7 +34,7 @@
 
 :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):disabled {
     opacity: 0.6;
-    cursor: progress;
+    cursor: not-allowed;
 }
 
 /* A quiet or danger button has no border: the colored words are enough, and the tint answers. */
@@ -43,14 +45,16 @@ button.quiet {
 }
 
 button.danger:not(.icon-button) {
-    --tone: var(--red);
+    --tone: var(--danger);
     background: transparent;
     color: var(--tone);
 }
 
-button.quiet:hover:not(:disabled),
-button.danger:not(.icon-button):hover:not(:disabled) {
-    background: color-mix(in srgb, var(--tone) 14%, transparent);
+@media (hover: hover) {
+    button.quiet:hover:not(:disabled),
+    button.danger:not(.icon-button):hover:not(:disabled) {
+        background: color-mix(in srgb, var(--tone) 14%, transparent);
+    }
 }
 
 button.quiet:active:not(:disabled),
@@ -67,7 +71,7 @@ button.danger:not(.icon-button):active:not(:disabled) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.375rem;
+    padding: var(--space-1);
     border: 0;
     border-radius: var(--radius);
     background: transparent;
@@ -82,7 +86,7 @@ button.danger:not(.icon-button):active:not(:disabled) {
 .icon-primary,
 .icon-danger,
 .icon-quiet {
-    padding: 0.5rem;
+    padding: var(--space-2);
 }
 
 .icon-primary {
@@ -90,12 +94,12 @@ button.danger:not(.icon-button):active:not(:disabled) {
 }
 
 .icon-danger {
-    --tone: var(--red);
+    --tone: var(--danger);
 }
 
 .icon-button:disabled {
     opacity: 0.6;
-    cursor: progress;
+    cursor: not-allowed;
 }
 
 @media (hover: hover) {
@@ -124,10 +128,10 @@ button.danger:not(.icon-button):active:not(:disabled) {
     .icon-button,
     .field input,
     .field select {
-        min-height: 2.5rem;
+        min-height: 2.75rem;
     }
 
     .icon-button {
-        min-width: 2.5rem;
+        min-width: 2.75rem;
     }
 }

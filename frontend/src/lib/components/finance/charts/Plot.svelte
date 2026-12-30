@@ -49,7 +49,7 @@
 <style>
     .plot {
         position: relative;
-        margin: 0.5rem 0 2rem 2.5rem;
+        margin: var(--space-2) 0 var(--space-8) var(--space-8);
     }
 
     .gl {
@@ -78,7 +78,7 @@
     .xl {
         position: absolute;
         top: 100%;
-        margin-top: 6px;
+        margin-top: var(--space-1);
         color: var(--text-muted);
         font-size: var(--text-2xs);
         line-height: 1.2;

@@ -10,7 +10,7 @@
     import { frequencyLabel, repeatChoices } from "#lib/finance/recurring.ts";
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
-    import { buildInput, type TxFields } from "#lib/finance/tx-form.ts";
+    import { buildInput, type TxField, type TxFields } from "#lib/finance/tx-form.ts";
     import { saveTransaction } from "#lib/finance/tx-save.ts";
     import type { Transaction, TransactionKind } from "#lib/finance/types.ts";
     import DatePicker from "../DatePicker.svelte";
@@ -56,6 +56,9 @@
     let receiptFile = $state<File | null>(null);
     let removeReceipt = $state(false);
     let message = $state<string | null>(null);
+
+    /** The field the message is about, or null when it is about the whole form. */
+    let failedField = $state<TxField | null>(null);
     let isSaving = $state(false);
 
     /** The `updatedAt` the next save expects: the opened copy's, until a refused save reloads it. */
@@ -83,10 +86,12 @@
     async function submit(event: SubmitEvent) {
         event.preventDefault();
         message = null;
+        failedField = null;
 
         const built = buildInput(fields, mode, currency);
         if (!built.ok) {
             message = built.message;
+            failedField = built.field;
 
             return;
         }
@@ -122,6 +127,7 @@
 
         isSaving = true;
         message = null;
+        failedField = null;
 
         const answer = await finance.deleteTransaction(tx.id);
         isSaving = false;
@@ -143,6 +149,12 @@
         }
     }
 </script>
+
+{#snippet fieldError(field: TxField)}
+    {#if message && failedField === field}
+        <p class="form-error" role="alert">{message}</p>
+    {/if}
+{/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form bind:this={form} class="form" novalidate onsubmit={submit} {onkeydown}>
@@ -167,16 +179,19 @@
         />
 
         <AmountField bind:value={fields.amountText} kind={fields.kind} {currency} />
+        {@render fieldError("amount")}
 
         <div class="row">
             <label class="field">
                 <span>Date</span>
                 <DatePicker required bind:value={fields.date} />
+                {@render fieldError("date")}
             </label>
 
             <label class="field">
                 <span>{fields.kind === "transfer" ? "From account" : "Account"}</span>
 <Select options={accountOptions} bind:value={fields.accountId} />
+                {@render fieldError("account")}
             </label>
         </div>
 
@@ -184,6 +199,7 @@
             <label class="field">
                 <span>To account</span>
 <Select options={toAccountOptions} bind:value={fields.toAccountId} />
+                {@render fieldError("toAccount")}
             </label>
         {/if}
 
@@ -247,7 +263,7 @@
             {/if}
         </div>
 
-        {#if message}
+        {#if message && failedField === null}
             <p class="form-error" role="alert">{message}</p>
         {/if}
     </div>
@@ -283,8 +299,8 @@
     .foot {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1.25rem;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
     }
 
     .head {
@@ -299,11 +315,11 @@
     h2 {
         flex: 1;
         margin: 0;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     kbd {
-        padding: 0 0.3rem;
+        padding: 0 var(--space-1);
         border: 1px solid var(--border);
         border-radius: 5px;
         color: var(--text-muted);
@@ -315,8 +331,8 @@
     .body {
         display: flex;
         flex-direction: column;
-        gap: 0.875rem;
-        padding: 1.125rem 1.25rem;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-4);
         overflow-y: auto;
     }
 
@@ -326,7 +342,7 @@
 
     .row {
         display: flex;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .row > :global(*) {
@@ -339,22 +355,22 @@
     }
 
     .repeat .hint {
-        padding-bottom: 0.5rem;
+        padding-bottom: var(--space-2);
     }
 
     .static {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         margin: 0;
-        padding: 0.5rem 0;
+        padding: var(--space-2) 0;
         font-size: var(--text-sm);
     }
 
     .hint {
         margin: 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .grow {

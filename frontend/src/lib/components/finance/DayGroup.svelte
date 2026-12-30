@@ -43,8 +43,8 @@
 <style>
     /* Each day is a stop: a ring on the line, with its transactions hanging off it. */
     .day {
-        margin-left: 0.4rem;
-        padding-left: 1.25rem;
+        margin-left: var(--space-2);
+        padding-left: var(--space-4);
         border-left: 1.5px solid var(--border);
     }
 
@@ -53,7 +53,7 @@
         align-items: center;
         justify-content: space-between;
         position: relative;
-        padding: 0.5rem 0.875rem 0.5rem 0;
+        padding: var(--space-2) var(--space-3) var(--space-2) 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -90,7 +90,7 @@
         margin: 0;
         color: var(--text);
         font-family: var(--font-display);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     .total {

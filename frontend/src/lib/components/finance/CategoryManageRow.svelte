@@ -117,8 +117,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem 0.75rem;
-        padding: 0.5rem 1rem;
+        gap: var(--space-2) var(--space-3);
+        padding: var(--space-2) var(--space-4);
         border-bottom: 1px solid var(--border);
     }
 
@@ -134,14 +134,14 @@
 
     .actions {
         display: flex;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .edit {
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;
-        gap: 0.5rem 0.75rem;
+        gap: var(--space-2) var(--space-3);
         width: 100%;
     }
 
@@ -159,7 +159,7 @@
 
     @media (max-width: 48rem) {
         .row {
-            padding-inline: 0.75rem;
+            padding-inline: var(--space-3);
         }
     }
 </style>

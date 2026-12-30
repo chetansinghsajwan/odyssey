@@ -26,7 +26,7 @@
         aria-label="{name} budget"
         aria-valuetext={label}
     >
-        <i style:width="{progress.barPercent}%" style:background={budgetColors[progress.state]}></i>
+        <i style:transform="scaleX({progress.barPercent / 100})" style:background={budgetColors[progress.state]}></i>
     </Progress.Root>
 </div>
 
@@ -34,14 +34,14 @@
     .budget {
         display: flex;
         flex-direction: column;
-        gap: 0.3rem;
+        gap: var(--space-1);
         font-size: var(--text-sm);
     }
 
     .top {
         display: flex;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .top > :first-child {
@@ -59,7 +59,7 @@
     }
 
     .label.over {
-        color: var(--red);
+        color: var(--danger);
         font-weight: 600;
     }
 
@@ -73,10 +73,11 @@
     /* The bar eases to its new width when the spend or the budget changes, and the state change is colour only. */
     i {
         display: block;
+        width: 100%;
         height: 100%;
-        border-radius: 999px;
+        transform-origin: left;
         transition:
-            width 200ms var(--ease),
+            transform 200ms var(--ease),
             background-color 200ms var(--ease);
     }
 </style>

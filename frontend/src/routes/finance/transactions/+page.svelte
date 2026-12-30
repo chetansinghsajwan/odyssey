@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { flip } from "svelte/animate";
     import { page } from "$app/state";
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
@@ -58,14 +60,9 @@
         </div>
 
         {#if finance.monthState === "failed"}
-            <div class="card">
-                <p class="form-error" role="alert">{finance.monthMessage}</p>
-                <button type="button" onclick={() => finance.loadMonth()}>
-                    Try again
-                </button>
-            </div>
+            <LoadError message={finance.monthMessage} retry={() => finance.loadMonth()} />
         {:else if finance.monthState !== "ready"}
-            <p class="muted">Loading…</p>
+            <Skeleton rows={6} />
         {:else if groups.length === 0}
             <p class="empty">
                 {hasFilters(finance.filters)
@@ -100,14 +97,14 @@
     .work {
         display: flex;
         align-items: flex-start;
-        gap: 1rem;
+        gap: var(--space-4);
     }
 
     .list {
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
         min-width: 0;
     }
 
@@ -115,17 +112,16 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem 1.25rem;
+        gap: var(--space-3) var(--space-4);
     }
 
-    .muted,
     .empty {
         margin: 0;
         color: var(--text-muted);
     }
 
     .empty {
-        padding: 2rem 0;
+        padding: var(--space-8) 0;
         text-align: center;
     }
 

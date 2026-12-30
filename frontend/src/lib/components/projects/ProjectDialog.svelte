@@ -240,8 +240,8 @@
     .foot {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1.25rem;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
     }
 
     .head {
@@ -256,11 +256,11 @@
     h2 {
         flex: 1;
         margin: 0;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     kbd {
-        padding: 0 0.3rem;
+        padding: 0 var(--space-1);
         border: 1px solid var(--border);
         border-radius: 5px;
         color: var(--text-muted);
@@ -278,8 +278,8 @@
     .body {
         display: flex;
         flex-direction: column;
-        gap: 0.875rem;
-        padding: 1.125rem 1.25rem;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-4);
         overflow-y: auto;
     }
 
@@ -289,7 +289,7 @@
 
     .row {
         display: flex;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .row > :global(*) {

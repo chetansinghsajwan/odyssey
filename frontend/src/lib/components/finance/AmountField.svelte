@@ -43,19 +43,19 @@
     .field {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--space-1);
     }
 
     label {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .amount {
         display: flex;
         align-items: baseline;
-        gap: 0.5rem;
-        padding: 0.5rem 0.875rem;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg);
@@ -68,8 +68,8 @@
     }
 
     .amount.invalid {
-        border-color: var(--red);
-        outline: 1px solid var(--red);
+        border-color: var(--danger);
+        outline: 1px solid var(--danger);
         outline-offset: 0;
     }
 
@@ -87,7 +87,7 @@
         background: transparent;
         color: var(--text);
         font-size: var(--text-2xl);
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
     }
 
@@ -96,17 +96,17 @@
     }
 
     .val.income:not(.empty) {
-        color: var(--green);
+        color: var(--success);
     }
 
     .code {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .problem {
         margin: 0;
-        color: var(--red);
-        font-size: var(--text-xs);
+        color: var(--danger);
+        font-size: var(--text-sm);
     }
 </style>

@@ -36,7 +36,7 @@
             return toneColor(item.tone);
         }
 
-        return item.direction === "income" ? "var(--green)" : "var(--text-muted)";
+        return item.direction === "income" ? "var(--success)" : "var(--text-muted)";
     }
 
     /** Returns the name of a day for a screen reader, such as `Monday 14 December 2026`. */
@@ -141,9 +141,9 @@
     }
 
     .weekday {
-        padding: 0.375rem 0.5rem;
+        padding: var(--space-1) var(--space-2);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 600;
     }
 
@@ -152,10 +152,10 @@
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 0.125rem;
+        gap: var(--space-1);
         min-width: 0;
         min-height: 7.5rem;
-        padding: 0.25rem var(--cell-pad) 0.375rem;
+        padding: var(--space-1) var(--cell-pad) var(--space-1);
     }
 
     .cell + .cell {
@@ -186,24 +186,26 @@
     .number {
         min-width: 1.5rem;
         height: 1.5rem;
-        padding: 0 0.25rem;
+        padding: 0 var(--space-1);
         border: 0;
         border-radius: 999px;
         background: transparent;
         color: inherit;
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
         cursor: pointer;
     }
 
-    .number:hover {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
+    @media (hover: hover) {
+        .number:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+        }
     }
 
     .cell.today .number {
         background: var(--now);
         color: var(--accent-text);
-        font-weight: 700;
+        font-weight: 600;
     }
 
     /* Shown on hover and on focus, so 42 days do not each carry a button all the time. */
@@ -222,9 +224,11 @@
         cursor: pointer;
     }
 
-    .add:hover {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        .add:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+        }
     }
 
     .add:active {
@@ -232,9 +236,14 @@
         transform: scale(0.92);
     }
 
-    .cell:hover .add,
     .add:focus-visible {
         opacity: 1;
+    }
+
+    @media (hover: hover) {
+        .cell:hover .add {
+            opacity: 1;
+        }
     }
 
     @media (hover: none) {
@@ -246,23 +255,25 @@
     .chips {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: var(--space-1);
         min-width: 0;
     }
 
     .more {
-        padding: 0.0625rem 0.375rem;
+        padding: 0.0625rem var(--space-1);
         border: 0;
         background: transparent;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         text-align: left;
         cursor: pointer;
     }
 
-    .more:hover {
-        color: var(--text);
-        text-decoration: underline;
+    @media (hover: hover) {
+        .more:hover {
+            color: var(--text);
+            text-decoration: underline;
+        }
     }
 
     .dots {
@@ -273,7 +284,7 @@
         .cell {
             min-height: 4rem;
             align-items: center;
-            padding: 0.25rem 0.125rem;
+            padding: var(--space-1) var(--space-1);
         }
 
         .chips,
@@ -286,7 +297,7 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 3px;
+            gap: var(--space-1);
             font-size: var(--text-2xs);
         }
 
@@ -304,7 +315,7 @@
         }
 
         .weekday {
-            padding: 0.375rem 0;
+            padding: var(--space-1) 0;
             text-align: center;
         }
     }

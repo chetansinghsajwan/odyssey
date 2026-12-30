@@ -170,8 +170,8 @@
         display: flex;
         flex: none;
         align-items: center;
-        gap: 0.625rem;
-        padding: 0.875rem 1rem;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
         border-bottom: 1px solid var(--border);
         color: var(--text-muted);
     }
@@ -187,7 +187,7 @@
     }
 
     kbd {
-        padding: 0 0.3125rem;
+        padding: 0 var(--space-1);
         border: 1px solid var(--border);
         border-radius: 5px;
         font: inherit;
@@ -197,18 +197,18 @@
     :global(.palette-list) {
         flex: 1;
         min-height: 0;
-        padding: 0.375rem;
+        padding: var(--space-1);
         overflow-y: auto;
     }
 
     :global(.palette-group) {
-        padding: 0.5rem 0.625rem 0.25rem;
+        padding: var(--space-2) var(--space-2) var(--space-1);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     :global(.palette-row) {
-        padding: 0.5rem 0.625rem;
+        padding: var(--space-2) var(--space-2);
         overflow: hidden;
         border-radius: var(--radius);
         text-overflow: ellipsis;
@@ -221,7 +221,7 @@
     }
 
     :global(.palette-none) {
-        padding: 1rem 0.625rem;
+        padding: var(--space-4) var(--space-2);
         color: var(--text-muted);
     }
 </style>

@@ -67,8 +67,8 @@
     :global(.seg) {
         position: relative;
         display: flex;
-        gap: 2px;
-        padding: 2px;
+        gap: var(--space-1);
+        padding: var(--space-1);
         border: 1px solid var(--border);
         border-radius: 999px;
         background: var(--bg);
@@ -91,8 +91,8 @@
         flex: 1;
         align-items: center;
         justify-content: center;
-        gap: 0.375rem;
-        padding: 0.3rem 0.75rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-3);
         border: 0;
         border-radius: 999px;
         background: transparent;
@@ -104,9 +104,11 @@
         cursor: pointer;
     }
 
-    :global(.seg-item:hover:not([data-state="on"])),
-    .seg a:hover:not([data-state="on"]) {
-        color: var(--text);
+    @media (hover: hover) {
+        :global(.seg-item:hover:not([data-state="on"])),
+        .seg a:hover:not([data-state="on"]) {
+            color: var(--text);
+        }
     }
 
     :global(.seg.solid [data-state="on"]) {
@@ -120,7 +122,7 @@
     @media (pointer: coarse) {
         :global(.seg-item),
         .seg a {
-            min-height: 2.25rem;
+            min-height: 2.75rem;
         }
     }
 </style>

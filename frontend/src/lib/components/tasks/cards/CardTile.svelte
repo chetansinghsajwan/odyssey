@@ -69,8 +69,8 @@
     article {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
-        padding: 1rem 1rem 0.75rem 1.25rem;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-4) var(--space-3) var(--space-4);
         border-radius: var(--radius-large);
         background: var(--surface);
         box-shadow: var(--shadow-card);
@@ -79,14 +79,14 @@
     .top {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .text {
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--space-1);
         min-width: 0;
     }
 
@@ -102,8 +102,10 @@
         cursor: pointer;
     }
 
-    .title:hover {
-        color: var(--accent);
+    @media (hover: hover) {
+        .title:hover {
+            color: var(--accent);
+        }
     }
 
     .title.done {
@@ -115,9 +117,9 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .tick {
@@ -147,23 +149,23 @@
     }
 
     .tick.done > span {
-        border-color: var(--green);
-        background: var(--green);
+        border-color: var(--success);
+        background: var(--success);
     }
 
     .foot {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
-        padding-top: 0.75rem;
+        gap: var(--space-2);
+        padding-top: var(--space-3);
         border-top: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .overdue {
-        color: var(--red);
+        color: var(--danger);
         font-weight: 600;
     }
 </style>

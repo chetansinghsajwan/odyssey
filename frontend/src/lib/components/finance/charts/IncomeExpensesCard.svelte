@@ -17,7 +17,7 @@
     {#snippet legend()}
         <Legend
             items={[
-                { name: "Income", color: "var(--green)" },
+                { name: "Income", color: "var(--success)" },
                 { name: "Expenses", color: "var(--c1)" },
             ]}
         />

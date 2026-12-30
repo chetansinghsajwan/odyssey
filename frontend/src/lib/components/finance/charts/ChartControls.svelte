@@ -103,19 +103,19 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem 0.75rem;
+        gap: var(--space-2) var(--space-3);
     }
 
     .period {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     h2 {
         min-width: 8rem;
         margin: 0;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
         text-align: center;
     }
 
@@ -126,9 +126,9 @@
     .date {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .picker {

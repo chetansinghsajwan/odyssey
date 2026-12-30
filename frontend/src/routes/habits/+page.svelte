@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { ask } from "#lib/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Flame from "@lucide/svelte/icons/flame";
@@ -156,9 +158,9 @@
         </form>
 
         {#if habits.state === "failed"}
-            <p class="form-error" role="alert">{habits.message}</p>
+            <LoadError message={habits.message} retry={() => habits.retry()} />
         {:else if habits.state !== "ready"}
-            <p class="muted" role="status">Loading…</p>
+            <Skeleton />
         {:else if habits.items.length === 0}
             <p class="muted">No habits yet. Add one above and tick it each day.</p>
         {:else}
@@ -201,20 +203,20 @@
     .page {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: var(--space-6);
         max-width: 48rem;
     }
 
     .card {
-        padding: 1rem;
+        padding: var(--space-4);
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
     }
 
     h2 {
-        margin: 0 0 0.75rem;
-        font-size: var(--text-base);
+        margin: 0 0 var(--space-3);
+        font-size: var(--text-md);
     }
 
     .muted {
@@ -224,7 +226,7 @@
     .levels {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     /* The level runs from a cool tone at 1 to the accent at 5. */
@@ -237,8 +239,8 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 0.125rem;
-        padding: 0.5rem 0.25rem;
+        gap: var(--space-1);
+        padding: var(--space-2) var(--space-1);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: transparent;
@@ -252,18 +254,20 @@
         font-size: var(--text-lg);
     }
 
-    .level:hover {
-        border-color: var(--tone);
-        background: color-mix(in srgb, var(--tone) 10%, transparent);
+    @media (hover: hover) {
+        .level:hover {
+            border-color: var(--tone);
+            background: color-mix(in srgb, var(--tone) 10%, transparent);
+        }
     }
 
     .note {
         width: 100%;
-        margin-top: 0.5rem;
+        margin-top: var(--space-2);
     }
 
     .entries {
-        margin: 0.75rem 0 0;
+        margin: var(--space-3) 0 0;
         padding: 0;
         list-style: none;
     }
@@ -272,8 +276,8 @@
         display: grid;
         grid-template-columns: 6.5rem 9rem minmax(0, 1fr) auto;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.25rem 0;
+        gap: var(--space-2);
+        padding: var(--space-1) 0;
         border-top: 1px solid var(--border);
         font-size: var(--text-sm);
     }
@@ -295,8 +299,8 @@
 
     .add {
         display: flex;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
     }
 
     .add input {
@@ -307,12 +311,12 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) repeat(var(--days), 2rem) auto;
         align-items: center;
-        gap: 0.375rem 0.5rem;
+        gap: var(--space-1) var(--space-2);
     }
 
     .day {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         text-align: center;
     }
 
@@ -338,26 +342,28 @@
         cursor: pointer;
     }
 
-    .box:hover {
-        border-color: var(--green);
+    @media (hover: hover) {
+        .box:hover {
+            border-color: var(--success);
+        }
     }
 
     .box.done {
-        border-color: var(--green);
-        background: var(--green);
+        border-color: var(--success);
+        background: var(--success);
     }
 
     .end {
         display: inline-flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 0.25rem;
+        gap: var(--space-1);
     }
 
     .streak {
         display: inline-flex;
         align-items: center;
-        gap: 0.125rem;
+        gap: var(--space-1);
         min-width: 2.25rem;
         color: var(--accent);
         font-size: var(--text-sm);

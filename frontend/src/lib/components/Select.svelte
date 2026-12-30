@@ -86,7 +86,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--space-2);
         color: var(--text);
         font: inherit;
         text-align: left;
@@ -119,16 +119,16 @@
     /* A field matches the text inputs of a form. */
     :global(.select.as-field) {
         width: 100%;
-        padding: 0.5rem 0.625rem;
-        border: 1px solid transparent;
+        padding: var(--space-2) var(--space-2);
+        border: 1px solid var(--field-edge);
         border-radius: var(--radius);
         background: var(--field);
     }
 
     /* A compact dropdown is a field for a toolbar row: smaller, and only as wide as its text. */
     :global(.select.as-compact) {
-        padding: 0.3125rem 0.5rem;
-        border: 1px solid transparent;
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--field-edge);
         border-radius: var(--radius);
         background: var(--field);
         font-size: var(--text-sm);
@@ -148,14 +148,14 @@
 
     /* A chip is a pill in a toolbar, with the name of the filter in front. */
     :global(.select.as-chip) {
-        gap: 0.375rem;
+        gap: var(--space-1);
         max-width: 14rem;
-        padding: 0.25rem 0.625rem;
+        padding: var(--space-1) var(--space-2);
         border: 1px solid var(--border);
         border-radius: 999px;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     :global(.select.as-chip .current) {
@@ -176,7 +176,7 @@
         z-index: 70;
         min-width: max(var(--bits-select-anchor-width), 9rem);
         max-height: min(20rem, var(--bits-select-content-available-height, 60dvh));
-        padding: 0.25rem;
+        padding: var(--space-1);
         overflow-y: auto;
         border: 1px solid var(--border);
         border-radius: var(--radius);
@@ -189,8 +189,8 @@
     :global(.select-option) {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0.4375rem 0.625rem;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-2);
         border-radius: 6px;
         cursor: pointer;
         user-select: none;
@@ -218,7 +218,7 @@
 
     @media (pointer: coarse) {
         :global(.select-option) {
-            min-height: 2.5rem;
+            min-height: 2.75rem;
         }
     }
 </style>

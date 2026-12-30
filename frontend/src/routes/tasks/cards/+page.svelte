@@ -67,19 +67,19 @@
     .cards-view {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .today {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .tabs {
         display: flex;
         flex: none;
         align-items: center;
-        gap: 2px;
+        gap: var(--space-1);
         overflow-x: auto;
     }
 
@@ -87,9 +87,9 @@
         display: flex;
         flex: none;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         height: 2.75rem;
-        padding: 0 0.5rem;
+        padding: 0 var(--space-2);
         border: 0;
         background: transparent;
         color: var(--text-muted);
@@ -110,11 +110,11 @@
         min-width: 1.25rem;
         height: 1.125rem;
         box-sizing: border-box;
-        padding: 0 5px;
+        padding: 0 var(--space-1);
         border-radius: 999px;
         background: var(--border);
         color: var(--text);
-        font-size: 0.6875rem;
+        font-size: var(--text-2xs);
         font-weight: 600;
     }
 
@@ -126,20 +126,20 @@
     .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(18.75rem, 1fr));
-        gap: 1rem;
+        gap: var(--space-4);
     }
 
     .empty {
-        margin: 1.5rem 0;
+        margin: var(--space-6) 0;
         color: var(--text-muted);
         text-align: center;
     }
 
     .hint {
-        max-width: 70ch;
-        margin: 1rem 0 0;
+        max-width: 65ch;
+        margin: var(--space-4) 0 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     /* A phone shows one column of cards; the header above already shows the date. */
@@ -152,7 +152,7 @@
 
         .grid {
             grid-template-columns: minmax(0, 1fr);
-            gap: 0.75rem;
+            gap: var(--space-3);
         }
     }
 </style>

@@ -95,7 +95,7 @@
     </h3>
     {#if progress.total > 0}
         <Progress.Root class="subtask-progress" value={progress.done} max={progress.total} aria-label="Sub-tasks done">
-            <i style:width="{(progress.done / progress.total) * 100}%"></i>
+            <i style:transform="scaleX({progress.done / progress.total})"></i>
         </Progress.Root>
     {/if}
 
@@ -145,7 +145,7 @@
     .line {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         height: 2.75rem;
     }
 
@@ -153,8 +153,8 @@
         flex: 1;
         min-width: 0;
         height: 2.25rem;
-        padding: 0 0.5rem;
-        font-size: 0.9375rem;
+        padding: 0 var(--space-2);
+        font-size: var(--text-md);
     }
 
     .done-title {
@@ -171,9 +171,9 @@
         flex: 1;
         min-width: 0;
         height: 2.25rem;
-        padding: 0 0.25rem;
+        padding: 0 var(--space-1);
         background: transparent;
-        font-size: 0.9375rem;
+        font-size: var(--text-md);
         font-weight: 600;
     }
 
@@ -188,36 +188,38 @@
 
     .icon {
         display: inline-flex;
-        padding: 0.25rem;
+        padding: var(--space-1);
         border: 0;
         border-radius: 50%;
         background: none;
-        color: var(--red);
+        color: var(--danger);
         cursor: pointer;
         transition:
             background-color var(--motion),
             transform 80ms var(--ease);
     }
 
-    .icon:hover {
-        background: color-mix(in srgb, var(--red) 14%, transparent);
-        color: var(--red);
+    @media (hover: hover) {
+        .icon:hover {
+            background: color-mix(in srgb, var(--danger) 14%, transparent);
+            color: var(--danger);
+        }
     }
 
     .icon:active {
-        background: color-mix(in srgb, var(--red) 26%, transparent);
+        background: color-mix(in srgb, var(--danger) 26%, transparent);
         transform: scale(0.92);
     }
 
     @media (pointer: coarse) {
         .icon {
-            padding: 0.625rem;
+            padding: var(--space-2);
         }
     }
 
     .error {
         margin: 0;
-        color: var(--red);
-        font-size: var(--text-xs);
+        color: var(--danger);
+        font-size: var(--text-sm);
     }
 </style>

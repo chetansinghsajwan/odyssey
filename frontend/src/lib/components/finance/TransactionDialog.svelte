@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
     import { finance } from "#lib/finance/current.ts";
@@ -54,7 +55,7 @@
             <IconButton icon={X} label="Close" onclick={onclose} />
         </div>
     {:else if !isReady}
-        <p class="state muted">Loading…</p>
+        <div class="state"><Skeleton rows={3} /></div>
     {:else}
         <TransactionForm
             initial={tx ? fieldsFromTransaction(tx) : newFields()}
@@ -69,11 +70,7 @@
 <style>
     .state {
         margin: 0;
-        padding: 1.25rem;
-    }
-
-    .muted {
-        color: var(--text-muted);
+        padding: var(--space-4);
     }
 
     @media (max-width: 48rem) {

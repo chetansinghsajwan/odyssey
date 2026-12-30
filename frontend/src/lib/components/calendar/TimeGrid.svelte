@@ -199,10 +199,10 @@
     .dayhead {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.375rem 0.5rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-2);
         border-left: 1px solid var(--border);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .weekday {
@@ -223,7 +223,7 @@
     .dayhead.today .number {
         background: var(--now);
         color: var(--accent-text);
-        font-weight: 700;
+        font-weight: 600;
     }
 
     .add {
@@ -241,9 +241,11 @@
         cursor: pointer;
     }
 
-    .add:hover {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        .add:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+        }
     }
 
     .add:active {
@@ -256,7 +258,7 @@
     }
 
     .axis-label {
-        padding: 0.375rem 0.25rem 0 0;
+        padding: var(--space-1) var(--space-1) 0 0;
         color: var(--text-muted);
         font-size: var(--text-2xs);
         text-align: right;
@@ -265,10 +267,10 @@
     .allday-cell {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: var(--space-1);
         min-width: 0;
         min-height: 2rem;
-        padding: 0.25rem var(--cell-pad);
+        padding: var(--space-1) var(--cell-pad);
         border-left: 1px solid var(--border);
     }
 
@@ -320,7 +322,7 @@
         left: 0;
         z-index: 2;
         height: 0;
-        border-top: 2px solid var(--red);
+        border-top: 2px solid var(--danger);
         pointer-events: none;
     }
 </style>

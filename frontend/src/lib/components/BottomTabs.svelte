@@ -43,7 +43,7 @@
             display: flex;
             align-items: center;
             justify-content: space-evenly;
-            padding: 0.375rem 0.5rem max(1rem, env(safe-area-inset-bottom));
+            padding: var(--space-1) var(--space-2) max(var(--space-4), env(safe-area-inset-bottom));
             --highlight: color-mix(in srgb, var(--text) 9%, transparent);
             --highlight-radius: 999px;
         }

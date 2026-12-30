@@ -259,7 +259,7 @@ export function kpiTiles(
         {
             label: "Income",
             value: formatMoney(totals.incomeMinor),
-            color: "var(--green)",
+            color: "var(--success)",
             note: incomeNote ?? `Money in ${period}`,
         },
         {
@@ -271,7 +271,7 @@ export function kpiTiles(
         {
             label: "Net",
             value: formatMoney(totals.netMinor, { sign: "always" }),
-            color: totals.netMinor < 0 ? "var(--red)" : "var(--text)",
+            color: totals.netMinor < 0 ? "var(--danger)" : "var(--text)",
             note:
                 totals.netMinor < 0
                     ? `Spent more than earned ${period}`
@@ -280,7 +280,7 @@ export function kpiTiles(
         {
             label: "Savings rate",
             value: rate === null ? "None" : `${rate}%`,
-            color: rate !== null && rate < 0 ? "var(--red)" : "var(--text)",
+            color: rate !== null && rate < 0 ? "var(--danger)" : "var(--text)",
             note:
                 rate === null
                     ? "No income to divide by"

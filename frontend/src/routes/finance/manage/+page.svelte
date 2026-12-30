@@ -12,7 +12,7 @@
     .manage {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.5rem;
+        gap: var(--space-6);
         align-items: start;
     }
 

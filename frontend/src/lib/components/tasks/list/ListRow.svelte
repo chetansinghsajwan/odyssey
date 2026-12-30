@@ -134,9 +134,9 @@
         -webkit-touch-callout: none;
         grid-template-columns: var(--list-columns);
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         height: 2.5rem;
-        padding: 0 1rem;
+        padding: 0 var(--space-4);
         border-bottom: 1px solid var(--border);
         cursor: pointer;
     }
@@ -145,8 +145,10 @@
         background: color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
-    .row:hover {
-        background: color-mix(in srgb, var(--text) 4%, transparent);
+    @media (hover: hover) {
+        .row:hover {
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+        }
     }
 
     .row.selected {
@@ -161,7 +163,7 @@
     .title {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         min-width: 0;
     }
 
@@ -187,21 +189,21 @@
         display: inline-flex;
         flex: none;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--space-1);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .priority {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         font-size: var(--text-sm);
     }
 
     .tags {
         display: flex;
-        gap: 0.25rem;
+        gap: var(--space-1);
         overflow: hidden;
     }
 
@@ -217,7 +219,7 @@
     }
 
     .date.overdue {
-        color: var(--red);
+        color: var(--danger);
         font-weight: 600;
     }
 
@@ -236,10 +238,10 @@
                 "tick title priority"
                 ". due .";
             align-items: center;
-            gap: 0.125rem 0.5rem;
+            gap: var(--space-1) var(--space-2);
             height: auto;
             min-height: 3.5rem;
-            padding: 0.5rem 0.75rem;
+            padding: var(--space-2) var(--space-3);
             border-bottom: 0;
         }
 
@@ -248,9 +250,18 @@
         .tags,
         .starts,
         .hours,
-        .priority-name,
         .date:empty {
             display: none;
+        }
+
+        /* The flag shows the priority by color, so its name stays for screen readers. */
+        .priority-name {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
 
         .row :global(.tick-box) {
@@ -268,7 +279,7 @@
         .name {
             display: -webkit-box;
             overflow: hidden;
-            font-size: var(--text-base);
+            font-size: var(--text-md);
             line-height: 1.3;
             white-space: normal;
             -webkit-box-orient: vertical;
@@ -288,8 +299,8 @@
             display: inline-flex;
             grid-area: due;
             align-items: center;
-            gap: 0.25rem;
-            font-size: var(--text-xs);
+            gap: var(--space-1);
+            font-size: var(--text-sm);
         }
     }
 </style>

@@ -110,20 +110,20 @@
     .field {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--space-1);
     }
 
     .label {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .drop {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.625rem;
+        gap: var(--space-2);
+        padding: var(--space-2);
         border: 1px dashed var(--border);
         border-radius: var(--radius);
         background: transparent;
@@ -133,10 +133,16 @@
         cursor: pointer;
     }
 
-    .drop:hover,
     .drop.dragging {
         border-color: var(--accent);
         color: var(--text);
+    }
+
+    @media (hover: hover) {
+        .drop:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
     }
 
     .drop small {
@@ -147,8 +153,8 @@
     .file {
         display: flex;
         align-items: center;
-        gap: 0.625rem;
-        padding: 0.5rem 0.625rem;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         font-size: var(--text-sm);
@@ -168,7 +174,7 @@
 
     .clear {
         display: inline-flex;
-        padding: 0.125rem;
+        padding: var(--space-1);
         border: 0;
         background: none;
         border-radius: var(--radius);
@@ -179,9 +185,11 @@
             transform 80ms var(--ease);
     }
 
-    .clear:hover {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        .clear:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+        }
     }
 
     .clear:active {
@@ -191,7 +199,7 @@
 
     .problem {
         margin: 0;
-        color: var(--red);
-        font-size: var(--text-xs);
+        color: var(--danger);
+        font-size: var(--text-sm);
     }
 </style>

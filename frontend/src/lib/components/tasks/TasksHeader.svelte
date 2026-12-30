@@ -53,10 +53,10 @@
     .search {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         width: 12.5rem;
-        padding: 0.4375rem 0.75rem;
-        border: 1px solid var(--border);
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--field-edge);
         border-radius: var(--radius);
         background: var(--field);
         color: var(--text-muted);
@@ -73,17 +73,11 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: var(--text-sm);
+        font-size: var(--text-md);
     }
 
     .search input:focus-visible {
         outline: none;
-    }
-
-    @media (pointer: coarse) {
-        .search input {
-            font-size: var(--text-base);
-        }
     }
 
     /* On a phone the views, search and add live in PhoneTasksBar, so only the title band shows here. */

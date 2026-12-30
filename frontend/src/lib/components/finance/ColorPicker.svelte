@@ -27,7 +27,7 @@
 <style>
     .picker {
         display: flex;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .swatch {

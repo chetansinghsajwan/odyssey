@@ -7,11 +7,11 @@
 
 <style>
     .chip {
-        padding: 0 0.5rem;
-        border: 1px solid var(--tag-color, var(--purple));
+        padding: 0 var(--space-2);
+        border: 1px solid var(--tag-color, var(--tag));
         border-radius: 999px;
-        color: var(--tag-color, var(--purple));
-        font-size: var(--text-xs);
+        color: var(--tag-color, var(--tag));
+        font-size: var(--text-sm);
         white-space: nowrap;
     }
 </style>

@@ -124,7 +124,7 @@
 
     :global(.modal.top) {
         bottom: auto;
-        margin-top: 2.75rem;
+        margin-top: var(--space-12);
         max-height: calc(100dvh - 3.75rem);
         display: flex;
         flex-direction: column;

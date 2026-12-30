@@ -114,7 +114,7 @@
     .page {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
         max-width: 56rem;
     }
 
@@ -122,12 +122,12 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem 1.5rem;
+        gap: var(--space-3) var(--space-6);
     }
 
     .total,
     .muted {
-        max-width: 70ch;
+        max-width: 65ch;
         margin: 0;
         color: var(--text-muted);
         font-size: var(--text-sm);

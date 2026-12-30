@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { onMount } from "svelte";
     import ChartControls from "#lib/components/finance/charts/ChartControls.svelte";
     import ChartsOverview from "#lib/components/finance/charts/ChartsOverview.svelte";
@@ -21,12 +23,9 @@
     {#if charts.range.isEmpty}
         <p class="muted">This period has not started yet. Pick an earlier period to see charts.</p>
     {:else if charts.state === "failed"}
-        <div class="card">
-            <p class="form-error" role="alert">{charts.message}</p>
-            <button type="button" onclick={() => charts.load()}>Try again</button>
-        </div>
+        <LoadError message={charts.message} retry={() => charts.load()} />
     {:else if charts.state !== "ready" || charts.report === null}
-        <p class="muted">Loading…</p>
+        <Skeleton />
     {:else if charts.range.view === "overview"}
         <ChartsOverview
             {buckets}
@@ -47,7 +46,7 @@
     .charts {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
+        gap: var(--space-4);
     }
 
     .muted {

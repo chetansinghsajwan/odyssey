@@ -77,7 +77,7 @@
 
     .buttons {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .tasks-phone-bar :global(.round.on),
@@ -96,10 +96,10 @@
         display: flex;
         flex: 1;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         min-width: 0;
         height: 3rem;
-        padding: 0 2px 0 1rem;
+        padding: 0 var(--space-1) 0 var(--space-4);
         border: 1px solid var(--border);
         border-radius: 999px;
         background: var(--surface);
@@ -113,7 +113,7 @@
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     .search input:focus-visible {

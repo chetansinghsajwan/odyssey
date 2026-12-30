@@ -32,13 +32,13 @@
     .month {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     h2 {
         min-width: 9rem;
         margin: 0;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
         text-align: center;
     }
 </style>

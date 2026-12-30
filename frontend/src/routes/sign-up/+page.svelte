@@ -160,7 +160,7 @@
 
     .field label {
         display: block;
-        margin-bottom: 0.25rem;
+        margin-bottom: var(--space-1);
         color: var(--text-muted);
         font-size: var(--text-md);
     }
@@ -170,7 +170,7 @@
     }
 
     .password input {
-        padding-right: 2.5rem;
+        padding-right: var(--space-8);
     }
 
     .toggle {
@@ -178,7 +178,7 @@
         top: 50%;
         right: 0.25rem;
         display: inline-flex;
-        padding: 0.375rem;
+        padding: var(--space-1);
         border: 0;
         border-radius: var(--radius);
         background: transparent;
@@ -187,9 +187,11 @@
         transform: translateY(-50%);
     }
 
-    .toggle:hover {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        .toggle:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+        }
     }
 
     .toggle:active {
@@ -200,19 +202,19 @@
     .rule {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
-        margin: -0.25rem 0 1rem;
+        gap: var(--space-1);
+        margin: calc(-1 * var(--space-1)) 0 var(--space-4);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
     .rule.met {
-        color: var(--green);
+        color: var(--success);
     }
 
     .actions {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .actions :global(button:last-child) {

@@ -34,12 +34,12 @@
         border-radius: 999px;
         background: color-mix(in srgb, var(--accent) 22%, transparent);
         color: var(--accent);
-        font-weight: 700;
+        font-weight: 600;
     }
 
     .avatar.other {
-        background: color-mix(in srgb, var(--purple) 22%, transparent);
-        color: var(--purple);
+        background: color-mix(in srgb, var(--tag) 22%, transparent);
+        color: var(--tag);
     }
 
     .avatar.empty {

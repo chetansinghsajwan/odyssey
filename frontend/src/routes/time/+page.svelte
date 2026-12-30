@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
@@ -108,9 +110,9 @@
     {/if}
 
     {#if time.state === "failed"}
-        <p class="form-error" role="alert">{time.message}</p>
+        <LoadError message={time.message} retry={() => time.retry()} />
     {:else if time.state !== "ready"}
-        <p class="muted" role="status">Loading…</p>
+        <Skeleton />
     {:else if time.items.length === 0}
         <p class="muted">No time tracked yet. Start the timer above, or add an entry by hand.</p>
     {/if}
@@ -184,18 +186,18 @@
     }
 
     .filter {
-        margin-bottom: 1rem;
+        margin-bottom: var(--space-4);
     }
 
     :global(.manual) {
-        margin-bottom: 1.5rem;
+        margin-bottom: var(--space-6);
     }
 
     :global(.manual-toggle) {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        margin-bottom: 0.5rem;
+        gap: var(--space-1);
+        margin-bottom: var(--space-2);
         padding: 0;
         border: 0;
         background: transparent;
@@ -225,7 +227,7 @@
         left: 50%;
         z-index: 81;
         width: min(22rem, calc(100vw - 2rem));
-        padding: 1.25rem;
+        padding: var(--space-4);
         translate: -50% -50%;
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
@@ -234,13 +236,13 @@
     }
 
     :global(.confirm-title) {
-        margin: 0 0 0.5rem;
+        margin: 0 0 var(--space-2);
         font-family: var(--font-display);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     :global(.confirm-text) {
-        margin: 0 0 1rem;
+        margin: 0 0 var(--space-4);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -248,7 +250,7 @@
     :global(.confirm-actions) {
         display: flex;
         justify-content: flex-end;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .muted {
@@ -257,19 +259,19 @@
     }
 
     .day {
-        margin-bottom: 1.5rem;
+        margin-bottom: var(--space-6);
     }
 
     h2 {
         display: flex;
         justify-content: space-between;
-        margin: 0 0 0.5rem;
-        font-size: var(--text-base);
+        margin: 0 0 var(--space-2);
+        font-size: var(--text-md);
     }
 
     .total {
         color: var(--text-muted);
-        font-weight: normal;
+        font-weight: 400;
     }
 
     .list {
@@ -286,8 +288,8 @@
         display: grid;
         grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
     }
 
     li + li {
@@ -296,7 +298,7 @@
 
     @media (max-width: 48rem) {
         li {
-            padding-inline: 0.75rem;
+            padding-inline: var(--space-3);
         }
     }
 

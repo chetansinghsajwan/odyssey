@@ -78,7 +78,7 @@
                 >
                     <strong>{theme.name}</strong>
                     <span class="theme-swatches" aria-hidden="true">
-                        {#each [theme.colors.bg, theme.colors.surface, theme.colors.accent, theme.colors.red, theme.colors.green, theme.colors.yellow, theme.colors.purple] as color (color)}
+                        {#each [theme.colors.bg, theme.colors.surface, theme.colors.accent, theme.colors.danger, theme.colors.success, theme.colors.warning, theme.colors.tag] as color (color)}
                             <i style="background: {color}"></i>
                         {/each}
                     </span>

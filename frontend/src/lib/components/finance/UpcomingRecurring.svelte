@@ -84,7 +84,7 @@
     .upcoming {
         display: flex;
         flex-direction: column;
-        gap: 0.625rem;
+        gap: var(--space-2);
     }
 
     h3 {
@@ -101,8 +101,8 @@
     .rule {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
-        padding: 0.625rem;
+        gap: var(--space-1);
+        padding: var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         font-size: var(--text-sm);
@@ -112,7 +112,7 @@
     .sub {
         display: flex;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .who {
@@ -129,7 +129,7 @@
     }
 
     .amount.income {
-        color: var(--green);
+        color: var(--success);
     }
 
     .amount.transfer {
@@ -138,17 +138,17 @@
 
     .sub {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .overdue {
-        color: var(--red);
+        color: var(--danger);
     }
 
     .actions {
         display: flex;
-        gap: 0.375rem;
-        margin-top: 0.25rem;
+        gap: var(--space-1);
+        margin-top: var(--space-1);
     }
 
     .form-error {

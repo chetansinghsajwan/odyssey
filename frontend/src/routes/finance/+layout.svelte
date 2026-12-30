@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
     import { untrack } from "svelte";
     import { page } from "$app/state";
@@ -91,12 +93,9 @@
     {/if}
 
     {#if finance.state === "failed"}
-        <div class="card">
-            <p class="form-error" role="alert">{finance.message}</p>
-            <button type="button" onclick={() => finance.load()}>Try again</button>
-        </div>
+        <LoadError message={finance.message} retry={() => finance.load()} />
     {:else if finance.state !== "ready"}
-        <p class="muted">Loading…</p>
+        <Skeleton />
     {:else}
         <div class="stage">
             {#key page.url.pathname}
@@ -127,18 +126,14 @@
         flex-direction: column;
     }
 
-    .muted {
-        color: var(--text-muted);
-    }
-
     .notice {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        margin: 0 0 1rem;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--yellow);
+        gap: var(--space-3);
+        margin: 0 0 var(--space-4);
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--warning);
         border-radius: var(--radius);
         color: var(--text);
         font-size: var(--text-sm);

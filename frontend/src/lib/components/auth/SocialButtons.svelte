@@ -40,14 +40,14 @@
     .social {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
-        margin-top: 1.25rem;
+        gap: var(--space-3);
+        margin-top: var(--space-4);
     }
 
     .divider {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         margin: 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
@@ -64,15 +64,15 @@
     .grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .provider {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.5rem;
-        padding: 0.75rem;
+        gap: var(--space-2);
+        padding: var(--space-3);
         border: 0;
         border-radius: var(--radius);
         background: var(--surface);
@@ -85,8 +85,10 @@
             transform 80ms var(--ease);
     }
 
-    .provider:hover {
-        background: color-mix(in srgb, var(--text) 8%, var(--surface));
+    @media (hover: hover) {
+        .provider:hover {
+            background: color-mix(in srgb, var(--text) 8%, var(--surface));
+        }
     }
 
     .provider:active {

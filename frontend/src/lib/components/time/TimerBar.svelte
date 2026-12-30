@@ -102,9 +102,9 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1.5rem;
-        padding: 0.75rem;
+        gap: var(--space-3);
+        margin-bottom: var(--space-6);
+        padding: var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
@@ -114,7 +114,7 @@
         display: flex;
         flex: 1;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .start input {

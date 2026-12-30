@@ -103,12 +103,12 @@
         display: grid;
         grid-template-columns: var(--list-columns);
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         height: 2.125rem;
-        padding: 0 1rem;
+        padding: 0 var(--space-4);
         border-bottom: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .end-aligned {
@@ -118,17 +118,17 @@
     .group {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         width: 100%;
         height: 3rem;
         margin: 0;
-        padding: 0 1rem;
+        padding: 0 var(--space-4);
         border: 0;
         border-radius: 0;
         background: transparent;
         color: var(--text);
         font-family: var(--font-display);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
         font-weight: 600;
         text-align: left;
         cursor: pointer;
@@ -170,7 +170,7 @@
         }
 
         .group {
-            padding: 0 0.75rem;
+            padding: 0 var(--space-3);
         }
 
         /* A section label, small and in the accent colour, with its fold arrow at the end. */

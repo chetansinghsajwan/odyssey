@@ -110,6 +110,15 @@ describe("the built-in themes", () => {
         expect(variables["--text-muted"]).toBe(theme.colors.textMuted);
         expect(variables["color-scheme"]).toBe("dark");
     });
+
+    test("drop shadows in dark themes only", () => {
+        expect(toCssVariables(themeOf("ink-dark"))["--shadow-card"]).toBe(
+            "none",
+        );
+        expect(toCssVariables(themeOf("ink-light"))["--shadow-card"]).not.toBe(
+            "none",
+        );
+    });
 });
 
 describe("ThemeStore", () => {

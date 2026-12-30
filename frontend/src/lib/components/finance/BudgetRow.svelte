@@ -163,8 +163,8 @@
         display: grid;
         grid-template-columns: 11rem minmax(0, 1fr) auto;
         align-items: center;
-        gap: 0.5rem 1rem;
-        padding: 0.75rem 1rem;
+        gap: var(--space-2) var(--space-4);
+        padding: var(--space-3) var(--space-4);
         border-bottom: 1px solid var(--border);
     }
 
@@ -175,7 +175,7 @@
     .who {
         display: flex;
         align-items: center;
-        gap: 0.625rem;
+        gap: var(--space-2);
         min-width: 0;
     }
 
@@ -196,14 +196,14 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .amount {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0 0.5rem;
+        gap: var(--space-1);
+        padding: 0 var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg);
@@ -217,7 +217,7 @@
 
     .amount input {
         width: 6.5rem;
-        padding: 0.4rem 0;
+        padding: var(--space-2) 0;
         border: 0;
         outline: 0;
         background: transparent;
@@ -243,7 +243,7 @@
 
     @media (max-width: 48rem) {
         .row {
-            padding-inline: 0.75rem;
+            padding-inline: var(--space-3);
             grid-template-columns: minmax(0, 1fr);
         }
     }

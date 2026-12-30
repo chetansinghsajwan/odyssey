@@ -54,7 +54,7 @@
         flex-direction: column;
         min-width: 12rem;
         max-width: min(20rem, calc(100vw - 1rem));
-        padding: 0.25rem;
+        padding: var(--space-1);
         overflow-y: auto;
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
@@ -65,8 +65,8 @@
     :global(.menu-item) {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.375rem 0.5rem;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--space-2);
         border-radius: var(--radius);
         color: var(--text);
         font-size: var(--text-sm);
@@ -84,7 +84,7 @@
     }
 
     :global(.menu-item.danger) {
-        color: var(--red);
+        color: var(--danger);
     }
 
     :global(.menu-mark) {
@@ -95,15 +95,15 @@
     }
 
     :global(.menu-heading) {
-        padding: 0.375rem 0.5rem 0.125rem;
+        padding: var(--space-1) var(--space-2) var(--space-1);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 600;
     }
 
     :global(.menu-separator) {
         height: 1px;
-        margin: 0.25rem 0.125rem;
+        margin: var(--space-1) var(--space-1);
         background: var(--border);
     }
 </style>

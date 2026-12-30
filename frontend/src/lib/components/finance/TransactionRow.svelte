@@ -83,12 +83,12 @@
     .tx {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         flex: 1;
         min-width: 0;
         user-select: none;
         min-height: 3.25rem;
-        padding: 0.375rem 0.75rem;
+        padding: var(--space-1) var(--space-3);
         border: 0;
         background: transparent;
         color: var(--text);
@@ -105,8 +105,10 @@
         background: color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
-    .tx:hover {
-        background: color-mix(in srgb, var(--text) 4%, transparent);
+    @media (hover: hover) {
+        .tx:hover {
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+        }
     }
 
     .tx.selected {
@@ -140,7 +142,7 @@
     .sub {
         overflow: hidden;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -153,7 +155,7 @@
     }
 
     .amount.income {
-        color: var(--green);
+        color: var(--success);
     }
 
     .amount.transfer {

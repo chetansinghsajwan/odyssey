@@ -22,7 +22,7 @@
     top: 0;
     width: 13rem;
     height: 100dvh;
-    padding: 1.5rem 1rem 1rem 1.25rem;
+    padding: var(--space-6) var(--space-4) var(--space-4) var(--space-4);
     border-right: 1px solid var(--border);
     --highlight: transparent;
     --highlight-radius: var(--radius);
@@ -32,13 +32,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 1.75rem;
+    padding-bottom: var(--space-6);
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     color: var(--text);
     font-family: var(--font-display);
     font-size: var(--text-lg);
@@ -87,7 +87,7 @@
     }
 
     .shell.collapsed .content {
-        padding-left: 3.75rem;
+        padding-left: var(--space-16);
     }
 }
 
@@ -96,8 +96,8 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0.75rem 0 0.75rem 1.75rem;
+    gap: var(--space-2);
+    padding: var(--space-3) 0 var(--space-3) var(--space-6);
     color: var(--text-muted);
     text-decoration: none;
 }
@@ -138,8 +138,10 @@
     display: none;
 }
 
-.nav-link:hover {
-    color: var(--text);
+@media (hover: hover) {
+    .nav-link:hover {
+        color: var(--text);
+    }
 }
 
 .nav-link[aria-current="page"] {
@@ -160,8 +162,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.5rem 0.625rem;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2);
     color: var(--text-muted);
     font-size: var(--text-md);
 }
@@ -169,7 +171,7 @@
 .content {
     flex: 1;
     min-width: 0;
-    padding: 1.5rem 2rem;
+    padding: var(--space-6) var(--space-8);
 }
 
 /*
@@ -189,11 +191,11 @@
 .auth-main {
     width: min(100%, 28rem);
     margin: 0 auto;
-    padding: 2rem max(1rem, env(safe-area-inset-left));
+    padding: var(--space-8) max(var(--space-4), env(safe-area-inset-left));
 }
 
 .auth-main h1 {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--space-4);
     font-size: var(--text-lg);
 }
 
@@ -210,9 +212,9 @@
         z-index: 10;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         height: var(--bar-height);
-        padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.5rem;
+        padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-2);
         background: var(--bg);
     }
 
@@ -251,7 +253,7 @@
         inset: 0 auto 0 0;
         z-index: 40;
         width: min(17rem, 85vw);
-        padding-top: 1.25rem;
+        padding-top: var(--space-4);
         overflow-y: auto;
         background: var(--bg);
         transform: translateX(-100%);
@@ -280,14 +282,14 @@
     }
 
     .content {
-        padding-inline: 0.75rem;
-        padding-top: calc(var(--bar-height) + 0.25rem);
-        padding-bottom: 6.25rem;
+        padding-inline: var(--space-3);
+        padding-top: calc(var(--bar-height) + var(--space-1));
+        padding-bottom: var(--space-24);
     }
 
     /* Today keeps the roomy side padding. */
     .content.keeps-padding {
-        padding-inline: 2rem;
+        padding-inline: var(--space-8);
     }
 }
 

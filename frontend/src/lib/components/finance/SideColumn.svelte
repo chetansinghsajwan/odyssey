@@ -74,15 +74,15 @@
         display: flex;
         flex: 0 0 20rem;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
         min-width: 0;
     }
 
     .card {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
-        padding: 0.875rem 1rem;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
     }
 
     h3 {
@@ -93,7 +93,7 @@
     .bars {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .empty {

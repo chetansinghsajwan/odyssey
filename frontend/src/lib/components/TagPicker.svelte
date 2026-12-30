@@ -128,21 +128,21 @@
     .tag-picker {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--space-1);
     }
 
     .tag-label {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .input {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.3125rem 0.625rem;
-        border: 1px solid var(--border);
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--field-edge);
         border-radius: var(--radius);
         background: var(--bg);
     }
@@ -155,11 +155,11 @@
     .input :global(input) {
         flex: 1;
         min-width: 6rem;
-        padding: 0.125rem 0;
+        padding: var(--space-1) 0;
         border: 0;
         background: transparent;
         color: var(--text);
-        font-size: var(--text-sm);
+        font-size: var(--text-md);
     }
 
     .input :global(input:focus-visible) {
@@ -169,12 +169,12 @@
     .tag {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0 0.375rem 0 0.5rem;
-        border: 1px solid var(--tag-color, var(--purple));
+        gap: var(--space-1);
+        padding: 0 var(--space-1) 0 var(--space-2);
+        border: 1px solid var(--tag-color, var(--tag));
         border-radius: 999px;
-        color: var(--tag-color, var(--purple));
-        font-size: var(--text-xs);
+        color: var(--tag-color, var(--tag));
+        font-size: var(--text-sm);
     }
 
     .remove {
@@ -187,7 +187,7 @@
     }
 
     .error {
-        color: var(--red);
-        font-size: var(--text-xs);
+        color: var(--danger);
+        font-size: var(--text-sm);
     }
 </style>

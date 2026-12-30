@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { ask } from "#lib/confirm/current.ts";
     import FileText from "@lucide/svelte/icons/file-text";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -169,7 +170,7 @@
     {#if loadMessage}
         <p class="form-error pad" role="alert">{loadMessage}</p>
     {:else if !tx}
-        <p class="pad muted">Loading…</p>
+        <div class="pad"><Skeleton rows={3} /></div>
     {:else}
         <div class="body">
             <p class="big {tx.kind}">{signedAmount(tx)}</p>
@@ -330,8 +331,8 @@
     .foot {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
     }
 
     .head {
@@ -354,7 +355,7 @@
     }
 
     .small {
-        padding: 0.3rem 0.625rem;
+        padding: var(--space-1) var(--space-2);
         font-size: var(--text-sm);
         font-weight: 600;
     }
@@ -362,20 +363,20 @@
     .body {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
-        padding: 1rem;
+        gap: var(--space-4);
+        padding: var(--space-4);
         overflow-y: auto;
     }
 
     .pad {
         margin: 0;
-        padding: 1rem;
+        padding: var(--space-4);
     }
 
     .muted,
     .hint {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     p.muted {
@@ -386,12 +387,12 @@
     .big {
         margin: 0;
         font-size: var(--text-2xl);
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
     }
 
     .big.income {
-        color: var(--green);
+        color: var(--success);
     }
 
     .big.transfer {
@@ -401,7 +402,7 @@
     .meta {
         display: grid;
         grid-template-columns: 5.5rem 1fr;
-        gap: 0.5rem 0.75rem;
+        gap: var(--space-2) var(--space-3);
         align-items: center;
         margin: 0;
         font-size: var(--text-sm);
@@ -415,20 +416,20 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         margin: 0;
     }
 
     .sec {
         display: flex;
         flex-direction: column;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .sec h3 {
         margin: 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 600;
     }
 
@@ -441,8 +442,8 @@
     .file {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0.625rem;
+        gap: var(--space-3);
+        padding: var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         font-size: var(--text-sm);
@@ -476,21 +477,21 @@
 
     .file-actions {
         display: flex;
-        gap: 1rem;
-        font-size: var(--text-xs);
+        gap: var(--space-4);
+        font-size: var(--text-sm);
         color: var(--text-muted);
     }
 
     .stat {
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
-        padding: 0.625rem 0.75rem;
+        gap: var(--space-4);
+        padding: var(--space-2) var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .stat b {

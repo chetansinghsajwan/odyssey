@@ -156,6 +156,6 @@ describe("kpiTiles", () => {
             false,
         );
 
-        expect(tiles[2]?.color).toBe("var(--red)");
+        expect(tiles[2]?.color).toBe("var(--danger)");
     });
 });

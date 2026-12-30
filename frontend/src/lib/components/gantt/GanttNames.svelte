@@ -63,17 +63,17 @@
     .head {
         display: flex;
         align-items: flex-end;
-        padding: 0 0.875rem 0.5rem;
+        padding: 0 var(--space-3) var(--space-2);
         border-bottom: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .row {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding-right: 0.875rem;
+        gap: var(--space-2);
+        padding-right: var(--space-3);
         border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
         font-size: var(--text-sm);
     }
@@ -83,7 +83,7 @@
     }
 
     .heading {
-        padding-left: 0.875rem;
+        padding-left: var(--space-3);
         background: color-mix(in srgb, var(--text) 4%, transparent);
         font-weight: 600;
     }
@@ -96,8 +96,8 @@
     .chevron {
         display: inline-flex;
         flex: none;
-        margin-left: -0.5rem;
-        padding: 0.25rem;
+        margin-left: calc(-1 * var(--space-2));
+        padding: var(--space-1);
         border: 0;
         border-radius: 6px;
         background: none;

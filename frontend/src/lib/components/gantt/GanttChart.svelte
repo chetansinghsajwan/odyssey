@@ -130,7 +130,7 @@
     }
 
     .empty {
-        padding: 1.5rem;
+        padding: var(--space-6);
         border: 1px dashed var(--border);
         border-radius: var(--radius-large);
         color: var(--text-muted);

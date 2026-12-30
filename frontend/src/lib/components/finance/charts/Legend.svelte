@@ -12,18 +12,18 @@
     .legend {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.375rem 0.875rem;
+        gap: var(--space-1) var(--space-3);
         margin: 0;
         padding: 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         list-style: none;
     }
 
     li {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     i {

@@ -50,6 +50,13 @@ export class Habits {
         this.message = null;
     }
 
+    /** Loads the habits of the last workspace again, after a failed load. */
+    async retry(): Promise<void> {
+        if (this.#workspaceId !== null) {
+            await this.load(this.#workspaceId);
+        }
+    }
+
     /** Loads the habits of a workspace. */
     async load(workspaceId: string): Promise<void> {
         const request = ++this.#loads;

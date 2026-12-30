@@ -28,8 +28,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
     }
 
     .grow {
@@ -37,7 +37,7 @@
     }
 
     .today {
-        padding: 0.3125rem 0.625rem;
+        padding: var(--space-1) var(--space-2);
         font-size: var(--text-sm);
         font-weight: 500;
     }

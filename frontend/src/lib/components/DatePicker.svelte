@@ -128,9 +128,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--space-2);
         width: 100%;
-        padding: 0.5rem 0.625rem;
+        padding: var(--space-2) var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg);
@@ -171,7 +171,7 @@
     :global(.calendar) {
         z-index: 70;
         width: 17.5rem;
-        padding: 0.75rem;
+        padding: var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
@@ -184,7 +184,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 0.5rem;
+        margin-bottom: var(--space-2);
     }
 
     :global(.cal-title) {
@@ -204,9 +204,11 @@
         cursor: pointer;
     }
 
-    :global(.cal-step:hover) {
-        background: color-mix(in srgb, var(--accent) 10%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        :global(.cal-step:hover) {
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            color: var(--text);
+        }
     }
 
     :global(.cal-grid) {
@@ -217,9 +219,9 @@
     }
 
     :global(.cal-weekday) {
-        padding: 0.25rem 0;
+        padding: var(--space-1) 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 400;
         text-align: center;
     }
@@ -243,8 +245,10 @@
         cursor: pointer;
     }
 
-    :global(.cal-day:hover:not([data-selected], [data-disabled])) {
-        background: color-mix(in srgb, var(--accent) 10%, transparent);
+    @media (hover: hover) {
+        :global(.cal-day:hover:not([data-selected], [data-disabled])) {
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+        }
     }
 
     :global(.cal-day:focus-visible) {
@@ -276,13 +280,13 @@
     :global(.cal-foot) {
         display: flex;
         justify-content: space-between;
-        margin-top: 0.5rem;
-        padding-top: 0.5rem;
+        margin-top: var(--space-2);
+        padding-top: var(--space-2);
         border-top: 1px solid var(--border);
     }
 
     :global(.cal-link) {
-        padding: 0.25rem 0.5rem;
+        padding: var(--space-1) var(--space-2);
         border: 0;
         border-radius: 6px;
         background: transparent;
@@ -292,8 +296,10 @@
         cursor: pointer;
     }
 
-    :global(.cal-link:hover:not(:disabled)) {
-        background: color-mix(in srgb, var(--accent) 10%, transparent);
+    @media (hover: hover) {
+        :global(.cal-link:hover:not(:disabled)) {
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+        }
     }
 
     :global(.cal-link:disabled) {

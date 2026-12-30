@@ -127,14 +127,14 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 0.75rem;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
     }
 
     h2 {
         min-width: 9rem;
-        margin: 0 0 0 0.5rem;
-        font-size: var(--text-base);
+        margin: 0 0 0 var(--space-2);
+        font-size: var(--text-md);
     }
 
     .grow {
@@ -144,7 +144,7 @@
     .period {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .today {
@@ -153,14 +153,14 @@
 
     .layers {
         display: flex;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .layer {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.25rem 0.75rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-3);
         border: 1px solid var(--border);
         border-radius: 999px;
         background: var(--surface);
@@ -176,13 +176,13 @@
 
     @media (pointer: coarse) {
         .layer {
-            min-height: 2.25rem;
+            min-height: 2.75rem;
         }
     }
 
     @media (max-width: 48rem) {
         .controls {
-            gap: 0.5rem;
+            gap: var(--space-2);
         }
 
         .grow {

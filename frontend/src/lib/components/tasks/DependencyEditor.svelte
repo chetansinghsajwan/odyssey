@@ -114,9 +114,9 @@
     .existing {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         min-height: 2.75rem;
-        font-size: 0.9375rem;
+        font-size: var(--text-md);
     }
 
     .name {
@@ -130,20 +130,20 @@
     .kind {
         flex: none;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .add {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .lag {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: var(--space-1);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -154,36 +154,38 @@
 
     .icon {
         display: inline-flex;
-        padding: 0.25rem;
+        padding: var(--space-1);
         border: 0;
         border-radius: 50%;
         background: none;
-        color: var(--red);
+        color: var(--danger);
         cursor: pointer;
         transition:
             background-color var(--motion),
             transform 80ms var(--ease);
     }
 
-    .icon:hover {
-        background: color-mix(in srgb, var(--red) 14%, transparent);
-        color: var(--red);
+    @media (hover: hover) {
+        .icon:hover {
+            background: color-mix(in srgb, var(--danger) 14%, transparent);
+            color: var(--danger);
+        }
     }
 
     .icon:active {
-        background: color-mix(in srgb, var(--red) 26%, transparent);
+        background: color-mix(in srgb, var(--danger) 26%, transparent);
         transform: scale(0.92);
     }
 
     @media (pointer: coarse) {
         .icon {
-            padding: 0.625rem;
+            padding: var(--space-2);
         }
     }
 
     .error {
         margin: 0;
-        color: var(--red);
-        font-size: var(--text-xs);
+        color: var(--danger);
+        font-size: var(--text-sm);
     }
 </style>

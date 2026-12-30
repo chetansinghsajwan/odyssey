@@ -52,6 +52,20 @@ describe("Habits", () => {
         expect(habits.items.map((habit) => habit.id)).toEqual(["h1"]);
     });
 
+    test("retries the last workspace, and does nothing before a load", async () => {
+        const { habits, calls } = makeHabits();
+
+        await habits.retry();
+        expect(calls).toHaveLength(0);
+
+        await habits.load("w1");
+        await habits.retry();
+        expect(calls.map((call) => call.path)).toEqual([
+            "/workspaces/w1/habits",
+            "/workspaces/w1/habits",
+        ]);
+    });
+
     test("ticks a day that was not done and unticks one that was", async () => {
         const { habits, calls } = makeHabits();
 

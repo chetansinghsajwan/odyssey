@@ -84,8 +84,8 @@
     .side {
         display: flex;
         flex-direction: column;
-        gap: 2.5rem;
-        padding: 2rem 2.5rem;
+        gap: var(--space-8);
+        padding: var(--space-8) var(--space-8);
         background: var(--text);
         color: var(--bg);
     }
@@ -94,9 +94,9 @@
         display: flex;
         font-family: var(--font-display);
         align-items: center;
-        gap: 0.625rem;
+        gap: var(--space-2);
         font-size: var(--text-lg);
-        font-weight: 700;
+        font-weight: 600;
     }
 
     .progress {
@@ -106,7 +106,7 @@
     .pitch {
         display: flex;
         flex-direction: column;
-        gap: 2rem;
+        gap: var(--space-8);
     }
 
     .tagline {
@@ -128,8 +128,8 @@
     .step {
         position: relative;
         display: flex;
-        gap: 0.75rem;
-        padding-bottom: 1.5rem;
+        gap: var(--space-3);
+        padding-bottom: var(--space-6);
         color: color-mix(in srgb, var(--bg) 60%, transparent);
     }
 
@@ -166,7 +166,7 @@
         height: 1.625rem;
         border: 2px solid color-mix(in srgb, var(--bg) 40%, transparent);
         border-radius: 50%;
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 600;
         transition:
             background-color var(--motion),
@@ -187,8 +187,8 @@
     .text {
         display: flex;
         flex-direction: column;
-        gap: 0.125rem;
-        padding-top: 0.125rem;
+        gap: var(--space-1);
+        padding-top: var(--space-1);
     }
 
     .step-title {
@@ -204,7 +204,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2rem max(1.5rem, env(safe-area-inset-left));
+        padding: var(--space-8) max(var(--space-6), env(safe-area-inset-left));
     }
 
     .auth-form {
@@ -213,8 +213,8 @@
 
     /* The form fills its wider column, so the fields and buttons are larger to match. */
     .auth-form :global(.field input) {
-        padding: 0.75rem 0.875rem;
-        font-size: var(--text-base);
+        padding: var(--space-3) var(--space-3);
+        font-size: var(--text-md);
     }
 
     .auth-form :global(.field > span) {
@@ -223,8 +223,8 @@
 
     .auth-form :global(:is(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.wide, button.quiet)) {
         justify-content: center;
-        padding: 0.75rem 1rem;
-        font-size: var(--text-base);
+        padding: var(--space-3) var(--space-4);
+        font-size: var(--text-md);
     }
 
     header {
@@ -232,14 +232,14 @@
     }
 
     h1 {
-        margin: 0 0 0.375rem;
+        margin: 0 0 var(--space-1);
         font-size: var(--text-2xl);
     }
 
     .lead {
-        margin: 0 0 2rem;
+        margin: 0 0 var(--space-8);
         color: var(--text-muted);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     @media (max-width: 48rem) {
@@ -252,7 +252,7 @@
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
-            padding: 1rem max(1.5rem, env(safe-area-inset-left));
+            padding: var(--space-4) max(var(--space-6), env(safe-area-inset-left));
         }
 
         .progress {

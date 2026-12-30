@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { onMount, untrack } from "svelte";
     import { addDays, todayDate } from "#lib/finance/dates.ts";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
@@ -85,8 +87,12 @@
     </a>
 </header>
 
-{#if board.state !== "ready" || finance.state === "loading" || finance.state === "idle"}
-    <p role="status">Loading today…</p>
+{#if board.state === "failed"}
+    <LoadError message={board.message} retry={() => board.load()} />
+{:else if finance.state === "failed"}
+    <LoadError message={finance.message} retry={() => finance.load()} />
+{:else if board.state !== "ready" || finance.state === "loading" || finance.state === "idle"}
+    <Skeleton label="Loading today" />
 {:else}
     <div class="day">
         <span class="line" aria-hidden="true"></span>
@@ -152,8 +158,8 @@
         flex-wrap: wrap;
         align-items: flex-end;
         justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 2.5rem;
+        gap: var(--space-4);
+        margin-bottom: var(--space-8);
     }
 
     h1 {
@@ -166,10 +172,10 @@
     .summary {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.25rem 1.25rem;
-        margin: 0.5rem 0 0;
+        gap: var(--space-1) var(--space-4);
+        margin: var(--space-2) 0 0;
         color: var(--text-muted);
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     .month {
@@ -210,7 +216,7 @@
     }
 
     h2 {
-        margin: 0 0 1rem;
+        margin: 0 0 var(--space-4);
         color: var(--text-muted);
         font-family: var(--font-body);
         font-size: var(--text-sm);
@@ -220,7 +226,7 @@
     ol {
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: var(--space-4);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -244,17 +250,19 @@
     .item a {
         display: flex;
         flex-direction: column;
-        gap: 0.125rem;
+        gap: var(--space-1);
         color: var(--text);
         text-decoration: none;
     }
 
-    .item a:hover .title {
-        text-decoration: underline;
+    @media (hover: hover) {
+        .item a:hover .title {
+            text-decoration: underline;
+        }
     }
 
     .title {
-        font-size: var(--text-base);
+        font-size: var(--text-md);
         font-weight: 600;
     }
 
@@ -282,8 +290,8 @@
     }
 
     .done .ring {
-        border-color: var(--green);
-        background: var(--green);
+        border-color: var(--success);
+        background: var(--success);
     }
 
     .done .title {
@@ -292,11 +300,11 @@
     }
 
     .late .ring {
-        border-color: var(--red);
+        border-color: var(--danger);
     }
 
     .late .when {
-        color: var(--red);
+        color: var(--danger);
     }
 
     .diamond {
@@ -309,32 +317,32 @@
     }
 
     .income .diamond {
-        background: var(--green);
+        background: var(--success);
     }
 
     .money .item {
         display: grid;
-        padding-left: 0.75rem;
+        padding-left: var(--space-3);
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0 1rem;
+        gap: 0 var(--space-4);
     }
 
     .amount {
         align-self: start;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
         font-variant-numeric: tabular-nums;
         font-weight: 600;
     }
 
     .income .amount {
-        color: var(--green);
+        color: var(--success);
     }
 
     .now {
         position: relative;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         padding-right: 0;
         font-size: var(--text-sm);
         font-weight: 600;
@@ -359,7 +367,7 @@
     }
 
     .ahead {
-        margin: 2.5rem 0 0;
+        margin: var(--space-8) 0 0;
         color: var(--text-muted);
     }
 
@@ -398,8 +406,8 @@
 
         .day {
             grid-template-columns: 1fr;
-            gap: 2rem;
-            padding-left: 1.75rem;
+            gap: var(--space-8);
+            padding-left: var(--space-6);
         }
 
         .line {

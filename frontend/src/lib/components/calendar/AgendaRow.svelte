@@ -69,10 +69,10 @@
         display: grid;
         grid-template-columns: 5.5rem 0.75rem minmax(0, 1fr) auto;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         width: 100%;
         min-height: 3rem;
-        padding: 0.375rem 0.875rem;
+        padding: var(--space-1) var(--space-3);
         border: 0;
         background: transparent;
         color: var(--text);
@@ -85,13 +85,15 @@
         outline-offset: -2px;
     }
 
-    .row:hover {
-        background: color-mix(in srgb, var(--text) 4%, transparent);
+    @media (hover: hover) {
+        .row:hover {
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+        }
     }
 
     .when {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
     }
 
@@ -106,7 +108,7 @@
     }
 
     .dot.money.income {
-        background: var(--green);
+        background: var(--success);
     }
 
     .text {
@@ -126,7 +128,7 @@
     .sub {
         overflow: hidden;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -138,7 +140,7 @@
     }
 
     .amount.income {
-        color: var(--green);
+        color: var(--success);
     }
 
     .amount.transfer {
@@ -148,7 +150,7 @@
     @media (max-width: 48rem) {
         .row {
             grid-template-columns: 4.25rem 0.75rem minmax(0, 1fr) auto;
-            gap: 0.5rem;
+            gap: var(--space-2);
         }
     }
 </style>

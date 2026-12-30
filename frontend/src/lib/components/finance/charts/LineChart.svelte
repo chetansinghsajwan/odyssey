@@ -121,7 +121,7 @@
 
     .vl {
         position: absolute;
-        margin-bottom: 12px;
+        margin-bottom: var(--space-3);
         color: var(--text);
         font-size: var(--text-2xs);
         font-variant-numeric: tabular-nums;
@@ -140,8 +140,13 @@
         cursor: default;
     }
 
-    .hit:hover,
     .hit:focus-visible {
         background: color-mix(in srgb, var(--text) 5%, transparent);
+    }
+
+    @media (hover: hover) {
+        .hit:hover {
+            background: color-mix(in srgb, var(--text) 5%, transparent);
+        }
     }
 </style>

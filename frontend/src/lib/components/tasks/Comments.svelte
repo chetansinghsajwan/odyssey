@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { ask } from "#lib/confirm/current.ts";
     import SendHorizontal from "@lucide/svelte/icons/send-horizontal";
     import X from "@lucide/svelte/icons/x";
@@ -131,7 +132,7 @@
 
     <div aria-live="polite">
         {#if comments.state === "loading" && count === 0}
-            <p class="note">Loading comments...</p>
+            <Skeleton rows={2} label="Loading comments" />
         {:else if comments.state === "failed"}
             <p class="form-error" role="alert">{comments.message}</p>
             <button class="quiet small" type="button" onclick={() => comments.load(task.id)}>
@@ -233,21 +234,21 @@
     .comments {
         display: flex;
         flex-direction: column;
-        gap: 0.625rem;
+        gap: var(--space-2);
     }
 
     h3 {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         margin: 0;
         color: var(--text);
-        font-size: 1.125rem;
+        font-size: var(--text-md);
         font-weight: 600;
     }
 
     .small {
-        padding: 0.3125rem 0.625rem;
+        padding: var(--space-1) var(--space-2);
         font-size: var(--text-sm);
         font-weight: 500;
     }
@@ -257,7 +258,7 @@
     .edited,
     time {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .note {
@@ -267,7 +268,7 @@
     .list {
         display: flex;
         flex-direction: column;
-        gap: 0.875rem;
+        gap: var(--space-3);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -275,14 +276,14 @@
 
     .comment {
         display: flex;
-        gap: 0.625rem;
+        gap: var(--space-2);
     }
 
     .main {
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--space-1);
         min-width: 0;
     }
 
@@ -290,7 +291,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
     }
 
     .author {
@@ -301,7 +302,7 @@
 
     .actions {
         display: inline-flex;
-        gap: 0.125rem;
+        gap: var(--space-1);
         margin-left: auto;
     }
 
@@ -309,7 +310,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.25rem;
+        padding: var(--space-1);
         border: 0;
         border-radius: var(--radius);
         background: transparent;
@@ -320,9 +321,11 @@
             transform 80ms var(--ease);
     }
 
-    .icon-button:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--text) 8%, transparent);
-        color: var(--text);
+    @media (hover: hover) {
+        .icon-button:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+        }
     }
 
     .icon-button:active:not(:disabled) {
@@ -330,14 +333,16 @@
         transform: scale(0.92);
     }
 
-    .icon-button.danger:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--red) 14%, transparent);
-        color: var(--red);
+    @media (hover: hover) {
+        .icon-button.danger:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--danger) 14%, transparent);
+            color: var(--danger);
+        }
     }
 
     .icon-button:disabled {
         opacity: 0.6;
-        cursor: progress;
+        cursor: not-allowed;
     }
 
     .body {
@@ -350,17 +355,17 @@
     .composer {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .input {
         width: 100%;
-        padding: 0.5rem 0.625rem;
-        border: 1px solid var(--border);
+        padding: var(--space-2) var(--space-2);
+        border: 1px solid var(--field-edge);
         border-radius: var(--radius);
         background: var(--bg);
         color: var(--text);
-        font-size: var(--text-sm);
+        font-size: var(--text-md);
         resize: vertical;
     }
 
@@ -373,7 +378,7 @@
     .buttons {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .form-error {

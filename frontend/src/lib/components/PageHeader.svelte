@@ -53,12 +53,12 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         position: sticky;
         top: var(--bar-height, 0px);
         z-index: 4;
-        margin: -1.5rem 0 0;
-        padding: 1.5rem 0 0.75rem;
+        margin: calc(-1 * var(--space-6)) 0 0;
+        padding: var(--space-6) 0 var(--space-3);
         background: var(--bg);
     }
 
@@ -82,7 +82,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .actions :global(button:not(.icon-button)) {
@@ -96,7 +96,7 @@
             position: static;
             z-index: auto;
             margin: 0;
-            padding: 0 0 0.75rem;
+            padding: 0 0 var(--space-3);
         }
 
         /* A tall band with the page's name centered and large, and today's date under it. */
@@ -106,14 +106,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 0.25rem;
+            gap: var(--space-1);
             height: 10rem;
             text-align: center;
         }
 
         h1 {
             min-width: 0;
-            font-size: 2.75rem;
+            font-size: var(--text-2xl);
             font-weight: 400;
             line-height: 1.15;
         }
@@ -121,7 +121,7 @@
         .date {
             display: block;
             color: var(--text-muted);
-            font-size: var(--text-xs);
+            font-size: var(--text-sm);
         }
 
         .views {
@@ -140,7 +140,7 @@
             right: 1rem;
             z-index: 11;
             flex-wrap: nowrap;
-            gap: 0.5rem;
+            gap: var(--space-2);
         }
 
         .views.phone-hidden {

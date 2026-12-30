@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { ask } from "#lib/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -109,9 +111,9 @@
 </PageHeader>
 
 {#if projects.state === "failed"}
-    <p class="form-error" role="alert">{projects.message}</p>
+    <LoadError message={projects.message} retry={() => projects.retry()} />
 {:else if projects.state !== "ready"}
-    <p class="muted" role="status">Loading…</p>
+    <Skeleton />
 {:else if projects.items.length === 0}
     <p class="muted">No projects yet. Add a project to group tasks, transactions and time.</p>
 {/if}
@@ -146,21 +148,21 @@
 
 <style>
     .muted {
-        max-width: 70ch;
+        max-width: 65ch;
         color: var(--text-muted);
     }
 
     .group {
         max-width: 56rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: var(--space-6);
     }
 
     h2 {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        margin: 0 0 0.5rem;
-        font-size: var(--text-base);
+        gap: var(--space-2);
+        margin: 0 0 var(--space-2);
+        font-size: var(--text-md);
     }
 
     .count {
@@ -198,9 +200,9 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto auto auto;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         width: 100%;
-        padding: 0.75rem 1rem 0.75rem calc(1rem + var(--depth, 0) * 1.5rem);
+        padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + var(--depth, 0) * var(--space-6));
         border: 0;
         background: transparent;
         color: var(--text);
@@ -208,8 +210,10 @@
         cursor: pointer;
     }
 
-    .row:hover {
-        background: color-mix(in srgb, var(--text) 5%, transparent);
+    @media (hover: hover) {
+        .row:hover {
+            background: color-mix(in srgb, var(--text) 5%, transparent);
+        }
     }
 
     .name {
@@ -231,8 +235,8 @@
 
     @media (max-width: 48rem) {
         .row {
-            padding-right: 0.75rem;
-            padding-left: calc(0.75rem + var(--depth, 0) * 1.5rem);
+            padding-right: var(--space-3);
+            padding-left: calc(var(--space-3) + var(--depth, 0) * var(--space-6));
             grid-template-columns: auto minmax(0, 1fr) auto;
         }
 

@@ -196,7 +196,7 @@
 <style>
     .description {
         width: 100%;
-        padding: 0.625rem 0.75rem;
+        padding: var(--space-2) var(--space-3);
         line-height: 1.5;
         resize: vertical;
     }
@@ -205,7 +205,7 @@
     dd :global(.select.as-compact),
     .cell {
         height: 2.25rem;
-        padding: 0 0.5rem;
+        padding: 0 var(--space-2);
         background: transparent;
         font-size: var(--text-sm);
     }
@@ -230,7 +230,7 @@
     /* The pills match the view's: a full-height outline with the chosen value. */
     .pills :global(.select.as-chip) {
         height: 2.25rem;
-        padding: 0 0.75rem 0 0.875rem;
+        padding: 0 var(--space-3) 0 var(--space-3);
         color: var(--text);
         font-size: var(--text-sm);
     }

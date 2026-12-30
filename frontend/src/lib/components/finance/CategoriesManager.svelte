@@ -66,12 +66,12 @@
     .block {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     h2 {
         margin: 0;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     .list {
@@ -85,7 +85,7 @@
     }
 
     .empty {
-        padding: 0.75rem 1rem;
+        padding: var(--space-3) var(--space-4);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -94,7 +94,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .add .field {

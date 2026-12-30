@@ -48,12 +48,12 @@
     :global(.tip) {
         z-index: 90;
         max-width: 18rem;
-        padding: 0.25rem 0.5rem;
+        padding: var(--space-1) var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--surface);
         color: var(--text);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         pointer-events: none;
     }
 </style>

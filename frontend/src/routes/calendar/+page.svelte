@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
     import { onMount, tick, untrack } from "svelte";
     import { goto } from "$app/navigation";
@@ -249,12 +251,9 @@
 </svelte:head>
 
 {#if board.state === "loading" || board.state === "idle"}
-    <p role="status">Loading the tasks…</p>
+    <Skeleton label="Loading the tasks" />
 {:else if board.state === "failed"}
-    <div class="card">
-        <p class="form-error" role="alert">{board.message}</p>
-        <button type="button" onclick={() => board.load()}>Try again</button>
-    </div>
+    <LoadError message={board.message} retry={() => board.load()} />
 {:else}
     <CalendarHeader
         {route}
@@ -297,7 +296,7 @@
                 </button>
             </p>
         {:else if finance.state !== "ready" || data.state === "idle"}
-            <p class="muted" role="status">Loading transactions…</p>
+            <Skeleton rows={2} label="Loading transactions" />
         {/if}
     {/if}
 
@@ -368,7 +367,7 @@
     .work {
         display: flex;
         align-items: flex-start;
-        gap: 1rem;
+        gap: var(--space-4);
     }
 
     .view {
@@ -377,7 +376,7 @@
     }
 
     .muted {
-        margin: 0 0 0.75rem;
+        margin: 0 0 var(--space-3);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -386,22 +385,22 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        margin: 0 0 0.75rem;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--yellow);
+        gap: var(--space-3);
+        margin: 0 0 var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--warning);
         border-radius: var(--radius);
         color: var(--text);
         font-size: var(--text-sm);
     }
 
     .notice.error {
-        border-color: var(--red);
+        border-color: var(--danger);
     }
 
     .small {
-        padding: 0.25rem 0.625rem;
-        font-size: var(--text-xs);
+        padding: var(--space-1) var(--space-2);
+        font-size: var(--text-sm);
     }
 
     @media (max-width: 48rem) {

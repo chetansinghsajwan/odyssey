@@ -13,8 +13,8 @@ const reviewStatusName = "in review";
 const toneColors: Record<StatusTone, string> = {
     todo: "var(--text-muted)",
     progress: "var(--accent)",
-    review: "var(--yellow)",
-    done: "var(--green)",
+    review: "var(--warning)",
+    done: "var(--success)",
 };
 
 /** Returns the statuses in the order of the board columns, lowest position first. */

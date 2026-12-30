@@ -14,9 +14,9 @@
     .kpi {
         display: flex;
         flex-direction: column;
-        gap: 0.125rem;
+        gap: var(--space-1);
         min-width: 0;
-        padding: 0.75rem 1rem;
+        padding: var(--space-3) var(--space-4);
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
@@ -25,12 +25,12 @@
     .l,
     .d {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .v {
         font-size: var(--text-xl);
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         overflow-wrap: anywhere;
     }

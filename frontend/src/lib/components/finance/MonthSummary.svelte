@@ -28,7 +28,7 @@
     .summary {
         display: flex;
         flex-direction: column;
-        gap: 0.375rem;
+        gap: var(--space-1);
         margin: 0;
         font-size: var(--text-sm);
     }
@@ -36,7 +36,7 @@
     .summary div {
         display: flex;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     dt {
@@ -50,15 +50,15 @@
     }
 
     .income {
-        color: var(--green);
+        color: var(--success);
     }
 
     .net {
-        padding-top: 0.375rem;
+        padding-top: var(--space-1);
         border-top: 1px solid var(--border);
     }
 
     .negative {
-        color: var(--red);
+        color: var(--danger);
     }
 </style>

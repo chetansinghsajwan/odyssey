@@ -52,7 +52,7 @@
     .cats {
         display: flex;
         flex-direction: column;
-        gap: 0.6875rem;
+        gap: var(--space-3);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -62,7 +62,7 @@
         display: grid;
         grid-template-columns: 7.25rem minmax(0, 1fr) 5.75rem 2.5rem;
         align-items: center;
-        gap: 0.625rem;
+        gap: var(--space-2);
         font-size: var(--text-sm);
     }
 
@@ -81,7 +81,6 @@
         display: block;
         height: 12px;
         border-radius: 0 4px 4px 0;
-        transition: width 200ms var(--ease);
     }
 
     .amt {
@@ -91,7 +90,7 @@
 
     .pct {
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
         text-align: right;
     }

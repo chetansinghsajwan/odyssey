@@ -34,9 +34,9 @@ export const priorityOrder: Priority[] = [
 
 /** The heading and dot color of each priority. */
 const priorityStyle: Record<Priority, { name: string; color: string }> = {
-    urgent: { name: "Urgent", color: "var(--red)" },
-    high: { name: "High", color: "var(--red)" },
-    medium: { name: "Medium", color: "var(--yellow)" },
+    urgent: { name: "Urgent", color: "var(--danger)" },
+    high: { name: "High", color: "var(--danger)" },
+    medium: { name: "Medium", color: "var(--warning)" },
     low: { name: "Low", color: "var(--text-muted)" },
     none: { name: "No priority", color: "var(--text-muted)" },
 };

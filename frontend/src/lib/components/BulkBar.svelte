@@ -52,7 +52,7 @@
         z-index: 15;
         display: flex;
         justify-content: center;
-        padding: 0 1rem;
+        padding: 0 var(--space-4);
         pointer-events: none;
     }
 
@@ -60,9 +60,9 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem 0.75rem;
+        gap: var(--space-2) var(--space-3);
         max-width: 100%;
-        padding: 0.5rem 0.75rem;
+        padding: var(--space-2) var(--space-3);
         border: 1px solid var(--text-muted);
         border-radius: var(--radius-large);
         background: var(--surface);
@@ -77,7 +77,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .note {

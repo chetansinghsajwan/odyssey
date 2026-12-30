@@ -20,13 +20,13 @@
     .badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         max-width: 100%;
-        padding: 0 0.625rem;
+        padding: 0 var(--space-2);
         border: 1px solid var(--border);
         border-radius: 999px;
         color: var(--text);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .dot {

@@ -15,13 +15,13 @@
     .chip {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.25rem 0.625rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-2);
         border: 1px solid var(--border);
         border-radius: 999px;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         cursor: pointer;
     }
 
@@ -37,7 +37,7 @@
 
     @media (pointer: coarse) {
         .chip {
-            min-height: 2.25rem;
+            min-height: 2.75rem;
         }
     }
 </style>

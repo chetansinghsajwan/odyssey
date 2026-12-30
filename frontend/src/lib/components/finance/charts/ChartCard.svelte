@@ -66,16 +66,16 @@
     .card {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: var(--space-3);
         min-width: 0;
-        padding: 0.875rem 1rem;
+        padding: var(--space-3) var(--space-4);
     }
 
     .ch {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     h2 {
@@ -85,9 +85,9 @@
     }
 
     .sub {
-        margin-left: 0.375rem;
+        margin-left: var(--space-1);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 400;
     }
 
@@ -98,6 +98,6 @@
     .note {
         margin: 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 </style>

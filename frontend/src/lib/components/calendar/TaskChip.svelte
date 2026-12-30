@@ -259,22 +259,24 @@
         width: 100%;
         min-width: 0;
         align-items: baseline;
-        gap: 0.375rem;
-        padding: 0.125rem 0.375rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-1);
         border: 0;
         border-left: 3px solid var(--chip-color);
         border-radius: 5px;
         background: color-mix(in srgb, var(--chip-color) 18%, var(--surface));
         color: var(--text);
-        font-size: var(--text-xs);
-        line-height: 1.4;
+        font-size: var(--text-sm);
+        line-height: 1.3;
         text-align: left;
         cursor: grab;
         user-select: none;
     }
 
-    .chip:hover {
-        background: color-mix(in srgb, var(--chip-color) 28%, var(--surface));
+    @media (hover: hover) {
+        .chip:hover {
+            background: color-mix(in srgb, var(--chip-color) 28%, var(--surface));
+        }
     }
 
     .chip.done {
@@ -320,7 +322,7 @@
     }
 
     .time {
-        margin-right: 0.25rem;
+        margin-right: var(--space-1);
         color: var(--text-muted);
         font-weight: 400;
         font-variant-numeric: tabular-nums;

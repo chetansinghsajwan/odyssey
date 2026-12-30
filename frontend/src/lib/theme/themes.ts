@@ -28,16 +28,16 @@ export type ThemeColors = {
     now?: string;
 
     /** Urgent and high priority, errors and delete. */
-    red: string;
+    danger: string;
 
     /** Done and credit. */
-    green: string;
+    success: string;
 
     /** Medium priority and warnings. */
-    yellow: string;
+    warning: string;
 
     /** Tags. */
-    purple: string;
+    tag: string;
 
     /**
      * The six category colors, which charts and badges pick by a category's `colorIndex` (1 to 6).
@@ -68,9 +68,8 @@ export type Theme = {
 };
 
 /**
- * The built-in themes, in the order Settings lists them. Ink and amber is the default, and its
- * deep navy dark variation is the default dark theme: the opposite of the light theme, with the
- * navy and amber swapped between background and accent.
+ * The built-in themes, in the order Settings lists them. Tide is the default, with deep water as
+ * its dark variation.
  */
 export const themes: Theme[] = [
     {
@@ -85,11 +84,11 @@ export const themes: Theme[] = [
             border: "#cbd8d4",
             accent: "#145f5e",
             accentText: "#ffffff",
-            now: "#d4501a",
-            red: "#b3261e",
-            green: "#2d7a4b",
-            yellow: "#9a5d00",
-            purple: "#6a4fb3",
+            now: "#b8430f",
+            danger: "#b3261e",
+            success: "#2d7a4b",
+            warning: "#9a5d00",
+            tag: "#6a4fb3",
             c1: "#3b6fd4",
             c2: "#d98200",
             c3: "#2e9b6a",
@@ -111,10 +110,10 @@ export const themes: Theme[] = [
             accent: "#5cc8c0",
             accentText: "#06232a",
             now: "#ff7a45",
-            red: "#ff8a80",
-            green: "#7fd9a0",
-            yellow: "#ffd166",
-            purple: "#c3a6ff",
+            danger: "#ff8a80",
+            success: "#7fd9a0",
+            warning: "#ffd166",
+            tag: "#c3a6ff",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -135,10 +134,10 @@ export const themes: Theme[] = [
             border: "#dcdde3",
             accent: "#14213d",
             accentText: "#ffffff",
-            red: "#b3261e",
-            green: "#2e7d32",
-            yellow: "#a05f00",
-            purple: "#6a4fb3",
+            danger: "#b3261e",
+            success: "#2e7d32",
+            warning: "#a05f00",
+            tag: "#6a4fb3",
             c1: "#3b6fd4",
             c2: "#d98200",
             c3: "#2e9b6a",
@@ -159,10 +158,10 @@ export const themes: Theme[] = [
             border: "#2b3347",
             accent: "#fca311",
             accentText: "#11151f",
-            red: "#ff8a80",
-            green: "#7cd992",
-            yellow: "#ffcf5c",
-            purple: "#c3a6ff",
+            danger: "#ff8a80",
+            success: "#7cd992",
+            warning: "#ffcf5c",
+            tag: "#c3a6ff",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -183,10 +182,10 @@ export const themes: Theme[] = [
             border: "#34405c",
             accent: "#ffb43a",
             accentText: "#1b2236",
-            red: "#ff9088",
-            green: "#86dd9b",
-            yellow: "#ffd36b",
-            purple: "#c9b0ff",
+            danger: "#ff9088",
+            success: "#86dd9b",
+            warning: "#ffd36b",
+            tag: "#c9b0ff",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -207,10 +206,10 @@ export const themes: Theme[] = [
             border: "#32343c",
             accent: "#f5a623",
             accentText: "#17181c",
-            red: "#ff8c84",
-            green: "#84d99a",
-            yellow: "#ffd166",
-            purple: "#c4a8ff",
+            danger: "#ff8c84",
+            success: "#84d99a",
+            warning: "#ffd166",
+            tag: "#c4a8ff",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -231,10 +230,10 @@ export const themes: Theme[] = [
             border: "#222a3d",
             accent: "#ffb000",
             accentText: "#0b0e17",
-            red: "#ff857b",
-            green: "#7bd490",
-            yellow: "#ffd24d",
-            purple: "#bfa0ff",
+            danger: "#ff857b",
+            success: "#7bd490",
+            warning: "#ffd24d",
+            tag: "#bfa0ff",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -255,10 +254,10 @@ export const themes: Theme[] = [
             border: "#d5ded6",
             accent: "#2f7d4f",
             accentText: "#ffffff",
-            red: "#b3261e",
-            green: "#337c50",
-            yellow: "#9b6200",
-            purple: "#6a4fb3",
+            danger: "#b3261e",
+            success: "#337c50",
+            warning: "#9b6200",
+            tag: "#6a4fb3",
             c1: "#3b6fd4",
             c2: "#d98200",
             c3: "#2e9b6a",
@@ -279,10 +278,10 @@ export const themes: Theme[] = [
             border: "#26352b",
             accent: "#5fbf86",
             accentText: "#0b1510",
-            red: "#ff8f84",
-            green: "#8fe3a8",
-            yellow: "#e0b85a",
-            purple: "#c3a6ff",
+            danger: "#ff8f84",
+            success: "#8fe3a8",
+            warning: "#e0b85a",
+            tag: "#c3a6ff",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -303,10 +302,10 @@ export const themes: Theme[] = [
             border: "#e4d6c3",
             accent: "#b24e29",
             accentText: "#ffffff",
-            red: "#a63a2a",
-            green: "#487838",
-            yellow: "#92630b",
-            purple: "#7a4fa0",
+            danger: "#a63a2a",
+            success: "#487838",
+            warning: "#92630b",
+            tag: "#7a4fa0",
             c1: "#3b6fd4",
             c2: "#d98200",
             c3: "#2e9b6a",
@@ -327,10 +326,10 @@ export const themes: Theme[] = [
             border: "#3a3027",
             accent: "#e5835a",
             accentText: "#1d1814",
-            red: "#ff8a7a",
-            green: "#9bd37e",
-            yellow: "#e5b25a",
-            purple: "#cfa6ee",
+            danger: "#ff8a7a",
+            success: "#9bd37e",
+            warning: "#e5b25a",
+            tag: "#cfa6ee",
             c1: "#4a85f0",
             c2: "#d38000",
             c3: "#2a9f72",
@@ -370,15 +369,20 @@ export function toCssVariables(theme: Theme): Record<string, string> {
         "--accent": colors.accent,
         "--accent-text": colors.accentText,
         "--now": colors.now ?? colors.accent,
-        "--red": colors.red,
-        "--green": colors.green,
-        "--yellow": colors.yellow,
-        "--purple": colors.purple,
+        "--danger": colors.danger,
+        "--success": colors.success,
+        "--warning": colors.warning,
+        "--tag": colors.tag,
         "--c1": colors.c1,
         "--c2": colors.c2,
         "--c3": colors.c3,
         "--c4": colors.c4,
         "--c5": colors.c5,
         "--c6": colors.c6,
+        // Dark themes show depth with a lighter surface, not a shadow.
+        "--shadow-card":
+            theme.mode === "dark" ? "none" : "0 6px 20px rgb(12 43 53 / 7%)",
+        "--shadow-dialog":
+            theme.mode === "dark" ? "none" : "0 24px 60px rgb(12 43 53 / 18%)",
     };
 }

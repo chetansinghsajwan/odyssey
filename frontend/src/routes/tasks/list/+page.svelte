@@ -48,7 +48,7 @@
 
 <style>
     .empty {
-        padding: 1.5rem;
+        padding: var(--space-6);
         border: 1px dashed var(--border);
         border-radius: var(--radius-large);
         color: var(--text-muted);
@@ -56,9 +56,9 @@
     }
 
     .hint {
-        max-width: 70ch;
-        margin: 0.625rem 0 0;
+        max-width: 65ch;
+        margin: var(--space-2) 0 0;
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 </style>

@@ -82,26 +82,26 @@
 
 <style>
     .due {
-        padding: 1.25rem;
+        padding: var(--space-4);
     }
 
     h2 {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         margin: 0;
-        font-size: var(--text-base);
+        font-size: var(--text-md);
     }
 
     .amount {
-        margin: 0.5rem 0;
+        margin: var(--space-2) 0;
         font-size: var(--text-xl);
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
     }
 
     .amount.income {
-        color: var(--green);
+        color: var(--success);
     }
 
     .amount.transfer {
@@ -109,7 +109,7 @@
     }
 
     .meta {
-        margin: 0 0 0.5rem;
+        margin: 0 0 var(--space-2);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
@@ -118,8 +118,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
-        margin-top: 1rem;
+        gap: var(--space-2);
+        margin-top: var(--space-4);
     }
 
     .grow {

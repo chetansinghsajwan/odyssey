@@ -48,7 +48,7 @@
 
     th,
     td {
-        padding: 0.375rem 0.5rem;
+        padding: var(--space-1) var(--space-2);
         border-bottom: 1px solid var(--border);
         text-align: left;
         white-space: nowrap;
@@ -59,7 +59,7 @@
         top: 0;
         background: var(--surface);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-weight: 600;
     }
 
@@ -73,7 +73,7 @@
     }
 
     .empty {
-        margin: 0.5rem 0 0;
+        margin: var(--space-2) 0 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
     }

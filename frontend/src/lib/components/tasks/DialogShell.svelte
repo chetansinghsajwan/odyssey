@@ -77,9 +77,9 @@
         display: flex;
         flex: none;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         height: 3.75rem;
-        padding: 0 1rem;
+        padding: 0 var(--space-4);
     }
 
     /* Content fades out under the header instead of meeting it at a hard edge. */
@@ -122,11 +122,11 @@
     }
 
     header :global(.round.danger) {
-        color: var(--red);
+        color: var(--danger);
     }
 
     header :global(.round.save) {
-        color: var(--green);
+        color: var(--success);
     }
 
     .handle {
@@ -147,7 +147,7 @@
         display: flex;
         grid-area: title;
         align-items: center;
-        padding: 0 2rem 1rem;
+        padding: 0 var(--space-8) var(--space-4);
     }
 
     .title :global(h2),
@@ -156,7 +156,7 @@
         width: 100%;
         margin: 0;
         overflow: hidden;
-        font-size: 1.75rem;
+        font-size: var(--text-xl);
         font-weight: 600;
         line-height: 1.2;
         letter-spacing: -0.02em;
@@ -169,7 +169,7 @@
     .title :global(textarea) {
         display: block;
         height: calc(2lh + 0.75rem + 2px);
-        padding: 0.375rem 0.625rem;
+        padding: var(--space-1) var(--space-2);
         resize: none;
     }
 
@@ -177,9 +177,9 @@
         display: flex;
         grid-area: main;
         flex-direction: column;
-        gap: 2rem;
+        gap: var(--space-8);
         min-width: 0;
-        padding: 0.25rem 2rem 2rem;
+        padding: var(--space-1) var(--space-8) var(--space-8);
         overflow-y: auto;
     }
 
@@ -187,8 +187,8 @@
         display: flex;
         grid-area: facts;
         flex-direction: column;
-        gap: 0.75rem;
-        padding: 0.25rem 1.5rem 2rem;
+        gap: var(--space-3);
+        padding: var(--space-1) var(--space-6) var(--space-8);
         overflow-y: auto;
     }
 
@@ -196,16 +196,16 @@
     .frame :global(.section) {
         display: flex;
         flex-direction: column;
-        gap: 0.625rem;
+        gap: var(--space-2);
     }
 
     .frame :global(.section h3) {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         margin: 0;
         color: var(--text);
-        font-size: 1.125rem;
+        font-size: var(--text-md);
         font-weight: 600;
     }
 
@@ -219,15 +219,15 @@
     .frame :global(.pills) {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .frame :global(.pill) {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: var(--space-1);
         height: 2rem;
-        padding: 0 0.75rem;
+        padding: 0 var(--space-3);
         border: 1px solid var(--border);
         border-radius: 999px;
         font-size: var(--text-sm);
@@ -243,15 +243,15 @@
         margin: 0;
         border-radius: 18px;
         background: var(--soft);
-        font-size: 0.9375rem;
+        font-size: var(--text-md);
     }
 
     .frame :global(.facts-box > div) {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-3);
         min-height: 3rem;
-        padding: 0.625rem 0.875rem;
+        padding: var(--space-2) var(--space-3);
     }
 
     .frame :global(.facts-box > div + div) {
@@ -262,7 +262,7 @@
         display: flex;
         flex: none;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         width: 6rem;
         color: var(--text-muted);
     }
@@ -272,7 +272,7 @@
         flex: 1;
         flex-wrap: wrap;
         justify-content: flex-end;
-        gap: 0.375rem;
+        gap: var(--space-1);
         min-width: 0;
         margin: 0;
         text-align: right;
@@ -287,9 +287,11 @@
 
     .frame :global(.subtask-progress i) {
         display: block;
+        width: 100%;
         height: 100%;
-        background: var(--green);
-        transition: width 200ms var(--ease);
+        background: var(--success);
+        transform-origin: left;
+        transition: transform 200ms var(--ease);
     }
 
     .frame :global(.tick) {
@@ -319,14 +321,14 @@
     }
 
     .frame :global(.tick.done > span) {
-        border-color: var(--green);
-        background: var(--green);
+        border-color: var(--success);
+        background: var(--success);
     }
 
     .frame :global(.none) {
         margin: 0;
         color: var(--text-muted);
-        font-size: 0.9375rem;
+        font-size: var(--text-md);
     }
 
     .frame :global(.form-error) {
@@ -337,7 +339,7 @@
     @media (max-width: 48rem) {
         header {
             height: 3.5rem;
-            padding: 0 0.75rem;
+            padding: 0 var(--space-3);
         }
 
         .handle {
@@ -348,8 +350,8 @@
             justify-content: center;
             width: 4rem;
             height: 2.75rem;
-            margin-left: -2rem;
-            padding: 0.5rem 0 0;
+            margin-left: calc(-1 * var(--space-8));
+            padding: var(--space-2) 0 0;
             border: 0;
             background: transparent;
             cursor: grab;
@@ -365,14 +367,14 @@
         .body {
             display: flex;
             flex-direction: column;
-            gap: 2rem;
-            padding: 0.25rem 1rem max(1.5rem, env(safe-area-inset-bottom));
+            gap: var(--space-8);
+            padding: var(--space-1) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
             overflow-y: auto;
         }
 
         .title {
             justify-content: center;
-            padding: 1rem 0.5rem 0;
+            padding: var(--space-4) var(--space-2) 0;
         }
 
         .title :global(h2),

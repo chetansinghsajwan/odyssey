@@ -10,6 +10,8 @@
 
 body {
     margin: 0;
+    /* Overrides the reset's 100vh, which is taller than the visible area while a phone browser shows its toolbars. */
+    min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-body);
@@ -89,11 +91,6 @@ textarea,
         opacity: 0;
         transform: scale(0.4);
     }
-}
-
-/* Progress fills grow and shrink instead of jumping. */
-.progress > i {
-    transition: width 200ms var(--ease);
 }
 
 /* Kept for the finance transaction panel, which still uses it. */

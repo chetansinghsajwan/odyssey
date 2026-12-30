@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { ask } from "#lib/confirm/current.ts";
     import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
     import Trash2 from "@lucide/svelte/icons/trash-2";
@@ -63,7 +65,9 @@
 <PageHeader title="Tags" />
 
 {#if board.state === "loading" || board.state === "idle"}
-    <p role="status">Loading the tags…</p>
+    <Skeleton label="Loading the tags" />
+{:else if board.state === "failed"}
+    <LoadError message={board.message} retry={() => board.load()} />
 {:else if board.tags.length === 0}
     <p class="empty">No tags yet. Type #name in a task title to make one.</p>
 {:else}
@@ -103,7 +107,7 @@
     </ul>
 {/if}
 
-{#if board.message}
+{#if board.message && board.state !== "failed"}
     <p class="form-error" role="alert">{board.message}</p>
 {/if}
 
@@ -121,8 +125,8 @@
         display: grid;
         grid-template-columns: 9rem minmax(0, 1fr) 2.5rem 5rem auto auto;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0.5rem 0;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
         border-bottom: 1px solid var(--border);
     }
 
@@ -134,7 +138,7 @@
 
     .name {
         min-width: 0;
-        padding: 0.375rem 0.625rem;
+        padding: var(--space-1) var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg);
@@ -157,7 +161,7 @@
     }
 
     .empty {
-        padding: 1.5rem;
+        padding: var(--space-6);
         border: 1px dashed var(--border);
         border-radius: var(--radius-large);
         color: var(--text-muted);

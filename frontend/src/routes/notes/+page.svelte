@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import { ask } from "#lib/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -83,9 +85,9 @@
     {/if}
 
     {#if notes.state === "failed"}
-        <p class="form-error" role="alert">{notes.message}</p>
+        <LoadError message={notes.message} retry={() => notes.retry()} />
     {:else if notes.state !== "ready"}
-        <p class="muted" role="status">Loading…</p>
+        <Skeleton />
     {:else if notes.items.length === 0}
         <p class="muted">No notes yet. Write one above, and give it a time to place it on your timeline.</p>
     {/if}
@@ -126,8 +128,8 @@
     }
 
     .compose {
-        margin-bottom: 1.5rem;
-        padding: 0.75rem;
+        margin-bottom: var(--space-6);
+        padding: var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius-large);
         background: var(--surface);
@@ -138,12 +140,12 @@
     }
 
     .day {
-        margin-bottom: 1.5rem;
+        margin-bottom: var(--space-6);
     }
 
     h2 {
-        margin: 0 0 0.5rem;
-        font-size: var(--text-base);
+        margin: 0 0 var(--space-2);
+        font-size: var(--text-md);
     }
 
     .list {
@@ -159,8 +161,8 @@
     li {
         display: grid;
         grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
     }
 
     li + li {
@@ -169,7 +171,7 @@
 
     @media (max-width: 48rem) {
         li {
-            padding-inline: 0.75rem;
+            padding-inline: var(--space-3);
         }
     }
 
@@ -184,6 +186,7 @@
     }
 
     .body {
+        max-width: 65ch;
         margin: 0;
         overflow-wrap: anywhere;
         white-space: pre-wrap;

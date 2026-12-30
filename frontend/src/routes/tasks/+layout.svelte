@@ -1,4 +1,6 @@
 <script lang="ts">
+    import LoadError from "#lib/components/LoadError.svelte";
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import BulkTaskBar from "#lib/components/tasks/BulkTaskBar.svelte";
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
     import TaskDialog from "#lib/components/tasks/TaskDialog.svelte";
@@ -54,12 +56,9 @@
 <TasksHeader />
 
 {#if board.state === "loading" || board.state === "idle"}
-    <p role="status">Loading the tasks…</p>
+    <Skeleton rows={6} label="Loading the tasks" />
 {:else if board.state === "failed"}
-    <div class="card">
-        <p class="form-error" role="alert">{board.message}</p>
-        <button type="button" onclick={() => board.load()}>Try again</button>
-    </div>
+    <LoadError message={board.message} retry={() => board.load()} />
 {:else}
     <div class="work">
         <div class="stage">

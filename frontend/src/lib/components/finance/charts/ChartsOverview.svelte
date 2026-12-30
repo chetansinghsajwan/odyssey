@@ -117,13 +117,13 @@
     .kpis {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     .grid2 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
+        gap: var(--space-3);
     }
 
     @media (max-width: 64rem) {

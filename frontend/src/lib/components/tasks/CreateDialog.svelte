@@ -144,13 +144,13 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
     .created {
-        color: var(--green);
+        color: var(--success);
     }
 
     .more {

@@ -29,11 +29,11 @@
         z-index: 3;
         display: flex;
         flex-direction: column;
-        padding: 0.3rem 0.55rem;
+        padding: var(--space-1) var(--space-2);
         border-radius: var(--radius);
         background: var(--text);
         color: var(--surface);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         font-variant-numeric: tabular-nums;
         line-height: 1.3;
         white-space: nowrap;

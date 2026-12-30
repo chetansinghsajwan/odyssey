@@ -176,7 +176,7 @@
             <p class="none">No sub-tasks</p>
         {:else}
             <Progress.Root class="subtask-progress" value={progress.done} max={progress.total} aria-label="Sub-tasks done">
-                <i style:width="{(progress.done / progress.total) * 100}%"></i>
+                <i style:transform="scaleX({progress.done / progress.total})"></i>
             </Progress.Root>
             <div>
                 {#each subtasks as subtask (subtask.id)}
@@ -242,18 +242,18 @@
     .who {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
     }
 
     .ends {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
-        gap: 2px;
+        gap: var(--space-1);
     }
 
     .late {
-        color: var(--red);
+        color: var(--danger);
         font-weight: 600;
     }
 
@@ -262,7 +262,7 @@
     }
 
     .small {
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
     }
 
     .description {
@@ -275,7 +275,7 @@
     .sub {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         min-height: 2.75rem;
     }
 
@@ -283,15 +283,15 @@
         display: flex;
         flex: 1;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         min-width: 0;
         min-height: 2.25rem;
-        padding: 0.375rem 0.75rem;
+        padding: var(--space-1) var(--space-3);
         border: 0;
         border-radius: var(--radius);
         background: var(--field);
         color: var(--text);
-        font-size: 0.9375rem;
+        font-size: var(--text-md);
         text-align: left;
         cursor: pointer;
     }
@@ -309,9 +309,9 @@
     .dep {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--space-2);
         min-height: 2.75rem;
-        font-size: 0.9375rem;
+        font-size: var(--text-md);
     }
 
     .link {
@@ -324,8 +324,10 @@
         cursor: pointer;
     }
 
-    .link:hover {
-        color: var(--text);
+    @media (hover: hover) {
+        .link:hover {
+            color: var(--text);
+        }
     }
 
     .grow {
@@ -333,11 +335,11 @@
     }
 
     .stamp {
-        margin: 0.5rem 0 0;
-        padding-top: 1rem;
+        margin: var(--space-2) 0 0;
+        padding-top: var(--space-4);
         border-top: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: var(--text-xs);
+        font-size: var(--text-sm);
         text-align: center;
     }
 </style>

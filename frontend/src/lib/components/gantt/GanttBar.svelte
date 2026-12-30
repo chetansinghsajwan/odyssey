@@ -118,7 +118,7 @@
     {onpointerup}
     onpointercancel={() => (drag = null)}
 >
-    <i class="fill" style:width="{completion * 100}%"></i>
+    <i class="fill" style:transform="scaleX({completion})"></i>
 
     {#if isMovable}
         <span
@@ -159,9 +159,11 @@
 
     .fill {
         display: block;
+        width: 100%;
         height: 100%;
         background: var(--bar-color);
-        transition: width 200ms var(--ease);
+        transform-origin: left;
+        transition: transform 200ms var(--ease);
     }
 
     .handle {
@@ -174,7 +176,9 @@
         touch-action: none;
     }
 
-    .handle:hover {
-        background: color-mix(in srgb, var(--text) 25%, transparent);
+    @media (hover: hover) {
+        .handle:hover {
+            background: color-mix(in srgb, var(--text) 25%, transparent);
+        }
     }
 </style>

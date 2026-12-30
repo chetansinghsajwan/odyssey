@@ -64,8 +64,8 @@ export function budgetProgress(
 /** The CSS color of a progress bar in each state. */
 export const budgetColors: Record<BudgetState, string> = {
     ok: "var(--accent)",
-    near: "var(--yellow)",
-    over: "var(--red)",
+    near: "var(--warning)",
+    over: "var(--danger)",
 };
 
 /**

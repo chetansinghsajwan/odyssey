@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Skeleton from "#lib/components/Skeleton.svelte";
     import "@fontsource-variable/inter/wght.css";
     import "../app.css";
     import { onMount } from "svelte";
@@ -116,7 +117,7 @@
 
 <Tooltip.Provider delayDuration={500} skipDelayDuration={200}>
 {#if session.status === "loading"}
-    <main class="auth-main"><p role="status">Loading…</p></main>
+    <main class="auth-main"><Skeleton rows={3} /></main>
 {:else if session.status === "unreachable"}
     <main class="auth-main">
         <div class="card">

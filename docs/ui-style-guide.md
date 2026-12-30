@@ -8,14 +8,18 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 2. **Scope gives context:** inside a dialog, panel or form the buttons are icons, because the scope says what they act on. Outside a scope the words stay.
 3. **Say it once:** one close button per dialog, one name per action in every place it appears, one way to do each thing.
 4. **Soft and rounded:** filled fields instead of outlined ones, round corners, and a soft shadow only on cards and dialogs. Depth comes from the page, surface and border tokens.
-5. **Fast and calm:** motion answers an action, eases in and out and takes under 200ms. Nothing moves on its own.
+5. **Fast and calm:** motion answers an action, eases in and out and takes under 250ms, except the phone sheet. Nothing moves on its own.
 
 ## 2. Color
 
 1. **Tokens only:** never write a color in a component or in `app.css` outside the token block. Use the tokens below. The only exception is a provider logo, such as the Google mark, which keeps its brand colors.
 2. **Themes:** a theme is one entry in `frontend/src/lib/theme/themes.ts` and appears in Settings by itself. The app follows the device's light or dark setting. Tide is the default, in light and in dark (deep water). Ink and amber, Forest and Warm paper are built in too.
-3. **Text contrast:** text and icons must reach 4.5:1 against the page and surface colors in every theme, in both modes. Check a new color before adding it.
-4. **Categories:** `--c1` to `--c6` are the six category colors. A category's `colorIndex` picks one, so it has the same color in every chart.
+3. **Text contrast:** text must reach 4.5:1 against the page and surface colors in every theme, in both modes. Check a new color before adding it.
+4. **Non-text contrast:** icons, rings, focus rings and the edge of a field reach 3:1 against what is around them.
+5. **Not by color alone:** color never carries meaning by itself. Income has a `+` and expenses a minus, badges keep their words, and chart categories have labels.
+6. **Color scheme:** each mode sets `color-scheme` (`light` or `dark`) on `:root`, so scrollbars and native controls follow the theme.
+7. **Role names:** tokens are named for their role, never for their color.
+8. **Categories:** `--c1` to `--c6` are the six category colors. A category's `colorIndex` picks one, so it has the same color in every chart.
 
 | Token           | Tide light | Tide dark | Use                                                                   |
 | --------------- | ---------- | --------- | --------------------------------------------------------------------- |
@@ -26,28 +30,32 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 | `--border`      | `#cbd8d4`  | `#234652` | Every 1px line                                                        |
 | `--accent`      | `#145f5e`  | `#5cc8c0` | Confirm buttons, the selected toggle, focus rings and selection       |
 | `--accent-text` | `#ffffff`  | `#06232a` | Text and icons on the accent color                                    |
-| `--now`         | `#d4501a`  | `#ff7a45` | The present and nothing else: the current stop, today, the now marker |
-| `--red`         | `#b3261e`  | `#ff8a80` | Errors, delete, urgent and high priority, overdue                     |
-| `--green`       | `#2d7a4b`  | `#7fd9a0` | Done, income                                                          |
-| `--yellow`      | `#9a5d00`  | `#ffd166` | Medium priority and warnings                                          |
-| `--purple`      | `#6a4fb3`  | `#c3a6ff` | Tags                                                                  |
+| `--now`         | `#b8430f`  | `#ff7a45` | The present and nothing else: the current stop, today, the now marker |
+| `--danger`      | `#b3261e`  | `#ff8a80` | Errors, delete, urgent and high priority, overdue                     |
+| `--success`     | `#2d7a4b`  | `#7fd9a0` | Done, income                                                          |
+| `--warning`     | `#9a5d00`  | `#ffd166` | Medium priority and warnings                                          |
+| `--tag`         | `#6a4fb3`  | `#c3a6ff` | Tags                                                                  |
 
 ## 3. Type
 
 1. **One font:** Inter, variable and bundled, imported once in `routes/+layout.svelte`. Both `var(--font-display)` and `var(--font-body)` point to it, and headings get `letter-spacing: -0.02em`. Never name another family in a component.
-2. **Plain zero:** pick a font with a plain zero. Amounts are everywhere, and a slashed or dotted zero makes them noisy.
-3. **Scale:** sizes come from `--text-2xs` (12px), `--text-xs` (13px), `--text-sm` (14px), `--text-md` (16px, the body), `--text-base` (18px), `--text-lg` (22px), `--text-xl` (30px) and `--text-2xl` (44px). Never write a rem or px size in a component.
+2. **Scale:** sizes come from `--text-2xs` (12px), `--text-sm` (14px), `--text-md` (16px, the body), `--text-lg` (22px), `--text-xl` (30px) and `--text-2xl` (44px). Never write a rem or px size in a component.
+3. **Line height and weight:** body text has a line height of 1.5 and headings 1.1 to 1.3. Use at most three weights: 400, 500 and 600.
 4. **Case:** labels, headings and buttons are in sentence case, never all caps. Do not put an eyebrow label above a heading.
 5. **Numbers:** `font-variant-numeric: tabular-nums` is on for the whole body, so columns of amounts and dates line up.
-6. **Lines:** keep body text under about 70 characters a line.
+6. **Lines:** running text has `max-width: 65ch`.
+7. **Inputs:** the text in an input is at least `--text-md`, so iOS does not zoom in on focus.
 
 ## 4. Shape and space
 
 1. **Radius:** 12px (`--radius`) for controls and fields, 16px (`--radius-large`) for cards, panels and menus, 28px (`--radius-dialog`) for dialogs and 32px (`--radius-sheet`) for phone sheets. Pills, dots, avatars, rings and header icon buttons are fully round.
 2. **Borders:** 1px in `--border`. A ring or a route line is 1.5px.
-3. **Shadows:** only `--shadow-card` on cards and `--shadow-dialog` on dialogs. A selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`.
-4. **Page padding:** 1.5rem top and bottom and 2rem at the sides, with room under the content for the phone bar.
-5. **Breakpoint:** one, at `48rem`. Below it the layout is the phone layout.
+3. **Shadows:** only `--shadow-card` on cards and `--shadow-dialog` on dialogs, and only in light mode. In dark mode a lighter surface shows depth instead. A selected row gets a 3px bar drawn with a pseudo-element, and a focus ring on a field is an `outline`.
+4. **Spacing:** every gap, padding and margin comes from the 4px scale `4, 8, 12, 16, 24, 32, 48, 64, 96`, as tokens. Space items with `gap` on the flex or grid parent, not with margins on the children. Related items sit closer than unrelated ones.
+5. **Page padding:** 1.5rem top and bottom and 2rem at the sides, with room under the content for the phone bar.
+6. **Breakpoint:** one, at `48rem`. Below it the layout is the phone layout. Write the phone layout first and add the wide one with `@media (min-width: 48rem)`.
+7. **Components:** a component that changes its own layout fits the slot it lands in, with `flex-wrap` (as the date and time row does) or a container query, never a media query.
+8. **Full height:** a full-height screen uses `100dvh`, never `100vh`.
 
 ## 5. Layout and navigation
 
@@ -71,8 +79,8 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 2. **Icons:** inside a dialog, panel, form or inline editor use `IconButton`, a 20px icon in a 2.25rem square. `kind="primary"` is filled with the accent and is for confirm and save, `kind="danger"` is outlined in red and is for delete, and the default is outlined and is for cancel, close, edit, add and skip.
 3. **Icons used:** a check confirms and saves, an X cancels and closes, a pencil edits, a trash can deletes, a plus adds and a skip arrow skips. All come from Lucide, imported one by one from `@lucide/svelte/icons/<name>`.
 4. **Name:** every `IconButton` has a `label`, which is both the accessible name and the tooltip, with the shortcut after it, such as "Create task (Ctrl+Enter)".
-5. **Touch:** on a coarse pointer every button is at least 2.5rem high.
-6. **Disabled:** 60% opacity and the progress cursor.
+5. **Disabled:** 60% opacity and `cursor: not-allowed`. When the reason is not obvious, the tooltip or a line next to the control says why.
+6. **Hover:** hover styles sit inside `@media (hover: hover)`, so a touch screen does not keep a stuck hover.
 
 ### 6.2 Fields
 
@@ -81,16 +89,16 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 3. **Tags** use `TagPicker`, a Bits UI combobox that picks existing tags or creates a new one.
 4. **Dates** use `DatePicker` and `DateTimePicker`. The time drops under the date when the row is narrow.
 5. **Checkboxes:** every checkbox is a ring, filled with the accent and ticked when checked. `input[type="checkbox"]` is styled globally. Never use a native or a square checkbox.
-6. **Errors:** a message in `--red` under the form, with `role="alert"`, saying what went wrong and how to fix it.
+6. **Errors:** a message in `--danger`, with `role="alert"`, saying what went wrong and how to fix it. A field's error sits under that field. Only an error about the whole form sits under the form.
 
 ### 6.3 Lists and rows
 
-1. **Task list:** rows hang off a vertical line, each with a ring that ticks the task done. Groups have a serif heading with a dot and a count.
-2. **Transactions:** each day is a stop with a serif heading and the day's total, and its rows hang off the line. Amounts are right-aligned, and income is green.
+1. **Task list:** rows hang off a vertical line, each with a ring that ticks the task done. Groups have a heading with a dot and a count.
+2. **Transactions:** each day is a stop with a heading and the day's total, and its rows hang off the line. Amounts are right-aligned, and income is green.
 3. **Board:** a column has a 2px rule on top and no card around it. Cards are surface-colored with a 1px border.
-4. **Badges:** pills with a 1px border. Priority uses red for urgent and high and yellow for medium. Tags are purple.
+4. **Badges:** pills with a 1px border. Priority uses `--danger` for urgent and high and `--warning` for medium, and the badge says the priority. Tags use `--tag`.
 5. **Avatars:** a round circle with the initials, in the accent color for you and purple for others. An unassigned task shows a dashed empty circle.
-6. **Empty and loading:** an empty list says what to do next, such as "Add a task". Loading says "Loading…".
+6. **Empty, loading and error:** an empty list says what to do next, such as "Add a task". Loading shows a skeleton in the shape of the content, only after 300ms, so fast loads do not flash. A failed load says what went wrong and has a "Try again" button.
 
 ### 6.4 Bulk selection
 
@@ -105,16 +113,17 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 2. **Badge:** a pill with a 1px border, the color dot and the project name, in `ProjectBadge`. It appears in the task side panel and the transaction panel, and not in list rows, which stay quiet.
 3. **Project dropdown:** a `Select` with "No project" first, then the active projects with their dots. An archived project appears only while a task or transaction still has it, as "Name (archived)". Filters list every project and start with "Any" or "All projects".
 4. **Bulk chip:** the bulk bars have a "Project" chip that starts at "Choose". "No project" removes the project, and a project name moves the picked items into it.
-5. **Projects page:** active projects first, then archived, in groups with a serif heading, a dot and a count. A row opens the dialog, which has the name, description, status, owner, dates and color. The footer has a trash can that asks with a red check and a cross, and a check that saves. Archiving is the Status field.
+5. **Projects page:** active projects first, then archived, in groups with a heading, a dot and a count. A row opens the dialog, which has the name, description, status, owner, dates and color. The footer has a trash can that asks with a red check and a cross, and a check that saves. Archiving is the Status field.
 
 ## 7. Motion
 
 1. **Only on an action:** a dialog or panel opening or closing, a card moving, a group collapsing, a checkbox ticking, a progress bar filling, the phone pill sliding. No entrance animation on page load or on every section, and no hover effects on cards. The one exception is Today, where the line draws down once per visit.
-2. **Always ease in and out:** every curve is `easeInOutExpo`, `var(--ease)` in CSS. The one exception is `var(--sheet)` (320ms, ease out) for a bottom sheet, because a full-height move on `easeInOutExpo` looks like a jump. Use `var(--motion)` (120ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the pill that slides between tabs in CSS, and `expoInOut` in Svelte transitions. Never `linear` or the default `ease`.
+2. **Always ease in and out:** every curve is `easeInOutExpo`, `var(--ease)` in CSS. The one exception is `var(--sheet)` (320ms, ease out) for a bottom sheet, because a full-height move on `easeInOutExpo` looks like a jump. Use `var(--motion)` (150ms) for color and border, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the pill that slides between tabs in CSS, and `expoInOut` in Svelte transitions. Never `linear` or the default `ease`.
 3. **Helpers:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration, because only `ms()` returns 0 for people who ask for reduced motion.
-4. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
-5. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
-6. **Popups:** every popup comes from Bits UI, so focus, Escape, outside click, scroll lock and layering are not written by hand.
+4. **Properties:** animate only `transform` and `opacity`, never `width`, `height`, `top` or `left`. The one exception is the sliding highlight behind tabs and segments (`SlideHighlight`), whose edges move apart so it stretches without distorting its round corners.
+5. **Reduced motion:** a global `prefers-reduced-motion` block in `app.css` switches off every transition and animation.
+6. **Dragging:** a dragged item follows the pointer with no easing. Only what happens after the drop animates.
+7. **Popups:** every popup comes from Bits UI, so focus, Escape, outside click, scroll lock and layering are not written by hand.
    - **Dialogs:** use `Modal` (a Bits `Dialog`). It grows from 97% to full size while it fades in, over `var(--slide)`, and on phones it is a bottom sheet that slides up and back down over `var(--sheet)`, nearly full height when `sheet` is set. A dialog that replaces another takes its place without sliding. The header and footer stay in view and only the fields scroll.
    - **Veil:** one veil for every popup, the page's own `--bg` at 45% (the global `.scrim` in `app.css`). A popup never sets its own veil color.
    - **Confirm:** ask with `ask()` from `src/lib/confirm`, never the native `confirm()`, except where the answer must be synchronous.
@@ -133,8 +142,9 @@ How Odyssey looks and behaves. `design.md` records what the owner decided, `styl
 1. **Focus:** every control shows a 2px accent outline on keyboard focus, offset by 2px.
 2. **Names:** every icon-only control has an accessible name, and every dialog has a title that names it.
 3. **Keyboard:** N adds an item on the task and finance pages, Escape closes or clears, Ctrl+Enter confirms a form, and rows open with Enter.
-4. **Touch:** targets are at least 2.5rem on a coarse pointer, and a shift-click or Ctrl-click feature has a hold alternative.
-5. **Phones:** check every change at 390px wide. Nothing scrolls sideways except a table that says it does.
+4. **Touch:** on a coarse pointer every target, buttons included, is at least 2.75rem (44px), and a shift-click or Ctrl-click feature has a hold alternative.
+5. **Semantics:** use the native element for the job: `button` for actions, `a href` for navigation, a `label` for every input. Each page has one `h1` (its title, the 44px name on a phone), headings in order with none skipped, and the landmarks `header`, `nav` and `main`.
+6. **Checking:** check every change from 320px wide up, at 200% zoom and with the browser font size at 20px. Nothing is cut off or overlaps, and nothing scrolls sideways except a table that says it does.
 
 ## 10. Money, dates and places
 

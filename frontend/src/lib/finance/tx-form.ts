@@ -33,9 +33,12 @@ export type TxFields = {
 };
 
 /** What a form asks the server for when it is valid. */
+/** A form field a failed check points at, so its message shows under that field. */
+export type TxField = "amount" | "date" | "account" | "toAccount";
+
 export type BuildResult =
     | { ok: true; input: TransactionInput }
-    | { ok: false; message: string };
+    | { ok: false; message: string; field: TxField };
 
 /** Returns an empty form for a new expense on a day and an account. */
 export function emptyFields(date: IsoDate, accountId: string): TxFields {
@@ -90,19 +93,23 @@ export function buildInput(
 ): BuildResult {
     const amount = parseAmount(fields.amountText, currency);
     if (!amount.ok) {
-        return amount;
+        return { ok: false, message: amount.message, field: "amount" };
     }
 
     if (amount.minor <= 0) {
-        return { ok: false, message: "The amount must be above zero." };
+        return {
+            ok: false,
+            message: "The amount must be above zero.",
+            field: "amount",
+        };
     }
 
     if (!isIsoDate(fields.date)) {
-        return { ok: false, message: "Choose a date." };
+        return { ok: false, message: "Choose a date.", field: "date" };
     }
 
     if (fields.accountId === "") {
-        return { ok: false, message: "Choose an account." };
+        return { ok: false, message: "Choose an account.", field: "account" };
     }
 
     const input: TransactionInput = {
@@ -121,6 +128,7 @@ export function buildInput(
             return {
                 ok: false,
                 message: "Choose the account the money goes to.",
+                field: "toAccount",
             };
         }
 
@@ -128,6 +136,7 @@ export function buildInput(
             return {
                 ok: false,
                 message: "A transfer needs two different accounts.",
+                field: "toAccount",
             };
         }
 

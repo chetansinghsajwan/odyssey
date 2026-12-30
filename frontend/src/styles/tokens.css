@@ -14,12 +14,14 @@
     /* Derived from the theme colors, so every picked theme gets them. */
     --field: var(--bg);
     --soft: color-mix(in srgb, var(--surface) 60%, var(--bg));
+    /* The edge of a field, at 3:1 against the field and the surface around it. */
+    --field-edge: color-mix(in srgb, var(--text-muted) 80%, var(--surface));
     --handle: color-mix(in srgb, var(--text-muted) 55%, var(--surface));
-    --now: #d4501a;
-    --red: #b3261e;
-    --green: #2d7a4b;
-    --yellow: #9a5d00;
-    --purple: #6a4fb3;
+    --now: #b8430f;
+    --danger: #b3261e;
+    --success: #2d7a4b;
+    --warning: #9a5d00;
+    --tag: #6a4fb3;
     --c1: #3b6fd4;
     --c2: #d98200;
     --c3: #2e9b6a;
@@ -32,18 +34,26 @@
     --radius-dialog: 28px;
     --shadow-card: 0 6px 20px rgb(12 43 53 / 7%);
     --shadow-dialog: 0 24px 60px rgb(12 43 53 / 18%);
+    /* The 4px spacing scale. Every gap, padding and margin is one of these. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-24: 6rem;
     --ease: cubic-bezier(0.87, 0, 0.13, 1);
-    --motion: 120ms var(--ease);
+    --motion: 150ms var(--ease);
     --slide: 160ms var(--ease);
     --glide: 260ms var(--ease);
     --sheet: 320ms cubic-bezier(0.32, 0.72, 0, 1);
     --font-body: "Inter Variable", system-ui, sans-serif;
     --font-display: "Inter Variable", system-ui, sans-serif;
     --text-2xs: 0.75rem;
-    --text-xs: 0.8125rem;
     --text-sm: 0.875rem;
     --text-md: 1rem;
-    --text-base: 1.125rem;
     --text-lg: 1.375rem;
     --text-xl: 1.875rem;
     --text-2xl: 2.75rem;
@@ -60,16 +70,19 @@
         --accent: #5cc8c0;
         --accent-text: #06232a;
         --now: #ff7a45;
-        --red: #ff8a80;
-        --green: #7fd9a0;
-        --yellow: #ffd166;
-        --purple: #c3a6ff;
+        --danger: #ff8a80;
+        --success: #7fd9a0;
+        --warning: #ffd166;
+        --tag: #c3a6ff;
         --c1: #4a85f0;
         --c2: #d38000;
         --c3: #2a9f72;
         --c4: #9b6fe0;
         --c5: #e0527a;
         --c6: #1aa3b1;
+        /* Dark mode shows depth with a lighter surface, not a shadow. */
+        --shadow-card: none;
+        --shadow-dialog: none;
         color-scheme: dark;
     }
 }

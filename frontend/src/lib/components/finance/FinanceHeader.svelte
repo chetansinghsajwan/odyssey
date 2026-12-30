@@ -68,21 +68,26 @@
     .manage {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.375rem 0.625rem;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-2);
         border-radius: var(--radius);
         color: var(--text-muted);
         font-size: var(--text-sm);
         text-decoration: none;
     }
 
-    .manage:hover,
     .manage[aria-current="page"] {
         color: var(--accent);
     }
 
+    @media (hover: hover) {
+        .manage:hover {
+            color: var(--accent);
+        }
+    }
+
     kbd {
-        padding: 0 0.3rem;
+        padding: 0 var(--space-1);
         border: 1px solid color-mix(in srgb, var(--accent-text) 40%, transparent);
         border-radius: 5px;
         font: inherit;
