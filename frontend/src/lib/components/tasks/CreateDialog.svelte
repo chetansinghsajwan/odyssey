@@ -1,7 +1,6 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
     import { Checkbox, Label } from "bits-ui";
-    import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
     import { board, session } from "#lib/session/current.ts";
     import {
@@ -16,8 +15,7 @@
     import { closePanel, openTask } from "#lib/tasks/navigate.ts";
     import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
-    import TaskFields from "./TaskFields.svelte";
-    import IconButton from "../IconButton.svelte";
+    import TaskForm from "./TaskForm.svelte";
     import Modal from "../Modal.svelte";
 
     /** The day to start the new task on, such as one picked on the calendar. Without it, today. */
@@ -45,9 +43,6 @@
 
     /** True while the create request is out. */
     let isSaving = $state(false);
-
-    /** The dialog's own form, which Ctrl+Enter submits. */
-    let form = $state<HTMLFormElement>();
 
     // A new task starts with no failure from an earlier action showing.
     onMount(() => {
@@ -95,118 +90,59 @@
     function onkeydown(event: KeyboardEvent) {
         if (isSubmitShortcut(event)) {
             event.preventDefault();
-            form?.requestSubmit();
+            (event.currentTarget as HTMLElement).querySelector("form")?.requestSubmit();
         }
     }
 </script>
 
-<!-- Closing is by the button, Cancel or Esc, so a stray click cannot throw away what was typed. -->
-<Modal onclose={closePanel} labelledby="create-task-title" width="min(100% - 2rem, 40rem)" top handlesEscape={false}>
+<!-- The same layout as the edit form. Closing is by the cross or Esc, so a stray click cannot throw away
+     what was typed. -->
+<Modal
+    onclose={closePanel}
+    label="New task"
+    width="min(100% - 3rem, 62.5rem)"
+    height="min(100% - 3rem, 48.75rem)"
+    sheet
+    handlesEscape={false}
+>
     <div class="frame" role="presentation" {onkeydown}>
-        <header>
-            <h2 id="create-task-title">New task</h2>
-            <kbd>Esc</kbd>
-            <IconButton icon={X} label="Close" hint="Esc" onclick={closePanel} />
-        </header>
-
-        <form bind:this={form} onsubmit={create} novalidate>
-            <div class="body">
-                <TaskFields bind:draft endText="" isWide shouldFocusTitle />
-
-                {#if errorMessage}
-                    <p class="form-error" role="alert">{errorMessage}</p>
-                {/if}
-
-                <p class="more">Add sub-tasks and dependencies after you create it.</p>
-            </div>
-
-            <footer>
-                <div class="toggle">
-                    <Checkbox.Root id="create-another" class="ring" bind:checked={createAnother}>
-                        {#snippet children({ checked })}
-                            {#if checked}
-                                <Check size={12} strokeWidth={3} aria-hidden="true" />
-                            {/if}
-                        {/snippet}
-                    </Checkbox.Root>
-                    <Label.Root for="create-another">Create another</Label.Root>
-                </div>
+        <TaskForm
+            bind:draft
+            endText=""
+            saveLabel="Create task"
+            {isSaving}
+            {errorMessage}
+            onsubmit={create}
+            onclose={closePanel}
+            shouldFocusTitle
+        >
+            <div class="toggle">
+                <Checkbox.Root id="create-another" class="ring" bind:checked={createAnother}>
+                    {#snippet children({ checked })}
+                        {#if checked}
+                            <Check size={12} strokeWidth={3} aria-hidden="true" />
+                        {/if}
+                    {/snippet}
+                </Checkbox.Root>
+                <Label.Root for="create-another">Create another</Label.Root>
                 {#if lastCreated}
                     <span class="created" role="status">Created "{lastCreated}"</span>
                 {/if}
-                <span class="grow"></span>
-                <IconButton icon={Check} label="Create task" hint="Ctrl+Enter" kind="primary" type="submit" disabled={isSaving} />
-            </footer>
-        </form>
+            </div>
+
+            <p class="more">Add sub-tasks and dependencies after you create it.</p>
+        </TaskForm>
     </div>
 </Modal>
 
 <style>
-    /* Only the fields scroll, so the title, the close button and the create button stay in view. */
-    .frame,
-    form {
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-    }
-
-    header,
-    footer {
-        flex: none;
-    }
-
-    header {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.875rem 1.25rem;
-        border-bottom: 1px solid var(--border);
-    }
-
-    h2 {
-        flex: 1;
-        margin: 0;
-        font-size: var(--text-base);
-    }
-
-    kbd {
-        padding: 0 0.3125rem;
-        border: 1px solid var(--border);
-        border-radius: 5px;
-        color: var(--text-muted);
-        font: inherit;
-        font-size: var(--text-2xs);
-    }
-
-    @media (pointer: coarse) {
-        kbd {
-            display: none;
-        }
-    }
-
-    .body {
-        min-height: 0;
-        padding: 1.25rem 1.25rem 0.25rem;
-        overflow-y: auto;
-    }
-
-    .more {
-        margin: 0 0 1rem;
-        color: var(--text-muted);
-        font-size: var(--text-sm);
-    }
-
-    footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.625rem;
-        padding: 0.875rem 1.25rem;
-        border-top: 1px solid var(--border);
+    .frame {
+        height: 100%;
     }
 
     .toggle {
-        display: inline-flex;
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
         color: var(--text-muted);
@@ -215,10 +151,11 @@
 
     .created {
         color: var(--green);
-        font-size: var(--text-sm);
     }
 
-    .grow {
-        flex: 1;
+    .more {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--text-sm);
     }
 </style>
