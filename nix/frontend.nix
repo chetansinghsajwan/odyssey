@@ -29,7 +29,7 @@
     # build, and copy the hash from the error.
     nodeModulesHash =
         {
-            x86_64-linux = "sha256-24u/5qlFV73ffXruhC3aOYDcTwz7s0kuPzGXD8MtKzs=";
+            x86_64-linux = "sha256-oV1/g1u9Xsr2DUWWOGiDEFIG6fZ7SuW4cCiaoF0Uvs8=";
         }.${
             system
         } or lib.fakeHash;
