@@ -51,4 +51,4 @@ Every app build runs in the Nix dev shell, locally and in `.github/workflows/app
 
 ## 7. Frontend design
 
-The decisions are in `design.md` section 13, and the rules for colors, type, shape, buttons, checkboxes, motion and layout are in [ui-style-guide.md](ui-style-guide.md).
+The rules for colors, type, shape, layout, components, motion and accessibility are in [ui-style-guide.md](ui-style-guide.md).

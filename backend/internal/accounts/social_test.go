@@ -39,7 +39,8 @@ func TestProviderSignInCreatesThenReusesTheUser(t *testing.T) {
 	}
 }
 
-// TestProviderSignInLinksOnlyAVerifiedEmail checks design.md section 5, rule 10.
+// TestProviderSignInLinksOnlyAVerifiedEmail checks that a provider sign-in links to an existing
+// account with the same email only when the provider verified that email.
 func TestProviderSignInLinksOnlyAVerifiedEmail(t *testing.T) {
 	service, email := newService(t)
 	ctx := context.Background()

@@ -33,7 +33,7 @@ type SocialProfile struct {
 //
 //  1. a user who signed in with this provider before is returned;
 //  2. a user with the same email gets the provider linked, only when the provider verified the
-//     email (design.md section 5), and otherwise it fails with ErrEmailTaken;
+//     email, and otherwise it fails with ErrEmailTaken;
 //  3. otherwise a user, the provider identity and a personal workspace in timeZone are created.
 func (s *Service) SignInWithProvider(ctx context.Context, profile SocialProfile, timeZone string) (User, error) {
 	email, err := normalizeEmail(profile.Email)
