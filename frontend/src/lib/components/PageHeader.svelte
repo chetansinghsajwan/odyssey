@@ -5,11 +5,17 @@
     let {
         title,
         views,
+        phoneTools,
         actions,
     }: {
         title: string;
         /** The switch between the views of the page, shown after the title. */
         views?: Snippet;
+        /**
+         * Round buttons for the phone's top bar, such as filters and a view menu, before the actions.
+         * When given, they stand in for the views row on a phone.
+         */
+        phoneTools?: Snippet;
         /** The buttons and fields at the end of the row. */
         actions?: Snippet;
     } = $props();
@@ -22,13 +28,18 @@
     </div>
 
     {#if views}
-        <div class="views">{@render views()}</div>
+        <div class="views" class:phone-hidden={phoneTools !== undefined}>{@render views()}</div>
     {/if}
 
     <span class="grow"></span>
 
-    {#if actions}
-        <div class="actions">{@render actions()}</div>
+    {#if actions || phoneTools}
+        <div class="actions">
+            {#if phoneTools}
+                <span class="phone-tools">{@render phoneTools()}</span>
+            {/if}
+            {@render actions?.()}
+        </div>
     {/if}
 </header>
 
@@ -51,7 +62,8 @@
         background: var(--bg);
     }
 
-    .date {
+    .date,
+    .phone-tools {
         display: none;
     }
 
@@ -129,6 +141,14 @@
             z-index: 11;
             flex-wrap: nowrap;
             gap: 0.5rem;
+        }
+
+        .views.phone-hidden {
+            display: none;
+        }
+
+        .phone-tools {
+            display: contents;
         }
 
         /* The main action is a filled circle; the rest are bordered circles, as in the top bar. */

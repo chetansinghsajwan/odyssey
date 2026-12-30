@@ -1,16 +1,23 @@
 <script lang="ts">
+    import ChartPie from "@lucide/svelte/icons/chart-pie";
+    import ListFilter from "@lucide/svelte/icons/list-filter";
+    import PiggyBank from "@lucide/svelte/icons/piggy-bank";
     import Plus from "@lucide/svelte/icons/plus";
+    import Receipt from "@lucide/svelte/icons/receipt";
     import Settings from "@lucide/svelte/icons/settings";
+    import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import Segmented from "#lib/components/Segmented.svelte";
+    import ViewMenu from "#lib/components/ViewMenu.svelte";
+    import { finance } from "#lib/finance/current.ts";
     import { showTransaction } from "#lib/finance/navigate.ts";
 
     /** The tabs of the finance area. */
     const tabs = [
-        { value: "/finance/transactions", label: "Transactions", href: "/finance/transactions" },
-        { value: "/finance/charts", label: "Charts", href: "/finance/charts" },
-        { value: "/finance/budgets", label: "Budgets", href: "/finance/budgets" },
+        { value: "/finance/transactions", label: "Transactions", href: "/finance/transactions", icon: Receipt },
+        { value: "/finance/charts", label: "Charts", href: "/finance/charts", icon: ChartPie },
+        { value: "/finance/budgets", label: "Budgets", href: "/finance/budgets", icon: PiggyBank },
     ];
 
     const path = $derived(page.url.pathname.replace(/\/$/, "") || "/");
@@ -25,6 +32,22 @@
 <PageHeader title="Finance">
     {#snippet views()}
         <Segmented options={tabs} value={path} label="Finance" />
+    {/snippet}
+
+    {#snippet phoneTools()}
+        {#if path === "/finance/transactions"}
+            <button
+                class="round"
+                class:on={finance.areFiltersOpen}
+                type="button"
+                aria-label="Search and filters"
+                aria-expanded={finance.areFiltersOpen}
+                onclick={() => (finance.areFiltersOpen = !finance.areFiltersOpen)}
+            >
+                <ListFilter size={20} aria-hidden="true" />
+            </button>
+        {/if}
+        <ViewMenu options={tabs} value={path} onselect={(tab) => goto(tab)} />
     {/snippet}
 
     {#snippet actions()}

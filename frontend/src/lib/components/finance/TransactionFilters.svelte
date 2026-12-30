@@ -38,7 +38,7 @@
     }
 </script>
 
-<div class="filters" role="search" aria-label="Filter transactions">
+<div class="filters" class:open={finance.areFiltersOpen} role="search" aria-label="Filter transactions">
     <label class="search">
         <Search size={14} aria-hidden="true" />
         <input
@@ -155,5 +155,12 @@
     .clear:active {
         background: color-mix(in srgb, var(--text) 16%, transparent);
         transform: scale(0.96);
+    }
+
+    /* On a phone the search and filters fold away behind the filters button in the top bar. */
+    @media (max-width: 48rem) {
+        .filters:not(.open) {
+            display: none;
+        }
     }
 </style>

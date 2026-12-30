@@ -2,12 +2,16 @@
     import Check from "@lucide/svelte/icons/check";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
+    import CalendarDays from "@lucide/svelte/icons/calendar-days";
+    import ChartNoAxesGantt from "@lucide/svelte/icons/chart-no-axes-gantt";
+    import ListFilter from "@lucide/svelte/icons/list-filter";
     import Plus from "@lucide/svelte/icons/plus";
     import { periodTitle, scales, shiftAnchor } from "#lib/calendar/range.ts";
     import { type CalendarRoute, type CalendarView, todayRoute, withLayer } from "#lib/calendar/route.ts";
     import type { IsoDate } from "#lib/finance/dates.ts";
     import PageHeader from "../PageHeader.svelte";
     import Segmented from "../Segmented.svelte";
+    import ViewMenu from "../ViewMenu.svelte";
 
     let {
         route,
@@ -21,10 +25,13 @@
         onnew: () => void;
     } = $props();
 
-    const viewOptions: { value: CalendarView; label: string }[] = [
-        { value: "calendar", label: "Calendar" },
-        { value: "timeline", label: "Timeline" },
+    const viewOptions = [
+        { value: "calendar" as CalendarView, label: "Calendar", icon: CalendarDays },
+        { value: "timeline" as CalendarView, label: "Timeline", icon: ChartNoAxesGantt },
     ];
+
+    /** True while the layer filters are unfolded on a phone, where the top bar's filters button folds them. */
+    let areFiltersOpen = $state(false);
 
     const layers = [
         { key: "tasks", label: "Tasks" },
@@ -48,6 +55,20 @@
             label="View"
             onchange={(view) => onchange({ ...route, view })}
         />
+    {/snippet}
+
+    {#snippet phoneTools()}
+        <button
+            class="round"
+            class:on={areFiltersOpen}
+            type="button"
+            aria-label="Filters"
+            aria-expanded={areFiltersOpen}
+            onclick={() => (areFiltersOpen = !areFiltersOpen)}
+        >
+            <ListFilter size={20} aria-hidden="true" />
+        </button>
+        <ViewMenu options={viewOptions} value={route.view} onselect={(view) => onchange({ ...route, view })} />
     {/snippet}
 
     {#snippet actions()}
@@ -83,7 +104,7 @@
 
     <span class="grow"></span>
 
-    <div class="layers" role="group" aria-label="Show on the calendar">
+    <div class="layers" class:open={areFiltersOpen} role="group" aria-label="Show on the calendar">
         {#each layers as layer (layer.key)}
             <button
                 class="layer"
@@ -162,6 +183,20 @@
     @media (max-width: 48rem) {
         .controls {
             gap: 0.5rem;
+        }
+
+        .grow {
+            display: none;
+        }
+
+        /* The layer filters fold away behind the filters button in the top bar. */
+        .layers {
+            display: none;
+        }
+
+        .layers.open {
+            display: flex;
+            width: 100%;
         }
 
         .period {

@@ -83,6 +83,9 @@ export class Finance {
     /** The filters on the transaction list. */
     filters = $state<TransactionFilters>({ ...noFilters });
 
+    /** True while the filters are unfolded on a phone, where the top bar's filters button folds them. */
+    areFiltersOpen = $state(false);
+
     /** The account the last transaction was made in, which the next new one starts with. */
     lastAccountId = $state("");
 
@@ -142,6 +145,7 @@ export class Finance {
         this.monthMessage = null;
         this.notice = null;
         this.filters = { ...noFilters };
+        this.areFiltersOpen = false;
     }
 
     /** Loads the workspace's finance lists and the current month's transactions. */
