@@ -1,5 +1,5 @@
 <script lang="ts">
-    import CalendarCheck from "@lucide/svelte/icons/calendar-check";
+    import SunMedium from "@lucide/svelte/icons/sun-medium";
     import CheckCheck from "@lucide/svelte/icons/check-check";
     import Timer from "@lucide/svelte/icons/timer";
     import DollarSign from "@lucide/svelte/icons/dollar-sign";
@@ -9,7 +9,7 @@
 
     /** The four places a phone reaches in one tap. Every other place is in the sidebar drawer. */
     const tabs: { href: string; label: string; icon: typeof Timer; section: Section }[] = [
-        { href: "/today", label: "Today", icon: CalendarCheck, section: "today" },
+        { href: "/today", label: "Today", icon: SunMedium, section: "today" },
         { href: "/tasks", label: "Tasks", icon: CheckCheck, section: "tasks" },
         { href: "/time", label: "Time", icon: Timer, section: "time" },
         { href: "/finance/transactions", label: "Money", icon: DollarSign, section: "finance" },

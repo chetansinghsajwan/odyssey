@@ -1,5 +1,5 @@
 <script lang="ts">
-    import CalendarCheck from "@lucide/svelte/icons/calendar-check";
+    import SunMedium from "@lucide/svelte/icons/sun-medium";
     import Calendar from "@lucide/svelte/icons/calendar";
     import X from "@lucide/svelte/icons/x";
     import LogOut from "@lucide/svelte/icons/log-out";
@@ -29,7 +29,7 @@
         /** True for the four places that are also tabs at the bottom of a phone. */
         tab?: boolean;
     }[] = [
-        { href: "/today", label: "Today", icon: CalendarCheck, section: "today", tab: true },
+        { href: "/today", label: "Today", icon: SunMedium, section: "today", tab: true },
         { href: "/tasks", label: "Tasks", icon: CheckCheck, section: "tasks", tab: true },
         { href: "/tags", label: "Tags", icon: Tag, section: "tags" },
         { href: "/calendar", label: "Calendar", icon: Calendar, section: "calendar" },
