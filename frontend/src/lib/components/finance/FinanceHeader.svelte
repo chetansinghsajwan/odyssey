@@ -37,29 +37,27 @@
 
     {#snippet phoneTools()}
         {#if path === "/finance/transactions"}
-            <button
-                class="round"
-                class:on={finance.areFiltersOpen}
-                type="button"
-                aria-label="Search and filters"
+            <Button
+                icon={ListFilter}
+                label="Search and filters"
                 aria-expanded={finance.areFiltersOpen}
                 onclick={() => (finance.areFiltersOpen = !finance.areFiltersOpen)}
-            >
-                <ListFilter size={20} aria-hidden="true" />
-            </button>
+            />
         {/if}
         <ViewMenu options={tabs} value={path} onselect={(tab) => goto(tab)} />
+        <Button icon={Settings} label="Manage" onclick={() => goto("/finance/manage")} />
+        <Button icon={Plus} label="Add transaction" kind="primary" onclick={addTransaction} />
     {/snippet}
 
     {#snippet actions()}
         <a class="manage" href="/finance/manage" aria-current={isManage ? "page" : undefined}>
             <Settings size={16} aria-hidden="true" />
-            <span class="action-label">Manage</span>
+            Manage
         </a>
 
         <Button onclick={addTransaction}>
             <Plus size={16} aria-hidden="true" />
-            <span class="action-label">Add transaction</span>
+            Add transaction
             <kbd title="Press N to add a transaction">N</kbd>
         </Button>
     {/snippet}

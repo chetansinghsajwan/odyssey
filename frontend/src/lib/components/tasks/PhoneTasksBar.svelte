@@ -10,6 +10,7 @@
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { openCreateDialog } from "#lib/tasks/navigate.ts";
     import { taskViews } from "#lib/tasks/views.ts";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import ViewMenu from "@odyssey/mochi/components/ViewMenu.svelte";
 
     /** True while the search field replaces the buttons. A search with text keeps it open. */
@@ -26,11 +27,9 @@
     }
 </script>
 
-<!-- The phone's tasks header: the menu, then search, filters, view and add as round buttons. -->
+<!-- The phone's tasks header: the menu, then search, filters, view and add as icon buttons. -->
 <header class="mobile-bar tasks-phone-bar">
-    <button class="round" type="button" aria-label="Open the menu" onclick={() => sidebar.setDrawer(true)}>
-        <Menu size={20} aria-hidden="true" />
-    </button>
+    <Button icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
 
     {#if isSearching}
         <label class="search">
@@ -42,23 +41,15 @@
         </label>
     {:else}
         <div class="buttons">
-            <button class="round" type="button" aria-label="Search tasks" onclick={() => (isSearching = true)}>
-                <Search size={18} aria-hidden="true" />
-            </button>
-            <button
-                class="round"
-                class:on={listState.areFiltersOpen}
-                type="button"
-                aria-label="Filters"
+            <Button icon={Search} label="Search tasks" onclick={() => (isSearching = true)} />
+            <Button
+                icon={ListFilter}
+                label="Filters"
                 aria-expanded={listState.areFiltersOpen}
                 onclick={() => (listState.areFiltersOpen = !listState.areFiltersOpen)}
-            >
-                <ListFilter size={20} aria-hidden="true" />
-            </button>
+            />
             <ViewMenu options={taskViews} value={page.url.pathname} onselect={(view) => goto(`${view}${page.url.search}`)} />
-            <button class="round add" type="button" aria-label="New task" onclick={openCreateDialog}>
-                <Plus size={22} aria-hidden="true" />
-            </button>
+            <Button icon={Plus} label="New task" kind="primary" onclick={openCreateDialog} />
         </div>
     {/if}
 </header>
@@ -76,18 +67,6 @@
     .buttons {
         display: flex;
         gap: var(--space-2);
-    }
-
-    .tasks-phone-bar :global(.round.on),
-    .tasks-phone-bar :global(.round[data-state="open"]) {
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-
-    .tasks-phone-bar .add {
-        border: 0;
-        background: var(--accent);
-        color: var(--accent-text);
     }
 
     .search {

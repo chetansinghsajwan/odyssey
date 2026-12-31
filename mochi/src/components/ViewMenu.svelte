@@ -12,6 +12,7 @@
 <script lang="ts" generics="T extends string">
     import { DropdownMenu } from "bits-ui";
     import Check from "@lucide/svelte/icons/check";
+    import Button from "./Button.svelte";
 
     let {
         options,
@@ -26,10 +27,12 @@
     const current = $derived(options.find((option) => option.value === value) ?? options[0]);
 </script>
 
-<!-- The phone's view switch: a round button with the open view's icon, and a menu of the views. -->
+<!-- The phone's view switch: an icon button with the open view's icon, and a menu of the views. -->
 <DropdownMenu.Root>
-    <DropdownMenu.Trigger class="round" aria-label="Change view, {current.label.toLowerCase()}">
-        <current.icon size={20} aria-hidden="true" />
+    <DropdownMenu.Trigger>
+        {#snippet child({ props })}
+            <Button {...props} icon={current.icon} label="Change view, {current.label.toLowerCase()}" />
+        {/snippet}
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
         <DropdownMenu.Content class="menu" align="end" sideOffset={6} collisionPadding={8}>

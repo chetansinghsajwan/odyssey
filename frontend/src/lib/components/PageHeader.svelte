@@ -12,11 +12,11 @@
         /** The switch between the views of the page, shown after the title. */
         views?: Snippet;
         /**
-         * Round buttons for the phone's top bar, such as filters and a view menu, before the actions.
-         * When given, they stand in for the views row on a phone.
+         * The icon buttons of the phone's top bar, such as filters, a view menu and add. On a phone
+         * they stand in for the views row and the actions.
          */
         phoneTools?: Snippet;
-        /** The buttons and fields at the end of the row. */
+        /** The buttons and fields at the end of the row, on a wide screen. */
         actions?: Snippet;
     } = $props();
 </script>
@@ -38,7 +38,9 @@
             {#if phoneTools}
                 <span class="phone-tools">{@render phoneTools()}</span>
             {/if}
-            {@render actions?.()}
+            {#if actions}
+                <span class="wide-actions">{@render actions()}</span>
+            {/if}
         </div>
     {/if}
 </header>
@@ -93,7 +95,7 @@
         display: contents;
     }
 
-    /* The page's buttons move up into the top bar, as round icons at its right end. */
+    /* On a phone the tools sit in the top bar, at its right end. */
     .actions {
         position: fixed;
         top: max(0.75rem, env(safe-area-inset-top));
@@ -115,58 +117,8 @@
         }
     }
 
-    /*
-     * The round buttons restyle the shared button styles only on a phone. Written mobile-first,
-     * the wide layout would have to restate every button style it undoes.
-     */
-    @media (width < 48rem) {
-        /* The main action is a filled circle; the rest are bordered circles, as in the top bar. */
-        .actions :global(button:not(.icon-button)),
-        .actions :global(a),
-        .actions :global(.round) {
-            display: flex;
-            flex: none;
-            align-items: center;
-            justify-content: center;
-            width: 2.75rem;
-            height: 2.75rem;
-            padding: 0;
-            border-radius: 50%;
-        }
-
-        .actions :global(a),
-        .actions :global(.round),
-        .actions :global(button.quiet) {
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-        }
-
-        .actions :global(.round.on),
-        .actions :global(.round[data-state="open"]) {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .actions :global(button:not(.icon-button) > svg),
-        .actions :global(a > svg) {
-            width: 1.25rem;
-            height: 1.25rem;
-        }
-
-        .actions :global(kbd) {
-            display: none;
-        }
-
-        /* The button's words stay for screen readers. */
-        .actions :global(.action-label) {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
+    .wide-actions {
+        display: none;
     }
 
     /*
@@ -201,6 +153,10 @@
         .date,
         .phone-tools {
             display: none;
+        }
+
+        .wide-actions {
+            display: contents;
         }
 
         .views {

@@ -39,7 +39,7 @@
 
         <Button data-fab onclick={openCreateDialog}>
             <Plus size={16} aria-hidden="true" />
-            <span class="action-label">Add task</span>
+            Add task
         </Button>
     {/snippet}
 </PageHeader>

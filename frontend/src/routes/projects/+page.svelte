@@ -103,10 +103,13 @@
 </svelte:head>
 
 <PageHeader title="Projects">
+    {#snippet phoneTools()}
+        <Button icon={Plus} label="Add project" kind="primary" onclick={() => (open = "new")} />
+    {/snippet}
     {#snippet actions()}
         <Button onclick={() => (open = "new")}>
             <Plus size={16} aria-hidden="true" />
-            <span class="action-label">Add project</span>
+            Add project
         </Button>
     {/snippet}
 </PageHeader>

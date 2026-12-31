@@ -32,23 +32,30 @@
     pointer-events: auto;
 }
 
-/* The top bar's buttons are frosted circles: the page shows through them, blurred. */
-.mobile-bar .icon-button,
-.mobile-bar .round {
-    display: flex;
+/*
+ * The top bar's icon buttons, the app's and a page's phone tools, are frosted circles: the page
+ * shows through them, blurred. The main action is a filled circle, and an open menu or panel shows
+ * in the accent.
+ */
+:is(.mobile-bar, .phone-tools) .icon-button {
     flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    padding: 0;
     border: 1px solid var(--border);
     border-radius: 50%;
     background: color-mix(in srgb, var(--surface) 35%, transparent);
     -webkit-backdrop-filter: blur(6px) saturate(1.2);
     backdrop-filter: blur(6px) saturate(1.2);
     color: var(--text);
-    cursor: pointer;
+}
+
+:is(.mobile-bar, .phone-tools) .icon-primary {
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+:is(.mobile-bar, .phone-tools) .icon-button[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* On a phone the sidebar is a drawer for the places the four tabs do not cover. */

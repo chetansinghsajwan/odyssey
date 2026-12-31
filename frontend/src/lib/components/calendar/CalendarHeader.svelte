@@ -59,23 +59,15 @@
     {/snippet}
 
     {#snippet phoneTools()}
-        <button
-            class="round"
-            class:on={areFiltersOpen}
-            type="button"
-            aria-label="Filters"
-            aria-expanded={areFiltersOpen}
-            onclick={() => (areFiltersOpen = !areFiltersOpen)}
-        >
-            <ListFilter size={20} aria-hidden="true" />
-        </button>
+        <Button icon={ListFilter} label="Filters" aria-expanded={areFiltersOpen} onclick={() => (areFiltersOpen = !areFiltersOpen)} />
         <ViewMenu options={viewOptions} value={route.view} onselect={(view) => onchange({ ...route, view })} />
+        <Button icon={Plus} label="New task" kind="primary" onclick={onnew} />
     {/snippet}
 
     {#snippet actions()}
         <Button onclick={onnew}>
             <Plus size={16} aria-hidden="true" />
-            <span class="action-label">New task</span>
+            New task
         </Button>
     {/snippet}
 </PageHeader>
