@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { RadioGroup } from "bits-ui";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
     import { columnWidth } from "#lib/board/current.ts";
@@ -16,8 +17,8 @@
         { mode: "dark", title: "Dark themes" },
     ];
 
-    /** True when the app follows the device and no theme is picked. */
-    const followsDevice = $derived(themeStore.pickedId === null);
+    /** The radio value of "Follow the device", which picks no theme. Theme ids never equal it. */
+    const followDevice = "device";
 
     /** The common currencies and any that the workspace's accounts already use. */
     const currencies = $derived(
@@ -46,48 +47,46 @@
 
 <PageHeader title="Settings" />
 
-<section class="theme-section">
-    <h2>Theme</h2>
-    <p>
-        The app follows your device's light or dark setting. Pick a theme to use it all the time.
-    </p>
-
-    <div class="theme-list">
-        <button
-            class="theme-option"
-            type="button"
-            aria-pressed={followsDevice}
-            onclick={() => themeStore.pick(null)}
-        >
-            <strong>Follow the device</strong>
-            <span class="form-hint">Now using {themeStore.active.name}.</span>
-        </button>
-    </div>
-</section>
-
-{#each modes as { mode, title } (mode)}
+<!-- One radio group for every theme choice: one tab stop, and the arrow keys move between them. -->
+<RadioGroup.Root
+    class="theme-group"
+    aria-label="Theme"
+    value={themeStore.pickedId ?? followDevice}
+    onValueChange={(id) => themeStore.pick(id === followDevice ? null : id)}
+>
     <section class="theme-section">
-        <h2>{title}</h2>
+        <h2>Theme</h2>
+        <p>
+            The app follows your device's light or dark setting. Pick a theme to use it all the time.
+        </p>
 
         <div class="theme-list">
-            {#each themes.filter((theme) => theme.mode === mode) as theme (theme.id)}
-                <button
-                    class="theme-option"
-                    type="button"
-                    aria-pressed={themeStore.pickedId === theme.id}
-                    onclick={() => themeStore.pick(theme.id)}
-                >
-                    <strong>{theme.name}</strong>
-                    <span class="theme-swatches" aria-hidden="true">
-                        {#each [theme.colors.bg, theme.colors.surface, theme.colors.accent, theme.colors.danger, theme.colors.success, theme.colors.warning, theme.colors.tag] as color (color)}
-                            <i style="background: {color}"></i>
-                        {/each}
-                    </span>
-                </button>
-            {/each}
+            <RadioGroup.Item class="theme-option" value={followDevice}>
+                <strong>Follow the device</strong>
+                <span class="form-hint">Now using {themeStore.active.name}.</span>
+            </RadioGroup.Item>
         </div>
     </section>
-{/each}
+
+    {#each modes as { mode, title } (mode)}
+        <section class="theme-section">
+            <h2>{title}</h2>
+
+            <div class="theme-list">
+                {#each themes.filter((theme) => theme.mode === mode) as theme (theme.id)}
+                    <RadioGroup.Item class="theme-option" value={theme.id}>
+                        <strong>{theme.name}</strong>
+                        <span class="theme-swatches" aria-hidden="true">
+                            {#each [theme.colors.bg, theme.colors.surface, theme.colors.accent, theme.colors.danger, theme.colors.success, theme.colors.warning, theme.colors.tag] as color (color)}
+                                <i style="background: {color}"></i>
+                            {/each}
+                        </span>
+                    </RadioGroup.Item>
+                {/each}
+            </div>
+        </section>
+    {/each}
+</RadioGroup.Root>
 
 <section class="theme-section">
     <h2>Board</h2>

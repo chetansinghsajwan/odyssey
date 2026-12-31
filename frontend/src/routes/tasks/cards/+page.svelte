@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { ToggleGroup } from "bits-ui";
     import CardTile from "#lib/components/tasks/cards/CardTile.svelte";
     import ListToolbar from "#lib/components/tasks/list/ListToolbar.svelte";
     import { board } from "#lib/session/current.ts";
@@ -8,8 +9,8 @@
     import { orderedStatuses } from "#lib/tasks/status.ts";
     import { passesFilter } from "#lib/tasks/shown.ts";
 
-    /** The status tab picked, or "" for all. */
-    let statusId = $state("");
+    /** The status tab picked, or "all". */
+    let statusId = $state("all");
 
     /** The moment overdue ends are measured against. */
     const now = new Date();
@@ -18,14 +19,14 @@
     const shown = $derived(board.tasks.filter((task) => !task.parentId && passesFilter(task)));
     const ordered = $derived(groupTasks(shown, listState.groupBy, listState.sortBy, board.statuses).flatMap((group) => group.tasks));
     const tabs = $derived([
-        { id: "", label: "All", count: ordered.length },
+        { id: "all", label: "All", count: ordered.length },
         ...orderedStatuses(board.statuses).map((status) => ({
             id: status.id,
             label: status.name,
             count: ordered.filter((task) => task.statusId === status.id).length,
         })),
     ]);
-    const cards = $derived(statusId === "" ? ordered : ordered.filter((task) => task.statusId === statusId));
+    const cards = $derived(statusId === "all" ? ordered : ordered.filter((task) => task.statusId === statusId));
 </script>
 
 <svelte:head>
@@ -37,14 +38,15 @@
 <div class="cards-view">
     <div class="today">{formatLongDay(now)}</div>
 
-    <div class="tabs" role="group" aria-label="Filter by status">
+    <!-- Choosing the open tab again would leave none, so an empty value is ignored. -->
+    <ToggleGroup.Root type="single" class="tabs" aria-label="Filter by status" value={statusId} onValueChange={(id) => id && (statusId = id)}>
         {#each tabs as tab (tab.id)}
-            <button type="button" class:on={tab.id === statusId} aria-pressed={tab.id === statusId} onclick={() => (statusId = tab.id)}>
+            <ToggleGroup.Item value={tab.id}>
                 {tab.label}
                 <span class="count">{tab.count}</span>
-            </button>
+            </ToggleGroup.Item>
         {/each}
-    </div>
+    </ToggleGroup.Root>
 
     {#if cards.length === 0}
         <p class="empty" role="status">No tasks match. Clear a filter or press N to add one.</p>
@@ -72,7 +74,7 @@
 
     /* Wide screens only: on a phone the header above already shows the date. */
     .today,
-    .tabs {
+    .cards-view :global(.tabs) {
         display: none;
     }
 
@@ -81,14 +83,15 @@
         font-size: var(--text-sm);
     }
 
-    .tabs {
+    /* Global inside the view, since bits-ui renders the tabs and Svelte cannot scope them. */
+    .cards-view :global(.tabs) {
         flex: none;
         align-items: center;
         gap: var(--space-1);
         overflow-x: auto;
     }
 
-    .tabs button {
+    .cards-view :global(.tabs button) {
         display: flex;
         flex: none;
         align-items: center;
@@ -103,7 +106,7 @@
         cursor: pointer;
     }
 
-    .tabs button.on {
+    .cards-view :global(.tabs [data-state="on"]) {
         color: var(--accent);
         font-weight: 600;
     }
@@ -123,7 +126,7 @@
         font-weight: 600;
     }
 
-    .on .count {
+    :global([data-state="on"]) .count {
         background: var(--accent);
         color: var(--accent-text);
     }
@@ -139,7 +142,7 @@
             display: block;
         }
 
-        .tabs {
+        .cards-view :global(.tabs) {
             display: flex;
         }
 

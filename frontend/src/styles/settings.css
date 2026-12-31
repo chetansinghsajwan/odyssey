@@ -34,7 +34,7 @@
     cursor: pointer;
 }
 
-.theme-option[aria-pressed="true"] {
+.theme-option[data-state="checked"] {
     border-color: var(--accent);
     outline: 1px solid var(--accent);
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { RadioGroup } from "bits-ui";
     import { categoryColor } from "#lib/finance/category-color.ts";
 
     let {
@@ -10,27 +11,27 @@
     const indexes = [1, 2, 3, 4, 5, 6];
 </script>
 
-<div class="picker" role="radiogroup" aria-label={label}>
+<!-- A radio group: one tab stop, and the arrow keys move between the colors. -->
+<RadioGroup.Root
+    class="color-picker"
+    orientation="horizontal"
+    aria-label={label}
+    value={String(value)}
+    onValueChange={(next) => onchange(Number(next))}
+>
     {#each indexes as index (index)}
-        <button
-            class="swatch"
-            type="button"
-            role="radio"
-            aria-checked={index === value}
-            aria-label="Color {index}"
-            style:background={categoryColor(index)}
-            onclick={() => onchange(index)}
-        ></button>
+        <RadioGroup.Item class="color-swatch" value={String(index)} aria-label="Color {index}" style="background: {categoryColor(index)}" />
     {/each}
-</div>
+</RadioGroup.Root>
 
 <style>
-    .picker {
+    /* Global, since bits-ui renders the elements and Svelte cannot scope a class passed to it. */
+    :global(.color-picker) {
         display: flex;
         gap: var(--space-1);
     }
 
-    .swatch {
+    :global(.color-swatch) {
         width: 1.5rem;
         height: 1.5rem;
         padding: 0;
@@ -39,12 +40,12 @@
         cursor: pointer;
     }
 
-    .swatch[aria-checked="true"] {
+    :global(.color-swatch[data-state="checked"]) {
         outline: 2px solid var(--text);
         outline-offset: 1px;
     }
 
-    .swatch:focus-visible {
+    :global(.color-swatch:focus-visible) {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
