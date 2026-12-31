@@ -662,7 +662,15 @@ type TimeEntry struct {
 	// DurationSeconds How long the work took. Left out while the timer runs.
 	DurationSeconds *int64             `json:"durationSeconds,omitempty"`
 	Id              openapi_types.UUID `json:"id"`
-	IsRunning       bool               `json:"isRunning"`
+
+	// IsRunning True for a timer that has not been stopped, paused or not.
+	IsRunning bool `json:"isRunning"`
+
+	// PausedAt When the running timer was paused. Left out unless it is paused now.
+	PausedAt *time.Time `json:"pausedAt,omitempty"`
+
+	// PausedSeconds How long the running timer spent in its earlier pauses. 0 for a finished entry.
+	PausedSeconds int64 `json:"pausedSeconds"`
 
 	// ProjectId The project the time belongs to. Left out when there is none.
 	ProjectId *openapi_types.UUID `json:"projectId,omitempty"`
@@ -1238,13 +1246,13 @@ type ServerInterface interface {
 	// UpdateTaskComment Change the text of a comment. Only its author can.
 	// (PUT /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId})
 	UpdateTaskComment(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, taskId TaskId, commentId CommentId)
-	// ListTimeEntries List the signed-in user's time entries, the newest first, and always the running timer. At most 500 are returned.
+	// ListTimeEntries List the signed-in user's time entries, the newest first, and always the running timers. At most 500 are returned.
 	// (GET /workspaces/{workspaceId}/time)
 	ListTimeEntries(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, params ListTimeEntriesParams)
 	// CreateTimeEntry Add a finished entry by hand.
 	// (POST /workspaces/{workspaceId}/time)
 	CreateTimeEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
-	// StartTimer Start the timer. A timer that already runs is stopped first.
+	// StartTimer Start a timer. Timers that already run keep running.
 	// (POST /workspaces/{workspaceId}/time/start)
 	StartTimer(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId)
 	// DeleteTimeEntry Remove an entry, running or finished.
@@ -1253,7 +1261,13 @@ type ServerInterface interface {
 	// UpdateTimeEntry Replace the task, project, description, start and duration of a finished entry.
 	// (PUT /workspaces/{workspaceId}/time/{entryId})
 	UpdateTimeEntry(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId)
-	// StopTimer Stop the running timer and fill its duration.
+	// PauseTimer Pause a running timer. Its clock stops until it is resumed or stopped.
+	// (POST /workspaces/{workspaceId}/time/{entryId}/pause)
+	PauseTimer(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId)
+	// ResumeTimer Resume a paused timer.
+	// (POST /workspaces/{workspaceId}/time/{entryId}/resume)
+	ResumeTimer(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId)
+	// StopTimer Stop a running timer, paused or not, and fill its duration without its pauses.
 	// (POST /workspaces/{workspaceId}/time/{entryId}/stop)
 	StopTimer(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId)
 	// ListTransactions List transactions, newest first, by date and then by creation.
@@ -3703,6 +3717,76 @@ func (siw *ServerInterfaceWrapper) UpdateTimeEntry(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// PauseTimer operation middleware
+func (siw *ServerInterfaceWrapper) PauseTimer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "entryId" -------------
+	var entryId TimeEntryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", r.PathValue("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "entryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PauseTimer(w, r, workspaceId, entryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ResumeTimer operation middleware
+func (siw *ServerInterfaceWrapper) ResumeTimer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", r.PathValue("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workspaceId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "entryId" -------------
+	var entryId TimeEntryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", r.PathValue("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "entryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ResumeTimer(w, r, workspaceId, entryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // StopTimer operation middleware
 func (siw *ServerInterfaceWrapper) StopTimer(w http.ResponseWriter, r *http.Request) {
 
@@ -4320,6 +4404,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/time/{entryId}", wrapper.DeleteTimeEntry)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/workspaces/{workspaceId}/time/{entryId}", wrapper.UpdateTimeEntry)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/time/{entryId}/stop", wrapper.StopTimer)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/time/{entryId}/pause", wrapper.PauseTimer)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/time/{entryId}/resume", wrapper.ResumeTimer)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/workspaces/{workspaceId}/habits", wrapper.ListHabits)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/workspaces/{workspaceId}/habits", wrapper.CreateHabit)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/workspaces/{workspaceId}/habits/{habitId}", wrapper.DeleteHabit)
@@ -7181,6 +7267,86 @@ func (response UpdateTimeEntrydefaultJSONResponse) VisitUpdateTimeEntryResponse(
 	return err
 }
 
+type PauseTimerRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	EntryId     TimeEntryId `json:"entryId"`
+}
+
+type PauseTimerResponseObject interface {
+	VisitPauseTimerResponse(w http.ResponseWriter) error
+}
+
+type PauseTimer200JSONResponse TimeEntry
+
+func (response PauseTimer200JSONResponse) VisitPauseTimerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PauseTimerdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response PauseTimerdefaultJSONResponse) VisitPauseTimerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResumeTimerRequestObject struct {
+	WorkspaceId WorkspaceId `json:"workspaceId"`
+	EntryId     TimeEntryId `json:"entryId"`
+}
+
+type ResumeTimerResponseObject interface {
+	VisitResumeTimerResponse(w http.ResponseWriter) error
+}
+
+type ResumeTimer200JSONResponse TimeEntry
+
+func (response ResumeTimer200JSONResponse) VisitResumeTimerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResumeTimerdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response ResumeTimerdefaultJSONResponse) VisitResumeTimerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type StopTimerRequestObject struct {
 	WorkspaceId WorkspaceId `json:"workspaceId"`
 	EntryId     TimeEntryId `json:"entryId"`
@@ -7855,13 +8021,13 @@ type StrictServerInterface interface {
 	// UpdateTaskComment Change the text of a comment. Only its author can.
 	// (PUT /workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId})
 	UpdateTaskComment(ctx context.Context, request UpdateTaskCommentRequestObject) (UpdateTaskCommentResponseObject, error)
-	// ListTimeEntries List the signed-in user's time entries, the newest first, and always the running timer. At most 500 are returned.
+	// ListTimeEntries List the signed-in user's time entries, the newest first, and always the running timers. At most 500 are returned.
 	// (GET /workspaces/{workspaceId}/time)
 	ListTimeEntries(ctx context.Context, request ListTimeEntriesRequestObject) (ListTimeEntriesResponseObject, error)
 	// CreateTimeEntry Add a finished entry by hand.
 	// (POST /workspaces/{workspaceId}/time)
 	CreateTimeEntry(ctx context.Context, request CreateTimeEntryRequestObject) (CreateTimeEntryResponseObject, error)
-	// StartTimer Start the timer. A timer that already runs is stopped first.
+	// StartTimer Start a timer. Timers that already run keep running.
 	// (POST /workspaces/{workspaceId}/time/start)
 	StartTimer(ctx context.Context, request StartTimerRequestObject) (StartTimerResponseObject, error)
 	// DeleteTimeEntry Remove an entry, running or finished.
@@ -7870,7 +8036,13 @@ type StrictServerInterface interface {
 	// UpdateTimeEntry Replace the task, project, description, start and duration of a finished entry.
 	// (PUT /workspaces/{workspaceId}/time/{entryId})
 	UpdateTimeEntry(ctx context.Context, request UpdateTimeEntryRequestObject) (UpdateTimeEntryResponseObject, error)
-	// StopTimer Stop the running timer and fill its duration.
+	// PauseTimer Pause a running timer. Its clock stops until it is resumed or stopped.
+	// (POST /workspaces/{workspaceId}/time/{entryId}/pause)
+	PauseTimer(ctx context.Context, request PauseTimerRequestObject) (PauseTimerResponseObject, error)
+	// ResumeTimer Resume a paused timer.
+	// (POST /workspaces/{workspaceId}/time/{entryId}/resume)
+	ResumeTimer(ctx context.Context, request ResumeTimerRequestObject) (ResumeTimerResponseObject, error)
+	// StopTimer Stop a running timer, paused or not, and fill its duration without its pauses.
 	// (POST /workspaces/{workspaceId}/time/{entryId}/stop)
 	StopTimer(ctx context.Context, request StopTimerRequestObject) (StopTimerResponseObject, error)
 	// ListTransactions List transactions, newest first, by date and then by creation.
@@ -10078,6 +10250,60 @@ func (sh *strictHandler) UpdateTimeEntry(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateTimeEntryResponseObject); ok {
 		if err := validResponse.VisitUpdateTimeEntryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PauseTimer operation middleware
+func (sh *strictHandler) PauseTimer(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId) {
+	var request PauseTimerRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.EntryId = entryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PauseTimer(ctx, request.(PauseTimerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PauseTimer")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PauseTimerResponseObject); ok {
+		if err := validResponse.VisitPauseTimerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ResumeTimer operation middleware
+func (sh *strictHandler) ResumeTimer(w http.ResponseWriter, r *http.Request, workspaceId WorkspaceId, entryId TimeEntryId) {
+	var request ResumeTimerRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.EntryId = entryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ResumeTimer(ctx, request.(ResumeTimerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ResumeTimer")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ResumeTimerResponseObject); ok {
+		if err := validResponse.VisitResumeTimerResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

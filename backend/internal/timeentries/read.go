@@ -14,7 +14,7 @@ import (
 const maxListed = 500
 
 // entryColumns are the columns of an entry row, in the order scanEntry reads them.
-const entryColumns = `id, task_id, project_id, description, started_at, EXTRACT(EPOCH FROM duration)::bigint, is_running, created_at, updated_at`
+const entryColumns = `id, task_id, project_id, description, started_at, EXTRACT(EPOCH FROM duration)::bigint, is_running, paused_at, paused_seconds, created_at, updated_at`
 
 // scanEntry reads one row of entryColumns.
 func scanEntry(row pgx.Row) (Entry, error) {
@@ -22,7 +22,7 @@ func scanEntry(row pgx.Row) (Entry, error) {
 
 	err := row.Scan(
 		&entry.ID, &entry.TaskID, &entry.ProjectID, &entry.Description, &entry.StartedAt,
-		&entry.DurationSeconds, &entry.IsRunning, &entry.CreatedAt, &entry.UpdatedAt,
+		&entry.DurationSeconds, &entry.IsRunning, &entry.PausedAt, &entry.PausedSeconds, &entry.CreatedAt, &entry.UpdatedAt,
 	)
 
 	return entry, err
@@ -30,7 +30,7 @@ func scanEntry(row pgx.Row) (Entry, error) {
 
 // List returns the user's entries of the workspace, the newest first. From keeps the entries that
 // start at or after it and to keeps the entries that start before it; nil leaves that end open.
-// The running timer is always returned, whatever the range.
+// The running timers are always returned, whatever the range.
 func (s *Service) List(ctx context.Context, workspaceID, userID uuid.UUID, from, to *time.Time) ([]Entry, error) {
 	rows, err := s.pool.Query(ctx,
 		`SELECT `+entryColumns+`

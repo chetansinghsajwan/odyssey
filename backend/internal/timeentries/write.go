@@ -128,8 +128,7 @@ func (s *Service) Create(ctx context.Context, workspaceID, userID uuid.UUID, in 
 	return entry, nil
 }
 
-// Start begins the timer for the user. A timer that already runs is stopped first, because a
-// user has one timer at a time.
+// Start begins a new timer for the user. Timers that already run keep running.
 func (s *Service) Start(ctx context.Context, workspaceID, userID uuid.UUID, in StartInput) (Entry, error) {
 	description, err := checkDescription(in.Description)
 	if err != nil {
@@ -152,21 +151,12 @@ func (s *Service) Start(ctx context.Context, workspaceID, userID uuid.UUID, in S
 		return Entry{}, err
 	}
 
-	_, err = tx.Exec(ctx, stopSQL+` WHERE user_id = $1 AND is_running AND deleted_at IS NULL`, userID)
-	if err != nil {
-		return Entry{}, fmt.Errorf("stop the running timer: %w", err)
-	}
-
 	entry, err := scanEntry(tx.QueryRow(ctx,
 		`INSERT INTO time_entries (workspace_id, user_id, task_id, project_id, description, started_at, is_running)
 		VALUES ($1, $2, $3, $4, $5, now(), TRUE)
 		RETURNING `+entryColumns,
 		workspaceID, userID, in.TaskID, in.ProjectID, description,
 	))
-	if dbx.IsUniqueViolation(err) {
-		return Entry{}, conflict("A timer is already starting. Try again.")
-	}
-
 	if err != nil {
 		return Entry{}, fmt.Errorf("insert the running timer: %w", err)
 	}
@@ -180,10 +170,12 @@ func (s *Service) Start(ctx context.Context, workspaceID, userID uuid.UUID, in S
 }
 
 // stopSQL is the start of the statement that stops a running timer: it fills the duration from
-// the clock and clears the flag. A WHERE clause follows.
-const stopSQL = `UPDATE time_entries SET is_running = FALSE, duration = GREATEST(now() - started_at, interval '1 second')`
+// the clock, leaving out the pauses, and clears the flag and the pauses. A WHERE clause follows.
+const stopSQL = `UPDATE time_entries
+	SET is_running = FALSE, paused_at = NULL, paused_seconds = 0,
+		duration = GREATEST(COALESCE(paused_at, now()) - started_at - paused_seconds * interval '1 second', interval '1 second')`
 
-// Stop ends the running timer of the user and fills its duration.
+// Stop ends one of the user's running timers, paused or not, and fills its duration.
 func (s *Service) Stop(ctx context.Context, workspaceID, userID, entryID uuid.UUID) (Entry, error) {
 	entry, err := scanEntry(s.pool.QueryRow(ctx,
 		stopSQL+` WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND is_running AND deleted_at IS NULL
@@ -196,6 +188,49 @@ func (s *Service) Stop(ctx context.Context, workspaceID, userID, entryID uuid.UU
 
 	if err != nil {
 		return Entry{}, fmt.Errorf("stop the timer: %w", err)
+	}
+
+	return entry, nil
+}
+
+// Pause stops the clock of one of the user's running timers without finishing the entry.
+func (s *Service) Pause(ctx context.Context, workspaceID, userID, entryID uuid.UUID) (Entry, error) {
+	entry, err := scanEntry(s.pool.QueryRow(ctx,
+		`UPDATE time_entries SET paused_at = now()
+		WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND is_running AND paused_at IS NULL
+			AND deleted_at IS NULL
+		RETURNING `+entryColumns,
+		entryID, workspaceID, userID,
+	))
+	if dbx.IsNoRows(err) {
+		return Entry{}, conflict("That entry is not a running timer, or it is paused already.")
+	}
+
+	if err != nil {
+		return Entry{}, fmt.Errorf("pause the timer: %w", err)
+	}
+
+	return entry, nil
+}
+
+// Resume starts the clock of one of the user's paused timers again, adding the pause to its
+// earlier ones.
+func (s *Service) Resume(ctx context.Context, workspaceID, userID, entryID uuid.UUID) (Entry, error) {
+	entry, err := scanEntry(s.pool.QueryRow(ctx,
+		`UPDATE time_entries
+		SET paused_seconds = paused_seconds + GREATEST(EXTRACT(EPOCH FROM now() - paused_at)::bigint, 0),
+			paused_at = NULL
+		WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND paused_at IS NOT NULL
+			AND deleted_at IS NULL
+		RETURNING `+entryColumns,
+		entryID, workspaceID, userID,
+	))
+	if dbx.IsNoRows(err) {
+		return Entry{}, conflict("That timer is not paused.")
+	}
+
+	if err != nil {
+		return Entry{}, fmt.Errorf("resume the timer: %w", err)
 	}
 
 	return entry, nil

@@ -1,5 +1,5 @@
 // Package timeentries holds a user's tracked time: entries with a start and a duration, which may
-// be linked to a task, and the one timer that can run at a time. It talks to the database and
+// be linked to a task, and the timers that run now, of which there may be several. It talks to the database and
 // knows nothing about HTTP. An entry belongs to the workspace it was tracked in, and only its
 // owner reads or changes it. The caller has already checked that the user belongs to the workspace.
 package timeentries
@@ -88,8 +88,15 @@ type Entry struct {
 	// DurationSeconds is how long the work took. Nil while the timer runs.
 	DurationSeconds *int64
 
-	// IsRunning is true for the timer that has not been stopped.
+	// IsRunning is true for a timer that has not been stopped, paused or not.
 	IsRunning bool
+
+	// PausedAt is when the running timer was paused. Nil unless it is paused now.
+	PausedAt *time.Time
+
+	// PausedSeconds is how long the running timer spent in its earlier pauses. A finished entry
+	// has 0, as its duration already leaves them out.
+	PausedSeconds int64
 
 	// CreatedAt is when the entry was written.
 	CreatedAt time.Time
@@ -117,7 +124,7 @@ type EntryInput struct {
 	DurationSeconds int64
 }
 
-// StartInput is what a client sends to start the timer.
+// StartInput is what a client sends to start a timer.
 type StartInput struct {
 	// TaskID is the task the time is spent on. Nil means no task.
 	TaskID *uuid.UUID

@@ -168,18 +168,15 @@ func TestStartStopFillsTheDuration(t *testing.T) {
 	}
 }
 
-func TestStartStopsTheTimerThatAlreadyRuns(t *testing.T) {
+func TestSeveralTimersRunAtOnce(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
 
-	first, err := f.service.Start(ctx, f.workspaceID, f.userID, timeentries.StartInput{Description: "one"})
-	if err != nil {
-		t.Fatalf("Start: %v", err)
-	}
-
-	_, err = f.service.Start(ctx, f.workspaceID, f.userID, timeentries.StartInput{Description: "two"})
-	if err != nil {
-		t.Fatalf("a second Start: %v", err)
+	for _, description := range []string{"one", "two"} {
+		_, err := f.service.Start(ctx, f.workspaceID, f.userID, timeentries.StartInput{Description: description})
+		if err != nil {
+			t.Fatalf("Start %q: %v", description, err)
+		}
 	}
 
 	list, err := f.service.List(ctx, f.workspaceID, f.userID, nil, nil)
@@ -187,18 +184,67 @@ func TestStartStopsTheTimerThatAlreadyRuns(t *testing.T) {
 		t.Fatalf("List = %v, %v, want two entries", list, err)
 	}
 
-	running := 0
-
 	for _, entry := range list {
-		if entry.IsRunning {
-			running++
-		} else if entry.ID != first.ID {
-			t.Errorf("the finished entry is %v, want the first timer", entry.ID)
+		if !entry.IsRunning {
+			t.Errorf("entry %q is stopped, want both timers running", entry.Description)
 		}
 	}
+}
 
-	if running != 1 {
-		t.Errorf("%d timers run, want 1", running)
+func TestPauseAndResumeKeepTheTimerRunning(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+
+	running, err := f.service.Start(ctx, f.workspaceID, f.userID, timeentries.StartInput{Description: "focus"})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+
+	paused, err := f.service.Pause(ctx, f.workspaceID, f.userID, running.ID)
+	if err != nil {
+		t.Fatalf("Pause: %v", err)
+	}
+
+	if !paused.IsRunning || paused.PausedAt == nil {
+		t.Fatalf("Pause = %+v, want a running entry with a pause", paused)
+	}
+
+	_, err = f.service.Pause(ctx, f.workspaceID, f.userID, running.ID)
+	if kindOf(err) != timeentries.KindConflict {
+		t.Errorf("a second Pause error = %v, want a conflict", err)
+	}
+
+	resumed, err := f.service.Resume(ctx, f.workspaceID, f.userID, running.ID)
+	if err != nil {
+		t.Fatalf("Resume: %v", err)
+	}
+
+	if !resumed.IsRunning || resumed.PausedAt != nil || resumed.PausedSeconds < 0 {
+		t.Fatalf("Resume = %+v, want a running entry with no pause", resumed)
+	}
+
+	_, err = f.service.Resume(ctx, f.workspaceID, f.userID, running.ID)
+	if kindOf(err) != timeentries.KindConflict {
+		t.Errorf("a second Resume error = %v, want a conflict", err)
+	}
+
+	_, err = f.service.Pause(ctx, f.workspaceID, f.userID, running.ID)
+	if err != nil {
+		t.Fatalf("Pause again: %v", err)
+	}
+
+	stopped, err := f.service.Stop(ctx, f.workspaceID, f.userID, running.ID)
+	if err != nil {
+		t.Fatalf("Stop a paused timer: %v", err)
+	}
+
+	if stopped.IsRunning || stopped.PausedAt != nil || stopped.PausedSeconds != 0 || stopped.DurationSeconds == nil {
+		t.Errorf("Stop = %+v, want a finished entry with a duration and no pauses", stopped)
+	}
+
+	_, err = f.service.Pause(ctx, f.workspaceID, f.userID, running.ID)
+	if kindOf(err) != timeentries.KindConflict {
+		t.Errorf("Pause of a finished entry error = %v, want a conflict", err)
 	}
 }
 
@@ -288,6 +334,11 @@ func TestAnotherUserCannotSeeChangeStopOrDeleteAnEntry(t *testing.T) {
 	_, err = f.service.Stop(ctx, f.workspaceID, f.otherUserID, running.ID)
 	if kindOf(err) != timeentries.KindConflict {
 		t.Errorf("Stop as another user error = %v, want a conflict", err)
+	}
+
+	_, err = f.service.Pause(ctx, f.workspaceID, f.otherUserID, running.ID)
+	if kindOf(err) != timeentries.KindConflict {
+		t.Errorf("Pause as another user error = %v, want a conflict", err)
 	}
 
 	err = f.service.Delete(ctx, f.workspaceID, f.otherUserID, entry.ID)

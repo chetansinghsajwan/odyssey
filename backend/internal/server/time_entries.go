@@ -17,6 +17,8 @@ func toAPITimeEntry(entry timeentries.Entry) api.TimeEntry {
 		StartedAt:       entry.StartedAt,
 		DurationSeconds: entry.DurationSeconds,
 		IsRunning:       entry.IsRunning,
+		PausedAt:        entry.PausedAt,
+		PausedSeconds:   entry.PausedSeconds,
 		CreatedAt:       entry.CreatedAt,
 		UpdatedAt:       entry.UpdatedAt,
 	}
@@ -83,7 +85,7 @@ func (s Server) CreateTimeEntry(ctx context.Context, request api.CreateTimeEntry
 	return api.CreateTimeEntry201JSONResponse(toAPITimeEntry(entry)), nil
 }
 
-// StartTimer starts the signed-in user's timer.
+// StartTimer starts a new timer for the signed-in user.
 func (s Server) StartTimer(ctx context.Context, request api.StartTimerRequestObject) (api.StartTimerResponseObject, error) {
 	err := s.authorize(ctx, request.WorkspaceId)
 	if err != nil {
@@ -108,7 +110,7 @@ func (s Server) StartTimer(ctx context.Context, request api.StartTimerRequestObj
 	return api.StartTimer201JSONResponse(toAPITimeEntry(entry)), nil
 }
 
-// StopTimer stops the signed-in user's running timer.
+// StopTimer stops one of the signed-in user's running timers.
 func (s Server) StopTimer(ctx context.Context, request api.StopTimerRequestObject) (api.StopTimerResponseObject, error) {
 	err := s.authorize(ctx, request.WorkspaceId)
 	if err != nil {
@@ -126,6 +128,46 @@ func (s Server) StopTimer(ctx context.Context, request api.StopTimerRequestObjec
 	}
 
 	return api.StopTimer200JSONResponse(toAPITimeEntry(entry)), nil
+}
+
+// PauseTimer pauses one of the signed-in user's running timers.
+func (s Server) PauseTimer(ctx context.Context, request api.PauseTimerRequestObject) (api.PauseTimerResponseObject, error) {
+	err := s.authorize(ctx, request.WorkspaceId)
+	if err != nil {
+		return nil, err
+	}
+
+	userID, err := currentUserID(ctx, "pause-timer")
+	if err != nil {
+		return nil, err
+	}
+
+	entry, err := s.TimeEntries.Pause(ctx, request.WorkspaceId, userID, request.EntryId)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.PauseTimer200JSONResponse(toAPITimeEntry(entry)), nil
+}
+
+// ResumeTimer resumes one of the signed-in user's paused timers.
+func (s Server) ResumeTimer(ctx context.Context, request api.ResumeTimerRequestObject) (api.ResumeTimerResponseObject, error) {
+	err := s.authorize(ctx, request.WorkspaceId)
+	if err != nil {
+		return nil, err
+	}
+
+	userID, err := currentUserID(ctx, "resume-timer")
+	if err != nil {
+		return nil, err
+	}
+
+	entry, err := s.TimeEntries.Resume(ctx, request.WorkspaceId, userID, request.EntryId)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.ResumeTimer200JSONResponse(toAPITimeEntry(entry)), nil
 }
 
 // UpdateTimeEntry replaces one of the signed-in user's finished entries.

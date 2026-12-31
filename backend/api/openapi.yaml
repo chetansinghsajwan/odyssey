@@ -425,7 +425,7 @@ paths:
       - $ref: "#/components/parameters/WorkspaceId"
     get:
       operationId: listTimeEntries
-      summary: List the signed-in user's time entries, the newest first, and always the running timer. At most 500 are returned.
+      summary: List the signed-in user's time entries, the newest first, and always the running timers. At most 500 are returned.
       parameters:
         - name: from
           in: query
@@ -473,7 +473,7 @@ paths:
       - $ref: "#/components/parameters/WorkspaceId"
     post:
       operationId: startTimer
-      summary: Start the timer. A timer that already runs is stopped first.
+      summary: Start a timer. Timers that already run keep running.
       requestBody:
         required: true
         content:
@@ -525,10 +525,42 @@ paths:
       - $ref: "#/components/parameters/TimeEntryId"
     post:
       operationId: stopTimer
-      summary: Stop the running timer and fill its duration.
+      summary: Stop a running timer, paused or not, and fill its duration without its pauses.
       responses:
         "200":
           description: The finished entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/time/{entryId}/pause:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TimeEntryId"
+    post:
+      operationId: pauseTimer
+      summary: Pause a running timer. Its clock stops until it is resumed or stopped.
+      responses:
+        "200":
+          description: The paused entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeEntry"
+        default:
+          $ref: "#/components/responses/Failure"
+  /workspaces/{workspaceId}/time/{entryId}/resume:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+      - $ref: "#/components/parameters/TimeEntryId"
+    post:
+      operationId: resumeTimer
+      summary: Resume a paused timer.
+      responses:
+        "200":
+          description: The running entry.
           content:
             application/json:
               schema:
@@ -1983,7 +2015,7 @@ components:
           description: The point in time the note is about. Left out, it is now.
     TimeEntry:
       type: object
-      required: [id, description, startedAt, isRunning, createdAt, updatedAt]
+      required: [id, description, startedAt, isRunning, pausedSeconds, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -2007,6 +2039,15 @@ components:
           description: How long the work took. Left out while the timer runs.
         isRunning:
           type: boolean
+          description: True for a timer that has not been stopped, paused or not.
+        pausedAt:
+          type: string
+          format: date-time
+          description: When the running timer was paused. Left out unless it is paused now.
+        pausedSeconds:
+          type: integer
+          format: int64
+          description: How long the running timer spent in its earlier pauses. 0 for a finished entry.
         createdAt:
           type: string
           format: date-time

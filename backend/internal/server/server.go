@@ -50,7 +50,7 @@ type Dependencies struct {
 	// Notes holds the journal notes of a user.
 	Notes *notes.Service
 
-	// TimeEntries holds the tracked time of a user and the timer.
+	// TimeEntries holds the tracked time of a user and the timers that run now.
 	TimeEntries *timeentries.Service
 
 	// Habits holds the daily habits of a user and the days they were done.
