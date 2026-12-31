@@ -1,92 +1,52 @@
 <script lang="ts">
-    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
-    import X from "@lucide/svelte/icons/x";
-    import { onMount } from "svelte";
-    import { finance } from "#lib/finance/current.ts";
-    import { todayDate } from "@odyssey/mochi/dates.ts";
-    import { emptyFields, fieldsFromTransaction } from "#lib/finance/tx-form.ts";
-    import type { Transaction } from "#lib/finance/types.ts";
-    import TransactionForm from "./TransactionForm.svelte";
-    import Button from "@odyssey/mochi/components/Button.svelte";
     import Dialog from "@odyssey/mochi/components/Dialog.svelte";
+    import type { TxOpenState } from "#lib/finance/tx-query.ts";
+    import type { Transaction } from "#lib/finance/types.ts";
+    import TransactionEdit from "./TransactionEdit.svelte";
+    import TransactionView from "./TransactionView.svelte";
 
     let {
-        id,
+        open,
+        onedit,
+        ondismiss,
         onclose,
         ondone,
         ondelete,
     }: {
-        /** The transaction to edit, or undefined to create one. */
-        id?: string;
+        /** What is open: a transaction to view or edit, or a new one. */
+        open: Exclude<TxOpenState, { mode: "none" }>;
+        /** Moves from the view to the edit form. */
+        onedit: () => void;
+        /** Closes the view, or a press outside it. */
+        ondismiss: () => void;
+        /** Closes the form: an edit goes back to the view, and a new one just closes. */
         onclose: () => void;
         ondone: (tx: Transaction, notice: string | null) => void;
         ondelete: () => void;
     } = $props();
 
-    let tx = $state<Transaction>();
-    let loadMessage = $state<string | null>(null);
-
-    const isReady = $derived(id === undefined || tx !== undefined);
-
-    onMount(() => {
-        if (id === undefined) {
-            return;
-        }
-
-        void finance.fetchTransaction(id).then((answer) => {
-            if (answer.ok) {
-                tx = answer.data;
-            } else {
-                loadMessage = answer.message;
-            }
-        });
-    });
-
-    /** The fields a new transaction starts with: today, in the account used last. */
-    function newFields() {
-        return emptyFields(todayDate(), finance.lastAccountId || finance.accounts[0]?.id || "");
-    }
+    const id = $derived(open.mode === "new" ? undefined : open.id);
+    const label = $derived(
+        open.mode === "view" ? "Transaction" : open.mode === "edit" ? "Edit transaction" : "Add transaction",
+    );
 </script>
 
-<Dialog onclose={onclose} label={id === undefined ? "Add transaction" : "Edit transaction"} width="min(35rem, calc(100% - 2rem))" sheet handlesEscape={false}>
-    {#if loadMessage}
-        <div class="state">
-            <p class="form-error" role="alert">{loadMessage}</p>
-            <Button icon={X} label="Close" onclick={onclose} />
-        </div>
-    {:else if !isReady}
-        <div class="state"><Skeleton rows={3} /></div>
-    {:else}
-        <TransactionForm
-            initial={tx ? fieldsFromTransaction(tx) : newFields()}
-            {tx}
-            {onclose}
-            {ondone}
-            {ondelete}
-        />
-    {/if}
+<!-- One dialog for viewing, editing and adding, so moving between them swaps the content in place.
+     Only the view closes on a press outside: the form asks first through its own close button. -->
+<Dialog
+    onclose={open.mode === "view" ? ondismiss : onclose}
+    {label}
+    width="min(100% - 3rem, 35rem)"
+    height="min(100% - 3rem, 46rem)"
+    sheet
+    dismissOnOutside={open.mode === "view"}
+    handlesEscape={false}
+>
+    {#key `${id}:${open.mode}`}
+        {#if open.mode === "view"}
+            <TransactionView id={open.id} {onedit} onclose={ondismiss} />
+        {:else}
+            <TransactionEdit {id} {onclose} {ondone} {ondelete} />
+        {/if}
+    {/key}
 </Dialog>
-
-<style>
-    .state {
-        margin: 0;
-        padding: var(--space-4);
-    }
-
-    /* On a phone the form fills the sheet. */
-    :global(.dialog) :global(.form) {
-        height: 100%;
-        max-height: none;
-    }
-
-    :global(.dialog) :global(.body) {
-        flex: 1;
-    }
-
-    @media (min-width: 48rem) {
-        :global(.dialog) :global(.form) {
-            height: auto;
-            max-height: calc(100dvh - 2rem);
-        }
-    }
-</style>

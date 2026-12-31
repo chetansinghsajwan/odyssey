@@ -1,7 +1,7 @@
 /**
- * Which transaction dialog or panel is open, kept in the page address so that it can be linked,
+ * Which transaction dialog is open, kept in the page address so that it can be linked,
  * reloaded and closed with the browser's back button:
- * - `?tx=<id>` shows a transaction in the side panel.
+ * - `?tx=<id>` shows a transaction in the dialog.
  * - `?tx=<id>&edit` edits it in the dialog.
  * - `?new` creates one in the dialog.
  */

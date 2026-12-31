@@ -20,7 +20,6 @@
     import TimeGrid from "#lib/components/calendar/TimeGrid.svelte";
     import Timeline from "#lib/components/calendar/Timeline.svelte";
     import TransactionDialog from "#lib/components/finance/TransactionDialog.svelte";
-    import TransactionPanel from "#lib/components/finance/TransactionPanel.svelte";
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
     import TaskDialog from "#lib/components/tasks/TaskDialog.svelte";
     import { finance } from "#lib/finance/current.ts";
@@ -49,9 +48,6 @@
 
     /** The message about a task move that failed, or null. */
     let moveMessage = $state<string | null>(null);
-
-    /** Counts saved edits of a transaction, so its panel reads the saved version again. */
-    let savedEdits = $state(0);
 
     const route = $derived(parseRoute(page.url.searchParams, today));
     const panel = $derived(parsePanel(page.url.searchParams));
@@ -138,7 +134,7 @@
         void goto(`${page.url.pathname}${query}`, { replace: true, reset: false });
     }
 
-    /** Moves the transaction panel or dialog, clearing the task panel, since one shows at a time. */
+    /** Moves the transaction dialog, clearing the task panel, since one shows at a time. */
     function showTransaction(state: TxOpenState, replace = false) {
         const search = withPanel(page.url.searchParams, { kind: "none" });
 
@@ -195,7 +191,7 @@
         void data.reload();
     }
 
-    /** Closes the transaction dialog: an edit goes back to its panel. */
+    /** Closes the transaction form: an edit goes back to its view. */
     function closeTransactionDialog() {
         showTransaction(txState.mode === "edit" ? { mode: "view", id: txState.id } : { mode: "none" }, true);
     }
@@ -203,7 +199,6 @@
     /** After an edit is saved, show the saved transaction and read the days again. */
     function onTransactionSaved(tx: Transaction, notice: string | null) {
         finance.notice = notice;
-        savedEdits++;
         showTransaction({ mode: "view", id: tx.id }, true);
         reloadTransactions();
     }
@@ -326,33 +321,24 @@
 
         <TaskDialog />
 
-        {#if txState.mode === "view" || txState.mode === "edit"}
-            {#key savedEdits}
-                <TransactionPanel
-                    id={txState.id}
-                    onedit={() => showTransaction({ mode: "edit", id: txState.id })}
-                    onclose={() => {
-                        showTransaction({ mode: "none" }, true);
-                        reloadTransactions();
-                    }}
-                />
-            {/key}
-        {/if}
     </div>
 
     {#if panel.kind === "new"}
         <CreateDialog startDate={createDay} />
     {/if}
 
-    {#if txState.mode === "edit"}
-        {#key txState.id}
-            <TransactionDialog
-                id={txState.id}
-                onclose={closeTransactionDialog}
-                ondone={onTransactionSaved}
-                ondelete={onTransactionDeleted}
-            />
-        {/key}
+    {#if txState.mode === "view" || txState.mode === "edit"}
+        <TransactionDialog
+            open={txState}
+            onedit={() => showTransaction({ mode: "edit", id: txState.id })}
+            ondismiss={() => {
+                showTransaction({ mode: "none" }, true);
+                reloadTransactions();
+            }}
+            onclose={closeTransactionDialog}
+            ondone={onTransactionSaved}
+            ondelete={onTransactionDeleted}
+        />
     {/if}
 
     {#if dueRule}

@@ -9,7 +9,7 @@ export type Layers = { tasks: boolean; transactions: boolean };
 
 /**
  * What the calendar page is showing. It lives in the URL query next to the task and
- * transaction panel parameters, so a reload and a shared link keep it:
+ * transaction dialog parameters, so a reload and a shared link keep it:
  * - `view=timeline` is the agenda. The calendar is the default and leaves no parameter.
  * - `scale=week` or `scale=day`. The month is the default.
  * - `date=2026-12-14` is the day the period is around. Today is the default.

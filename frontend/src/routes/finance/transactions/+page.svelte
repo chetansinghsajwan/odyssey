@@ -8,7 +8,6 @@
     import DayGroup from "#lib/components/finance/DayGroup.svelte";
     import SideColumn from "#lib/components/finance/SideColumn.svelte";
     import TransactionFilters from "#lib/components/finance/TransactionFilters.svelte";
-    import TransactionPanel from "#lib/components/finance/TransactionPanel.svelte";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { todayDate } from "@odyssey/mochi/dates.ts";
@@ -46,7 +45,7 @@
         }
     }
 
-    /** Opens a transaction in the side panel. */
+    /** Opens a transaction in the dialog. */
     function openTransaction(tx: Transaction) {
         show({ mode: "view", id: tx.id });
     }
@@ -82,15 +81,7 @@
         <BulkTransactionBar />
     {/if}
 
-    {#if selectedId}
-        <TransactionPanel
-            id={selectedId}
-            onedit={() => show({ mode: "edit", id: selectedId })}
-            onclose={() => show({ mode: "none" }, true)}
-        />
-    {:else}
-        <SideColumn {today} />
-    {/if}
+    <SideColumn {today} />
 </div>
 
 <style>

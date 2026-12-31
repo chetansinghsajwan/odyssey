@@ -34,18 +34,18 @@
         void showTransaction(state, replace);
     }
 
-    /** Closes the dialog: an edit goes back to the transaction's panel, and a new one just closes. */
+    /** Closes the form: an edit goes back to the transaction's view, and a new one just closes. */
     function closeDialog() {
         show(open.mode === "edit" ? { mode: "view", id: open.id } : { mode: "none" }, true);
     }
 
-    /** After a save: show the saved transaction beside the list, or just close on other pages. */
+    /** After a save: show the saved transaction on the transactions page, or just close on other pages. */
     function onSaved(tx: Transaction, notice: string | null) {
         finance.notice = notice;
         show(isTransactionsPage ? { mode: "view", id: tx.id } : { mode: "none" }, true);
     }
 
-    /** N opens a new transaction when not typing, and Esc closes the panel. */
+    /** N opens a new transaction when not typing, and Esc closes the view. */
     function onkeydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
             return;
@@ -99,17 +99,15 @@
             {/key}
         </div>
 
-        {#if open.mode === "new"}
-            <TransactionDialog onclose={closeDialog} ondone={onSaved} ondelete={closeDialog} />
-        {:else if open.mode === "edit"}
-            {#key open.id}
-                <TransactionDialog
-                    id={open.id}
-                    onclose={closeDialog}
-                    ondone={onSaved}
-                    ondelete={() => show({ mode: "none" }, true)}
-                />
-            {/key}
+        {#if open.mode !== "none"}
+            <TransactionDialog
+                {open}
+                onedit={() => open.mode === "view" && show({ mode: "edit", id: open.id })}
+                ondismiss={() => show({ mode: "none" }, true)}
+                onclose={closeDialog}
+                ondone={onSaved}
+                ondelete={() => show({ mode: "none" }, true)}
+            />
         {/if}
     {/if}
 </div>

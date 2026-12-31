@@ -320,15 +320,19 @@
 </form>
 
 <style>
+    /* The dialog keeps its height, so only the body scrolls under the header. */
     .form {
         display: flex;
         flex-direction: column;
+        height: 100%;
         max-height: calc(100dvh - 2rem);
     }
 
     .body {
         display: flex;
+        flex: 1;
         flex-direction: column;
+        min-height: 0;
         gap: var(--space-3);
         padding: var(--space-4) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
         overflow-y: auto;

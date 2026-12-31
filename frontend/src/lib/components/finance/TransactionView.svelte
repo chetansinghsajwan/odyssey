@@ -3,7 +3,6 @@
     import { ask } from "@odyssey/mochi/confirm/current.ts";
     import FileText from "@lucide/svelte/icons/file-text";
     import Pencil from "@lucide/svelte/icons/pencil";
-    import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
     import { untrack } from "svelte";
     import { finance } from "#lib/finance/current.ts";
@@ -16,12 +15,13 @@
     import { accountName, signedAmount } from "#lib/finance/row.ts";
     import { payeeStats } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";
-    import { panel } from "@odyssey/mochi/motion.ts";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
     import TagChip from "../tasks/TagChip.svelte";
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
+    import DialogHeader from "@odyssey/mochi/components/DialogHeader.svelte";
+    import DeleteMenu from "../DeleteMenu.svelte";
 
     let {
         id,
@@ -81,7 +81,7 @@
         return item.payee ? `${kind} ${link} ${item.payee}` : kind;
     }
 
-    /** Asks before deleting, then removes the transaction and closes the panel. */
+    /** Asks before deleting, then removes the transaction and closes the dialog. */
     async function remove() {
         if (!tx || !await ask(`Delete this ${tx.kind} of ${formatMoney(tx.amountMinor, { currency: tx.currencyCode })}?`)) {
             return;
@@ -156,16 +156,20 @@
     }
 </script>
 
-<aside class="panel" aria-label="Transaction" in:panel>
-    <header class="head">
-        <h2>{tx ? heading(tx) : "Transaction"}</h2>
+<!-- The read-only side of the transaction dialog. The edit form shares its header buttons. -->
+<div class="view">
+    <DialogHeader>
+        {#snippet left()}
+            <Button round icon={X} label="Close" hint="Esc" onclick={onclose} />
+        {/snippet}
 
-        {#if tx}
-            <Button icon={Pencil} label="Edit transaction" onclick={onedit} />
-        {/if}
-
-        <Button icon={X} label="Close" hint="Esc" onclick={onclose} />
-    </header>
+        {#snippet right()}
+            {#if tx}
+                <DeleteMenu label="Delete transaction" ondelete={remove} />
+                <Button round icon={Pencil} label="Edit transaction" kind="primary" onclick={onedit} />
+            {/if}
+        {/snippet}
+    </DialogHeader>
 
     {#if loadMessage}
         <p class="form-error pad" role="alert">{loadMessage}</p>
@@ -173,6 +177,7 @@
         <div class="pad"><Skeleton rows={3} /></div>
     {:else}
         <div class="body">
+            <h2>{heading(tx)}</h2>
             <p class="big {tx.kind}">{signedAmount(tx)}</p>
 
             <dl class="meta">
@@ -296,89 +301,42 @@
             {#if message}
                 <p class="form-error" role="alert">{message}</p>
             {/if}
-        </div>
 
-        <footer class="foot">
-            <Button icon={Trash} label="Delete transaction" kind="danger" disabled={isBusy} onclick={remove} />
-            <span class="hint end">
+            <p class="hint stamp">
                 Added {formatMoment(tx.createdAt)}.
                 {#if tx.updatedAt !== tx.createdAt}
                     Edited {formatMoment(tx.updatedAt)}.
                 {/if}
-            </span>
-        </footer>
+            </p>
+        </div>
     {/if}
-</aside>
+</div>
 
 <style>
-    /* Below 64rem the panel covers the screen: beside a list it would leave the list too narrow. */
-    .panel {
-        position: fixed;
-        inset: 0;
-        z-index: 20;
+    /* The dialog keeps its height, so only the body scrolls under the header. */
+    .view {
         display: flex;
         flex-direction: column;
-        min-width: 0;
-        padding-top: env(safe-area-inset-top);
-        padding-bottom: env(safe-area-inset-bottom);
-        overflow: hidden;
-        background: var(--surface);
-    }
-
-    .body {
-        flex: 1;
-    }
-
-    @media (min-width: 64rem) {
-        .panel {
-            position: static;
-            z-index: auto;
-            flex: 0 0 26.5rem;
-            align-self: flex-start;
-            max-height: calc(100dvh - 7rem);
-            padding-top: var(--space-4);
-            padding-bottom: var(--space-4);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-large);
-        }
-
-        .body {
-            flex: initial;
-        }
-    }
-
-    .head,
-    .foot {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-3) var(--space-4);
-    }
-
-    .head {
-        border-bottom: 1px solid var(--border);
-    }
-
-    .foot {
-        border-top: 1px solid var(--border);
+        height: 100%;
+        max-height: calc(100dvh - 2rem);
     }
 
     h2 {
-        flex: 1;
-        min-width: 0;
         margin: 0;
-        overflow: hidden;
-        font-size: var(--text-md);
+        font-size: var(--text-xl);
         font-weight: 600;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
     }
 
     .body {
         display: flex;
+        flex: 1;
         flex-direction: column;
         gap: var(--space-4);
-        padding: var(--space-4);
+        min-height: 0;
+        padding: var(--space-4) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
         overflow-y: auto;
     }
 
@@ -515,9 +473,8 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .end {
-        flex: 1;
-        text-align: right;
+    .stamp {
+        margin: 0;
     }
 
     .form-error {

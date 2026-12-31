@@ -5,10 +5,10 @@ import type { Move } from "./reschedule";
 
 /** What the pieces of the calendar can ask the page to do. The page provides them once. */
 export type CalendarActions = {
-    /** Opens the side panel of a task. */
+    /** Opens the dialog of a task. */
     openTask(taskId: string): void;
 
-    /** Opens the side panel of a transaction. */
+    /** Opens the dialog of a transaction. */
     openTransaction(transactionId: string): void;
 
     /** Opens the confirm or skip dialog of a recurring rule that is due. */
