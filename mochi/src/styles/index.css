@@ -1,6 +1,10 @@
-/* Mochi's global styles, in cascade order. The app imports this file before its own styles. */
+/*
+ * Mochi's global styles, in cascade order. The app imports this file before its own styles.
+ * Mochi's defaults sit in layers, which any unlayered rule beats whatever its specificity: the
+ * reset first, then the base, then the components' own styles, such as Button's.
+ */
+@layer reset, mochi.base, mochi.components;
 @import "./reset.css" layer(reset);
 @import "./tokens.css";
-@import "./base.css";
+@import "./base.css" layer(mochi.base);
 @import "./forms.css";
-@import "./buttons.css";

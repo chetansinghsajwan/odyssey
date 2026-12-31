@@ -156,3 +156,11 @@ input[type="checkbox"]:checked::after {
     border-color: var(--accent);
     background: var(--accent);
 }
+
+/* Touch screens get larger targets. */
+@media (pointer: coarse) {
+    .field input,
+    .field select {
+        min-height: 2.75rem;
+    }
+}
