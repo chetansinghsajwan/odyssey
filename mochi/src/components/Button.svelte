@@ -72,7 +72,13 @@
     <Tooltip.Root disableHoverableContent>
         <Tooltip.Trigger disabled={rest.disabled ?? undefined}>
             {#snippet child({ props })}
-                <button bind:this={ref} {...mergeProps(rest, props)} class={classes} {type} aria-label={label}>
+                <button
+                    bind:this={ref}
+                    {...mergeProps(rest, props)}
+                    class={classes}
+                    {type}
+                    aria-label={label}
+                >
                     <Icon size={small ? 16 : 20} aria-hidden="true" />
                 </button>
             {/snippet}
@@ -105,9 +111,7 @@
             color: var(--accent-text);
             font-weight: 600;
             cursor: pointer;
-            transition:
-                background-color var(--motion),
-                transform 80ms var(--ease);
+            transition: background-color var(--motion);
         }
 
         @media (hover: hover) {
@@ -116,9 +120,8 @@
             }
         }
 
-        .button:active:not(:disabled) {
+        .button:is(:active, .pressed):not(:disabled) {
             background: color-mix(in srgb, var(--accent) 74%, var(--text));
-            transform: scale(0.96);
         }
 
         .button:disabled {
@@ -157,14 +160,15 @@
             }
         }
 
-        .button.quiet:active:not(:disabled),
-        .button.danger:active:not(:disabled) {
+        .button.quiet:is(:active, .pressed):not(:disabled),
+        .button.danger:is(:active, .pressed):not(:disabled) {
             background: color-mix(in srgb, var(--tone) 26%, transparent);
         }
 
         /*
          * An icon button is just a colored icon. Each state answers the user: a tint of the color fills the
-         * button on hover, a stronger tint and a small press-down show a click, and a ring shows focus.
+         * button on hover, a stronger tint shows a click, and a ring shows focus. The swell on press comes from
+         * press.ts, for every button.
          */
         .icon-button {
             --tone: var(--text);
@@ -179,9 +183,7 @@
             background: transparent;
             color: var(--tone);
             cursor: pointer;
-            transition:
-                background-color var(--motion),
-                transform 80ms var(--ease);
+            transition: background-color var(--motion);
         }
 
         /* A small icon button, for rows and notices, fits its icon. */
@@ -210,9 +212,8 @@
             }
         }
 
-        .icon-button:active:not(:disabled) {
+        .icon-button:is(:active, .pressed):not(:disabled) {
             background: color-mix(in srgb, var(--tone) 26%, transparent);
-            transform: scale(0.92);
         }
 
         /*
@@ -240,7 +241,7 @@
             }
         }
 
-        .icon-primary.round:active:not(:disabled) {
+        .icon-primary.round:is(:active, .pressed):not(:disabled) {
             background: color-mix(in srgb, var(--accent) 74%, var(--text));
         }
 

@@ -1,10 +1,15 @@
+import { wobblePresses } from "@odyssey/mochi/press.ts";
 import type { ClientInit, HandleClientError } from "@sveltejs/kit/hooks";
 import { log } from "#lib/log/current.ts";
 import { logUncaughtErrors } from "#lib/log/uncaught.ts";
 
-/** Starts logging the errors that nothing catches, once the app starts in the browser. */
+/**
+ * Starts logging the errors that nothing catches and makes every button swell on press, once the
+ * app starts in the browser.
+ */
 export const init: ClientInit = () => {
     logUncaughtErrors(window, log);
+    wobblePresses(document);
 };
 
 /**

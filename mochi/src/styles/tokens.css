@@ -50,6 +50,20 @@
     --motion: 150ms var(--ease);
     --slide: 160ms var(--ease);
     --glide: 260ms var(--ease);
+    /*
+     * A soft spring that starts from rest, overshoots and settles, as a curve. Every pressed button
+     * swells on it for --swell and wobbles back on it for --spring when let go (see press.ts).
+     */
+    --bounce: linear(
+        0.0, 0.022, 0.083, 0.177, 0.296, 0.432, 0.579, 0.728, 0.873, 1.008, 1.129, 1.232, 1.314, 1.374,
+        1.412, 1.428, 1.425, 1.403, 1.367, 1.319, 1.263, 1.201, 1.137, 1.074, 1.014, 0.96, 0.913, 0.875,
+        0.847, 0.827, 0.817, 0.816, 0.823, 0.837, 0.856, 0.879, 0.905, 0.933, 0.96, 0.986, 1.01, 1.031,
+        1.049, 1.062, 1.072, 1.077, 1.079, 1.077, 1.072, 1.065, 1.055, 1.044, 1.033, 1.021, 1.009, 0.999,
+        0.989, 0.981, 0.975, 0.97, 0.967, 0.966, 0.967, 0.968, 0.971, 0.975, 0.98, 0.984, 0.99, 0.995,
+        0.999, 1.003, 1.007, 1.01, 1.012, 1.014, 1.014, 1.014, 1.014, 1.013, 1
+    );
+    --swell: 350ms;
+    --spring: 600ms;
     --sheet: 320ms cubic-bezier(0.32, 0.72, 0, 1);
     --font-body: "Inter Variable", system-ui, sans-serif;
     --font-display: "Inter Variable", system-ui, sans-serif;

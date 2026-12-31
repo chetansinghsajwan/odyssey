@@ -95,7 +95,7 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 4. **Bits UI triggers:** a trigger that renders its own button, such as `AlertDialog.Action`, renders a `Button` through its `child` snippet.
 5. **Icons:** Lucide, imported one by one from `@lucide/svelte/icons/<name>`. A check confirms, an X closes, a pencil edits, a trash can deletes and a plus adds.
 6. **Names:** every icon-only button has a `label`, which is both its accessible name and its tooltip, with its shortcut after it, such as "Create task (Ctrl+Enter)".
-7. **States:** every control has default, hover, focus-visible, active and disabled states. Disabled is 60% opacity with `cursor: not-allowed`, and a tooltip or a line beside it says why when that is not obvious.
+7. **States:** every control has default, hover, focus-visible, active and disabled states. Every pressed button, plain ones included, swells and wobbles back on release, from `wobblePresses` in `mochi/src/press.ts`. Disabled is 60% opacity with `cursor: not-allowed`, and a tooltip or a line beside it says why when that is not obvious.
 
 ### 8.2 Fields
 
