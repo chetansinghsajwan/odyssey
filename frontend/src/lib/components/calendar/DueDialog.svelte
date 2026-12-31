@@ -7,7 +7,7 @@
     import { formatDayWithYear } from "@odyssey/mochi/dates.ts";
     import { ruleView } from "#lib/finance/row.ts";
     import type { RecurringRule } from "#lib/finance/types.ts";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Modal from "@odyssey/mochi/components/Modal.svelte";
 
     let {
@@ -73,9 +73,9 @@
     <div class="actions">
         <a class="link" href="/finance/transactions">Open finance</a>
         <span class="grow"></span>
-        <IconButton icon={X} label="Close" onclick={onclose} />
-        <IconButton icon={SkipForward} label="Skip this one" disabled={isBusy} onclick={() => settle("skip")} />
-        <IconButton icon={Check} label="Confirm" kind="primary" disabled={isBusy} onclick={() => settle("confirm")} />
+        <Button icon={X} label="Close" onclick={onclose} />
+        <Button icon={SkipForward} label="Skip this one" disabled={isBusy} onclick={() => settle("skip")} />
+        <Button icon={Check} label="Confirm" kind="primary" disabled={isBusy} onclick={() => settle("confirm")} />
     </div>
 </div>
 </Modal>

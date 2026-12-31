@@ -1,11 +1,9 @@
 /* Buttons: the filled button and its variants, icon buttons and link buttons. */
 /*
- * The button element is the filled button. A button with a class of its own has its own look and
- * is left alone, except the variants: quiet, danger and wide. Zero specificity, so a rule of their
- * own wins. In dev, Svelte adds its hash class to every element of a component with a style block, so
- * a class that is only the hash (svelte-xyz, one word) still counts as no class of its own.
+ * The `.button` class is the filled button, set by the Button component. Zero specificity, so a
+ * rule of a page or component wins.
  */
-:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide) {
+:where(.button) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -22,43 +20,54 @@
 }
 
 @media (hover: hover) {
-    :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):hover:not(:disabled) {
+    :where(.button):hover:not(:disabled) {
         background: color-mix(in srgb, var(--accent) 88%, var(--text));
     }
 }
 
-:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):active:not(:disabled) {
+:where(.button):active:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 74%, var(--text));
     transform: scale(0.96);
 }
 
-:where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide):disabled {
+:where(.button):disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 /* A quiet or danger button has no border: the colored words are enough, and the tint answers. */
-button.quiet {
+.button.quiet {
     --tone: var(--text);
     background: transparent;
     color: var(--tone);
 }
 
-button.danger:not(.icon-button) {
+.button.danger {
     --tone: var(--danger);
     background: transparent;
     color: var(--tone);
 }
 
+.button.small {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.button.wide {
+    justify-content: center;
+    width: 100%;
+}
+
 @media (hover: hover) {
-    button.quiet:hover:not(:disabled),
-    button.danger:not(.icon-button):hover:not(:disabled) {
+    .button.quiet:hover:not(:disabled),
+    .button.danger:hover:not(:disabled) {
         background: color-mix(in srgb, var(--tone) 14%, transparent);
     }
 }
 
-button.quiet:active:not(:disabled),
-button.danger:not(.icon-button):active:not(:disabled) {
+.button.quiet:active:not(:disabled),
+.button.danger:active:not(:disabled) {
     background: color-mix(in srgb, var(--tone) 26%, transparent);
 }
 
@@ -124,7 +133,7 @@ button.danger:not(.icon-button):active:not(:disabled) {
 
 /* Touch screens get larger targets. */
 @media (pointer: coarse) {
-    :where(button:is(:not([class]), [class^="svelte-"]:not([class*=" "])), button.quiet, button.danger:not(.icon-button), button.wide),
+    :where(.button),
     .icon-button,
     .field input,
     .field select {

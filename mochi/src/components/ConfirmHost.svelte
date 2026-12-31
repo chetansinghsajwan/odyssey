@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "./Button.svelte";
     import { AlertDialog } from "bits-ui";
     import { confirmation } from "../confirm/current.ts";
 </script>
@@ -10,8 +11,12 @@
             <AlertDialog.Title class="confirm-title">Are you sure?</AlertDialog.Title>
             <AlertDialog.Description class="confirm-text">{confirmation.question}</AlertDialog.Description>
             <div class="confirm-actions">
-                <AlertDialog.Cancel class="quiet">Cancel</AlertDialog.Cancel>
-                <AlertDialog.Action class="danger" onclick={() => confirmation.answer(true)}>Delete</AlertDialog.Action>
+                <AlertDialog.Cancel>
+                    {#snippet child({ props })}<Button {...props} kind="quiet">Cancel</Button>{/snippet}
+                </AlertDialog.Cancel>
+                <AlertDialog.Action onclick={() => confirmation.answer(true)}>
+                    {#snippet child({ props })}<Button {...props} kind="danger">Delete</Button>{/snippet}
+                </AlertDialog.Action>
             </div>
         </AlertDialog.Content>
     </AlertDialog.Portal>

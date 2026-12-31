@@ -13,7 +13,7 @@
     import BulkBar from "@odyssey/mochi/components/BulkBar.svelte";
     import DateTimePicker from "@odyssey/mochi/components/DateTimePicker.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     const choose = { value: "", label: "Choose" };
 
@@ -115,8 +115,8 @@
 <BulkBar {count} noun="task" {message} onclear={() => taskSelection.clear()}>
     {#if isConfirmingDelete}
         <span>Delete {count} {count === 1 ? "task" : "tasks"} and their subtasks?</span>
-        <IconButton icon={Check} label="Delete {count} {count === 1 ? 'task' : 'tasks'}" kind="danger" disabled={isBusy} onclick={remove} />
-        <IconButton icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
+        <Button icon={Check} label="Delete {count} {count === 1 ? 'task' : 'tasks'}" kind="danger" disabled={isBusy} onclick={remove} />
+        <Button icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
     {:else}
         <Select
             variant="chip"
@@ -171,15 +171,15 @@
             bind:value={removeTag}
             onchange={(value) => pick(value, (id) => ({ removeTagIds: [id] }), () => (removeTag = ""))}
         />
-        <button class="quiet" type="button" onclick={() => (isPickingStart = !isPickingStart)}>
+        <Button kind="quiet" onclick={() => (isPickingStart = !isPickingStart)}>
             Start date
-        </button>
-        <IconButton icon={Trash} label="Delete the selected tasks" kind="danger" onclick={() => (isConfirmingDelete = true)} />
+        </Button>
+        <Button icon={Trash} label="Delete the selected tasks" kind="danger" onclick={() => (isConfirmingDelete = true)} />
 
         {#if isPickingStart}
             <div class="start">
                 <DateTimePicker label="Start" bind:value={start} />
-                <IconButton icon={Check} label="Move start" kind="primary" disabled={isBusy || start === ""} onclick={applyStart} />
+                <Button icon={Check} label="Move start" kind="primary" disabled={isBusy || start === ""} onclick={applyStart} />
             </div>
         {/if}
     {/if}

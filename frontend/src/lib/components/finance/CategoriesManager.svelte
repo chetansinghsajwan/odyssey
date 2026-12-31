@@ -3,7 +3,7 @@
     import { finance } from "#lib/finance/current.ts";
     import CategoryManageRow from "./CategoryManageRow.svelte";
     import ColorPicker from "./ColorPicker.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let name = $state("");
     let colorIndex = $state(1);
@@ -54,7 +54,7 @@
             <input type="text" autocomplete="off" placeholder="Groceries" bind:value={name} />
         </label>
         <ColorPicker value={colorIndex} onchange={(index) => (colorIndex = index)} />
-        <IconButton icon={Plus} label="Add category" kind="primary" type="submit" disabled={isBusy} />
+        <Button icon={Plus} label="Add category" kind="primary" type="submit" disabled={isBusy} />
     </form>
 
     {#if message}

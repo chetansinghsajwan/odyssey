@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Play from "@lucide/svelte/icons/play";
     import Square from "@lucide/svelte/icons/square";
     import { projectOptions } from "#lib/projects/colors.ts";
@@ -76,7 +77,7 @@
             <ProjectBadge projectId={running.projectId} />
         </div>
         <span class="clock" role="timer" aria-live="off">{formatClock(elapsed)}</span>
-        <button type="button" onclick={stop}><Square size={16} /> Stop</button>
+        <Button onclick={stop}><Square size={16} /> Stop</Button>
     {:else}
         <form
             class="start"
@@ -88,7 +89,7 @@
             <input aria-label="Description" bind:value={text} maxlength="500" placeholder="What are you working on?" />
             <Select bind:value={task} options={taskOptions} label="Task" variant="field" />
             <Select bind:value={project} options={projectChoices} label="Project" variant="field" />
-            <button type="submit"><Play size={16} /> Start</button>
+            <Button type="submit"><Play size={16} /> Start</Button>
         </form>
     {/if}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import LoadError from "@odyssey/mochi/components/LoadError.svelte";
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
@@ -81,14 +82,7 @@
     {#if finance.notice}
         <p class="notice" role="status">
             <span>{finance.notice}</span>
-            <button
-                class="icon-button"
-                type="button"
-                aria-label="Dismiss"
-                onclick={() => (finance.notice = null)}
-            >
-                <X size={14} aria-hidden="true" />
-            </button>
+            <Button icon={X} label="Dismiss" small onclick={() => (finance.notice = null)} />
         </p>
     {/if}
 

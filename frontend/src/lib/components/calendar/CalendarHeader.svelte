@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Check from "@lucide/svelte/icons/check";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
@@ -72,25 +73,21 @@
     {/snippet}
 
     {#snippet actions()}
-        <button type="button" onclick={onnew}>
+        <Button onclick={onnew}>
             <Plus size={16} aria-hidden="true" />
             <span class="action-label">New task</span>
-        </button>
+        </Button>
     {/snippet}
 </PageHeader>
 
 <div class="bar controls">
     {#if isCalendar}
         <div class="period">
-            <button class="quiet today" type="button" onclick={() => onchange(todayRoute(route, today))}>
+            <Button kind="quiet" small onclick={() => onchange(todayRoute(route, today))}>
                 Today
-            </button>
-            <button class="icon-button" type="button" aria-label="Previous {unit}" onclick={() => step(-1)}>
-                <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <button class="icon-button" type="button" aria-label="Next {unit}" onclick={() => step(1)}>
-                <ChevronRight size={16} aria-hidden="true" />
-            </button>
+            </Button>
+            <Button icon={ChevronLeft} label="Previous {unit}" small onclick={() => step(-1)} />
+            <Button icon={ChevronRight} label="Next {unit}" small onclick={() => step(1)} />
             <h2 aria-live="polite">{periodTitle(route.scale, route.date)}</h2>
         </div>
 
@@ -147,10 +144,6 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-1);
-    }
-
-    .today {
-        font-size: var(--text-sm);
     }
 
     /* On a phone the layer filters fold away behind the filters button in the top bar. */

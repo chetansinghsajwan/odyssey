@@ -11,7 +11,7 @@
     import Select from "@odyssey/mochi/components/Select.svelte";
     import BudgetBar from "./BudgetBar.svelte";
     import CategoryBadge from "./CategoryBadge.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let {
         category,
@@ -136,7 +136,7 @@
             bind:value={currency}
         />
 
-        <IconButton
+        <Button
             icon={Check}
             label="{budget ? 'Save budget' : 'Set budget'} for {category.name}"
             kind="primary"
@@ -145,7 +145,7 @@
         />
 
         {#if budget}
-            <IconButton icon={Trash} label="Remove budget for {category.name}" kind="danger" disabled={isBusy} onclick={remove} />
+            <Button icon={Trash} label="Remove budget for {category.name}" kind="danger" disabled={isBusy} onclick={remove} />
         {/if}
     </form>
 

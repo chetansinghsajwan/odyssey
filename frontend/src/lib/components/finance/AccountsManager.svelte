@@ -7,7 +7,7 @@
     import Select from "@odyssey/mochi/components/Select.svelte";
     import AccountRow from "./AccountRow.svelte";
     import { accountKinds } from "./manage-kinds";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let name = $state("");
     let kind = $state<AccountKind>("bank");
@@ -74,7 +74,7 @@
             <span>Currency</span>
             <Select options={currencies} value={currency} onchange={(code) => (picked = code)} />
         </label>
-        <IconButton icon={Plus} label="Add account" kind="primary" type="submit" disabled={isBusy} />
+        <Button icon={Plus} label="Add account" kind="primary" type="submit" disabled={isBusy} />
     </form>
 
     {#if message}

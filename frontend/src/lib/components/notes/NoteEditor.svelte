@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import { fromInputValue, toInputValue } from "#lib/board/dates.ts";
     import type { NoteInput } from "#lib/notes/notes.svelte.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
@@ -79,9 +80,9 @@
         <DateTimePicker bind:value={when} label="Note" />
         <span class="grow"></span>
         {#if oncancel}
-            <button class="quiet" type="button" onclick={oncancel}>Cancel</button>
+            <Button kind="quiet" onclick={oncancel}>Cancel</Button>
         {/if}
-        <button type="submit" disabled={saving || text.trim() === ""}>{submitLabel}</button>
+        <Button type="submit" disabled={saving || text.trim() === ""}>{submitLabel}</Button>
     </div>
 
     {#if message}

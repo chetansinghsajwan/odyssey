@@ -13,7 +13,7 @@
     import { initialsOf } from "#lib/tasks/people.ts";
     import { arrive, collapse } from "@odyssey/mochi/motion.ts";
     import Avatar from "./Avatar.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -135,9 +135,9 @@
             <Skeleton rows={2} label="Loading comments" />
         {:else if comments.state === "failed"}
             <p class="form-error" role="alert">{comments.message}</p>
-            <button class="quiet small" type="button" onclick={() => comments.load(task.id)}>
+            <Button kind="quiet" small onclick={() => comments.load(task.id)}>
                 Try again
-            </button>
+            </Button>
         {:else if count === 0}
             <p class="note">No comments yet</p>
         {:else}
@@ -156,24 +156,8 @@
                                 {/if}
                                 {#if isMine(comment) && editingId !== comment.id}
                                     <span class="actions">
-                                        <button
-                                            class="icon-button"
-                                            type="button"
-                                            aria-label="Edit comment"
-                                            disabled={comments.busy}
-                                            onclick={() => startEdit(comment)}
-                                        >
-                                            <Pencil size={14} aria-hidden="true" />
-                                        </button>
-                                        <button
-                                            class="icon-button danger"
-                                            type="button"
-                                            aria-label="Delete comment"
-                                            disabled={comments.busy}
-                                            onclick={() => remove(comment)}
-                                        >
-                                            <Trash size={14} aria-hidden="true" />
-                                        </button>
+                                        <Button icon={Pencil} label="Edit comment" small disabled={comments.busy} onclick={() => startEdit(comment)} />
+                                        <Button icon={Trash} label="Delete comment" kind="danger" small disabled={comments.busy} onclick={() => remove(comment)} />
                                     </span>
                                 {/if}
                             </div>
@@ -189,8 +173,8 @@
                                     onkeydown={onEditKey}
                                 ></textarea>
                                 <div class="buttons">
-                                    <IconButton icon={Check} label="Save the comment" kind="primary" disabled={!canSave} onclick={saveEdit} />
-                                    <IconButton icon={X} label="Cancel" disabled={comments.busy} onclick={cancelEdit} />
+                                    <Button icon={Check} label="Save the comment" kind="primary" disabled={!canSave} onclick={saveEdit} />
+                                    <Button icon={X} label="Cancel" disabled={comments.busy} onclick={cancelEdit} />
                                 </div>
                             {:else}
                                 <p class="body">{comment.body}</p>
@@ -224,7 +208,7 @@
             onkeydown={onComposerKey}
         ></textarea>
         <div class="buttons">
-            <IconButton icon={SendHorizontal} label="Comment" hint="Ctrl+Enter" kind="primary" type="submit" disabled={!canSend} />
+            <Button icon={SendHorizontal} label="Comment" hint="Ctrl+Enter" kind="primary" type="submit" disabled={!canSend} />
             <span class="hint">Ctrl+Enter to send</span>
         </div>
     </form>
@@ -245,12 +229,6 @@
         color: var(--text);
         font-size: var(--text-md);
         font-weight: 600;
-    }
-
-    .small {
-        padding: var(--space-1) var(--space-2);
-        font-size: var(--text-sm);
-        font-weight: 500;
     }
 
     .note,
@@ -304,45 +282,6 @@
         display: inline-flex;
         gap: var(--space-1);
         margin-left: auto;
-    }
-
-    .icon-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: var(--space-1);
-        border: 0;
-        border-radius: var(--radius);
-        background: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-        transition:
-            background-color var(--motion),
-            transform 80ms var(--ease);
-    }
-
-    @media (hover: hover) {
-        .icon-button:hover:not(:disabled) {
-            background: color-mix(in srgb, var(--text) 8%, transparent);
-            color: var(--text);
-        }
-    }
-
-    .icon-button:active:not(:disabled) {
-        background: color-mix(in srgb, var(--text) 16%, transparent);
-        transform: scale(0.92);
-    }
-
-    @media (hover: hover) {
-        .icon-button.danger:hover:not(:disabled) {
-            background: color-mix(in srgb, var(--danger) 14%, transparent);
-            color: var(--danger);
-        }
-    }
-
-    .icon-button:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
     }
 
     .body {

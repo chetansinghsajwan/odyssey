@@ -4,7 +4,7 @@
     import { ask } from "@odyssey/mochi/confirm/current.ts";
     import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
     import Trash2 from "@lucide/svelte/icons/trash-2";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import TagChip from "#lib/components/tasks/TagChip.svelte";
     import type { Tag } from "#lib/board/board.svelte.ts";
@@ -95,13 +95,13 @@
 
                 <span class="count">{taskCount(tag)} {taskCount(tag) === 1 ? "task" : "tasks"}</span>
 
-                <IconButton
+                <Button
                     icon={RotateCcw}
                     label="Use the default color for {tag.name}"
                     disabled={tag.color === undefined}
                     onclick={() => resetColor(tag)}
                 />
-                <IconButton icon={Trash2} label="Delete {tag.name}" kind="danger" onclick={() => remove(tag)} />
+                <Button icon={Trash2} label="Delete {tag.name}" kind="danger" onclick={() => remove(tag)} />
             </li>
         {/each}
     </ul>

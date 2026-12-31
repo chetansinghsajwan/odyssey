@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
     import { columnWidth } from "#lib/board/current.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
@@ -107,14 +108,13 @@
             oninput={(event) => columnWidth.set(event.currentTarget.valueAsNumber)}
         />
         <output for="column-width">{columnWidth.rem} rem</output>
-        <button
-            class="quiet"
-            type="button"
+        <Button
+            kind="quiet"
             disabled={!columnWidth.isChanged}
             onclick={() => columnWidth.reset()}
         >
             Reset
-        </button>
+        </Button>
     </div>
 </section>
 
@@ -149,7 +149,7 @@
 <section class="theme-section">
     <h2>Account</h2>
     <p>Signed in as {session.user?.email}.</p>
-    <button class="quiet" type="button" onclick={() => session.signOut()}>
+    <Button kind="quiet" onclick={() => session.signOut()}>
         Sign out
-    </button>
+    </Button>
 </section>

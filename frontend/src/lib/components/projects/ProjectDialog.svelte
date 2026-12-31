@@ -18,7 +18,7 @@
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
     import ColorPicker from "../finance/ColorPicker.svelte";
     import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Modal from "@odyssey/mochi/components/Modal.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
 
@@ -145,7 +145,7 @@
         <header class="head">
             <h2 id="project-dialog-title">{project ? "Edit project" : "New project"}</h2>
             <kbd>Esc</kbd>
-            <IconButton icon={X} label="Close" hint="Esc" onclick={onclose} />
+            <Button icon={X} label="Close" hint="Esc" onclick={onclose} />
         </header>
 
         <div class="body">
@@ -202,10 +202,10 @@
             {#if project}
                 {#if isConfirmingDelete}
                     <span class="ask">Delete this project? Its tasks and transactions stay, without a project.</span>
-                    <IconButton icon={Check} label="Delete project" kind="danger" disabled={isSaving} onclick={remove} />
-                    <IconButton icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
+                    <Button icon={Check} label="Delete project" kind="danger" disabled={isSaving} onclick={remove} />
+                    <Button icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
                 {:else}
-                    <IconButton
+                    <Button
                         icon={Trash}
                         label="Delete project"
                         kind="danger"
@@ -217,7 +217,7 @@
 
             <span class="grow"></span>
 
-            <IconButton
+            <Button
                 icon={Check}
                 label={project ? "Save project" : "Create project"}
                 hint="Ctrl+Enter"

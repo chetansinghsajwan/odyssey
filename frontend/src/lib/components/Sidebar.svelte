@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import SunMedium from "@lucide/svelte/icons/sun-medium";
     import Calendar from "@lucide/svelte/icons/calendar";
     import X from "@lucide/svelte/icons/x";
@@ -49,23 +50,8 @@
 
     <div class="sidebar-head">
         <span class="brand"><Logo size={22} />{appName}</span>
-        <button
-            class="icon-button hide-menu"
-            type="button"
-            aria-label="Hide the menu"
-            title="Hide the menu"
-            onclick={() => sidebar.toggle()}
-        >
-            <ChevronLeft size={16} aria-hidden="true" />
-        </button>
-        <button
-            class="icon-button close-drawer"
-            type="button"
-            aria-label="Close the menu"
-            onclick={() => sidebar.setDrawer(false)}
-        >
-            <X size={16} aria-hidden="true" />
-        </button>
+        <Button icon={ChevronLeft} label="Hide the menu" small class="hide-menu" onclick={() => sidebar.toggle()} />
+        <Button icon={X} label="Close the menu" small class="close-drawer" onclick={() => sidebar.setDrawer(false)} />
     </div>
 
     {#each links as link (link.href)}
@@ -85,15 +71,7 @@
     {#if session.user}
         <div class="sidebar-user">
             <span>{session.user.displayName}</span>
-            <button
-                class="icon-button"
-                type="button"
-                aria-label="Sign out"
-                title="Sign out"
-                onclick={() => session.signOut()}
-            >
-                <LogOut size={16} aria-hidden="true" />
-            </button>
+            <Button icon={LogOut} label="Sign out" small onclick={() => session.signOut()} />
         </div>
     {/if}
 </nav>

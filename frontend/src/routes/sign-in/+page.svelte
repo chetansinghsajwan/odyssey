@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import AuthShell from "#lib/components/auth/AuthShell.svelte";
     import SocialButtons from "#lib/components/auth/SocialButtons.svelte";
     import { session } from "#lib/session/current.ts";
@@ -43,7 +44,7 @@
             <p class="form-error" role="alert">{message}</p>
         {/if}
 
-        <button class="wide" type="submit" disabled={busy}>Sign in</button>
+        <Button wide type="submit" disabled={busy}>Sign in</Button>
     </form>
 
     <SocialButtons />
@@ -54,9 +55,5 @@
 <style>
     .form-hint {
         text-align: center;
-    }
-
-    .wide {
-        width: 100%;
     }
 </style>

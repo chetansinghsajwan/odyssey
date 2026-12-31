@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import ChartPie from "@lucide/svelte/icons/chart-pie";
     import ListFilter from "@lucide/svelte/icons/list-filter";
     import PiggyBank from "@lucide/svelte/icons/piggy-bank";
@@ -56,11 +57,11 @@
             <span class="action-label">Manage</span>
         </a>
 
-        <button type="button" onclick={addTransaction}>
+        <Button onclick={addTransaction}>
             <Plus size={16} aria-hidden="true" />
             <span class="action-label">Add transaction</span>
             <kbd title="Press N to add a transaction">N</kbd>
-        </button>
+        </Button>
     {/snippet}
 </PageHeader>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Check from "@lucide/svelte/icons/check";
     import Eye from "@lucide/svelte/icons/eye";
     import EyeOff from "@lucide/svelte/icons/eye-off";
@@ -94,7 +95,7 @@
                         <input type="email" autocomplete="email" required bind:value={email} />
                     </label>
 
-                    <button class="wide" type="submit">Continue</button>
+                    <Button wide type="submit">Continue</Button>
                 </form>
 
                 <SocialButtons />
@@ -138,8 +139,8 @@
                     {/if}
 
                     <div class="actions">
-                        <button class="quiet" type="button" onclick={back}>Back</button>
-                        <button type="submit" disabled={busy}>Create account</button>
+                        <Button kind="quiet" onclick={back}>Back</Button>
+                        <Button type="submit" disabled={busy}>Create account</Button>
                     </div>
                 </form>
             {/if}
@@ -152,10 +153,6 @@
 <style>
     .form-hint {
         text-align: center;
-    }
-
-    .wide {
-        width: 100%;
     }
 
     .field label {

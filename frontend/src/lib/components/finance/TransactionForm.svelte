@@ -19,7 +19,7 @@
     import ReceiptField from "./ReceiptField.svelte";
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import TagPicker from "../TagPicker.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let {
         initial,
@@ -161,7 +161,7 @@
     <header class="head">
         <h2>{tx ? "Edit transaction" : "Add transaction"}</h2>
         <kbd>Esc</kbd>
-        <IconButton icon={X} label="Close" hint="Esc" onclick={onclose} />
+        <Button icon={X} label="Close" hint="Esc" onclick={onclose} />
     </header>
 
     <div class="body">
@@ -270,14 +270,14 @@
 
     <footer class="foot">
         {#if tx}
-            <IconButton icon={Trash} label="Delete transaction" kind="danger" disabled={isSaving} onclick={remove} />
+            <Button icon={Trash} label="Delete transaction" kind="danger" disabled={isSaving} onclick={remove} />
         {/if}
 
         <span class="hint grow">
             {tx ? `Edited ${formatMoment(tx.updatedAt)}` : `Amounts are in ${currency}.`}
         </span>
 
-        <IconButton
+        <Button
             icon={Check}
             label={tx ? "Save transaction" : "Add transaction"}
             hint="Ctrl+Enter"

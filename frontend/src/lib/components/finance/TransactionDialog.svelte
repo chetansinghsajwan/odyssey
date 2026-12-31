@@ -7,7 +7,7 @@
     import { emptyFields, fieldsFromTransaction } from "#lib/finance/tx-form.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import TransactionForm from "./TransactionForm.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Modal from "@odyssey/mochi/components/Modal.svelte";
 
     let {
@@ -52,7 +52,7 @@
     {#if loadMessage}
         <div class="state">
             <p class="form-error" role="alert">{loadMessage}</p>
-            <IconButton icon={X} label="Close" onclick={onclose} />
+            <Button icon={X} label="Close" onclick={onclose} />
         </div>
     {:else if !isReady}
         <div class="state"><Skeleton rows={3} /></div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import { addMonths, formatMonth, type IsoMonth } from "@odyssey/mochi/dates.ts";
@@ -7,25 +8,11 @@
 </script>
 
 <div class="month">
-    <button
-        class="icon-button"
-        type="button"
-        aria-label="Previous month"
-        onclick={() => onchange(addMonths(month, -1))}
-    >
-        <ChevronLeft size={16} aria-hidden="true" />
-    </button>
+    <Button icon={ChevronLeft} label="Previous month" small onclick={() => onchange(addMonths(month, -1))} />
 
     <h2 aria-live="polite">{formatMonth(month)}</h2>
 
-    <button
-        class="icon-button"
-        type="button"
-        aria-label="Next month"
-        onclick={() => onchange(addMonths(month, 1))}
-    >
-        <ChevronRight size={16} aria-hidden="true" />
-    </button>
+    <Button icon={ChevronRight} label="Next month" small onclick={() => onchange(addMonths(month, 1))} />
 </div>
 
 <style>

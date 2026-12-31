@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import LoadError from "@odyssey/mochi/components/LoadError.svelte";
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
@@ -265,18 +266,14 @@
     {#if moveMessage}
         <p class="notice error" role="alert">
             <span>{moveMessage}</span>
-            <button class="icon-button" type="button" aria-label="Dismiss" onclick={() => (moveMessage = null)}>
-                <X size={14} aria-hidden="true" />
-            </button>
+            <Button icon={X} label="Dismiss" small onclick={() => (moveMessage = null)} />
         </p>
     {/if}
 
     {#if finance.notice}
         <p class="notice" role="status">
             <span>{finance.notice}</span>
-            <button class="icon-button" type="button" aria-label="Dismiss" onclick={() => (finance.notice = null)}>
-                <X size={14} aria-hidden="true" />
-            </button>
+            <Button icon={X} label="Dismiss" small onclick={() => (finance.notice = null)} />
         </p>
     {/if}
 
@@ -284,16 +281,16 @@
         {#if finance.state === "failed"}
             <p class="notice error" role="alert">
                 <span>{finance.message}</span>
-                <button class="quiet small" type="button" onclick={() => finance.load()}>
+                <Button kind="quiet" small onclick={() => finance.load()}>
                     Try again
-                </button>
+                </Button>
             </p>
         {:else if data.state === "failed"}
             <p class="notice error" role="alert">
                 <span>Transactions did not load: {data.message}</span>
-                <button class="quiet small" type="button" onclick={() => data.reload()}>
+                <Button kind="quiet" small onclick={() => data.reload()}>
                     Try again
-                </button>
+                </Button>
             </p>
         {:else if finance.state !== "ready" || data.state === "idle"}
             <Skeleton rows={2} label="Loading transactions" />
@@ -408,10 +405,5 @@
 
     .notice.error {
         border-color: var(--danger);
-    }
-
-    .small {
-        padding: var(--space-1) var(--space-2);
-        font-size: var(--text-sm);
     }
 </style>

@@ -10,7 +10,7 @@
     import { copyText } from "#lib/context-menu/clipboard.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import NoteEditor from "#lib/components/notes/NoteEditor.svelte";
     import { groupByDay } from "#lib/notes/days.ts";
     import { notes } from "#lib/notes/current.ts";
@@ -111,8 +111,8 @@
                             <span class="time">{timeOf(note)}</span>
                             <p class="body">{note.body}</p>
                             <span class="actions">
-                                <IconButton icon={Pencil} label="Edit note" onclick={() => (editing = note.id)} />
-                                <IconButton icon={Trash} label="Delete note" kind="danger" onclick={() => remove(note)} />
+                                <Button icon={Pencil} label="Edit note" onclick={() => (editing = note.id)} />
+                                <Button icon={Trash} label="Delete note" kind="danger" onclick={() => remove(note)} />
                             </span>
                         {/if}
                     </li>

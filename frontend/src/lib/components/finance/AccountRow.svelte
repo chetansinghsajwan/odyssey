@@ -8,7 +8,7 @@
     import type { Account, AccountKind } from "#lib/finance/types.ts";
     import Select from "@odyssey/mochi/components/Select.svelte";
     import { accountKindLabel, accountKinds } from "./manage-kinds";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let { account }: { account: Account } = $props();
 
@@ -83,8 +83,8 @@
                 <span>Kind</span>
                 <Select options={accountKinds} bind:value={kind} />
             </label>
-            <IconButton icon={Check} label="Save account" kind="primary" type="submit" disabled={isBusy} />
-            <IconButton icon={X} label="Cancel" onclick={() => (isEditing = false)} />
+            <Button icon={Check} label="Save account" kind="primary" type="submit" disabled={isBusy} />
+            <Button icon={X} label="Cancel" onclick={() => (isEditing = false)} />
         </form>
     {:else}
         <span class="name">{account.name}</span>
@@ -92,18 +92,8 @@
         <span class="muted code">{account.currencyCode}</span>
 
         <span class="actions">
-            <button class="icon-button" type="button" aria-label="Edit {account.name}" onclick={startEdit}>
-                <Pencil size={14} aria-hidden="true" />
-            </button>
-            <button
-                class="icon-button"
-                type="button"
-                aria-label="Delete {account.name}"
-                disabled={isBusy}
-                onclick={remove}
-            >
-                <Trash size={14} aria-hidden="true" />
-            </button>
+            <Button icon={Pencil} label="Edit {account.name}" small onclick={startEdit} />
+            <Button icon={Trash} label="Delete {account.name}" small disabled={isBusy} onclick={remove} />
         </span>
     {/if}
 

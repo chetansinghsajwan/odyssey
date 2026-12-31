@@ -10,7 +10,7 @@
     import { transactionSelection } from "#lib/selection/current.ts";
     import BulkBar from "@odyssey/mochi/components/BulkBar.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     const choose = { value: "", label: "Choose" };
 
@@ -86,8 +86,8 @@
 <BulkBar {count} noun="transaction" {message} onclear={() => transactionSelection.clear()}>
     {#if isConfirmingDelete}
         <span>Delete {count} {count === 1 ? "transaction" : "transactions"} and their receipts?</span>
-        <IconButton icon={Check} label="Delete {count} {count === 1 ? 'transaction' : 'transactions'}" kind="danger" disabled={isBusy} onclick={remove} />
-        <IconButton icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
+        <Button icon={Check} label="Delete {count} {count === 1 ? 'transaction' : 'transactions'}" kind="danger" disabled={isBusy} onclick={remove} />
+        <Button icon={X} label="Cancel" onclick={() => (isConfirmingDelete = false)} />
     {:else}
         <Select
             variant="chip"
@@ -126,6 +126,6 @@
             bind:value={removeTag}
             onchange={(value) => pick(value, { removeTagIds: [value] }, () => (removeTag = ""))}
         />
-        <IconButton icon={Trash} label="Delete the selected transactions" kind="danger" disabled={isBusy} onclick={() => (isConfirmingDelete = true)} />
+        <Button icon={Trash} label="Delete the selected transactions" kind="danger" disabled={isBusy} onclick={() => (isConfirmingDelete = true)} />
     {/if}
 </BulkBar>

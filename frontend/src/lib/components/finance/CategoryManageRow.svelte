@@ -9,7 +9,7 @@
     import type { Category } from "#lib/finance/types.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import ColorPicker from "./ColorPicker.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let { category }: { category: Category } = $props();
 
@@ -79,31 +79,16 @@
                 <input type="text" autocomplete="off" bind:value={name} />
             </label>
             <ColorPicker value={colorIndex} onchange={(index) => (colorIndex = index)} />
-            <IconButton icon={Check} label="Save category" kind="primary" type="submit" disabled={isBusy} />
-            <IconButton icon={X} label="Cancel" onclick={() => (isEditing = false)} />
+            <Button icon={Check} label="Save category" kind="primary" type="submit" disabled={isBusy} />
+            <Button icon={X} label="Cancel" onclick={() => (isEditing = false)} />
         </form>
     {:else}
         <CategoryBadge name={category.name} color={categoryColor(category.colorIndex)} size={28} />
         <span class="name">{category.name}</span>
 
         <span class="actions">
-            <button
-                class="icon-button"
-                type="button"
-                aria-label="Edit {category.name}"
-                onclick={startEdit}
-            >
-                <Pencil size={14} aria-hidden="true" />
-            </button>
-            <button
-                class="icon-button"
-                type="button"
-                aria-label="Delete {category.name}"
-                disabled={isBusy}
-                onclick={remove}
-            >
-                <Trash size={14} aria-hidden="true" />
-            </button>
+            <Button icon={Pencil} label="Edit {category.name}" small onclick={startEdit} />
+            <Button icon={Trash} label="Delete {category.name}" small disabled={isBusy} onclick={remove} />
         </span>
     {/if}
 

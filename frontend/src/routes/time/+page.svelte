@@ -9,7 +9,7 @@
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import TimeEntryForm from "#lib/components/time/TimeEntryForm.svelte";
     import TimerBar from "#lib/components/time/TimerBar.svelte";
     import ProjectBadge from "#lib/components/projects/ProjectBadge.svelte";
@@ -154,9 +154,9 @@
                             <span class="length">{entry.isRunning ? "Running" : formatDuration(entry.durationSeconds ?? 0)}</span>
                             <span class="actions">
                                 {#if !entry.isRunning}
-                                    <IconButton icon={Pencil} label="Edit entry" onclick={() => (editing = entry.id)} />
+                                    <Button icon={Pencil} label="Edit entry" onclick={() => (editing = entry.id)} />
                                 {/if}
-                                <IconButton icon={Trash} label="Delete entry" kind="danger" onclick={() => (deleting = entry)} />
+                                <Button icon={Trash} label="Delete entry" kind="danger" onclick={() => (deleting = entry)} />
                             </span>
                         {/if}
                     </li>
@@ -173,8 +173,12 @@
             <AlertDialog.Title class="confirm-title">Delete this time entry?</AlertDialog.Title>
             <AlertDialog.Description class="confirm-text">This cannot be undone.</AlertDialog.Description>
             <div class="confirm-actions">
-                <AlertDialog.Cancel class="quiet">Cancel</AlertDialog.Cancel>
-                <AlertDialog.Action class="danger" onclick={confirmRemove}>Delete</AlertDialog.Action>
+                <AlertDialog.Cancel>
+                    {#snippet child({ props })}<Button {...props} kind="quiet">Cancel</Button>{/snippet}
+                </AlertDialog.Cancel>
+                <AlertDialog.Action onclick={confirmRemove}>
+                    {#snippet child({ props })}<Button {...props} kind="danger">Delete</Button>{/snippet}
+                </AlertDialog.Action>
             </div>
         </AlertDialog.Content>
     </AlertDialog.Portal>

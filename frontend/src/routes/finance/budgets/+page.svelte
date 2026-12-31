@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import { onMount } from "svelte";
     import BudgetRow from "#lib/components/finance/BudgetRow.svelte";
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
@@ -84,7 +85,7 @@
     {#if message}
         <p class="form-error" role="alert">
             Could not load this month's spending: {message}
-            <button class="link-button" type="button" onclick={() => load(month)}>Try again</button>
+            <Button kind="link" onclick={() => load(month)}>Try again</Button>
         </p>
     {/if}
 

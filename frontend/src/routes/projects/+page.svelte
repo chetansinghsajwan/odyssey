@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import LoadError from "@odyssey/mochi/components/LoadError.svelte";
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import { ask } from "@odyssey/mochi/confirm/current.ts";
@@ -103,10 +104,10 @@
 
 <PageHeader title="Projects">
     {#snippet actions()}
-        <button type="button" onclick={() => (open = "new")}>
+        <Button onclick={() => (open = "new")}>
             <Plus size={16} aria-hidden="true" />
             <span class="action-label">Add project</span>
-        </button>
+        </Button>
     {/snippet}
 </PageHeader>
 

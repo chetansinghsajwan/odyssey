@@ -21,7 +21,7 @@
     import TagChip from "../tasks/TagChip.svelte";
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let {
         id,
@@ -161,10 +161,10 @@
         <h2>{tx ? heading(tx) : "Transaction"}</h2>
 
         {#if tx}
-            <IconButton icon={Pencil} label="Edit transaction" onclick={onedit} />
+            <Button icon={Pencil} label="Edit transaction" onclick={onedit} />
         {/if}
 
-        <IconButton icon={X} label="Close" hint="Esc" onclick={onclose} />
+        <Button icon={X} label="Close" hint="Esc" onclick={onclose} />
     </header>
 
     {#if loadMessage}
@@ -240,39 +240,36 @@
                             <span class="file-name">{tx.receipt.fileName}</span>
                             <span class="hint">{formatBytes(tx.receipt.sizeBytes)}</span>
                         </span>
-                        <button class="quiet small" type="button" onclick={open}>
+                        <Button kind="quiet" small onclick={open}>
                             Open
-                        </button>
+                        </Button>
                     </div>
                     <div class="file-actions">
-                        <button
-                            class="link-button"
-                            type="button"
+                        <Button
+                            kind="link"
                             disabled={isBusy}
                             onclick={() => fileInput?.click()}
                         >
                             Replace receipt
-                        </button>
-                        <button
-                            class="link-button"
-                            type="button"
+                        </Button>
+                        <Button
+                            kind="link"
                             disabled={isBusy}
                             onclick={removeReceipt}
                         >
                             Remove receipt
-                        </button>
+                        </Button>
                     </div>
                 {:else}
                     <p class="muted">No receipt.</p>
                     <div class="file-actions">
-                        <button
-                            class="link-button"
-                            type="button"
+                        <Button
+                            kind="link"
                             disabled={isBusy}
                             onclick={() => fileInput?.click()}
                         >
                             Attach a receipt
-                        </button>
+                        </Button>
                     </div>
                 {/if}
 
@@ -302,7 +299,7 @@
         </div>
 
         <footer class="foot">
-            <IconButton icon={Trash} label="Delete transaction" kind="danger" disabled={isBusy} onclick={remove} />
+            <Button icon={Trash} label="Delete transaction" kind="danger" disabled={isBusy} onclick={remove} />
             <span class="hint end">
                 Added {formatMoment(tx.createdAt)}.
                 {#if tx.updatedAt !== tx.createdAt}
@@ -375,12 +372,6 @@
         font-weight: 600;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }
-
-    .small {
-        padding: var(--space-1) var(--space-2);
-        font-size: var(--text-sm);
-        font-weight: 600;
     }
 
     .body {

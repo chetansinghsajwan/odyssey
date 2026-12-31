@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import "@fontsource-variable/inter/wght.css";
     import "../app.css";
@@ -123,7 +124,7 @@
     <main class="auth-main">
         <div class="card">
             <p class="form-error">{unreachableMessage}</p>
-            <button onclick={() => session.restore()}>Try again</button>
+            <Button onclick={() => session.restore()}>Try again</Button>
         </div>
     </main>
 {:else if isPublicPage}
@@ -131,14 +132,7 @@
 {:else}
     <div class="shell" class:collapsed={!sidebar.isOpen}>
         <header class="mobile-bar">
-            <button
-                class="icon-button"
-                type="button"
-                aria-label="Open the menu"
-                onclick={() => sidebar.setDrawer(true)}
-            >
-                <Menu size={20} aria-hidden="true" />
-            </button>
+            <Button icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
         </header>
         {#if sidebar.isDrawerOpen}
             <button class="scrim drawer-scrim" type="button" aria-label="Close the menu" onclick={() => sidebar.setDrawer(false)}></button>
@@ -146,15 +140,7 @@
         <Sidebar />
         <BottomTabs />
         {#if !sidebar.isOpen}
-            <button
-                class="icon-button sidebar-open"
-                type="button"
-                aria-label="Show the menu"
-                title="Show the menu"
-                onclick={() => sidebar.toggle()}
-            >
-                <ChevronRight size={16} aria-hidden="true" />
-            </button>
+            <Button icon={ChevronRight} label="Show the menu" small class="sidebar-open" onclick={() => sidebar.toggle()} />
         {/if}
         <main class="content" class:keeps-padding={section === "today"}>
             <div class="stage">

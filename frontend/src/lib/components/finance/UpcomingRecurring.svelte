@@ -6,7 +6,7 @@
     import { formatDay } from "@odyssey/mochi/dates.ts";
     import { ruleView } from "#lib/finance/row.ts";
     import { arrive, collapse, ms, quick } from "@odyssey/mochi/motion.ts";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let { today }: { today: string } = $props();
 
@@ -58,14 +58,14 @@
                 <span>{view.subtitle}</span>
             </div>
             <div class="actions">
-                <IconButton
+                <Button
                     icon={Check}
                     label="Confirm {view.title}"
                     kind="primary"
                     disabled={busyId === rule.id}
                     onclick={() => settle(rule.id, "confirm")}
                 />
-                <IconButton
+                <Button
                     icon={SkipForward}
                     label="Skip {view.title}"
                     disabled={busyId === rule.id}

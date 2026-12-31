@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Plus from "@lucide/svelte/icons/plus";
     import Search from "@lucide/svelte/icons/search";
     import { page } from "$app/state";
@@ -36,10 +37,10 @@
                 />
             </label>
 
-        <button type="button" data-fab onclick={openCreateDialog}>
+        <Button data-fab onclick={openCreateDialog}>
             <Plus size={16} aria-hidden="true" />
             <span class="action-label">Add task</span>
-        </button>
+        </Button>
     {/snippet}
 </PageHeader>
 </div>

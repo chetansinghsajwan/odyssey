@@ -12,7 +12,7 @@
     import { copyText } from "#lib/context-menu/clipboard.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import { lastDays, streakOf } from "#lib/habits/days.ts";
     import { habits } from "#lib/habits/current.ts";
     import type { Habit } from "#lib/habits/habits.svelte.ts";
@@ -133,7 +133,7 @@
                         <span class="pill" style:--level={entry.level}>{entry.level} {levelNames[entry.level - 1]}</span>
                         <span class="when">{loggedText(entry)}</span>
                         <span class="text">{entry.note}</span>
-                        <IconButton icon={Trash} label="Delete mood entry" kind="danger" onclick={async () => report(await mood.delete(entry.id))} />
+                        <Button icon={Trash} label="Delete mood entry" kind="danger" onclick={async () => report(await mood.delete(entry.id))} />
                     </li>
                 {/each}
             </ul>
@@ -151,10 +151,10 @@
             }}
         >
             <input type="text" maxlength="100" placeholder="New habit, such as Read 20 pages" aria-label="New habit" bind:value={newHabit} />
-            <button type="submit" disabled={newHabit.trim() === ""}>
+            <Button type="submit" disabled={newHabit.trim() === ""}>
                 <Plus size={16} aria-hidden="true" />
                 Add
-            </button>
+            </Button>
         </form>
 
         {#if habits.state === "failed"}
@@ -191,7 +191,7 @@
                             <Flame size={14} aria-hidden="true" />
                             {streak}
                         </span>
-                        <IconButton icon={Trash} label="Delete habit" kind="danger" onclick={() => removeHabit(habit)} />
+                        <Button icon={Trash} label="Delete habit" kind="danger" onclick={() => removeHabit(habit)} />
                     </span>
                 {/each}
             </div>

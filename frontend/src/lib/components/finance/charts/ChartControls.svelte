@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import { finance } from "#lib/finance/current.ts";
@@ -22,25 +23,9 @@
 
 <div class="ctl">
     <div class="period">
-        <button
-            class="icon-button"
-            type="button"
-            aria-label="Previous period"
-            disabled={isCustom}
-            onclick={() => charts.step(-1)}
-        >
-            <ChevronLeft size={16} aria-hidden="true" />
-        </button>
+        <Button icon={ChevronLeft} label="Previous period" small disabled={isCustom} onclick={() => charts.step(-1)} />
         <h2 aria-live="polite">{charts.range.title}</h2>
-        <button
-            class="icon-button"
-            type="button"
-            aria-label="Next period"
-            disabled={isCustom}
-            onclick={() => charts.step(1)}
-        >
-            <ChevronRight size={16} aria-hidden="true" />
-        </button>
+        <Button icon={ChevronRight} label="Next period" small disabled={isCustom} onclick={() => charts.step(1)} />
     </div>
 
     <Segmented

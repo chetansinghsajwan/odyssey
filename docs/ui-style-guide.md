@@ -89,11 +89,13 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 
 ### 8.1 Buttons
 
-1. **With words:** a plain `button` is the main action, `button.quiet` a secondary one and `button.danger` a destructive one.
-2. **Icon only:** `IconButton` inside a dialog, panel, form or inline editor. `kind="primary"` confirms or saves, `kind="danger"` deletes, and the default cancels, closes, edits or adds.
-3. **Icons:** Lucide, imported one by one from `@lucide/svelte/icons/<name>`. A check confirms, an X closes, a pencil edits, a trash can deletes and a plus adds.
-4. **Names:** every icon-only button has a `label`, which is both its accessible name and its tooltip, with its shortcut after it, such as "Create task (Ctrl+Enter)".
-5. **States:** every control has default, hover, focus-visible, active and disabled states. Disabled is 60% opacity with `cursor: not-allowed`, and a tooltip or a line beside it says why when that is not obvious.
+1. **One component:** every standard button is Mochi's `Button`. A plain `<button>` is only for a control with a look of its own, such as a tab, a chip or a checkbox ring, and it styles itself.
+2. **With words:** the default `Button` is filled, for the main action. `kind="quiet"` is a secondary action, `kind="danger"` a destructive one and `kind="link"` an underlined one inside text. `small` fits rows, notices and toolbars, and `wide` fills a form.
+3. **Icon only:** `<Button icon={X} label="Close" />`, inside a dialog, panel, form, row or inline editor. `kind="primary"` confirms or saves, `kind="danger"` deletes, and the default (quiet) cancels, closes, edits or adds. `small` draws a 16px icon instead of 20px.
+4. **Bits UI triggers:** a trigger that renders its own button, such as `AlertDialog.Action`, renders a `Button` through its `child` snippet.
+5. **Icons:** Lucide, imported one by one from `@lucide/svelte/icons/<name>`. A check confirms, an X closes, a pencil edits, a trash can deletes and a plus adds.
+6. **Names:** every icon-only button has a `label`, which is both its accessible name and its tooltip, with its shortcut after it, such as "Create task (Ctrl+Enter)".
+7. **States:** every control has default, hover, focus-visible, active and disabled states. Disabled is 60% opacity with `cursor: not-allowed`, and a tooltip or a line beside it says why when that is not obvious.
 
 ### 8.2 Fields
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import { ganttState } from "#lib/gantt/state.svelte.ts";
     import { zooms } from "#lib/gantt/scale.ts";
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
@@ -12,7 +13,7 @@
 
     <span class="grow"></span>
 
-    <button class="quiet today" type="button" onclick={ontoday}>Today</button>
+    <Button kind="quiet" small onclick={ontoday}>Today</Button>
 
     <Segmented
         tone="soft"
@@ -34,11 +35,5 @@
 
     .grow {
         flex: 1;
-    }
-
-    .today {
-        padding: var(--space-1) var(--space-2);
-        font-size: var(--text-sm);
-        font-weight: 500;
     }
 </style>

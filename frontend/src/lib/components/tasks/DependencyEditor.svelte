@@ -12,7 +12,7 @@
         dependencyTypes,
         describeDependency,
     } from "#lib/tasks/dependencies.ts";
-    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -102,7 +102,7 @@
             <input type="number" step="0.5" aria-label="Lag in hours" bind:value={lagHours} />
             h
         </label>
-        <IconButton icon={Plus} label="Add dependency" type="submit" />
+        <Button icon={Plus} label="Add dependency" type="submit" />
     </form>
 
     {#if message}

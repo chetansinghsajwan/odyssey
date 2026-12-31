@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from "./Button.svelte";
     import X from "@lucide/svelte/icons/x";
     import type { Snippet } from "svelte";
     import { arrive, leave } from "../motion.ts";
@@ -28,9 +29,7 @@
 
 <div class="dock">
     <div class="bar" role="region" aria-label="Bulk actions" in:arrive out:leave>
-        <button class="icon-button" type="button" aria-label="Clear the selection" onclick={onclear}>
-            <X size={16} aria-hidden="true" />
-        </button>
+        <Button icon={X} label="Clear the selection" small onclick={onclear} />
 
         <span class="count">{count} {count === 1 ? noun : `${noun}s`} selected</span>
 
