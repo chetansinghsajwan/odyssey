@@ -12,9 +12,13 @@
     import { taskViews } from "#lib/tasks/views.ts";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import ViewMenu from "@odyssey/mochi/components/ViewMenu.svelte";
+    import { expandFrom } from "@odyssey/mochi/motion.ts";
 
     /** True while the search field replaces the buttons. A search with text keeps it open. */
     let isSearching = $state(listState.filter.search !== "");
+
+    /** The search button's place, which the field grows out of and shrinks back into. */
+    let searchSlot = $state<HTMLElement>();
 
     /** Puts the cursor in the search field as it appears. */
     function focus(node: HTMLInputElement) {
@@ -31,17 +35,12 @@
 <header class="mobile-bar tasks-phone-bar">
     <Button round icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
 
-    {#if isSearching}
-        <label class="search">
-            <Search size={18} aria-hidden="true" />
-            <input type="search" placeholder="Search tasks" aria-label="Search tasks" bind:value={listState.filter.search} use:focus />
-            <button class="close" type="button" aria-label="Close search" onclick={closeSearch}>
-                <X size={18} aria-hidden="true" />
-            </button>
-        </label>
-    {:else}
-        <div class="buttons">
-            <Button round icon={Search} label="Search tasks" onclick={() => (isSearching = true)} />
+    <!-- The buttons keep their place under the open field, so it can grow out of the search button. -->
+    <div class="tools">
+        <div class="buttons" class:hidden={isSearching} inert={isSearching}>
+            <span class="slot" bind:this={searchSlot}>
+                <Button round icon={Search} label="Search tasks" onclick={() => (isSearching = true)} />
+            </span>
             <Button
                 round
                 icon={ListFilter}
@@ -52,7 +51,21 @@
             <ViewMenu round options={taskViews} value={page.url.pathname} onselect={(view) => goto(`${view}${page.url.search}`)} />
             <Button round icon={Plus} label="New task" kind="primary" onclick={openCreateDialog} />
         </div>
-    {/if}
+
+        {#if isSearching}
+            <label
+                class="search"
+                in:expandFrom={{ from: () => searchSlot }}
+                out:expandFrom={{ from: () => searchSlot, opening: false }}
+            >
+                <Search class="search-icon" size={18} aria-hidden="true" />
+                <input type="search" placeholder="Search tasks" aria-label="Search tasks" bind:value={listState.filter.search} use:focus />
+                <button class="close" type="button" aria-label="Close search" onclick={closeSearch}>
+                    <X size={18} aria-hidden="true" />
+                </button>
+            </label>
+        {/if}
+    </div>
 </header>
 
 <style>
@@ -65,14 +78,32 @@
         justify-content: space-between;
     }
 
+    .tools {
+        position: relative;
+        display: flex;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 0;
+    }
+
     .buttons {
         display: flex;
         gap: var(--space-2);
+        transition: opacity var(--motion);
+    }
+
+    .buttons.hidden {
+        opacity: 0;
+    }
+
+    .slot {
+        display: flex;
     }
 
     .search {
+        position: absolute;
+        inset: 0;
         display: flex;
-        flex: 1;
         align-items: center;
         gap: var(--space-2);
         min-width: 0;
@@ -84,6 +115,11 @@
         -webkit-backdrop-filter: blur(6px) saturate(1.2);
         backdrop-filter: blur(6px) saturate(1.2);
         color: var(--text-muted);
+    }
+
+    .search :global(.search-icon) {
+        flex: none;
+        translate: var(--shift, 0) 0;
     }
 
     .search input {

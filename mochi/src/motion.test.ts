@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ms, quick } from "./motion.ts";
+import { ms, quick, spring } from "./motion.ts";
 
 function stubReducedMotion(reduced: boolean) {
     vi.stubGlobal("window", { matchMedia: () => ({ matches: reduced }) });
@@ -24,5 +24,20 @@ describe("ms", () => {
 
     it("keeps the duration when there is no window", () => {
         expect(ms(quick)).toBe(quick);
+    });
+});
+
+describe("spring", () => {
+    it("starts at rest at 0 and settles at 1", () => {
+        expect(spring(0)).toBe(0);
+        expect(spring(1)).toBeCloseTo(1, 1);
+    });
+
+    it("overshoots past 1 on the way", () => {
+        const peak = Math.max(
+            ...Array.from({ length: 101 }, (_, step) => spring(step / 100)),
+        );
+
+        expect(peak).toBeGreaterThan(1.3);
     });
 });

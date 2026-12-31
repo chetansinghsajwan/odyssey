@@ -48,3 +48,59 @@ export function period(node: Element) {
 export function leave(node: Element) {
     return fade(node, { duration: ms(quick), easing: expoInOut });
 }
+
+/**
+ * An underdamped spring from rest, the same one as the `--bounce` token: it overshoots by about
+ * 43%, dips under and settles at 1. The progress `t` runs from 0 to 1.
+ */
+export function spring(t: number): number {
+    const damping = 0.26;
+    const stiffness = 17;
+    const ringing = stiffness * Math.sqrt(1 - damping * damping);
+    const decay = Math.exp(-damping * stiffness * t);
+
+    return (
+        1 -
+        decay *
+            (Math.cos(ringing * t) +
+                ((damping * stiffness) / ringing) * Math.sin(ringing * t))
+    );
+}
+
+/**
+ * Grows an element out of another one's box, such as a search field out of its search button, by
+ * clipping it to that box at the start. It springs open and eases shut. The first child, such as
+ * the field's icon, slides from the box's middle to its own place.
+ */
+export function expandFrom(
+    node: HTMLElement,
+    {
+        from,
+        opening = true,
+    }: { from: () => Element | null | undefined; opening?: boolean },
+) {
+    const origin = from()?.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    const icon = node.firstElementChild?.getBoundingClientRect();
+
+    if (!origin) {
+        return { duration: 0 };
+    }
+
+    const left = origin.left - box.left;
+    const right = box.right - origin.right;
+    const top = origin.top - box.top;
+    const bottom = box.bottom - origin.bottom;
+    const shift = icon
+        ? origin.left + origin.width / 2 - (icon.left + icon.width / 2)
+        : 0;
+
+    return {
+        duration: ms(opening ? 600 : 250),
+        easing: opening ? spring : expoInOut,
+        css: (_t: number, u: number) => `
+            clip-path: inset(${top * u}px ${right * u}px ${bottom * u}px ${left * u}px round 999px);
+            --shift: ${shift * u}px;
+        `,
+    };
+}
