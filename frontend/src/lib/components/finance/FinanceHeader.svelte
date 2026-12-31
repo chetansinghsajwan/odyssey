@@ -30,9 +30,9 @@
     }
 </script>
 
-<PageHeader title="Finance">
+<PageHeader title="Money">
     {#snippet views()}
-        <Segmented options={tabs} value={path} label="Finance" />
+        <Segmented options={tabs} value={path} label="Money" />
     {/snippet}
 
     {#snippet phoneTools()}

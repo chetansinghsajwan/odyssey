@@ -73,7 +73,7 @@
 <svelte:window {onkeydown} />
 
 <svelte:head>
-    <title>Finance</title>
+    <title>Money</title>
 </svelte:head>
 
 <div class="finance">
