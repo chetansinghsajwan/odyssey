@@ -1,15 +1,15 @@
 /*
- * Colors are tokens. The values below are the default Tide themes, so the first paint is right
+ * Colors are tokens. The values below are the default Matcha themes, so the first paint is right
  * before any script runs. The app then writes the active theme's tokens onto :root (src/lib/theme),
  * which is how a picked theme replaces these.
  */
 :root {
-    --bg: #e9efec;
-    --surface: #f8faf9;
-    --text: #0c2b35;
-    --text-muted: #4f6b6f;
-    --border: #cbd8d4;
-    --accent: #145f5e;
+    --bg: #f7f8f5;
+    --surface: #ffffff;
+    --text: #1a1f17;
+    --text-muted: #5f6659;
+    --border: #e6e9e1;
+    --accent: #4a7332;
     --accent-text: #ffffff;
     /* Derived from the theme colors, so every picked theme gets them. */
     --field: var(--bg);
@@ -17,7 +17,7 @@
     /* The edge of a field, at 3:1 against the field and the surface around it. */
     --field-edge: color-mix(in srgb, var(--text-muted) 80%, var(--surface));
     --handle: color-mix(in srgb, var(--text-muted) 55%, var(--surface));
-    --now: #b8430f;
+    --now: #c2410c;
     --danger: #b3261e;
     --success: #2d7a4b;
     --warning: #9a5d00;
@@ -64,14 +64,14 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #0a1f27;
-        --surface: #12313c;
-        --text: #e4eeec;
-        --text-muted: #93aeb0;
-        --border: #234652;
-        --accent: #5cc8c0;
-        --accent-text: #06232a;
-        --now: #ff7a45;
+        --bg: #121411;
+        --surface: #1a1c18;
+        --text: #e9ebe5;
+        --text-muted: #9da394;
+        --border: #2a2d27;
+        --accent: #9cc56f;
+        --accent-text: #121411;
+        --now: #ff9a5c;
         --danger: #ff8a80;
         --success: #7fd9a0;
         --warning: #ffd166;

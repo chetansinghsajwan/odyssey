@@ -68,10 +68,86 @@ export type Theme = {
 };
 
 /**
- * The built-in themes, in the order Settings lists them. Tide is the default, with deep water as
- * its dark variation.
+ * The built-in themes, in the order Settings lists them. Matcha is the default, with its dark
+ * variation for dark devices. Its AMOLED variation is only used when the user picks it.
  */
 export const themes: Theme[] = [
+    {
+        id: "matcha-light",
+        name: "Matcha",
+        mode: "light",
+        colors: {
+            bg: "#f7f8f5",
+            surface: "#ffffff",
+            text: "#1a1f17",
+            textMuted: "#5f6659",
+            border: "#e6e9e1",
+            accent: "#4a7332",
+            accentText: "#ffffff",
+            now: "#c2410c",
+            danger: "#b3261e",
+            success: "#2d7a4b",
+            warning: "#9a5d00",
+            tag: "#6a4fb3",
+            c1: "#3b6fd4",
+            c2: "#d98200",
+            c3: "#2e9b6a",
+            c4: "#8a5cc7",
+            c5: "#d6456b",
+            c6: "#0f9aa8",
+        },
+    },
+    {
+        id: "matcha-dark",
+        name: "Matcha, dark",
+        mode: "dark",
+        colors: {
+            bg: "#121411",
+            surface: "#1a1c18",
+            text: "#e9ebe5",
+            textMuted: "#9da394",
+            border: "#2a2d27",
+            accent: "#9cc56f",
+            accentText: "#121411",
+            now: "#ff9a5c",
+            danger: "#ff8a80",
+            success: "#7fd9a0",
+            warning: "#ffd166",
+            tag: "#c3a6ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
+        },
+    },
+    {
+        // For OLED screens: only the page is pure black, so cards and panels still stand apart.
+        id: "matcha-dark-amoled",
+        name: "Matcha, AMOLED black",
+        mode: "dark",
+        colors: {
+            bg: "#000000",
+            surface: "#141613",
+            text: "#e9ebe5",
+            textMuted: "#9da394",
+            border: "#242720",
+            accent: "#9cc56f",
+            accentText: "#121411",
+            now: "#ff9a5c",
+            danger: "#ff8a80",
+            success: "#7fd9a0",
+            warning: "#ffd166",
+            tag: "#c3a6ff",
+            c1: "#4a85f0",
+            c2: "#d38000",
+            c3: "#2a9f72",
+            c4: "#9b6fe0",
+            c5: "#e0527a",
+            c6: "#1aa3b1",
+        },
+    },
     {
         id: "tide-light",
         name: "Tide",
@@ -342,8 +418,8 @@ export const themes: Theme[] = [
 
 /** The theme used for each device setting when the user has not picked one. */
 export const defaultThemeIds: Record<ThemeMode, string> = {
-    light: "tide-light",
-    dark: "tide-dark",
+    light: "matcha-light",
+    dark: "matcha-dark",
 };
 
 /** Returns a theme by its ID, or undefined when there is none. */

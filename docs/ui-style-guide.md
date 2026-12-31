@@ -18,27 +18,27 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 
 ## 3. Color
 
-1. **Themes:** Tide is the default, in light and in dark. Ink and amber, Forest and Warm paper are built in too, and Settings lists every theme in `themes.ts`. The app follows the device's light or dark setting unless the user picks a theme.
+1. **Themes:** Matcha is the default, in light and in dark, with an AMOLED black variation the user can pick. Tide, Ink and amber, Forest and Warm paper are built in too, and Settings lists every theme in `themes.ts`. The app follows the device's light or dark setting unless the user picks a theme.
 2. **Contrast:** text reaches 4.5:1 against `--bg` and `--surface` in every theme and mode. Icons, rings, field edges and focus rings reach 3:1. Check a new color in every theme before adding it.
 3. **Not by color alone:** income has a `+`, expenses a minus, priorities their name, and chart categories a label.
 4. **Color scheme:** each mode sets `color-scheme` on `:root`, so scrollbars and native controls match.
 5. **Dark mode:** depth comes from a lighter surface, not a shadow.
 6. **Categories and projects:** `--c1` to `--c6`. An item's `colorIndex` picks one, so a category or project has the same color in every list and chart.
 
-| Token           | Tide light | Tide dark | Use                                                       |
-| --------------- | ---------- | --------- | --------------------------------------------------------- |
-| `--bg`          | `#e9efec`  | `#0a1f27` | The page and field backgrounds                            |
-| `--surface`     | `#f8faf9`  | `#12313c` | Cards, panels, dialogs and rows                           |
-| `--text`        | `#0c2b35`  | `#e4eeec` | Text and ring outlines                                    |
-| `--text-muted`  | `#4f6b6f`  | `#93aeb0` | Secondary text and idle icons                             |
-| `--border`      | `#cbd8d4`  | `#234652` | Every 1px line and the route line                         |
-| `--accent`      | `#145f5e`  | `#5cc8c0` | The main action, selection and focus rings                |
-| `--accent-text` | `#ffffff`  | `#06232a` | Text and icons on the accent                              |
-| `--now`         | `#b8430f`  | `#ff7a45` | The present only: the current stop, today, the now marker |
-| `--danger`      | `#b3261e`  | `#ff8a80` | Errors, delete, urgent and high priority, overdue         |
-| `--success`     | `#2d7a4b`  | `#7fd9a0` | Done and income                                           |
-| `--warning`     | `#9a5d00`  | `#ffd166` | Medium priority and warnings                              |
-| `--tag`         | `#6a4fb3`  | `#c3a6ff` | Tags                                                      |
+| Token           | Matcha light | Matcha dark | Use                                                       |
+| --------------- | ------------ | ----------- | --------------------------------------------------------- |
+| `--bg`          | `#f7f8f5`    | `#121411`   | The page and field backgrounds                            |
+| `--surface`     | `#ffffff`    | `#1a1c18`   | Cards, panels, dialogs and rows                           |
+| `--text`        | `#1a1f17`    | `#e9ebe5`   | Text and ring outlines                                    |
+| `--text-muted`  | `#5f6659`    | `#9da394`   | Secondary text and idle icons                             |
+| `--border`      | `#e6e9e1`    | `#2a2d27`   | Every 1px line and the route line                         |
+| `--accent`      | `#4a7332`    | `#9cc56f`   | The main action, selection and focus rings                |
+| `--accent-text` | `#ffffff`    | `#121411`   | Text and icons on the accent                              |
+| `--now`         | `#c2410c`    | `#ff9a5c`   | The present only: the current stop, today, the now marker |
+| `--danger`      | `#b3261e`    | `#ff8a80`   | Errors, delete, urgent and high priority, overdue         |
+| `--success`     | `#2d7a4b`    | `#7fd9a0`   | Done and income                                           |
+| `--warning`     | `#9a5d00`    | `#ffd166`   | Medium priority and warnings                              |
+| `--tag`         | `#6a4fb3`    | `#c3a6ff`   | Tags                                                      |
 
 ## 4. Type
 
