@@ -8,8 +8,8 @@
     import { type PlacedBlock, minuteAtOffset, offsetOfMinute } from "#lib/calendar/layout.ts";
     import { moveFromDrop, moveFromKey } from "#lib/calendar/reschedule.ts";
     import { formatMinute } from "#lib/calendar/time.ts";
-    import type { IsoDate } from "#lib/finance/dates.ts";
-    import { arrive } from "#lib/motion.ts";
+    import type { IsoDate } from "@odyssey/mochi/dates.ts";
+    import { arrive } from "@odyssey/mochi/motion.ts";
     import { toneColor } from "#lib/tasks/status.ts";
 
     let {

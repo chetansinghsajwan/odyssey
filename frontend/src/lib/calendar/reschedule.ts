@@ -1,6 +1,6 @@
+import { daysBetween, type IsoDate } from "@odyssey/mochi/dates.ts";
 import type { Task, TaskInput } from "../board/board.svelte";
 import { toInput } from "../board/board.svelte";
-import { daysBetween, type IsoDate } from "../finance/dates";
 import { slotMinutes, snapMinute } from "./layout";
 import { minuteOfDay, shiftLocal } from "./time";
 

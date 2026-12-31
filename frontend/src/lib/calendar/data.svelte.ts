@@ -1,4 +1,4 @@
-import type { IsoDate } from "../finance/dates";
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import type { Outcome, Transaction } from "../finance/types";
 import type { DateSpan } from "./range";
 

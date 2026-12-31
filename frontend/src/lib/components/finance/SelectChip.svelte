@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Select from "../Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
 
     let {
         label,

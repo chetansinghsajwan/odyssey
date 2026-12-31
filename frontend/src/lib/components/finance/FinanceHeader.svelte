@@ -8,8 +8,8 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import Segmented from "#lib/components/Segmented.svelte";
-    import ViewMenu from "#lib/components/ViewMenu.svelte";
+    import Segmented from "@odyssey/mochi/components/Segmented.svelte";
+    import ViewMenu from "@odyssey/mochi/components/ViewMenu.svelte";
     import { finance } from "#lib/finance/current.ts";
     import { showTransaction } from "#lib/finance/navigate.ts";
 

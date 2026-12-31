@@ -1,6 +1,6 @@
+import { pad } from "@odyssey/mochi/pad.ts";
 import type { Priority, Task, TaskInput } from "../board/board.svelte";
 import { fromInputValue, toInputValue } from "../board/dates";
-import { pad } from "../pad";
 
 /**
  * The text fields of the task form, as the inputs hold them. Every value is a string or a list

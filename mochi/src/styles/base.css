@@ -70,15 +70,13 @@ h2 {
 
 /*
  * Motion: short and subtle, and off for people who ask for less. Controls change color and border
- * only. Anything that moves answers an action and comes from src/lib/motion.ts.
+ * only. Anything that moves answers an action and comes from motion.ts.
  */
 a,
 button,
 input,
 select,
-textarea,
-.column,
-.nav-link {
+textarea {
     transition:
         background-color var(--motion),
         border-color var(--motion),
@@ -102,4 +100,14 @@ textarea,
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* The one veil behind every popup: the page's own background color, so it is a frost in a light
+   theme and a deepening in a dark one. A popup adds its own layout and, when it needs to sit over
+   another popup, its own z-index. */
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
 }

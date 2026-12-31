@@ -1,13 +1,13 @@
 <script lang="ts">
-    import Skeleton from "#lib/components/Skeleton.svelte";
-    import { ask } from "#lib/confirm/current.ts";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import FileText from "@lucide/svelte/icons/file-text";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
     import { untrack } from "svelte";
     import { finance } from "#lib/finance/current.ts";
-    import { formatDayWithYear, formatMoment } from "#lib/finance/dates.ts";
+    import { formatDayWithYear, formatMoment } from "@odyssey/mochi/dates.ts";
     import { formatMoney } from "#lib/finance/money.ts";
     import { lookOf } from "#lib/finance/category-color.ts";
     import { frequencyLabel } from "#lib/finance/recurring.ts";
@@ -16,12 +16,12 @@
     import { accountName, signedAmount } from "#lib/finance/row.ts";
     import { payeeStats } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";
-    import { panel } from "#lib/motion.ts";
+    import { panel } from "@odyssey/mochi/motion.ts";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
     import TagChip from "../tasks/TagChip.svelte";
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let {
         id,

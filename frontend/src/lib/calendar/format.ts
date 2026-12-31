@@ -1,4 +1,4 @@
-import { formatDay, type IsoDate } from "../finance/dates";
+import { formatDay, type IsoDate } from "@odyssey/mochi/dates.ts";
 import { formatMoney } from "../finance/money";
 import {
     type CalendarItem,

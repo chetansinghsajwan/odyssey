@@ -1,4 +1,4 @@
-import { addDays, type IsoDate } from "../finance/dates";
+import { addDays, type IsoDate } from "@odyssey/mochi/dates.ts";
 
 /** Returns the `count` days up to and including `today`, oldest first. */
 export function lastDays(count: number, today: IsoDate): IsoDate[] {

@@ -1,19 +1,19 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import { AlertDialog, Collapsible } from "bits-ui";
-    import { formatDayHeading, todayDate } from "#lib/finance/dates.ts";
-    import { rightClick } from "#lib/context-menu/action.ts";
-    import type { MenuItem } from "#lib/context-menu/items.ts";
+    import { formatDayHeading, todayDate } from "@odyssey/mochi/dates.ts";
+    import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
+    import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import IconButton from "#lib/components/IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
     import TimeEntryForm from "#lib/components/time/TimeEntryForm.svelte";
     import TimerBar from "#lib/components/time/TimerBar.svelte";
     import ProjectBadge from "#lib/components/projects/ProjectBadge.svelte";
-    import Select from "#lib/components/Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";

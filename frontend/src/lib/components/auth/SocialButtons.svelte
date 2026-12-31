@@ -1,6 +1,6 @@
 <script lang="ts">
     import { providers, unavailableMessage, type Provider } from "#lib/auth/providers.ts";
-    import { collapse } from "#lib/motion.ts";
+    import { collapse } from "@odyssey/mochi/motion.ts";
     import ProviderIcon from "./ProviderIcon.svelte";
 
     /** What to tell the person after they pick a provider, or null before they do. */

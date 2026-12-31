@@ -1,4 +1,4 @@
-import { pad } from "../pad";
+import { pad } from "./pad";
 
 /**
  * Calendar dates as plain `YYYY-MM-DD` strings, and months as `YYYY-MM`. A transaction happens on a

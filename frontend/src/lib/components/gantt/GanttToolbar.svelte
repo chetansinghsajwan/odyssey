@@ -1,7 +1,7 @@
 <script lang="ts">
     import { ganttState } from "#lib/gantt/state.svelte.ts";
     import { zooms } from "#lib/gantt/scale.ts";
-    import Segmented from "../Segmented.svelte";
+    import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import TaskFilters from "../tasks/TaskFilters.svelte";
 
     let { ontoday }: { ontoday: () => void } = $props();

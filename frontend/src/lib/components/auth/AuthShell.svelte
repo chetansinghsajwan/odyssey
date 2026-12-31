@@ -3,7 +3,7 @@
     import type { Snippet } from "svelte";
     import type { AuthStep } from "#lib/auth/steps.ts";
     import { appName } from "#lib/app-name.ts";
-    import { period } from "#lib/motion.ts";
+    import { period } from "@odyssey/mochi/motion.ts";
     import Logo from "../Logo.svelte";
 
     let {

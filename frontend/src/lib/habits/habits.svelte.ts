@@ -1,7 +1,7 @@
+import { addDays, type IsoDate, todayDate } from "@odyssey/mochi/dates.ts";
 import type { Client } from "openapi-fetch";
 import { type Outcome, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
-import { addDays, type IsoDate, todayDate } from "../finance/dates";
 
 /** A daily habit and the days it was done in the loaded window. */
 export type Habit = components["schemas"]["Habit"];

@@ -8,18 +8,22 @@
 }: let
     inherit (pkgs) lib;
 
-    # The files the build reads. Everything else in frontend/ (the Tauri shell, the nginx config) does not
-    # change the build, so changing it does not rebuild the app.
+    # The files the build reads: the Bun workspace at the repo root, the app and Mochi, its UI library.
+    # Everything else in frontend/ (the Tauri shell, the nginx config) does not change the build, so
+    # changing it does not rebuild the app.
     src = lib.fileset.toSource {
-        root = ../frontend;
+        root = ../.;
         fileset = lib.fileset.unions [
+            ../package.json
+            ../bun.lock
+            ../bunfig.toml
             ../frontend/src
             ../frontend/static
             ../frontend/package.json
-            ../frontend/bun.lock
-            ../frontend/bunfig.toml
             ../frontend/tsconfig.json
             ../frontend/vite.config.ts
+            ../mochi/src
+            ../mochi/package.json
         ];
     };
 
@@ -29,7 +33,7 @@
     # build, and copy the hash from the error.
     nodeModulesHash =
         {
-            x86_64-linux = "sha256-oV1/g1u9Xsr2DUWWOGiDEFIG6fZ7SuW4cCiaoF0Uvs8=";
+            x86_64-linux = "sha256-5kju0cR7NeAm+N8P5hG9zWWVSgmsaW85kpbCoiL12iY=";
         }.${
             system
         } or lib.fakeHash;
@@ -45,8 +49,13 @@
             export HOME=$TMPDIR
             bun install --frozen-lockfile --ignore-scripts --no-progress
         '';
+        # Bun links each workspace's packages from the store in the root node_modules, with relative
+        # links, so the three folders are kept together in the same layout.
         installPhase = ''
-            cp -r node_modules $out
+            mkdir $out
+            cp -r node_modules $out/root
+            cp -r frontend/node_modules $out/frontend
+            cp -r mochi/node_modules $out/mochi
         '';
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
@@ -65,9 +74,12 @@
         buildPhase = ''
             test -n "$VITE_API_URL" || { echo "Set API_URL to the address of the API, and build with --impure." >&2; exit 1; }
             export HOME=$TMPDIR
-            cp -r ${nodeModules} node_modules
-            chmod -R u+w node_modules
+            cp -r ${nodeModules}/root node_modules
+            cp -r ${nodeModules}/frontend frontend/node_modules
+            cp -r ${nodeModules}/mochi mochi/node_modules
+            chmod -R u+w node_modules frontend/node_modules mochi/node_modules
             patchShebangs node_modules
+            cd frontend
             bun --bun run build
         '';
         installPhase = ''

@@ -27,8 +27,7 @@ tasks:
       - go mod download
 
   setup-frontend:
-    desc: Install the frontend dependencies.
-    dir: frontend
+    desc: Install the frontend and Mochi dependencies. They are one Bun workspace, rooted at the repo root.
     cmds:
       - bun install --frozen-lockfile
 
@@ -154,10 +153,9 @@ tasks:
       - rm -rf src-tauri/gen/android/.gradle src-tauri/gen/android/build src-tauri/gen/android/app/build src-tauri/gen/android/buildSrc/build
 
   clean-deps:
-    desc: Delete the installed frontend dependencies. Run `task setup-frontend` to install them again.
-    dir: frontend
+    desc: Delete the installed frontend and Mochi dependencies. Run `task setup-frontend` to install them again.
     cmds:
-      - rm -rf node_modules
+      - rm -rf node_modules frontend/node_modules mochi/node_modules
 
   clean-all:
     desc: Delete the build outputs and the installed dependencies.
@@ -173,10 +171,11 @@ tasks:
       - cargo clippy --all-targets --locked -- -D warnings
 
   test:
-    desc: Run the backend, frontend and Tauri shell tests.
+    desc: Run the backend, frontend, Mochi and Tauri shell tests.
     cmds:
       - task: test-backend
       - task: test-frontend
+      - task: test-mochi
       - task: test-tauri
 
   test-tauri:
@@ -199,6 +198,12 @@ tasks:
   test-frontend:
     desc: Run the frontend tests.
     dir: frontend
+    cmds:
+      - bun run test
+
+  test-mochi:
+    desc: Run the tests of Mochi, the UI library.
+    dir: mochi
     cmds:
       - bun run test
 

@@ -1,7 +1,7 @@
 <script lang="ts">
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import { addMonths, formatMonth, type IsoMonth } from "#lib/finance/dates.ts";
+    import { addMonths, formatMonth, type IsoMonth } from "@odyssey/mochi/dates.ts";
 
     let { month, onchange }: { month: IsoMonth; onchange: (month: IsoMonth) => void } = $props();
 </script>

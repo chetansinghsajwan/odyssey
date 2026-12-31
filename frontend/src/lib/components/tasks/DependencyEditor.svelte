@@ -2,7 +2,7 @@
     import Link from "@lucide/svelte/icons/link";
     import Plus from "@lucide/svelte/icons/plus";
     import X from "@lucide/svelte/icons/x";
-    import Select from "#lib/components/Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import { board } from "#lib/session/current.ts";
     import type { DependencyType, Task } from "#lib/board/board.svelte.ts";
     import {
@@ -12,7 +12,7 @@
         dependencyTypes,
         describeDependency,
     } from "#lib/tasks/dependencies.ts";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 

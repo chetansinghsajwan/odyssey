@@ -1,5 +1,5 @@
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import { toInputValue } from "../board/dates";
-import type { IsoDate } from "../finance/dates";
 import type { Note } from "./notes.svelte";
 
 /** The notes of one calendar day. */

@@ -1,0 +1,8 @@
+{
+    "name": "odyssey",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "mochi"
+    ]
+}

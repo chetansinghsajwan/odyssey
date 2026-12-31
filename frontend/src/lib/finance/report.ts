@@ -1,4 +1,4 @@
-import type { IsoDate } from "./dates";
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import { formatMoney } from "./money";
 import { isRunningMonth } from "./range";
 import type { ReportBucket } from "./types";

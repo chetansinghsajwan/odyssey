@@ -1,5 +1,5 @@
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import { toInputValue } from "../board/dates";
-import type { IsoDate } from "../finance/dates";
 import type { TimeEntry } from "./time.svelte";
 
 /** The entries of one calendar day, with the time they add up to. */

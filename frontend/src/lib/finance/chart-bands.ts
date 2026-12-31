@@ -1,6 +1,6 @@
+import { formatDay, type IsoDate, parseDate } from "@odyssey/mochi/dates.ts";
 import type { CategoryLook } from "./category-color";
 import { monthTableLabel } from "./chart-tables";
-import { formatDay, type IsoDate, parseDate } from "./dates";
 import { formatMoney } from "./money";
 import type {
     CategoryTotal,

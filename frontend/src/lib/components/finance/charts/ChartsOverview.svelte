@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { formatMonth, monthOf } from "#lib/finance/dates.ts";
+    import { formatMonth, monthOf } from "@odyssey/mochi/dates.ts";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { lookOf } from "#lib/finance/category-color.ts";

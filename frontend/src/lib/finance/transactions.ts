@@ -1,4 +1,4 @@
-import type { IsoDate } from "./dates";
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import type { Transaction, TransactionKind } from "./types";
 
 /** The filters on the transaction list. An empty string means "any". */

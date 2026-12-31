@@ -1,0 +1,30 @@
+{
+    "name": "@odyssey/mochi",
+    "version": "0.0.1",
+    "description": "Odyssey's UI library: Svelte components, themes, motion and global styles.",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./*": "./src/*"
+    },
+    "scripts": {
+        "test": "vitest run",
+        "check": "svelte-check --tsconfig ./tsconfig.json"
+    },
+    "peerDependencies": {
+        "svelte": "^5.57.3"
+    },
+    "dependencies": {
+        "@internationalized/date": "^3.12.4",
+        "@lucide/svelte": "^1.88.0",
+        "bits-ui": "^2.24.3"
+    },
+    "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^7.3.1",
+        "svelte": "^5.57.3",
+        "svelte-check": "^4.7.8",
+        "typescript": "^6.0.3",
+        "vite": "^8.3.8",
+        "vitest": "^5.1.2"
+    }
+}

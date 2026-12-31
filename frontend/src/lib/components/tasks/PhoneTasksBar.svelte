@@ -10,7 +10,7 @@
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { openCreateDialog } from "#lib/tasks/navigate.ts";
     import { taskViews } from "#lib/tasks/views.ts";
-    import ViewMenu from "../ViewMenu.svelte";
+    import ViewMenu from "@odyssey/mochi/components/ViewMenu.svelte";
 
     /** True while the search field replaces the buttons. A search with text keeps it open. */
     let isSearching = $state(listState.filter.search !== "");

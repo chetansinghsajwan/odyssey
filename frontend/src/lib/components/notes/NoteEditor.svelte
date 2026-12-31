@@ -2,7 +2,7 @@
     import { fromInputValue, toInputValue } from "#lib/board/dates.ts";
     import type { NoteInput } from "#lib/notes/notes.svelte.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
-    import DateTimePicker from "../DateTimePicker.svelte";
+    import DateTimePicker from "@odyssey/mochi/components/DateTimePicker.svelte";
 
     let {
         body = "",

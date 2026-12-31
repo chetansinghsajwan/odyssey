@@ -1,6 +1,6 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
-    import { rightClick } from "#lib/context-menu/action.ts";
+    import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { projects } from "#lib/projects/current.ts";
     import { board, session } from "#lib/session/current.ts";
     import type { Task } from "#lib/board/board.svelte.ts";

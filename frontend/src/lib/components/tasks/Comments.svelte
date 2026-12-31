@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Skeleton from "#lib/components/Skeleton.svelte";
-    import { ask } from "#lib/confirm/current.ts";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import SendHorizontal from "@lucide/svelte/icons/send-horizontal";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
@@ -11,9 +11,9 @@
     import { maxCommentLength, TaskComments, type Comment } from "#lib/tasks/comments.svelte.ts";
     import { formatDayAndTime, formatRelative } from "#lib/tasks/format.ts";
     import { initialsOf } from "#lib/tasks/people.ts";
-    import { arrive, collapse } from "#lib/motion.ts";
+    import { arrive, collapse } from "@odyssey/mochi/motion.ts";
     import Avatar from "./Avatar.svelte";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let { task }: { task: Task } = $props();
 

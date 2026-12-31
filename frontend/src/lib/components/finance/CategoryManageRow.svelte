@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ask } from "#lib/confirm/current.ts";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
@@ -9,7 +9,7 @@
     import type { Category } from "#lib/finance/types.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import ColorPicker from "./ColorPicker.svelte";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let { category }: { category: Category } = $props();
 

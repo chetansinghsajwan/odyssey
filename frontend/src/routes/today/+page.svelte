@@ -1,8 +1,8 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import { onMount, untrack } from "svelte";
-    import { addDays, todayDate } from "#lib/finance/dates.ts";
+    import { addDays, todayDate } from "@odyssey/mochi/dates.ts";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { formatMoney } from "#lib/finance/money.ts";

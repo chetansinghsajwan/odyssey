@@ -6,14 +6,13 @@
     --bar-height: 4.75rem;
 }
 
-/* The one veil behind every popup: the page's own background color, so it is a frost in a light
-   theme and a deepening in a dark one. A popup adds its own layout and, when it needs to sit over
-   another popup, its own z-index. */
-.scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    background: color-mix(in srgb, var(--bg) 45%, transparent);
+/* Board columns and sidebar links change color the way Mochi's controls do. */
+.column,
+.nav-link {
+    transition:
+        background-color var(--motion),
+        border-color var(--motion),
+        color var(--motion);
 }
 
 /* On phones the drawer's button floats over the page's top corner; there is no bar behind it. */

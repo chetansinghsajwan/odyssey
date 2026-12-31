@@ -3,10 +3,10 @@
     import Check from "@lucide/svelte/icons/check";
     import { flip } from "svelte/animate";
     import { finance } from "#lib/finance/current.ts";
-    import { formatDay } from "#lib/finance/dates.ts";
+    import { formatDay } from "@odyssey/mochi/dates.ts";
     import { ruleView } from "#lib/finance/row.ts";
-    import { arrive, collapse, ms, quick } from "#lib/motion.ts";
-    import IconButton from "../IconButton.svelte";
+    import { arrive, collapse, ms, quick } from "@odyssey/mochi/motion.ts";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let { today }: { today: string } = $props();
 

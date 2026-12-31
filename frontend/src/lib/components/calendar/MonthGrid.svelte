@@ -5,7 +5,7 @@
     import { type CalendarItem, itemsOnDay } from "#lib/calendar/items.ts";
     import { foldItems, weeksOf } from "#lib/calendar/layout.ts";
     import { isInMonthOf, periodTitle, visibleDays } from "#lib/calendar/range.ts";
-    import { formatDay, type IsoDate, parseDate } from "#lib/finance/dates.ts";
+    import { formatDay, type IsoDate, parseDate } from "@odyssey/mochi/dates.ts";
     import { toneColor } from "#lib/tasks/status.ts";
     import DayItem from "./DayItem.svelte";
 

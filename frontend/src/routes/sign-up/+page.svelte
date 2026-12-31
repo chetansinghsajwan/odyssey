@@ -13,7 +13,7 @@
     } from "#lib/auth/sign-up.ts";
     import AuthShell from "#lib/components/auth/AuthShell.svelte";
     import SocialButtons from "#lib/components/auth/SocialButtons.svelte";
-    import { period } from "#lib/motion.ts";
+    import { period } from "@odyssey/mochi/motion.ts";
     import { session } from "#lib/session/current.ts";
 
     let displayName = $state("");

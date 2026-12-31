@@ -7,7 +7,7 @@
     import { formatClock } from "#lib/time/durations.ts";
     import { time } from "#lib/time/current.ts";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
-    import Select from "../Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
 
     let text = $state("");
     let task = $state("");

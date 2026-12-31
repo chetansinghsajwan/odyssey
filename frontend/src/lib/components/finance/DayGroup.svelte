@@ -1,7 +1,7 @@
 <script lang="ts">
     import { flip } from "svelte/animate";
-    import { arrive, collapse, ms, quick } from "#lib/motion.ts";
-    import { formatDayHeading } from "#lib/finance/dates.ts";
+    import { arrive, collapse, ms, quick } from "@odyssey/mochi/motion.ts";
+    import { formatDayHeading } from "@odyssey/mochi/dates.ts";
     import { formatMoney } from "#lib/finance/money.ts";
     import { dayTotal, type DayGroup } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";

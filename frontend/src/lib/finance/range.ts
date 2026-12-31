@@ -1,4 +1,3 @@
-import { pad } from "../pad";
 import {
     addMonths,
     daysBetween,
@@ -11,7 +10,8 @@ import {
     monthShortName,
     monthStart,
     parseDate,
-} from "./dates";
+} from "@odyssey/mochi/dates.ts";
+import { pad } from "@odyssey/mochi/pad.ts";
 import type { Granularity } from "./types";
 
 /** The length of period the charts show. */

@@ -5,7 +5,7 @@
     import DollarSign from "@lucide/svelte/icons/dollar-sign";
     import { page } from "$app/state";
     import { type Section, sectionOf } from "#lib/sections.ts";
-    import SlideHighlight from "./SlideHighlight.svelte";
+    import SlideHighlight from "@odyssey/mochi/components/SlideHighlight.svelte";
 
     /** The four places a phone reaches in one tap. Every other place is in the sidebar drawer. */
     const tabs: { href: string; label: string; icon: typeof Timer; section: Section }[] = [

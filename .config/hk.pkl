@@ -94,6 +94,11 @@ local linters = new Mapping<String, Config.Step> {
         // svelte-check checks the whole frontend project, not a file list.
         check = "cd frontend && bun run check"
     }
+    ["svelte_check_mochi"] = new Config.Step {
+        glob = List("mochi/**/*.svelte", "mochi/**/*.ts")
+        // Mochi is its own svelte-check project. The app's check covers only the app.
+        check = "cd mochi && bun run check"
+    }
     ["taplo_lint"] = new Config.Step {
         glob = "**/*.toml"
         env { ["RUST_LOG"] = "warn" }

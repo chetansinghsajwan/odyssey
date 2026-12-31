@@ -1,25 +1,25 @@
 <script lang="ts">
-    import { ask } from "#lib/confirm/current.ts";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import Check from "@lucide/svelte/icons/check";
     import Repeat from "@lucide/svelte/icons/repeat";
     import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { formatMoment } from "#lib/finance/dates.ts";
+    import { formatMoment } from "@odyssey/mochi/dates.ts";
     import { frequencyLabel, repeatChoices } from "#lib/finance/recurring.ts";
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
     import { buildInput, type TxField, type TxFields } from "#lib/finance/tx-form.ts";
     import { saveTransaction } from "#lib/finance/tx-save.ts";
     import type { Transaction, TransactionKind } from "#lib/finance/types.ts";
-    import DatePicker from "../DatePicker.svelte";
-    import Select from "../Select.svelte";
+    import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import AmountField from "./AmountField.svelte";
     import ReceiptField from "./ReceiptField.svelte";
-    import Segmented from "../Segmented.svelte";
+    import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import TagPicker from "../TagPicker.svelte";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let {
         initial,

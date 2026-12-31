@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { rightClick } from "#lib/context-menu/action.ts";
+    import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { hold } from "#lib/selection/hold.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
     import { taskSelection } from "#lib/selection/current.ts";

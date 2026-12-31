@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { joinDateTime, splitDateTime, twoDigits } from "#lib/date-time.ts";
+    import { joinDateTime, splitDateTime, twoDigits } from "../date-time.ts";
     import DatePicker from "./DatePicker.svelte";
     import Select from "./Select.svelte";
 

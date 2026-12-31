@@ -14,8 +14,8 @@
     import { priorityName, priorityOrder } from "#lib/tasks/grouping.ts";
     import { orderedStatuses } from "#lib/tasks/status.ts";
     import { descendantIds } from "#lib/tasks/tree.ts";
-    import DateTimePicker from "../DateTimePicker.svelte";
-    import Select from "../Select.svelte";
+    import DateTimePicker from "@odyssey/mochi/components/DateTimePicker.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import TagPicker from "../TagPicker.svelte";
     import DialogShell from "./DialogShell.svelte";
 

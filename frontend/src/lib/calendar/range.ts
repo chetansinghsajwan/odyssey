@@ -8,7 +8,7 @@ import {
     monthOf,
     monthStart,
     parseDate,
-} from "../finance/dates";
+} from "@odyssey/mochi/dates.ts";
 
 /** How much of the calendar one screen shows. */
 export type Scale = "month" | "week" | "day";

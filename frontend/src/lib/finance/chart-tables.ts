@@ -1,11 +1,11 @@
-import { budgetProgress } from "./budgets";
 import {
     formatDay,
     type IsoDate,
     monthOf,
     monthShortName,
     parseDate,
-} from "./dates";
+} from "@odyssey/mochi/dates.ts";
+import { budgetProgress } from "./budgets";
 import { formatMoney } from "./money";
 import type {
     CategoryTotal,

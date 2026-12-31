@@ -4,7 +4,7 @@
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { monthEnd, monthOf, monthStart, todayDate, type IsoMonth } from "#lib/finance/dates.ts";
+    import { monthEnd, monthOf, monthStart, todayDate, type IsoMonth } from "@odyssey/mochi/dates.ts";
     import { formatMoney } from "#lib/finance/money.ts";
     import { categoryTotals } from "#lib/finance/report.ts";
 

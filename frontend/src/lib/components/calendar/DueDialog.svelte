@@ -4,11 +4,11 @@
     import Check from "@lucide/svelte/icons/check";
     import Repeat from "@lucide/svelte/icons/repeat";
     import { finance } from "#lib/finance/current.ts";
-    import { formatDayWithYear } from "#lib/finance/dates.ts";
+    import { formatDayWithYear } from "@odyssey/mochi/dates.ts";
     import { ruleView } from "#lib/finance/row.ts";
     import type { RecurringRule } from "#lib/finance/types.ts";
-    import IconButton from "../IconButton.svelte";
-    import Modal from "../Modal.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Modal from "@odyssey/mochi/components/Modal.svelte";
 
     let {
         rule,

@@ -1,8 +1,4 @@
-@import "./styles/reset.css" layer(reset);
-@import "./styles/tokens.css";
-@import "./styles/base.css";
+@import "@odyssey/mochi/styles/index.css";
 @import "./styles/layout.css";
-@import "./styles/forms.css";
-@import "./styles/buttons.css";
 @import "./styles/board.css";
 @import "./styles/settings.css";

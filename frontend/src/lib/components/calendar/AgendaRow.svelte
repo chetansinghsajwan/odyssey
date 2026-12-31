@@ -3,7 +3,7 @@
     import { useActions } from "#lib/calendar/actions.ts";
     import { describeItem, formatSpanDay, formatTaskTime } from "#lib/calendar/format.ts";
     import type { CalendarItem } from "#lib/calendar/items.ts";
-    import type { IsoDate } from "#lib/finance/dates.ts";
+    import type { IsoDate } from "@odyssey/mochi/dates.ts";
     import { session } from "#lib/session/current.ts";
     import { assigneeOf } from "#lib/tasks/people.ts";
     import { toneColor } from "#lib/tasks/status.ts";

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { AlertDialog } from "bits-ui";
-    import { confirmation } from "#lib/confirm/current.ts";
+    import { confirmation } from "../confirm/current.ts";
 </script>
 
 <AlertDialog.Root open={confirmation.question !== null} onOpenChange={(open) => !open && confirmation.answer(false)}>

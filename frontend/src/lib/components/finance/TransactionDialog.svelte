@@ -1,14 +1,14 @@
 <script lang="ts">
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
     import { onMount } from "svelte";
     import { finance } from "#lib/finance/current.ts";
-    import { todayDate } from "#lib/finance/dates.ts";
+    import { todayDate } from "@odyssey/mochi/dates.ts";
     import { emptyFields, fieldsFromTransaction } from "#lib/finance/tx-form.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import TransactionForm from "./TransactionForm.svelte";
-    import IconButton from "../IconButton.svelte";
-    import Modal from "../Modal.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Modal from "@odyssey/mochi/components/Modal.svelte";
 
     let {
         id,

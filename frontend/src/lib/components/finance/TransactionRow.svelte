@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { ask } from "#lib/confirm/current.ts";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Trash from "@lucide/svelte/icons/trash";
-    import { rightClick } from "#lib/context-menu/action.ts";
+    import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { hold } from "#lib/selection/hold.ts";
     import { copyText } from "#lib/context-menu/clipboard.ts";
-    import type { MenuItem } from "#lib/context-menu/items.ts";
+    import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import { finance } from "#lib/finance/current.ts";
     import { rowView } from "#lib/finance/row.ts";
     import type { Transaction } from "#lib/finance/types.ts";

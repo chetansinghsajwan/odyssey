@@ -3,7 +3,7 @@
     import { useActions } from "#lib/calendar/actions.ts";
     import { describeItem } from "#lib/calendar/format.ts";
     import type { MoneyItem } from "#lib/calendar/items.ts";
-    import type { IsoDate } from "#lib/finance/dates.ts";
+    import type { IsoDate } from "@odyssey/mochi/dates.ts";
 
     let { item, date }: { item: MoneyItem; date: IsoDate } = $props();
 

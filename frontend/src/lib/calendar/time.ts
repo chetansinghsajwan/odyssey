@@ -1,5 +1,5 @@
-import { type IsoDate, todayDate } from "../finance/dates";
-import { pad } from "../pad";
+import { type IsoDate, todayDate } from "@odyssey/mochi/dates.ts";
+import { pad } from "@odyssey/mochi/pad.ts";
 
 /** The minutes in a day. A time of day is a count of minutes after local midnight. */
 export const minutesPerDay = 24 * 60;

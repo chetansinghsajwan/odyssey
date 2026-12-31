@@ -1,7 +1,7 @@
 <script lang="ts" module>
     import { expoInOut } from "svelte/easing";
     import { crossfade, fade } from "svelte/transition";
-    import { arrive, ms, quick } from "#lib/motion.ts";
+    import { arrive, ms, quick } from "@odyssey/mochi/motion.ts";
 
     /**
      * A card that moves to another column leaves one column and arrives in the other, so people

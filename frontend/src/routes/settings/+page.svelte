@@ -2,12 +2,12 @@
     import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
     import { columnWidth } from "#lib/board/current.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import Select from "#lib/components/Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import { currencyOptions } from "#lib/finance/currencies.ts";
     import { finance } from "#lib/finance/current.ts";
     import { board, session } from "#lib/session/current.ts";
     import { themeStore } from "#lib/theme/current.ts";
-    import { themes, type ThemeMode } from "#lib/theme/themes.ts";
+    import { themes, type ThemeMode } from "@odyssey/mochi/theme/themes.ts";
 
     /** The device settings, in the order Settings lists them. */
     const modes: { mode: ThemeMode; title: string }[] = [

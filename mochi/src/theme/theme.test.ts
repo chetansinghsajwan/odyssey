@@ -122,9 +122,20 @@ describe("the built-in themes", () => {
 });
 
 describe("ThemeStore", () => {
+    /** A warn callback for the tests that expect no warning. */
+    const ignore = () => {};
+
     test("follows the device by default", () => {
-        const light = new ThemeStore(memoryStorage(), fakeDevice(false).device);
-        const dark = new ThemeStore(memoryStorage(), fakeDevice(true).device);
+        const light = new ThemeStore(
+            memoryStorage(),
+            fakeDevice(false).device,
+            ignore,
+        );
+        const dark = new ThemeStore(
+            memoryStorage(),
+            fakeDevice(true).device,
+            ignore,
+        );
 
         expect(light.active.id).toBe(defaultThemeIds.light);
         expect(dark.active.id).toBe(defaultThemeIds.dark);
@@ -132,7 +143,7 @@ describe("ThemeStore", () => {
 
     test("changes theme when the device changes mode", () => {
         const { device, change } = fakeDevice(false);
-        const store = new ThemeStore(memoryStorage(), device);
+        const store = new ThemeStore(memoryStorage(), device, ignore);
 
         change(true);
 
@@ -141,7 +152,7 @@ describe("ThemeStore", () => {
 
     test("uses a picked theme whatever the device mode, and keeps the pick", () => {
         const storage = memoryStorage();
-        const store = new ThemeStore(storage, fakeDevice(true).device);
+        const store = new ThemeStore(storage, fakeDevice(true).device, ignore);
 
         store.pick("forest-light");
 
@@ -153,6 +164,7 @@ describe("ThemeStore", () => {
         const store = new ThemeStore(
             memoryStorage("paper-dark"),
             fakeDevice(false).device,
+            ignore,
         );
 
         expect(store.active.id).toBe("paper-dark");
@@ -160,7 +172,7 @@ describe("ThemeStore", () => {
 
     test("follows the device again when the pick is cleared", () => {
         const storage = memoryStorage("paper-dark");
-        const store = new ThemeStore(storage, fakeDevice(false).device);
+        const store = new ThemeStore(storage, fakeDevice(false).device, ignore);
 
         store.pick(null);
 
@@ -169,19 +181,21 @@ describe("ThemeStore", () => {
     });
 
     test("drops a stored theme that no longer exists and says so", () => {
-        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warn = vi.fn();
         const storage = memoryStorage("ayu-dark");
-        const store = new ThemeStore(storage, fakeDevice(true).device);
+        const store = new ThemeStore(storage, fakeDevice(true).device, warn);
 
         expect(store.active.id).toBe(defaultThemeIds.dark);
         expect(storage.stored).toBeNull();
         expect(warn).toHaveBeenCalled();
-
-        warn.mockRestore();
     });
 
     test("refuses to pick a theme that does not exist", () => {
-        const store = new ThemeStore(memoryStorage(), fakeDevice(false).device);
+        const store = new ThemeStore(
+            memoryStorage(),
+            fakeDevice(false).device,
+            ignore,
+        );
 
         expect(() => store.pick("nope")).toThrow();
     });

@@ -1,4 +1,4 @@
-import { isIsoDate } from "../finance/dates";
+import { isIsoDate } from "@odyssey/mochi/dates.ts";
 import { hourHeight, minuteAtOffset, snapMinute } from "./layout";
 import type { DropTarget } from "./reschedule";
 

@@ -1,4 +1,4 @@
-import { type IsoDate, isIsoDate } from "../finance/dates";
+import { type IsoDate, isIsoDate } from "@odyssey/mochi/dates.ts";
 import type { Scale } from "./range";
 
 /** Which of the two ways of reading the page is open: the calendar grid or the agenda list. */

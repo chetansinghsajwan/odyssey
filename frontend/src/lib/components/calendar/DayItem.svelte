@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { CalendarItem } from "#lib/calendar/items.ts";
-    import type { IsoDate } from "#lib/finance/dates.ts";
+    import type { IsoDate } from "@odyssey/mochi/dates.ts";
     import MoneyChip from "./MoneyChip.svelte";
     import TaskChip from "./TaskChip.svelte";
 

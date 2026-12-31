@@ -8,9 +8,9 @@
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
     import { transactionSelection } from "#lib/selection/current.ts";
-    import BulkBar from "../BulkBar.svelte";
-    import Select from "../Select.svelte";
-    import IconButton from "../IconButton.svelte";
+    import BulkBar from "@odyssey/mochi/components/BulkBar.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     const choose = { value: "", label: "Choose" };
 

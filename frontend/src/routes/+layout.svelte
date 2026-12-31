@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import "@fontsource-variable/inter/wght.css";
     import "../app.css";
     import { onMount } from "svelte";
@@ -11,15 +11,15 @@
     import favicon from "#lib/assets/favicon.svg";
     import { unreachableMessage } from "#lib/api/errors.ts";
     import { appName } from "#lib/app-name.ts";
-    import ConfirmHost from "#lib/components/ConfirmHost.svelte";
+    import ConfirmHost from "@odyssey/mochi/components/ConfirmHost.svelte";
     import CommandPalette from "#lib/components/CommandPalette.svelte";
     import BottomTabs from "#lib/components/BottomTabs.svelte";
     import Sidebar from "#lib/components/Sidebar.svelte";
     import { watchEdgeSwipe } from "#lib/layout/edge-swipe.ts";
     import { sidebar } from "#lib/layout/current.ts";
-    import { leave, period } from "#lib/motion.ts";
+    import { leave, period } from "@odyssey/mochi/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
-    import ContextMenu from "#lib/components/ContextMenu.svelte";
+    import ContextMenu from "@odyssey/mochi/components/ContextMenu.svelte";
     import { habits } from "#lib/habits/current.ts";
     import { mood } from "#lib/mood/current.ts";
     import { notes } from "#lib/notes/current.ts";
@@ -28,6 +28,7 @@
     import { sectionOf } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
     import { forgetUser } from "#lib/session/forget.ts";
+    import { log } from "#lib/log/current.ts";
     import { applyActiveTheme } from "#lib/theme/current.ts";
     import type { LayoutProps } from "./$types";
 
@@ -170,7 +171,7 @@
         <CommandPalette />
     {/if}
 
-    <ContextMenu />
+    <ContextMenu onerror={(message, error) => log.error(message, error)} />
 {/if}
 
 <ConfirmHost />

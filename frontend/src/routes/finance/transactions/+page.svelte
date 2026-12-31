@@ -1,6 +1,6 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import { flip } from "svelte/animate";
     import { page } from "$app/state";
     import MonthNav from "#lib/components/finance/MonthNav.svelte";
@@ -11,12 +11,12 @@
     import TransactionPanel from "#lib/components/finance/TransactionPanel.svelte";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { todayDate } from "#lib/finance/dates.ts";
+    import { todayDate } from "@odyssey/mochi/dates.ts";
     import { groupByDay, hasFilters } from "#lib/finance/transactions.ts";
     import { showTransaction } from "#lib/finance/navigate.ts";
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
-    import { ms, quick } from "#lib/motion.ts";
+    import { ms, quick } from "@odyssey/mochi/motion.ts";
     import { transactionSelection } from "#lib/selection/current.ts";
     import { onDestroy } from "svelte";
 

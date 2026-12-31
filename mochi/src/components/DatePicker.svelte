@@ -4,7 +4,7 @@
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import { Calendar, Popover } from "bits-ui";
-    import { formatDayWithYear, type IsoDate, todayDate } from "#lib/finance/dates.ts";
+    import { formatDayWithYear, type IsoDate, todayDate } from "../dates.ts";
 
     let {
         value = $bindable(""),

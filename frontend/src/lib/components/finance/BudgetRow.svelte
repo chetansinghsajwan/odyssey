@@ -8,10 +8,10 @@
     import { finance } from "#lib/finance/current.ts";
     import { currencySymbol, formatMoney, minorToText, parseAmount } from "#lib/finance/money.ts";
     import type { Budget, Category } from "#lib/finance/types.ts";
-    import Select from "../Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import BudgetBar from "./BudgetBar.svelte";
     import CategoryBadge from "./CategoryBadge.svelte";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let {
         category,

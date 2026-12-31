@@ -1,10 +1,10 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
-    import { ask } from "#lib/confirm/current.ts";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
     import Trash2 from "@lucide/svelte/icons/trash-2";
-    import IconButton from "#lib/components/IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import TagChip from "#lib/components/tasks/TagChip.svelte";
     import type { Tag } from "#lib/board/board.svelte.ts";

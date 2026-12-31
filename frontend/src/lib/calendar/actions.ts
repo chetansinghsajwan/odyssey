@@ -1,6 +1,6 @@
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import { getContext, setContext } from "svelte";
 import type { Task } from "../board/board.svelte";
-import type { IsoDate } from "../finance/dates";
 import type { Move } from "./reschedule";
 
 /** What the pieces of the calendar can ask the page to do. The page provides them once. */

@@ -1,4 +1,4 @@
-import { type IsoDate, monthOf, todayDate } from "./dates";
+import { type IsoDate, monthOf, todayDate } from "@odyssey/mochi/dates.ts";
 import type { Finance, LoadState } from "./finance.svelte";
 import {
     computeRange,

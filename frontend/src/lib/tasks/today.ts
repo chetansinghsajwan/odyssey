@@ -1,5 +1,5 @@
+import { todayDate } from "@odyssey/mochi/dates.ts";
 import type { Status, Task } from "../board/board.svelte";
-import { todayDate } from "../finance/dates";
 import { isOverdue } from "./status";
 
 /** The tasks of the Today page, in the two groups it shows. */

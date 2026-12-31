@@ -1,10 +1,10 @@
-import type { Status, Task } from "../board/board.svelte";
 import {
     daysBetween,
     formatDay,
     type IsoDate,
     parseDate,
-} from "../finance/dates";
+} from "@odyssey/mochi/dates.ts";
+import type { Status, Task } from "../board/board.svelte";
 import { orderedStatuses, type StatusTone, statusTone } from "../tasks/status";
 import { type CalendarItem, itemsOnDay, type MoneyItem } from "./items";
 import { type DateSpan, datesOf } from "./range";

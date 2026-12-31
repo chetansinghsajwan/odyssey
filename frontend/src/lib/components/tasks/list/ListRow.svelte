@@ -1,7 +1,7 @@
 <script lang="ts">
     import CalendarDays from "@lucide/svelte/icons/calendar-days";
     import Check from "@lucide/svelte/icons/check";
-    import { rightClick } from "#lib/context-menu/action.ts";
+    import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { hold } from "#lib/selection/hold.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
     import Flag from "@lucide/svelte/icons/flag";

@@ -1,4 +1,4 @@
-import { type IsoDate, isIsoDate } from "./dates";
+import { type IsoDate, isIsoDate } from "@odyssey/mochi/dates.ts";
 import { minorToText, parseAmount } from "./money";
 import type {
     Frequency,

@@ -1,13 +1,13 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
     import { untrack } from "svelte";
     import { page } from "$app/state";
     import FinanceHeader from "#lib/components/finance/FinanceHeader.svelte";
     import TransactionDialog from "#lib/components/finance/TransactionDialog.svelte";
     import { finance } from "#lib/finance/current.ts";
-    import { leave, period } from "#lib/motion.ts";
+    import { leave, period } from "@odyssey/mochi/motion.ts";
     import { transactionSelection } from "#lib/selection/current.ts";
     import { showTransaction } from "#lib/finance/navigate.ts";
     import { parseTxQuery, type TxOpenState } from "#lib/finance/tx-query.ts";

@@ -17,10 +17,10 @@
     import { board, session } from "#lib/session/current.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
     import ColorPicker from "../finance/ColorPicker.svelte";
-    import DatePicker from "../DatePicker.svelte";
-    import IconButton from "../IconButton.svelte";
-    import Modal from "../Modal.svelte";
-    import Select from "../Select.svelte";
+    import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
+    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
 
     let {
         project,

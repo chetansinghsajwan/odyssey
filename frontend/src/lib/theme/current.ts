@@ -1,11 +1,13 @@
+import { ThemeStore } from "@odyssey/mochi/theme/theme.svelte.ts";
+import { toCssVariables } from "@odyssey/mochi/theme/themes.ts";
+import { log } from "../log/current";
 import { browserThemeStorage } from "./storage";
-import { ThemeStore } from "./theme.svelte";
-import { toCssVariables } from "./themes";
 
 /** The app's one theme store. Settings picks a theme on it, and the layout applies it. */
 export const themeStore = new ThemeStore(
     browserThemeStorage,
     window.matchMedia("(prefers-color-scheme: dark)"),
+    (message) => log.warn(message),
 );
 
 /** Writes the active theme's colors onto the page, which is how every component gets them. */

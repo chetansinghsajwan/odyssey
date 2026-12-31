@@ -36,3 +36,6 @@ logs/
 # Local hk overrides
 .config/hk.local.pkl
 hk.local.pkl
+
+# Bun workspace dependencies (the root, frontend/ and mochi/)
+node_modules/

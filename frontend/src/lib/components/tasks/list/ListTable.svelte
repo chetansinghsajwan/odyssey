@@ -1,7 +1,7 @@
 <script lang="ts">
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import type { Task } from "#lib/board/board.svelte.ts";
-    import { collapse } from "#lib/motion.ts";
+    import { collapse } from "@odyssey/mochi/motion.ts";
     import { taskSelection } from "#lib/selection/current.ts";
     import type { TaskGroup } from "#lib/tasks/grouping.ts";
     import { listState } from "#lib/tasks/list-state.svelte.ts";

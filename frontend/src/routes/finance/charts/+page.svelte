@@ -1,6 +1,6 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import { onMount } from "svelte";
     import ChartControls from "#lib/components/finance/charts/ChartControls.svelte";
     import ChartsOverview from "#lib/components/finance/charts/ChartsOverview.svelte";

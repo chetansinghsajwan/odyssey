@@ -1,12 +1,12 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import BulkTaskBar from "#lib/components/tasks/BulkTaskBar.svelte";
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
     import TaskDialog from "#lib/components/tasks/TaskDialog.svelte";
     import TasksHeader from "#lib/components/tasks/TasksHeader.svelte";
     import { onDestroy } from "svelte";
-    import { leave, period } from "#lib/motion.ts";
+    import { leave, period } from "@odyssey/mochi/motion.ts";
     import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
     import { isNewTaskShortcut } from "#lib/tasks/keys.ts";

@@ -12,7 +12,7 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 
 ## 2. Tokens
 
-1. **Where:** every color, space, radius, font size, shadow and duration is a custom property in `frontend/src/styles/tokens.css`. A theme overrides the color tokens from `frontend/src/lib/theme/themes.ts`.
+1. **Where:** every color, space, radius, font size, shadow and duration is a custom property in `mochi/src/styles/tokens.css`. A theme overrides the color tokens from `mochi/src/theme/themes.ts`.
 2. **Never raw values:** a component never writes a hex color, a px or rem space, or a font size. The one exception is a brand logo, such as the Google mark, which keeps its own colors.
 3. **Role names:** tokens are named for what they do (`--text-muted`, `--danger`), never for what they look like.
 
@@ -122,7 +122,7 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 1. **From Bits UI:** every popup, so focus trapping, Escape, outside clicks, scroll lock and layering are not written by hand.
 2. **Dialogs:** `Modal`, centered on a wide screen and a bottom sheet on a phone. A title and one close button at the top, the fields, and a footer with the confirm button. Escape closes, Ctrl+Enter confirms, and only the fields scroll.
 3. **Veil:** one for every popup, the global `.scrim`: `--bg` at 45%.
-4. **Confirm:** `ask()` from `src/lib/confirm`, never the native `confirm()`.
+4. **Confirm:** `ask()` from `@odyssey/mochi/confirm/current.ts`, never the native `confirm()`.
 5. **Menus:** `ContextMenu`, `Select` and `CommandPalette`. No new hand-built popups.
 
 ## 9. Motion
@@ -130,7 +130,7 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 1. **Only on an action:** opening, closing, moving, collapsing, ticking and filling animate. Pages and sections do not animate in, and cards have no hover effects. The exception is Today, whose line draws down once per visit.
 2. **Easing:** `var(--ease)` (expo in and out) everywhere, with `var(--motion)` (150ms) for color, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the tab pill. A phone sheet uses `var(--sheet)` (320ms, ease out), since a full-height move on expo looks like a jump. Never `linear` or plain `ease`.
 3. **Properties:** only `transform` and `opacity`. The exception is `SlideHighlight`, which moves its edges so its round ends do not stretch.
-4. **Svelte:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `src/lib/motion.ts`, and `ms()` for any other duration.
+4. **Svelte:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `@odyssey/mochi/motion.ts`, and `ms()` for any other duration.
 5. **Reduced motion:** `prefers-reduced-motion: reduce` turns every transition and animation off, and `ms()` returns 0.
 6. **Dragging:** the dragged item follows the pointer with no easing. Only what happens after the drop animates.
 

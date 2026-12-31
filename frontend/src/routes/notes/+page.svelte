@@ -1,16 +1,16 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
-    import { ask } from "#lib/confirm/current.ts";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import Copy from "@lucide/svelte/icons/copy";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
-    import { formatDayHeading, todayDate } from "#lib/finance/dates.ts";
-    import { rightClick } from "#lib/context-menu/action.ts";
+    import { formatDayHeading, todayDate } from "@odyssey/mochi/dates.ts";
+    import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { copyText } from "#lib/context-menu/clipboard.ts";
-    import type { MenuItem } from "#lib/context-menu/items.ts";
+    import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import IconButton from "#lib/components/IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
     import NoteEditor from "#lib/components/notes/NoteEditor.svelte";
     import { groupByDay } from "#lib/notes/days.ts";
     import { notes } from "#lib/notes/current.ts";

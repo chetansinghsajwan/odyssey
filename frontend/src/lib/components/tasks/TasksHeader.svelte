@@ -3,7 +3,7 @@
     import Search from "@lucide/svelte/icons/search";
     import { page } from "$app/state";
     import PageHeader from "#lib/components/PageHeader.svelte";
-    import Segmented from "#lib/components/Segmented.svelte";
+    import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { openCreateDialog } from "#lib/tasks/navigate.ts";
     import { taskViews } from "#lib/tasks/views.ts";

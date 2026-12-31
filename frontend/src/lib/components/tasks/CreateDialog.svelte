@@ -16,7 +16,7 @@
     import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskForm from "./TaskForm.svelte";
-    import Modal from "../Modal.svelte";
+    import Modal from "@odyssey/mochi/components/Modal.svelte";
 
     /** The day to start the new task on, such as one picked on the calendar. Without it, today. */
     let { startDate }: { startDate?: string } = $props();

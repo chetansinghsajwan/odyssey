@@ -1,4 +1,4 @@
-import type { IsoDate } from "../finance/dates";
+import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import { minutesPerDay } from "./time";
 
 /** The minutes in one slot of the time grid. Dragging snaps to it. */

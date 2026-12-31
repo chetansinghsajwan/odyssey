@@ -1,9 +1,15 @@
 <script lang="ts">
     import Check from "@lucide/svelte/icons/check";
     import { DropdownMenu } from "bits-ui";
-    import { contextMenu } from "#lib/context-menu/current.ts";
-    import type { MenuItem } from "#lib/context-menu/items.ts";
-    import { log } from "#lib/log/current.ts";
+    import { contextMenu } from "../context-menu/current.ts";
+    import type { MenuItem } from "../context-menu/items.ts";
+
+    let {
+        onerror,
+    }: {
+        /** Reports an item that failed, since the menu has already closed and cannot show it. */
+        onerror: (message: string, error: unknown) => void;
+    } = $props();
 
     /** A point where the pointer was, which the menu opens beside. */
     const anchor = $derived({
@@ -17,7 +23,7 @@
         try {
             await item.onselect();
         } catch (error) {
-            log.error(`the menu item "${item.label}" failed`, error);
+            onerror(`the menu item "${item.label}" failed`, error);
         }
     }
 </script>

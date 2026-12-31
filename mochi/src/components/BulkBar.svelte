@@ -1,7 +1,7 @@
 <script lang="ts">
     import X from "@lucide/svelte/icons/x";
     import type { Snippet } from "svelte";
-    import { arrive, leave } from "#lib/motion.ts";
+    import { arrive, leave } from "../motion.ts";
 
     let {
         count,

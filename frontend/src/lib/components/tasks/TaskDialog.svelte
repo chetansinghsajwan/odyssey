@@ -5,7 +5,7 @@
     import { editGuard } from "#lib/tasks/edit-guard.svelte.ts";
     import { closePanel } from "#lib/tasks/navigate.ts";
     import { parsePanel, withPanel } from "#lib/tasks/route.ts";
-    import Modal from "../Modal.svelte";
+    import Modal from "@odyssey/mochi/components/Modal.svelte";
     import TaskEdit from "./TaskEdit.svelte";
     import TaskView from "./TaskView.svelte";
 

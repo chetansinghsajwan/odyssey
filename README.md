@@ -6,6 +6,7 @@ One stop to manage your life and work: tasks, time tracking and finance tracking
 
 - `backend/`: the Go REST API, its OpenAPI spec (`api/openapi.yaml`) and the Postgres migrations.
 - `frontend/`: the SvelteKit single-page app, and the Tauri shell for the desktop and mobile apps (`src-tauri/`).
+- `mochi/`: Mochi, the UI library the app is built from: its components, themes, motion and global styles. It and `frontend/` are one Bun workspace, with `package.json` and `bun.lock` at the repo root.
 - `docs/`: `style-guide.md` (code style), `ui-style-guide.md` (how the UI looks and behaves) and `releasing.md`.
 
 ## Run it locally

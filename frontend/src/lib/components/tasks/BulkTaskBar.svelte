@@ -10,10 +10,10 @@
     import { board, session } from "#lib/session/current.ts";
     import { priorityName, priorityOrder } from "#lib/tasks/grouping.ts";
     import { orderedStatuses } from "#lib/tasks/status.ts";
-    import BulkBar from "../BulkBar.svelte";
-    import DateTimePicker from "../DateTimePicker.svelte";
-    import Select from "../Select.svelte";
-    import IconButton from "../IconButton.svelte";
+    import BulkBar from "@odyssey/mochi/components/BulkBar.svelte";
+    import DateTimePicker from "@odyssey/mochi/components/DateTimePicker.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     const choose = { value: "", label: "Choose" };
 

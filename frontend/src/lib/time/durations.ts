@@ -1,4 +1,4 @@
-import { pad } from "../pad";
+import { pad } from "@odyssey/mochi/pad.ts";
 
 /** Writes a length of time as `h:mm:ss`, which is how a running timer reads. */
 export function formatClock(seconds: number): string {

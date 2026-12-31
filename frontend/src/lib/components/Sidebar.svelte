@@ -18,7 +18,7 @@
     import { session } from "#lib/session/current.ts";
     import { type Section, sectionOf } from "#lib/sections.ts";
     import Logo from "./Logo.svelte";
-    import SlideHighlight from "./SlideHighlight.svelte";
+    import SlideHighlight from "@odyssey/mochi/components/SlideHighlight.svelte";
 
     /** The places the sidebar links to. */
     const links: {

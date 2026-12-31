@@ -5,8 +5,8 @@
     import { board } from "#lib/session/current.ts";
     import { durationHint, formatDuration, parseDuration } from "#lib/time/durations.ts";
     import type { TimeEntryInput } from "#lib/time/time.svelte.ts";
-    import DateTimePicker from "../DateTimePicker.svelte";
-    import Select from "../Select.svelte";
+    import DateTimePicker from "@odyssey/mochi/components/DateTimePicker.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
 
     let {
         description = "",

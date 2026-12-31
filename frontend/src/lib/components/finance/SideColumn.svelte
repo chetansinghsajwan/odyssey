@@ -1,7 +1,7 @@
 <script lang="ts">
     import { budgetProgress } from "#lib/finance/budgets.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { formatMonth } from "#lib/finance/dates.ts";
+    import { formatMonth } from "@odyssey/mochi/dates.ts";
     import { spentByCategory } from "#lib/finance/transactions.ts";
     import BudgetBar from "./BudgetBar.svelte";
     import MonthSummary from "./MonthSummary.svelte";

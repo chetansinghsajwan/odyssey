@@ -12,7 +12,7 @@
     } from "#lib/calendar/layout.ts";
     import { isWeekend, type Scale, visibleDays, weekdayIndex } from "#lib/calendar/range.ts";
     import { minuteOfDay, minutesPerDay } from "#lib/calendar/time.ts";
-    import { formatDay, type IsoDate, parseDate } from "#lib/finance/dates.ts";
+    import { formatDay, type IsoDate, parseDate } from "@odyssey/mochi/dates.ts";
     import DayItem from "./DayItem.svelte";
     import TaskChip from "./TaskChip.svelte";
 

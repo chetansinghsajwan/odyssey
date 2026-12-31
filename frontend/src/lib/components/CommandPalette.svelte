@@ -9,7 +9,7 @@
     import { withTxState } from "#lib/finance/tx-query.ts";
     import { board, session } from "#lib/session/current.ts";
     import { withPanel } from "#lib/tasks/route.ts";
-    import Modal from "./Modal.svelte";
+    import Modal from "@odyssey/mochi/components/Modal.svelte";
 
     /** The most task results the palette lists under the commands. */
     const maxTaskResults = 8;

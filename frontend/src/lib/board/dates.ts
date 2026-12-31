@@ -1,4 +1,4 @@
-import { pad } from "../pad";
+import { pad } from "@odyssey/mochi/pad.ts";
 
 /**
  * Converts a timestamp from the API to the text a `datetime-local` input shows, in the browser's

@@ -1,4 +1,3 @@
-import { log } from "../log/current";
 import type { ThemeStorage } from "./storage";
 import { defaultThemeIds, findTheme, type Theme } from "./themes";
 
@@ -30,9 +29,13 @@ export class ThemeStore {
 
     /**
      * Creates a store that reads the device mode from `device` and keeps the pick in storage. A
-     * stored pick that is no longer a theme is dropped with a log line.
+     * stored pick that is no longer a theme is dropped, and `warn` reports it.
      */
-    constructor(storage: ThemeStorage, device: DeviceMode) {
+    constructor(
+        storage: ThemeStorage,
+        device: DeviceMode,
+        warn: (message: string) => void,
+    ) {
         this.#storage = storage;
         this.isDeviceDark = device.matches;
 
@@ -43,7 +46,7 @@ export class ThemeStore {
         const stored = storage.load();
 
         if (stored !== null && findTheme(stored) === undefined) {
-            log.warn(
+            warn(
                 `the stored theme "${stored}" does not exist, so the device theme is used`,
             );
             storage.clear();

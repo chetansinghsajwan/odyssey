@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { formatDayMonth } from "#lib/finance/dates.ts";
+    import { formatDayMonth } from "@odyssey/mochi/dates.ts";
     import { formatMoney } from "#lib/finance/money.ts";
     import type { ReportRange } from "#lib/finance/range.ts";
     import {

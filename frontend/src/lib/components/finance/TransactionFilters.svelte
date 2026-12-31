@@ -1,7 +1,7 @@
 <script lang="ts">
     import Search from "@lucide/svelte/icons/search";
     import X from "@lucide/svelte/icons/x";
-    import Select from "#lib/components/Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import { finance } from "#lib/finance/current.ts";
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";

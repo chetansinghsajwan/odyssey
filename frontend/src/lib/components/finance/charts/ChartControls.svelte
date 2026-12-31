@@ -4,8 +4,8 @@
     import { finance } from "#lib/finance/current.ts";
     import type { Charts } from "#lib/finance/charts.svelte.ts";
     import type { RangeKind } from "#lib/finance/range.ts";
-    import DatePicker from "../../DatePicker.svelte";
-    import Segmented from "../../Segmented.svelte";
+    import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
+    import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import SelectChip from "../SelectChip.svelte";
 
     let { charts }: { charts: Charts } = $props();

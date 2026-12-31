@@ -1,5 +1,5 @@
-import type { IsoDate } from "#lib/finance/dates.ts";
-import { pad } from "#lib/pad.ts";
+import type { IsoDate } from "./dates.ts";
+import { pad } from "./pad.ts";
 
 /** The time a day gets when someone picks a date and has not chosen a time. */
 export const defaultTime = "09:00";

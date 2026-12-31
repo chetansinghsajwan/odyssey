@@ -4,10 +4,10 @@
     import { finance } from "#lib/finance/current.ts";
     import { board } from "#lib/session/current.ts";
     import type { AccountKind } from "#lib/finance/types.ts";
-    import Select from "../Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import AccountRow from "./AccountRow.svelte";
     import { accountKinds } from "./manage-kinds";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let name = $state("");
     let kind = $state<AccountKind>("bank");

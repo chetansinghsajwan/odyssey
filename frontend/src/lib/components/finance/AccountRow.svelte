@@ -1,14 +1,14 @@
 <script lang="ts">
-    import { ask } from "#lib/confirm/current.ts";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import X from "@lucide/svelte/icons/x";
     import Check from "@lucide/svelte/icons/check";
     import Pencil from "@lucide/svelte/icons/pencil";
     import Trash from "@lucide/svelte/icons/trash";
     import { finance } from "#lib/finance/current.ts";
     import type { Account, AccountKind } from "#lib/finance/types.ts";
-    import Select from "../Select.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
     import { accountKindLabel, accountKinds } from "./manage-kinds";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let { account }: { account: Account } = $props();
 

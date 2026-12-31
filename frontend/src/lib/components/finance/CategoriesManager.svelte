@@ -3,7 +3,7 @@
     import { finance } from "#lib/finance/current.ts";
     import CategoryManageRow from "./CategoryManageRow.svelte";
     import ColorPicker from "./ColorPicker.svelte";
-    import IconButton from "../IconButton.svelte";
+    import IconButton from "@odyssey/mochi/components/IconButton.svelte";
 
     let name = $state("");
     let colorIndex = $state(1);

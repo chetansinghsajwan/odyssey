@@ -6,8 +6,8 @@
     import { formatNet } from "#lib/calendar/format.ts";
     import type { CalendarItem } from "#lib/calendar/items.ts";
     import { type DateSpan, timelineEarlierDays, timelineWindowDays } from "#lib/calendar/range.ts";
-    import type { IsoDate } from "#lib/finance/dates.ts";
-    import { collapse } from "#lib/motion.ts";
+    import type { IsoDate } from "@odyssey/mochi/dates.ts";
+    import { collapse } from "@odyssey/mochi/motion.ts";
     import { board } from "#lib/session/current.ts";
     import { toneColor } from "#lib/tasks/status.ts";
     import AgendaRow from "./AgendaRow.svelte";

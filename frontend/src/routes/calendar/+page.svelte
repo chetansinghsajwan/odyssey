@@ -1,6 +1,6 @@
 <script lang="ts">
-    import LoadError from "#lib/components/LoadError.svelte";
-    import Skeleton from "#lib/components/Skeleton.svelte";
+    import LoadError from "@odyssey/mochi/components/LoadError.svelte";
+    import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import X from "@lucide/svelte/icons/x";
     import { onMount, tick, untrack } from "svelte";
     import { goto } from "$app/navigation";
@@ -23,10 +23,10 @@
     import CreateDialog from "#lib/components/tasks/CreateDialog.svelte";
     import TaskDialog from "#lib/components/tasks/TaskDialog.svelte";
     import { finance } from "#lib/finance/current.ts";
-    import { type IsoDate, todayDate } from "#lib/finance/dates.ts";
+    import { type IsoDate, todayDate } from "@odyssey/mochi/dates.ts";
     import { parseTxQuery, type TxOpenState, withTxState } from "#lib/finance/tx-query.ts";
     import type { Transaction } from "#lib/finance/types.ts";
-    import { leave, period } from "#lib/motion.ts";
+    import { leave, period } from "@odyssey/mochi/motion.ts";
     import { board, session } from "#lib/session/current.ts";
     import { isNewTaskShortcut } from "#lib/tasks/keys.ts";
     import { closePanel, openCreateDialog } from "#lib/tasks/navigate.ts";

@@ -1,4 +1,4 @@
-import { pad } from "../pad";
+import { pad } from "@odyssey/mochi/pad.ts";
 
 /** The weekday names, Sunday first, as `Date.getDay` counts them. */
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
