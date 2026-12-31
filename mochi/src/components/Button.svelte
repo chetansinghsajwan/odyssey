@@ -164,7 +164,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: var(--space-1);
+            width: 3.25rem;
+            height: 3.25rem;
+            padding: 0;
             border: 0;
             border-radius: var(--radius);
             background: transparent;
@@ -175,10 +177,10 @@
                 transform 80ms var(--ease);
         }
 
-        /* The buttons that accept, reject, edit and delete are larger than the plain icon buttons. */
-        .icon-primary,
-        .icon-danger,
-        .icon-quiet {
+        /* A small icon button, for rows and notices, fits its icon. */
+        .icon-button.small {
+            width: auto;
+            height: auto;
             padding: var(--space-2);
         }
 
@@ -218,11 +220,11 @@
         /* Touch screens get larger targets. */
         @media (pointer: coarse) {
             .button,
-            .icon-button {
+            .icon-button.small {
                 min-height: 2.75rem;
             }
 
-            .icon-button {
+            .icon-button.small {
                 min-width: 2.75rem;
             }
         }
