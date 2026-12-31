@@ -8,7 +8,7 @@
     import { ruleView } from "#lib/finance/row.ts";
     import type { RecurringRule } from "#lib/finance/types.ts";
     import Button from "@odyssey/mochi/components/Button.svelte";
-    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
 
     let {
         rule,
@@ -49,7 +49,7 @@
     }
 </script>
 
-<Modal {onclose} labelledby="due-title" width="min(26rem, calc(100% - 2rem))" dismissOnOutside>
+<Dialog {onclose} labelledby="due-title" width="min(26rem, calc(100% - 2rem))" dismissOnOutside>
 <div class="due">
     <h2 id="due-title">
         <Repeat size={16} aria-hidden="true" />
@@ -78,7 +78,7 @@
         <Button icon={Check} label="Confirm" kind="primary" disabled={isBusy} onclick={() => settle("confirm")} />
     </div>
 </div>
-</Modal>
+</Dialog>
 
 <style>
     .due {

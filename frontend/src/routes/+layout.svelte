@@ -132,7 +132,7 @@
 {:else}
     <div class="shell" class:collapsed={!sidebar.isOpen}>
         <header class="mobile-bar">
-            <Button icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
+            <Button round icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
         </header>
         {#if sidebar.isDrawerOpen}
             <button class="scrim drawer-scrim" type="button" aria-label="Close the menu" onclick={() => sidebar.setDrawer(false)}></button>

@@ -90,7 +90,7 @@
         <Dialog.Overlay class="scrim" />
         <Dialog.Content
             bind:ref={content}
-            class="modal {top ? 'top' : ''} {sheet ? 'sheet' : ''}"
+            class="dialog {top ? 'top' : ''} {sheet ? 'sheet' : ''}"
             style="--w: {width};{height ? ` --h: ${height};` : ''}"
             aria-label={label}
             aria-labelledby={labelledby}
@@ -104,7 +104,7 @@
 
 <style>
     /* On a phone every dialog is a bottom sheet that slides up. A sheet is the tall one. */
-    :global(.modal) {
+    :global(.dialog) {
         position: fixed;
         inset: auto 0 0 0;
         z-index: 31;
@@ -122,23 +122,23 @@
         animation: sheet-in var(--sheet);
     }
 
-    :global(.modal.top) {
+    :global(.dialog.top) {
         display: flex;
         flex-direction: column;
     }
 
-    :global(.modal.sheet) {
+    :global(.dialog.sheet) {
         height: calc(100dvh - 2rem);
     }
 
-    :global(.modal.closing),
-    :global(.modal[data-state="closed"]) {
+    :global(.dialog.closing),
+    :global(.dialog[data-state="closed"]) {
         animation: sheet-out var(--sheet) forwards;
     }
 
     /* On a wide screen a dialog is centered, without a transform, so the open animation owns the transform. */
     @media (min-width: 48rem) {
-        :global(.modal) {
+        :global(.dialog) {
             inset: 0;
             width: var(--w);
             margin: auto;
@@ -146,22 +146,22 @@
             animation: modal-in var(--slide);
         }
 
-        :global(.modal.top) {
+        :global(.dialog.top) {
             bottom: auto;
             margin-top: var(--space-12);
             max-height: calc(100dvh - 3.75rem);
         }
 
-        :global(.modal.sheet) {
+        :global(.dialog.sheet) {
             height: var(--h, fit-content);
         }
 
-        :global(.modal[data-state="closed"]) {
+        :global(.dialog[data-state="closed"]) {
             animation: modal-in var(--slide);
         }
 
         /* A wide screen has no closing animation, so the dialog is gone at once. */
-        :global(.modal.closing) {
+        :global(.dialog.closing) {
             animation: none;
         }
     }

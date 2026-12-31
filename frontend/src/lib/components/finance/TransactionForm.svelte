@@ -2,7 +2,6 @@
     import { ask } from "@odyssey/mochi/confirm/current.ts";
     import Check from "@lucide/svelte/icons/check";
     import Repeat from "@lucide/svelte/icons/repeat";
-    import Trash from "@lucide/svelte/icons/trash";
     import X from "@lucide/svelte/icons/x";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
@@ -20,6 +19,8 @@
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import TagPicker from "../TagPicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
+    import DialogHeader from "@odyssey/mochi/components/DialogHeader.svelte";
+    import DeleteMenu from "../DeleteMenu.svelte";
 
     let {
         initial,
@@ -67,6 +68,11 @@
 
     const mode = $derived(tx ? "edit" : "create");
 
+    /** True when the form differs from where it started, so there is something to save or lose. */
+    const isChanged = $derived(
+        JSON.stringify(fields) !== JSON.stringify(initial) || receiptFile !== null || removeReceipt,
+    );
+
     /** The currency of the amount: the one the chosen account keeps, which a transaction cannot change. */
     const currency = $derived(finance.accountsById.get(fields.accountId)?.currencyCode ?? displayCurrency.code);
     const rule = $derived(tx?.recurringRuleId ? finance.rulesById.get(tx.recurringRuleId) : undefined);
@@ -82,9 +88,24 @@
         fields.kind === "income" ? "Who paid you?" : fields.kind === "transfer" ? "Label" : "Payee",
     );
 
+    /** Closes the form, asking first when that would throw changes away. */
+    async function close() {
+        if (isChanged && !(await ask("Discard your changes to this transaction?", "Discard"))) {
+            return;
+        }
+
+        onclose();
+    }
+
     /** Saves the transaction, then its receipt, and reports back to the page. */
     async function submit(event: SubmitEvent) {
         event.preventDefault();
+
+        // Ctrl+Enter skips the disabled save button, so an unchanged form is caught here.
+        if (!isChanged) {
+            return;
+        }
+
         message = null;
         failedField = null;
 
@@ -141,8 +162,15 @@
         ondelete();
     }
 
-    /** Submits the form with Ctrl+Enter, or Cmd+Enter on a Mac, from any field. */
+    /** Submits the form with Ctrl+Enter, or Cmd+Enter on a Mac, from any field. Escape closes like the close button. */
     function onkeydown(event: KeyboardEvent) {
+        if (event.key === "Escape" && !event.defaultPrevented) {
+            event.preventDefault();
+            void close();
+
+            return;
+        }
+
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();
             form?.requestSubmit();
@@ -158,11 +186,31 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form bind:this={form} class="form" novalidate onsubmit={submit} {onkeydown}>
-    <header class="head">
-        <h2>{tx ? "Edit transaction" : "Add transaction"}</h2>
-        <kbd>Esc</kbd>
-        <Button icon={X} label="Close" hint="Esc" onclick={onclose} />
-    </header>
+    <DialogHeader>
+        {#snippet left()}
+            <Button
+                round
+                icon={X}
+                label={isChanged ? "Close without saving" : "Close"}
+                kind={isChanged ? "danger" : undefined}
+                onclick={close}
+            />
+        {/snippet}
+
+        {#snippet right()}
+            {#if tx}
+                <DeleteMenu label="Delete transaction" ondelete={remove} />
+            {/if}
+            <Button
+                round
+                icon={Check}
+                label={tx ? "Save transaction" : "Add transaction"}
+                hint="Ctrl+Enter"
+                type="submit"
+                disabled={isSaving || !hasAccounts || !isChanged}
+            />
+        {/snippet}
+    </DialogHeader>
 
     <div class="body">
         {#if !hasAccounts}
@@ -266,26 +314,9 @@
         {#if message && failedField === null}
             <p class="form-error" role="alert">{message}</p>
         {/if}
+
+        <p class="hint">{tx ? `Edited ${formatMoment(tx.updatedAt)}` : `Amounts are in ${currency}.`}</p>
     </div>
-
-    <footer class="foot">
-        {#if tx}
-            <Button icon={Trash} label="Delete transaction" kind="danger" disabled={isSaving} onclick={remove} />
-        {/if}
-
-        <span class="hint grow">
-            {tx ? `Edited ${formatMoment(tx.updatedAt)}` : `Amounts are in ${currency}.`}
-        </span>
-
-        <Button
-            icon={Check}
-            label={tx ? "Save transaction" : "Add transaction"}
-            hint="Ctrl+Enter"
-            kind="primary"
-            type="submit"
-            disabled={isSaving || !hasAccounts}
-        />
-    </footer>
 </form>
 
 <style>
@@ -295,44 +326,11 @@
         max-height: calc(100dvh - 2rem);
     }
 
-    .head,
-    .foot {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-3) var(--space-4);
-    }
-
-    .head {
-        border-bottom: 1px solid var(--border);
-    }
-
-    .foot {
-        flex-wrap: wrap;
-        border-top: 1px solid var(--border);
-    }
-
-    h2 {
-        flex: 1;
-        margin: 0;
-        font-size: var(--text-md);
-    }
-
-    kbd {
-        padding: 0 var(--space-1);
-        border: 1px solid var(--border);
-        border-radius: 5px;
-        color: var(--text-muted);
-        font: inherit;
-        font-size: var(--text-2xs);
-        font-weight: 500;
-    }
-
     .body {
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
-        padding: var(--space-4) var(--space-4);
+        padding: var(--space-4) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
         overflow-y: auto;
     }
 
@@ -373,10 +371,6 @@
         margin: 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
-    }
-
-    .grow {
-        flex: 1;
     }
 
     .form-error {

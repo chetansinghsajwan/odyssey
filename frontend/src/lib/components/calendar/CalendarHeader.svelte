@@ -59,9 +59,9 @@
     {/snippet}
 
     {#snippet phoneTools()}
-        <Button icon={ListFilter} label="Filters" aria-expanded={areFiltersOpen} onclick={() => (areFiltersOpen = !areFiltersOpen)} />
-        <ViewMenu options={viewOptions} value={route.view} onselect={(view) => onchange({ ...route, view })} />
-        <Button icon={Plus} label="New task" kind="primary" onclick={onnew} />
+        <Button round icon={ListFilter} label="Filters" aria-expanded={areFiltersOpen} onclick={() => (areFiltersOpen = !areFiltersOpen)} />
+        <ViewMenu round options={viewOptions} value={route.view} onselect={(view) => onchange({ ...route, view })} />
+        <Button round icon={Plus} label="New task" kind="primary" onclick={onnew} />
     {/snippet}
 
     {#snippet actions()}

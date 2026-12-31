@@ -6,6 +6,7 @@
     import Tag from "@lucide/svelte/icons/tag";
     import Timer from "@lucide/svelte/icons/timer";
     import User from "@lucide/svelte/icons/user";
+    import X from "@lucide/svelte/icons/x";
     import type { Snippet } from "svelte";
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
@@ -17,13 +18,17 @@
     import DateTimePicker from "@odyssey/mochi/components/DateTimePicker.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
     import TagPicker from "../TagPicker.svelte";
-    import DialogShell from "./DialogShell.svelte";
+    import TaskLayout from "./TaskLayout.svelte";
+    import DeleteMenu from "../DeleteMenu.svelte";
+    import Button from "@odyssey/mochi/components/Button.svelte";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
 
     let {
         draft = $bindable(),
         taskId,
         endText,
         saveLabel,
+        isChanged,
         isSaving,
         errorMessage,
         onsubmit,
@@ -39,10 +44,12 @@
         endText: string;
         /** What the tick button does, such as "Save task" or "Create task". */
         saveLabel: string;
+        /** True when the form differs from where it started, so there is something to save or lose. */
+        isChanged: boolean;
         isSaving: boolean;
         errorMessage: string | null;
         onsubmit: (event: SubmitEvent) => void;
-        /** Leaves the form; whatever was typed is thrown away. */
+        /** Leaves the form. The form has already asked before throwing changes away. */
         onclose: () => unknown;
         /** Offers "Delete task" in the menu. Missing when creating. */
         ondelete?: () => unknown;
@@ -89,28 +96,79 @@
             node.focus({ preventScroll: true });
         }
     }
+
+    /** Grows the title with its text, so its field can center it. It runs again as the title changes. */
+    function fitTitle(node: HTMLTextAreaElement) {
+        void draft.title;
+        node.style.height = "auto";
+        node.style.height = `${node.scrollHeight}px`;
+    }
+
+    /** Closes the form, asking first when that would throw changes away. */
+    async function close() {
+        if (isChanged && !(await ask("Discard your changes to this task?", "Discard"))) {
+            return;
+        }
+
+        await onclose();
+    }
+
+    /** Escape closes like the close button, so it asks too. The page's own Escape then does nothing. */
+    function onkeydown(event: KeyboardEvent) {
+        if (event.key === "Escape" && !event.defaultPrevented) {
+            event.preventDefault();
+            void close();
+        }
+    }
+
+    /** Submits only when there is something to save, since Ctrl+Enter skips the disabled button. */
+    function submit(event: SubmitEvent) {
+        if (!isChanged) {
+            event.preventDefault();
+
+            return;
+        }
+
+        onsubmit(event);
+    }
 </script>
 
 <!-- The fields sit in different parts of the dialog, so they join this form by its ID. -->
-<form id={formId} {onsubmit} novalidate></form>
+<form id={formId} onsubmit={submit} novalidate></form>
 
-<DialogShell closeLabel="Close without saving" isCloseDanger {onclose} {ondelete}>
-    {#snippet primary()}
-        <button class="round save" type="submit" form={formId} aria-label={saveLabel} disabled={isSaving}>
-            <Check size={22} strokeWidth={2.4} aria-hidden="true" />
-        </button>
+<div class="keys" role="presentation" {onkeydown}>
+<TaskLayout>
+    {#snippet left()}
+        <Button
+            round
+            icon={X}
+            label={isChanged ? "Close without saving" : "Close"}
+            kind={isChanged ? "danger" : undefined}
+            onclick={close}
+        />
+    {/snippet}
+
+    {#snippet right()}
+        {#if ondelete}
+            <DeleteMenu label="Delete task" {ondelete} />
+        {/if}
+        <Button round icon={Check} label={saveLabel} type="submit" form={formId} disabled={isSaving || !isChanged} />
     {/snippet}
 
     {#snippet title()}
-        <textarea
-            form={formId}
-            aria-label="Title"
-            rows="3"
-            required
-            placeholder="What needs doing?"
-            bind:value={draft.title}
-            use:focusTitle
-        ></textarea>
+        <!-- The label is the field's box, so the textarea inside can grow with its text and sit centered. -->
+        <label class="title-field">
+            <textarea
+                form={formId}
+                aria-label="Title"
+                rows="1"
+                required
+                placeholder="What needs doing?"
+                bind:value={draft.title}
+                use:focusTitle
+                {@attach fitTitle}
+            ></textarea>
+        </label>
     {/snippet}
 
     {#snippet facts()}
@@ -194,9 +252,62 @@
     {/if}
 
     {@render children?.()}
-</DialogShell>
+</TaskLayout>
+</div>
 
 <style>
+    /* Only catches keys; the layout lays out as if it were not there. */
+    .keys {
+        display: contents;
+    }
+
+    /* The title's box holds three lines on a phone and two on a wide screen, with the text centered in it. */
+    .title-field {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: calc(3lh + 0.75rem + 2px);
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--field-edge);
+        border-radius: var(--radius);
+        background: var(--field);
+        font-size: var(--text-xl);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        cursor: text;
+    }
+
+    .title-field:focus-within {
+        border-color: var(--accent);
+        outline: 1px solid var(--accent);
+    }
+
+    .title-field textarea {
+        display: block;
+        width: 100%;
+        max-height: 100%;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: center;
+        overflow-wrap: anywhere;
+        resize: none;
+    }
+
+    @media (min-width: 48rem) {
+        .title-field {
+            height: calc(2lh + 0.75rem + 2px);
+        }
+
+        .title-field textarea {
+            text-align: start;
+        }
+    }
+
     .description {
         width: 100%;
         padding: var(--space-2) var(--space-3);

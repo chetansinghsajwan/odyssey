@@ -19,7 +19,7 @@
     import ColorPicker from "../finance/ColorPicker.svelte";
     import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
-    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
 
     let {
@@ -139,7 +139,7 @@
     }
 </script>
 
-<Modal onclose={onclose} labelledby="project-dialog-title" width="min(32rem, calc(100% - 2rem))" sheet dismissOnOutside>
+<Dialog onclose={onclose} labelledby="project-dialog-title" width="min(32rem, calc(100% - 2rem))" sheet dismissOnOutside>
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form bind:this={form} class="form" novalidate onsubmit={save} {onkeydown}>
         <header class="head">
@@ -227,7 +227,7 @@
             />
         </footer>
     </form>
-</Modal>
+</Dialog>
 
 <style>
     /* On a phone the form fills the sheet. */

@@ -3,12 +3,16 @@ export class Confirm {
     /** The question on screen, or null when none is. */
     question = $state<string | null>(null);
 
+    /** What the button that agrees says, such as "Delete" or "Discard". */
+    action = $state("Delete");
+
     #answer: ((yes: boolean) => void) | null = null;
 
-    /** Shows the question and resolves to true on Delete, or false on Cancel, Escape or a press outside. */
-    ask(question: string): Promise<boolean> {
+    /** Shows the question and resolves to true on the action, or false on Cancel, Escape or a press outside. */
+    ask(question: string, action = "Delete"): Promise<boolean> {
         this.#answer?.(false);
         this.question = question;
+        this.action = action;
 
         return new Promise((resolve) => {
             this.#answer = resolve;

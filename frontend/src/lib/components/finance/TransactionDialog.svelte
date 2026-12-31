@@ -8,7 +8,7 @@
     import type { Transaction } from "#lib/finance/types.ts";
     import TransactionForm from "./TransactionForm.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
-    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
 
     let {
         id,
@@ -48,7 +48,7 @@
     }
 </script>
 
-<Modal onclose={onclose} label={id === undefined ? "Add transaction" : "Edit transaction"} width="min(35rem, calc(100% - 2rem))" sheet dismissOnOutside>
+<Dialog onclose={onclose} label={id === undefined ? "Add transaction" : "Edit transaction"} width="min(35rem, calc(100% - 2rem))" sheet handlesEscape={false}>
     {#if loadMessage}
         <div class="state">
             <p class="form-error" role="alert">{loadMessage}</p>
@@ -65,7 +65,7 @@
             {ondelete}
         />
     {/if}
-</Modal>
+</Dialog>
 
 <style>
     .state {
@@ -74,17 +74,17 @@
     }
 
     /* On a phone the form fills the sheet. */
-    :global(.modal) :global(.form) {
+    :global(.dialog) :global(.form) {
         height: 100%;
         max-height: none;
     }
 
-    :global(.modal) :global(.body) {
+    :global(.dialog) :global(.body) {
         flex: 1;
     }
 
     @media (min-width: 48rem) {
-        :global(.modal) :global(.form) {
+        :global(.dialog) :global(.form) {
             height: auto;
             max-height: calc(100dvh - 2rem);
         }

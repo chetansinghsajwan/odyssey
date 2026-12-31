@@ -104,7 +104,7 @@
 
 <PageHeader title="Projects">
     {#snippet phoneTools()}
-        <Button icon={Plus} label="Add project" kind="primary" onclick={() => (open = "new")} />
+        <Button round icon={Plus} label="Add project" kind="primary" onclick={() => (open = "new")} />
     {/snippet}
     {#snippet actions()}
         <Button onclick={() => (open = "new")}>

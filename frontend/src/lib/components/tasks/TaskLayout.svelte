@@ -1,29 +1,18 @@
 <script lang="ts">
-    import { DropdownMenu } from "bits-ui";
-    import Ellipsis from "@lucide/svelte/icons/ellipsis";
-    import Trash from "@lucide/svelte/icons/trash";
-    import X from "@lucide/svelte/icons/x";
+    import DialogHeader from "@odyssey/mochi/components/DialogHeader.svelte";
     import type { Snippet } from "svelte";
-    import { closePanel } from "#lib/tasks/navigate.ts";
 
     let {
-        closeLabel = "Close",
-        onclose = closePanel,
-        isCloseDanger = false,
-        ondelete,
-        primary,
+        left,
+        right,
         title,
         facts,
         children,
     }: {
-        closeLabel?: string;
-        onclose?: () => unknown;
-        /** True when closing throws changes away, so the cross is red. */
-        isCloseDanger?: boolean;
-        /** Offers "Delete task" in a menu beside the primary button. Without it there is no menu. */
-        ondelete?: () => unknown;
-        /** The button at the right end of the header: edit in the view, save in the edit form. */
-        primary: Snippet;
+        /** The buttons at the left end of the header, such as close. */
+        left?: Snippet;
+        /** The buttons at the right end of the header, such as a menu and save. */
+        right?: Snippet;
         title: Snippet;
         /** The pills and the facts box: beside the main column on a wide screen, under the title on a phone. */
         facts: Snippet;
@@ -31,31 +20,9 @@
     } = $props();
 </script>
 
-<!-- The frame inside the task dialog. The dialog keeps its size, so only these parts scroll. -->
+<!-- The layout inside the task dialog. The dialog keeps its size, so only these parts scroll. -->
 <div class="frame">
-    <header>
-        <button class="handle" type="button" aria-label={closeLabel} onclick={onclose}><span></span></button>
-        <button class="round" class:danger={isCloseDanger} type="button" aria-label={closeLabel} onclick={onclose}>
-            <X size={20} aria-hidden="true" />
-        </button>
-        <span class="grow"></span>
-        {#if ondelete}
-            <DropdownMenu.Root>
-                <DropdownMenu.Trigger class="round" aria-label="More actions">
-                    <Ellipsis size={20} aria-hidden="true" />
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Portal>
-                    <DropdownMenu.Content class="menu" align="end" sideOffset={4} collisionPadding={8}>
-                        <DropdownMenu.Item class="menu-item danger" onSelect={ondelete}>
-                            <span class="menu-mark"><Trash size={14} aria-hidden="true" /></span>
-                            Delete task
-                        </DropdownMenu.Item>
-                    </DropdownMenu.Content>
-                </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-        {/if}
-        {@render primary()}
-    </header>
+    <DialogHeader {left} {right} />
 
     <div class="body">
         <div class="title">{@render title()}</div>
@@ -69,87 +36,6 @@
         display: flex;
         flex-direction: column;
         height: 100%;
-    }
-
-    header {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex: none;
-        align-items: center;
-        gap: var(--space-2);
-        height: 3.5rem;
-        padding: 0 var(--space-3);
-    }
-
-    /* Content fades out under the header instead of meeting it at a hard edge. */
-    header::after {
-        position: absolute;
-        top: 100%;
-        right: 0;
-        left: 0;
-        height: 1.75rem;
-        background: linear-gradient(var(--surface), color-mix(in srgb, var(--surface) 85%, transparent) 30%, transparent);
-        content: "";
-        pointer-events: none;
-    }
-
-    .grow {
-        flex: 1;
-    }
-
-    /* The header buttons are borderless circles; pressing or focusing one fills it. */
-    header :global(.round) {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        padding: 0;
-        border: 1px solid transparent;
-        border-radius: 50%;
-        background: var(--surface);
-        color: var(--text);
-        cursor: pointer;
-    }
-
-    header :global(.round:active),
-    header :global(.round:focus-visible),
-    header :global(.round[data-state="open"]) {
-        border-color: var(--border);
-        background: var(--field);
-    }
-
-    header :global(.round.danger) {
-        color: var(--danger);
-    }
-
-    header :global(.round.save) {
-        color: var(--success);
-    }
-
-    /* On a phone the sheet has a handle, the title is centered, and everything scrolls as one column. */
-    .handle {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        display: flex;
-        justify-content: center;
-        width: 4rem;
-        height: 2.75rem;
-        margin-left: calc(-1 * var(--space-8));
-        padding: var(--space-2) 0 0;
-        border: 0;
-        background: transparent;
-        cursor: grab;
-    }
-
-    .handle span {
-        width: 2.5rem;
-        height: 5px;
-        border-radius: 999px;
-        background: var(--handle);
     }
 
     .body {
@@ -170,8 +56,7 @@
         padding: var(--space-4) var(--space-2) 0;
     }
 
-    .title :global(h2),
-    .title :global(textarea) {
+    .title :global(h2) {
         display: -webkit-box;
         width: 100%;
         margin: 0;
@@ -185,13 +70,6 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 3;
         line-clamp: 3;
-    }
-
-    .title :global(textarea) {
-        display: block;
-        height: calc(3lh + 0.75rem + 2px);
-        padding: var(--space-1) var(--space-2);
-        resize: none;
     }
 
     .main {
@@ -358,15 +236,6 @@
 
     /* On a wide screen the dialog has a title band over two columns that scroll apart. */
     @media (min-width: 48rem) {
-        header {
-            height: 3.75rem;
-            padding: 0 var(--space-4);
-        }
-
-        .handle {
-            display: none;
-        }
-
         .body {
             display: grid;
             grid-template:
@@ -383,15 +252,10 @@
             padding: 0 var(--space-8) var(--space-4);
         }
 
-        .title :global(h2),
-        .title :global(textarea) {
+        .title :global(h2) {
             text-align: start;
             -webkit-line-clamp: 2;
             line-clamp: 2;
-        }
-
-        .title :global(textarea) {
-            height: calc(2lh + 0.75rem + 2px);
         }
 
         .main {

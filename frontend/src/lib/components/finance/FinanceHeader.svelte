@@ -38,15 +38,16 @@
     {#snippet phoneTools()}
         {#if path === "/finance/transactions"}
             <Button
+                round
                 icon={ListFilter}
                 label="Search and filters"
                 aria-expanded={finance.areFiltersOpen}
                 onclick={() => (finance.areFiltersOpen = !finance.areFiltersOpen)}
             />
         {/if}
-        <ViewMenu options={tabs} value={path} onselect={(tab) => goto(tab)} />
-        <Button icon={Settings} label="Manage" onclick={() => goto("/finance/manage")} />
-        <Button icon={Plus} label="Add transaction" kind="primary" onclick={addTransaction} />
+        <ViewMenu round options={tabs} value={path} onselect={(tab) => goto(tab)} />
+        <Button round icon={Settings} label="Manage" onclick={() => goto("/finance/manage")} />
+        <Button round icon={Plus} label="Add transaction" kind="primary" onclick={addTransaction} />
     {/snippet}
 
     {#snippet actions()}

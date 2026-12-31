@@ -8,6 +8,8 @@
     import ListChecks from "@lucide/svelte/icons/list-checks";
     import ListTree from "@lucide/svelte/icons/list-tree";
     import Pencil from "@lucide/svelte/icons/pencil";
+    import X from "@lucide/svelte/icons/x";
+    import Button from "@odyssey/mochi/components/Button.svelte";
     import Tag from "@lucide/svelte/icons/tag";
     import Timer from "@lucide/svelte/icons/timer";
     import User from "@lucide/svelte/icons/user";
@@ -28,7 +30,8 @@
     import TagChip from "./TagChip.svelte";
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
-    import DialogShell from "./DialogShell.svelte";
+    import TaskLayout from "./TaskLayout.svelte";
+    import DeleteMenu from "../DeleteMenu.svelte";
 
     let { task }: { task: Task } = $props();
 
@@ -59,11 +62,14 @@
     }
 </script>
 
-<DialogShell ondelete={remove}>
-    {#snippet primary()}
-        <button class="round" type="button" aria-label="Edit task" onclick={() => editTask(task.id)}>
-            <Pencil size={20} aria-hidden="true" />
-        </button>
+<TaskLayout>
+    {#snippet left()}
+        <Button round icon={X} label="Close" onclick={closePanel} />
+    {/snippet}
+
+    {#snippet right()}
+        <DeleteMenu label="Delete task" ondelete={remove} />
+        <Button round icon={Pencil} label="Edit task" kind="primary" onclick={() => editTask(task.id)} />
     {/snippet}
 
     {#snippet title()}
@@ -236,7 +242,7 @@
     <p class="stamp">
         Created {formatWhen(task.createdAt, new Date())}, updated {formatWhen(task.updatedAt, new Date())}
     </p>
-</DialogShell>
+</TaskLayout>
 
 <style>
     .who {

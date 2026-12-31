@@ -1,10 +1,9 @@
 <script lang="ts">
-    import Check from "@lucide/svelte/icons/check";
-    import { Checkbox, Label } from "bits-ui";
     import { onMount } from "svelte";
     import { board, session } from "#lib/session/current.ts";
     import {
         type TaskDraft,
+        draftsEqual,
         draftToInput,
         newDraft,
         suggestedStart,
@@ -16,7 +15,7 @@
     import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskForm from "./TaskForm.svelte";
-    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
 
     /** The day to start the new task on, such as one picked on the calendar. Without it, today. */
     let { startDate }: { startDate?: string } = $props();
@@ -30,16 +29,13 @@
         });
     }
 
-    let draft = $state<TaskDraft>(freshDraft());
-
-    /** True to keep the dialog open after creating, for adding several tasks in a row. */
-    let createAnother = $state(false);
+    // The form starts from the fresh draft, and has something to create once it differs from it.
+    const baseline = freshDraft();
+    let draft = $state<TaskDraft>(structuredClone(baseline));
+    const isChanged = $derived(!draftsEqual(draft, baseline));
 
     /** The message about the last failed create, or null. */
     let errorMessage = $state<string | null>(null);
-
-    /** The title of the task created last, shown while "Create another" is on. */
-    let lastCreated = $state<string | null>(null);
 
     /** True while the create request is out. */
     let isSaving = $state(false);
@@ -49,7 +45,7 @@
         board.message = null;
     });
 
-    /** Creates the task. It opens the new task, or clears the form for the next one. */
+    /** Creates the task and opens it. */
     async function create(event: SubmitEvent) {
         event.preventDefault();
 
@@ -71,18 +67,6 @@
             return;
         }
 
-        if (createAnother) {
-            lastCreated = created.title;
-            draft = {
-                ...freshDraft(),
-                statusId: draft.statusId,
-                priority: draft.priority,
-                projectId: draft.projectId,
-            };
-
-            return;
-        }
-
         await openTask(created.id);
     }
 
@@ -97,7 +81,7 @@
 
 <!-- The same layout as the edit form. Closing is by the cross or Esc, so a stray click cannot throw away
      what was typed. -->
-<Modal
+<Dialog
     onclose={closePanel}
     label="New task"
     width="min(100% - 3rem, 62.5rem)"
@@ -110,47 +94,21 @@
             bind:draft
             endText=""
             saveLabel="Create task"
+            {isChanged}
             {isSaving}
             {errorMessage}
             onsubmit={create}
             onclose={closePanel}
             shouldFocusTitle
         >
-            <div class="toggle">
-                <Checkbox.Root id="create-another" class="ring" bind:checked={createAnother}>
-                    {#snippet children({ checked })}
-                        {#if checked}
-                            <Check size={12} strokeWidth={3} aria-hidden="true" />
-                        {/if}
-                    {/snippet}
-                </Checkbox.Root>
-                <Label.Root for="create-another">Create another</Label.Root>
-                {#if lastCreated}
-                    <span class="created" role="status">Created "{lastCreated}"</span>
-                {/if}
-            </div>
-
             <p class="more">Add sub-tasks and dependencies after you create it.</p>
         </TaskForm>
     </div>
-</Modal>
+</Dialog>
 
 <style>
     .frame {
         height: 100%;
-    }
-
-    .toggle {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-2);
-        color: var(--text-muted);
-        font-size: var(--text-sm);
-    }
-
-    .created {
-        color: var(--success);
     }
 
     .more {

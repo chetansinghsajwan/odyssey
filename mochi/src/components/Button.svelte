@@ -17,6 +17,12 @@
 
         /** A button as wide as its container, such as the submit button of a form. */
         wide?: boolean;
+
+        /**
+         * An icon button drawn as a frosted circle, for bars that float over the page, such as a
+         * phone's top bar and a sheet's header. A primary one is a filled circle.
+         */
+        round?: boolean;
         ref?: HTMLButtonElement | null;
     } & (
             | { children: Snippet; icon?: never; label?: never; hint?: never }
@@ -38,6 +44,7 @@
         kind,
         small = false,
         wide = false,
+        round = false,
         type = "button",
         icon: Icon,
         label,
@@ -58,7 +65,7 @@
         return kind === undefined || kind === "primary" ? "button" : `button ${kind}`;
     });
 
-    const classes = $derived([look, small && "small", wide && "wide", extra].filter(Boolean).join(" "));
+    const classes = $derived([look, small && "small", wide && "wide", round && "round", extra].filter(Boolean).join(" "));
 </script>
 
 {#if Icon !== undefined}
@@ -206,6 +213,40 @@
         .icon-button:active:not(:disabled) {
             background: color-mix(in srgb, var(--tone) 26%, transparent);
             transform: scale(0.92);
+        }
+
+        /*
+         * A round button: the page shows through it, blurred. The main action is a filled circle, and
+         * an open menu or panel shows in the accent.
+         */
+        .icon-button.round {
+            flex: none;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: color-mix(in srgb, var(--surface) 35%, transparent);
+            -webkit-backdrop-filter: blur(6px) saturate(1.2);
+            backdrop-filter: blur(6px) saturate(1.2);
+        }
+
+        .icon-primary.round {
+            border: 0;
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        @media (hover: hover) {
+            .icon-primary.round:hover:not(:disabled) {
+                background: color-mix(in srgb, var(--accent) 88%, var(--text));
+            }
+        }
+
+        .icon-primary.round:active:not(:disabled) {
+            background: color-mix(in srgb, var(--accent) 74%, var(--text));
+        }
+
+        .icon-button.round[aria-expanded="true"] {
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .link-button {

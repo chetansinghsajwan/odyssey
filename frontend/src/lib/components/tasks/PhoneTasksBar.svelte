@@ -29,7 +29,7 @@
 
 <!-- The phone's tasks header: the menu, then search, filters, view and add as icon buttons. -->
 <header class="mobile-bar tasks-phone-bar">
-    <Button icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
+    <Button round icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
 
     {#if isSearching}
         <label class="search">
@@ -41,15 +41,16 @@
         </label>
     {:else}
         <div class="buttons">
-            <Button icon={Search} label="Search tasks" onclick={() => (isSearching = true)} />
+            <Button round icon={Search} label="Search tasks" onclick={() => (isSearching = true)} />
             <Button
+                round
                 icon={ListFilter}
                 label="Filters"
                 aria-expanded={listState.areFiltersOpen}
                 onclick={() => (listState.areFiltersOpen = !listState.areFiltersOpen)}
             />
-            <ViewMenu options={taskViews} value={page.url.pathname} onselect={(view) => goto(`${view}${page.url.search}`)} />
-            <Button icon={Plus} label="New task" kind="primary" onclick={openCreateDialog} />
+            <ViewMenu round options={taskViews} value={page.url.pathname} onselect={(view) => goto(`${view}${page.url.search}`)} />
+            <Button round icon={Plus} label="New task" kind="primary" onclick={openCreateDialog} />
         </div>
     {/if}
 </header>

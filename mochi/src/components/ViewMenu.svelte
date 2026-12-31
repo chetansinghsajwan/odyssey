@@ -18,10 +18,13 @@
         options,
         value,
         onselect,
+        round = false,
     }: {
         options: ViewMenuOption<T>[];
         value: T;
         onselect: (value: T) => void;
+        /** Draws the button as a frosted circle, as on a phone's top bar. */
+        round?: boolean;
     } = $props();
 
     const current = $derived(options.find((option) => option.value === value) ?? options[0]);
@@ -31,7 +34,7 @@
 <DropdownMenu.Root>
     <DropdownMenu.Trigger>
         {#snippet child({ props })}
-            <Button {...props} icon={current.icon} label="Change view, {current.label.toLowerCase()}" />
+            <Button {...props} {round} icon={current.icon} label="Change view, {current.label.toLowerCase()}" />
         {/snippet}
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>

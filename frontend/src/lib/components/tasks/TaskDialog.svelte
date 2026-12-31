@@ -5,7 +5,7 @@
     import { editGuard } from "#lib/tasks/edit-guard.svelte.ts";
     import { closePanel } from "#lib/tasks/navigate.ts";
     import { parsePanel, withPanel } from "#lib/tasks/route.ts";
-    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
     import TaskEdit from "./TaskEdit.svelte";
     import TaskView from "./TaskView.svelte";
 
@@ -53,7 +53,7 @@
 <!-- The dialog lives while any task is open, so switching tasks swaps the content in place. A press
      outside closes, and an unsaved edit still asks first through the navigation guard above. -->
 {#if panelTask}
-    <Modal
+    <Dialog
         onclose={closePanel}
         label={panel.kind === "edit" ? "Edit task" : "Task details"}
         width="min(100% - 3rem, 62.5rem)"
@@ -69,6 +69,6 @@
                 <TaskView task={panelTask} />
             {/if}
         {/key}
-    </Modal>
+    </Dialog>
 {/if}
 

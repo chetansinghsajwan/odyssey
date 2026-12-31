@@ -7,7 +7,7 @@
 <AlertDialog.Root open={confirmation.question !== null} onOpenChange={(open) => !open && confirmation.answer(false)}>
     <AlertDialog.Portal>
         <AlertDialog.Overlay class="scrim" />
-        <AlertDialog.Content class="modal confirm" style="--w: min(100% - 2rem, 24rem)">
+        <AlertDialog.Content class="confirm">
             <AlertDialog.Title class="confirm-title">Are you sure?</AlertDialog.Title>
             <AlertDialog.Description class="confirm-text">{confirmation.question}</AlertDialog.Description>
             <div class="confirm-actions">
@@ -15,7 +15,7 @@
                     {#snippet child({ props })}<Button {...props} kind="quiet">Cancel</Button>{/snippet}
                 </AlertDialog.Cancel>
                 <AlertDialog.Action onclick={() => confirmation.answer(true)}>
-                    {#snippet child({ props })}<Button {...props} kind="danger">Delete</Button>{/snippet}
+                    {#snippet child({ props })}<Button {...props} kind="danger">{confirmation.action}</Button>{/snippet}
                 </AlertDialog.Action>
             </div>
         </AlertDialog.Content>
@@ -23,9 +23,60 @@
 </AlertDialog.Root>
 
 <style>
-    :global(.modal.confirm) {
+    /* A bottom sheet on a phone and a small centered box on a wide screen, like a Dialog, above every other popup. */
+    :global(.confirm) {
+        position: fixed;
+        inset: auto 0 0 0;
         z-index: 85;
-        padding: var(--space-4);
+        width: 100%;
+        margin: 0;
+        padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        background: var(--surface);
+        box-shadow: var(--shadow-dialog);
+        color: var(--text);
+        outline: none;
+        animation: sheet-in var(--sheet);
+    }
+
+    :global(.confirm[data-state="closed"]) {
+        animation: sheet-out var(--sheet) forwards;
+    }
+
+    @media (min-width: 48rem) {
+        :global(.confirm) {
+            inset: 0;
+            width: min(100% - 2rem, 24rem);
+            height: fit-content;
+            margin: auto;
+            padding: var(--space-4);
+            border-radius: var(--radius-dialog);
+            animation: confirm-in var(--slide);
+        }
+
+        :global(.confirm[data-state="closed"]) {
+            animation: none;
+        }
+    }
+
+    @keyframes confirm-in {
+        from {
+            opacity: 0;
+            scale: 0.97;
+        }
+    }
+
+    @keyframes sheet-in {
+        from {
+            translate: 0 100%;
+        }
+    }
+
+    @keyframes sheet-out {
+        to {
+            translate: 0 100%;
+        }
     }
 
     :global(.confirm-title) {

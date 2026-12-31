@@ -71,6 +71,13 @@
         await openTask(task.id);
     }
 
+    /** Returns to the task's view. The form has asked already, so the layout's guard does not ask again. */
+    function leave() {
+        editGuard.isDirty = false;
+
+        return openTask(task.id);
+    }
+
     /** Asks before removing the task; once it is gone, the unsaved form has nothing left to keep. */
     async function remove() {
         if (await confirmDeleteTask(task)) {
@@ -85,10 +92,11 @@
     taskId={task.id}
     {endText}
     saveLabel="Save task"
+    {isChanged}
     {isSaving}
     {errorMessage}
     onsubmit={save}
-    onclose={() => openTask(task.id)}
+    onclose={leave}
     ondelete={remove}
 >
     <SubtaskEditor {task} />

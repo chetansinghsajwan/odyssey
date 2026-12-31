@@ -9,7 +9,7 @@
     import { withTxState } from "#lib/finance/tx-query.ts";
     import { board, session } from "#lib/session/current.ts";
     import { withPanel } from "#lib/tasks/route.ts";
-    import Modal from "@odyssey/mochi/components/Modal.svelte";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
 
     /** The most task results the palette lists under the commands. */
     const maxTaskResults = 8;
@@ -134,7 +134,7 @@
 </script>
 
 <!-- A click outside closes the palette, since nothing typed here is worth keeping. -->
-<Modal onclose={() => palette.close()} label="Command palette" width="min(100% - 2rem, 36rem)" height="min(28rem, 100% - 2rem)" top dismissOnOutside>
+<Dialog onclose={() => palette.close()} label="Command palette" width="min(100% - 2rem, 36rem)" height="min(28rem, 100% - 2rem)" top dismissOnOutside>
     <Cmd.Root shouldFilter={false} loop class="palette">
         <div class="search">
             <Search size={16} aria-hidden="true" />
@@ -157,7 +157,7 @@
             </Cmd.Viewport>
         </Cmd.List>
     </Cmd.Root>
-</Modal>
+</Dialog>
 
 <style>
     :global(.palette) {
