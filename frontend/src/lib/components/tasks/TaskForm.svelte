@@ -80,10 +80,13 @@
         ];
     });
 
-    /** Puts the cursor in the title as the form appears, when asked to. */
+    /**
+     * Puts the cursor in the title as the form appears, when asked to. The sheet is still sliding in
+     * from below, so scrolling the title into view would pull the page up with it.
+     */
     function focusTitle(node: HTMLTextAreaElement) {
         if (shouldFocusTitle) {
-            node.focus();
+            node.focus({ preventScroll: true });
         }
     }
 </script>
