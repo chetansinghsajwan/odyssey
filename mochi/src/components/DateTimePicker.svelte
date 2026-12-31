@@ -1,7 +1,9 @@
 <script lang="ts">
-    import { joinDateTime, splitDateTime, twoDigits } from "../date-time.ts";
+    import { Time } from "@internationalized/date";
+    import { TimeField } from "bits-ui";
+    import { defaultTime, joinDateTime, splitDateTime } from "../date-time.ts";
+    import { pad } from "../pad.ts";
     import DatePicker from "./DatePicker.svelte";
-    import Select from "./Select.svelte";
 
     let {
         value = $bindable(""),
@@ -12,10 +14,10 @@
         label: string;
     } = $props();
 
-    const hours = twoDigits(24).map((hour) => ({ value: hour, label: hour }));
-    const minutes = twoDigits(60).map((minute) => ({ value: minute, label: minute }));
-
     const parts = $derived(splitDateTime(value));
+
+    /** The time field speaks times of its own, so the parts are converted at this edge. */
+    const time = $derived(new Time(Number(parts.hour || defaultTime.slice(0, 2)), Number(parts.minute || defaultTime.slice(3))));
 
     /** Changes one part and keeps the rest. Choosing a date with no time yet gives the default time. */
     function change(part: Partial<typeof parts>) {
@@ -28,21 +30,20 @@
         <DatePicker label="{label} date" bind:value={() => parts.date, (date) => change({ date })} />
     </div>
 
-    <div class="time" class:off={parts.date === ""}>
-        <Select
-            label="{label} hour"
-            options={hours}
-            value={parts.hour || "09"}
-            onchange={(hour) => change({ hour })}
-        />
-        <span class="colon" aria-hidden="true">:</span>
-        <Select
-            label="{label} minute"
-            options={minutes}
-            value={parts.minute || "00"}
-            onchange={(minute) => change({ minute })}
-        />
-    </div>
+    <TimeField.Root
+        hourCycle={24}
+        locale="en-GB"
+        disabled={parts.date === ""}
+        bind:value={() => time, (next) => next && change({ hour: pad(next.hour), minute: pad(next.minute) })}
+    >
+        <TimeField.Input class="field-box time" aria-label="{label} time">
+            {#snippet children({ segments })}
+                {#each segments as { part, value: text }, index (index)}
+                    <TimeField.Segment {part} class="segment">{text}</TimeField.Segment>
+                {/each}
+            {/snippet}
+        </TimeField.Input>
+    </TimeField.Root>
 </div>
 
 <style>
@@ -58,18 +59,12 @@
         min-width: 0;
     }
 
-    .time {
-        display: flex;
-        align-items: center;
-        gap: var(--space-1);
+    .row :global(.time) {
+        width: auto;
+        gap: 0;
     }
 
-    .time.off {
+    .row :global(.time[data-disabled]) {
         opacity: 0.5;
-        pointer-events: none;
-    }
-
-    .colon {
-        color: var(--text-muted);
     }
 </style>

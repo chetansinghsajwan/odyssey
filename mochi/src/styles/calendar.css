@@ -1,0 +1,194 @@
+/* The calendar inside the date pickers, and the typed date and time fields, all from Bits UI. */
+.calendar {
+    z-index: 70;
+    width: 17.5rem;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-md);
+    outline: none;
+}
+
+.cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+}
+
+.cal-title {
+    font-weight: 600;
+}
+
+.cal-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .cal-step:hover {
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+        color: var(--text);
+    }
+}
+
+.cal-grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    table-layout: fixed;
+}
+
+.cal-weekday {
+    padding: var(--space-1) 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    text-align: center;
+}
+
+.cal-cell {
+    padding: 0;
+    text-align: center;
+}
+
+.cal-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: var(--text-md);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .cal-day:hover:not([data-selected], [data-disabled]) {
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+}
+
+.cal-day:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.cal-day[data-outside-month] {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.cal-day[data-today] {
+    border-color: var(--accent);
+}
+
+.cal-day[data-selected] {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    opacity: 1;
+}
+
+.cal-day[data-disabled] {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.cal-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+}
+
+.cal-link {
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent);
+    font-size: var(--text-md);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .cal-link:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+}
+
+.cal-link:disabled {
+    color: var(--text-muted);
+    cursor: default;
+}
+/* A range: its two ends are filled like a single choice, and the days between get a soft fill. */
+.cal-day[data-range-middle],
+.cal-day[data-highlighted]:not([data-selection-start], [data-selection-end]) {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--text);
+    font-weight: 400;
+}
+
+/* A box that looks like a text control, holding typed date or time segments. */
+.field-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+    padding: var(--space-2) var(--space-2);
+    border: 1px solid var(--field-edge);
+    border-radius: var(--radius);
+    background: var(--field);
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.field-box:focus-within {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
+}
+
+.field-box[data-invalid] {
+    border-color: var(--danger);
+}
+
+.segment {
+    padding: 0 1px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+}
+
+.segment[aria-valuetext="Empty"],
+.segment[data-segment="literal"] {
+    color: var(--text-muted);
+}
+
+.segment:focus {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+/* Touch screens get larger targets. */
+@media (pointer: coarse) {
+    .field-box {
+        min-height: 2.75rem;
+    }
+}

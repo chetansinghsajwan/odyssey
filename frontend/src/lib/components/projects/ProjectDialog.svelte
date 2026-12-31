@@ -17,7 +17,7 @@
     import { board, session } from "#lib/session/current.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
     import ColorPicker from "../finance/ColorPicker.svelte";
-    import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
+    import DateRangePicker from "@odyssey/mochi/components/DateRangePicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import Dialog from "@odyssey/mochi/components/Dialog.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
@@ -176,16 +176,9 @@
                 <Select options={parentOptions} bind:value={draft.parentId} />
             </label>
 
-            <div class="row">
-                <label class="field">
-                    <span>Starts</span>
-                    <DatePicker label="Starts" max={draft.endsOn} bind:value={draft.startsOn} />
-                </label>
-
-                <label class="field">
-                    <span>Ends</span>
-                    <DatePicker label="Ends" min={draft.startsOn} bind:value={draft.endsOn} />
-                </label>
+            <div class="field">
+                <span>Dates</span>
+                <DateRangePicker label="Project dates" bind:start={draft.startsOn} bind:end={draft.endsOn} />
             </div>
 
             <div class="field">

@@ -5,7 +5,7 @@
     import { finance } from "#lib/finance/current.ts";
     import type { Charts } from "#lib/finance/charts.svelte.ts";
     import type { RangeKind } from "#lib/finance/range.ts";
-    import DatePicker from "@odyssey/mochi/components/DatePicker.svelte";
+    import DateRangePicker from "@odyssey/mochi/components/DateRangePicker.svelte";
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import SelectChip from "../SelectChip.svelte";
 
@@ -37,27 +37,13 @@
     />
 
     {#if isCustom}
-        <div class="date">
-            From
-            <span class="picker">
-                <DatePicker
-                    label="From"
-                    required
-                    max={charts.choice.customTo}
-                    bind:value={() => charts.choice.customFrom, (from) => from && charts.setCustom(from, charts.choice.customTo)}
-                />
-            </span>
-        </div>
-        <div class="date">
-            To
-            <span class="picker">
-                <DatePicker
-                    label="To"
-                    required
-                    min={charts.choice.customFrom}
-                    bind:value={() => charts.choice.customTo, (to) => to && charts.setCustom(charts.choice.customFrom, to)}
-                />
-            </span>
+        <div class="picker">
+            <DateRangePicker
+                label="Custom range"
+                start={charts.choice.customFrom}
+                end={charts.choice.customTo}
+                onchange={(from, to) => from !== "" && to !== "" && from <= to && charts.setCustom(from, to)}
+            />
         </div>
     {/if}
 
@@ -108,15 +94,7 @@
         flex: 1;
     }
 
-    .date {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-1);
-        color: var(--text-muted);
-        font-size: var(--text-sm);
-    }
-
     .picker {
-        width: 11rem;
+        width: 17rem;
     }
 </style>

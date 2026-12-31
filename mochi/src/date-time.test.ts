@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { joinDateTime, splitDateTime, twoDigits } from "./date-time.ts";
+import { joinDateTime, splitDateTime } from "./date-time.ts";
 
 describe("splitDateTime", () => {
     test("splits a value into the date, hour and minute", () => {
@@ -30,12 +30,5 @@ describe("joinDateTime", () => {
 
     test("has no value without a date", () => {
         expect(joinDateTime({ date: "", hour: "09", minute: "00" })).toBe("");
-    });
-});
-
-describe("twoDigits", () => {
-    test("counts from 00", () => {
-        expect(twoDigits(3)).toEqual(["00", "01", "02"]);
-        expect(twoDigits(24)).toHaveLength(24);
     });
 });
