@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { formatClock, formatDuration, parseDuration } from "./durations";
+import {
+    formatClock,
+    formatDuration,
+    parseDuration,
+    timerSeconds,
+} from "./durations";
 
 describe("formatClock", () => {
     test("writes hours, minutes and seconds", () => {
@@ -9,6 +14,38 @@ describe("formatClock", () => {
 
     test("does not go below zero", () => {
         expect(formatClock(-5)).toBe("0:00:00");
+    });
+});
+
+describe("timerSeconds", () => {
+    const now = new Date("2026-12-31T10:00:00Z").getTime();
+
+    test("counts from the start, leaving out the earlier pauses", () => {
+        expect(
+            timerSeconds(
+                { startedAt: "2026-12-31T09:00:00Z", pausedSeconds: 600 },
+                now,
+            ),
+        ).toBe(3000);
+    });
+
+    test("stands still while paused", () => {
+        const timer = {
+            startedAt: "2026-12-31T09:00:00Z",
+            pausedAt: "2026-12-31T09:30:00Z",
+            pausedSeconds: 0,
+        };
+
+        expect(timerSeconds(timer, now)).toBe(1800);
+    });
+
+    test("does not go below zero", () => {
+        expect(
+            timerSeconds(
+                { startedAt: "2026-12-31T10:00:05Z", pausedSeconds: 0 },
+                now,
+            ),
+        ).toBe(0);
     });
 });
 

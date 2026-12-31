@@ -6,7 +6,7 @@ import type { TimeEntry } from "./time.svelte";
 export type TimeDay = {
     date: IsoDate;
     entries: TimeEntry[];
-    /** The seconds of the finished entries. The running timer is not counted until it stops. */
+    /** The seconds of the finished entries. A running timer is not counted until it stops. */
     seconds: number;
 };
 

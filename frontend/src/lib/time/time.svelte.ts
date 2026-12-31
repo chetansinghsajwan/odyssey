@@ -2,13 +2,13 @@ import type { Client } from "openapi-fetch";
 import { type Outcome, send, sendEmpty } from "../api/request";
 import type { components, paths } from "../api/schema";
 
-/** One stretch of tracked time, or the running timer. */
+/** One stretch of tracked time, or a running timer. */
 export type TimeEntry = components["schemas"]["TimeEntry"];
 
 /** The fields a client sends to add a finished entry or replace one. */
 export type TimeEntryInput = components["schemas"]["TimeEntryInput"];
 
-/** The fields a client sends to start the timer. */
+/** The fields a client sends to start a timer. */
 export type TimerStart = components["schemas"]["TimerStart"];
 
 /** Where a load is: `idle` before it starts, `ready` once the data is here. */
@@ -29,8 +29,8 @@ export class Time {
     /** The message about a failed load, or null. */
     message = $state<string | null>(null);
 
-    /** The running timer, or undefined when none runs. */
-    readonly running = $derived(this.items.find((entry) => entry.isRunning));
+    /** The running timers, paused or not, the newest first. */
+    readonly timers = $derived(this.items.filter((entry) => entry.isRunning));
 
     /** The API client that requests go through. */
     readonly #client: Client<paths>;
@@ -87,7 +87,7 @@ export class Time {
         this.state = "ready";
     }
 
-    /** Starts the timer. A timer that already runs is stopped by the server. */
+    /** Starts a timer. Timers that already run keep running. */
     async start(input: TimerStart): Promise<Outcome<TimeEntry>> {
         const answer = await send(() =>
             this.#client.POST("/workspaces/{workspaceId}/time/start", {
@@ -103,17 +103,47 @@ export class Time {
         return answer;
     }
 
-    /** Stops the running timer. */
-    async stop(id: string): Promise<Outcome<TimeEntry>> {
+    /** Stops a running timer, paused or not. */
+    stop(id: string): Promise<Outcome<TimeEntry>> {
+        return this.#changeTimer(
+            "/workspaces/{workspaceId}/time/{entryId}/stop",
+            id,
+        );
+    }
+
+    /** Pauses a running timer. */
+    pause(id: string): Promise<Outcome<TimeEntry>> {
+        return this.#changeTimer(
+            "/workspaces/{workspaceId}/time/{entryId}/pause",
+            id,
+        );
+    }
+
+    /** Resumes a paused timer. */
+    resume(id: string): Promise<Outcome<TimeEntry>> {
+        return this.#changeTimer(
+            "/workspaces/{workspaceId}/time/{entryId}/resume",
+            id,
+        );
+    }
+
+    /** Sends a stop, pause or resume of a timer, then reads the list again. */
+    async #changeTimer(
+        path:
+            | "/workspaces/{workspaceId}/time/{entryId}/stop"
+            | "/workspaces/{workspaceId}/time/{entryId}/pause"
+            | "/workspaces/{workspaceId}/time/{entryId}/resume",
+        id: string,
+    ): Promise<Outcome<TimeEntry>> {
         const answer = await send(() =>
-            this.#client.POST("/workspaces/{workspaceId}/time/{entryId}/stop", {
+            this.#client.POST(path, {
                 params: {
                     path: { workspaceId: this.#workspace(), entryId: id },
                 },
             }),
         );
 
-        // A conflict means the timer was already stopped elsewhere, so the list is read again.
+        // A conflict means the timer changed elsewhere, so the list is read again either way.
         await this.#reload();
 
         return answer;

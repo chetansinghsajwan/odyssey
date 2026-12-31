@@ -10,6 +10,7 @@ function makeEntry(overrides: Partial<TimeEntry> = {}): TimeEntry {
         startedAt: "2026-12-14T09:00:00Z",
         durationSeconds: 600,
         isRunning: false,
+        pausedSeconds: 0,
         createdAt: "2026-12-14T09:00:00Z",
         updatedAt: "2026-12-14T09:00:00Z",
         ...overrides,
@@ -55,7 +56,7 @@ function makeTime(reply: (call: Call) => Reply) {
 }
 
 describe("Time", () => {
-    test("loads the entries and finds the running timer", async () => {
+    test("loads the entries and finds the running timers", async () => {
         const { time, calls } = makeTime(() => ({
             status: 200,
             body: [
@@ -75,7 +76,7 @@ describe("Time", () => {
             path: "/workspaces/w1/time",
         });
         expect(time.state).toBe("ready");
-        expect(time.running?.id).toBe("r");
+        expect(time.timers.map((timer) => timer.id)).toEqual(["r"]);
     });
 
     test("shows the message of a failed load", async () => {
@@ -90,7 +91,7 @@ describe("Time", () => {
         expect(time.message).toBe("Broken.");
     });
 
-    test("starts the timer and reads the list again", async () => {
+    test("starts a timer and reads the list again", async () => {
         const list = [makeEntry()];
         const { time, calls } = makeTime((call) => {
             if (call.method === "POST") {
@@ -116,7 +117,7 @@ describe("Time", () => {
             path: "/workspaces/w1/time/start",
             body: { description: "Focus" },
         });
-        expect(time.running?.id).toBe("r");
+        expect(time.timers.map((timer) => timer.id)).toEqual(["r"]);
     });
 
     test("stops the timer", async () => {
@@ -148,7 +149,33 @@ describe("Time", () => {
         expect(
             calls.some((call) => call.path === "/workspaces/w1/time/r/stop"),
         ).toBe(true);
-        expect(time.running).toBeUndefined();
+        expect(time.timers).toEqual([]);
+    });
+
+    test("pauses and resumes a timer through their own endpoints", async () => {
+        const running = makeEntry({
+            id: "r",
+            isRunning: true,
+            durationSeconds: undefined,
+        });
+        const { time, calls } = makeTime((call) =>
+            call.method === "POST"
+                ? { status: 200, body: running }
+                : { status: 200, body: [running] },
+        );
+
+        await time.load("w1");
+        await time.pause("r");
+        await time.resume("r");
+
+        const posts = calls
+            .filter((call) => call.method === "POST")
+            .map((call) => call.path);
+
+        expect(posts).toEqual([
+            "/workspaces/w1/time/r/pause",
+            "/workspaces/w1/time/r/resume",
+        ]);
     });
 
     test("removes a deleted entry from the list", async () => {

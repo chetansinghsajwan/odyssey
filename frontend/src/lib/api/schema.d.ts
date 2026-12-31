@@ -284,7 +284,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** List the signed-in user's time entries, the newest first, and always the running timer. At most 500 are returned. */
+        /** List the signed-in user's time entries, the newest first, and always the running timers. At most 500 are returned. */
         get: operations["listTimeEntries"];
         put?: never;
         /** Add a finished entry by hand. */
@@ -306,7 +306,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start the timer. A timer that already runs is stopped first. */
+        /** Start a timer. Timers that already run keep running. */
         post: operations["startTimer"];
         delete?: never;
         options?: never;
@@ -347,8 +347,48 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Stop the running timer and fill its duration. */
+        /** Stop a running timer, paused or not, and fill its duration without its pauses. */
         post: operations["stopTimer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/time/{entryId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["TimeEntryId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause a running timer. Its clock stops until it is resumed or stopped. */
+        post: operations["pauseTimer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspaceId}/time/{entryId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["TimeEntryId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume a paused timer. */
+        post: operations["resumeTimer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1207,7 +1247,18 @@ export interface components {
              * @description How long the work took. Left out while the timer runs.
              */
             durationSeconds?: number;
+            /** @description True for a timer that has not been stopped, paused or not. */
             isRunning: boolean;
+            /**
+             * Format: date-time
+             * @description When the running timer was paused. Left out unless it is paused now.
+             */
+            pausedAt?: string;
+            /**
+             * Format: int64
+             * @description How long the running timer spent in its earlier pauses. 0 for a finished entry.
+             */
+            pausedSeconds: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2343,6 +2394,54 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The finished entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntry"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    pauseTimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["TimeEntryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The paused entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntry"];
+                };
+            };
+            default: components["responses"]["Failure"];
+        };
+    };
+    resumeTimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                entryId: components["parameters"]["TimeEntryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The running entry. */
             200: {
                 headers: {
                     [name: string]: unknown;

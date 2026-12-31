@@ -8,6 +8,24 @@ export function formatClock(seconds: number): string {
     return `${hours}:${pad(Math.floor((whole % 3600) / 60))}:${pad(whole % 60)}`;
 }
 
+/**
+ * The seconds a running timer has counted at `now`, in milliseconds since the epoch, leaving out
+ * its pauses. A paused timer stands still at the moment it was paused.
+ */
+export function timerSeconds(
+    timer: { startedAt: string; pausedAt?: string; pausedSeconds: number },
+    now: number,
+): number {
+    const end =
+        timer.pausedAt === undefined ? now : new Date(timer.pausedAt).getTime();
+
+    return Math.max(
+        0,
+        (end - new Date(timer.startedAt).getTime()) / 1000 -
+            timer.pausedSeconds,
+    );
+}
+
 /** Writes a length of time as `1h 30m`, `45m` or, under a minute, `30s`. */
 export function formatDuration(seconds: number): string {
     const minutes = Math.round(seconds / 60);

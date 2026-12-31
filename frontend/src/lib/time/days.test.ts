@@ -10,6 +10,7 @@ function makeEntry(overrides: Partial<TimeEntry> = {}): TimeEntry {
         startedAt: "2026-12-14T09:00:00",
         durationSeconds: 600,
         isRunning: false,
+        pausedSeconds: 0,
         createdAt: "2026-12-14T09:00:00Z",
         updatedAt: "2026-12-14T09:00:00Z",
         ...overrides,
@@ -34,7 +35,7 @@ test("groups the entries by day and adds up the finished time", () => {
     expect(days[1]?.entries.map((entry) => entry.id)).toEqual(["b", "c"]);
 });
 
-test("does not count the running timer", () => {
+test("does not count a running timer", () => {
     const days = groupByDay([
         makeEntry({ durationSeconds: undefined, isRunning: true }),
     ]);

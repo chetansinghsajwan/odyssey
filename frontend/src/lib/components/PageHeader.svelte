@@ -1,16 +1,24 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { formatLongDay } from "#lib/tasks/format.ts";
 
     let {
         title,
+        detail,
+        detailBeside = false,
         views,
+        phoneViews = false,
         phoneTools,
         actions,
     }: {
         title: string;
+        /** A short fact shown after the date, such as the time tracked today. Unlike the date alone, it stays on a wide screen. */
+        detail?: string;
+        /** On a wide screen, puts the detail beside the title instead of under it. */
+        detailBeside?: boolean;
         /** The switch between the views of the page, shown after the title. */
         views?: Snippet;
+        /** Keeps the views on a phone too, as a full-width row under the title band. */
+        phoneViews?: boolean;
         /**
          * The icon buttons of the phone's top bar, such as filters, a view menu and add. On a phone
          * they stand in for the views row and the actions.
@@ -22,13 +30,13 @@
 </script>
 
 <header class="bar">
-    <div class="heading">
+    <div class="heading" class:beside={detailBeside}>
         <h1>{title}</h1>
-        <div class="date">{formatLongDay(new Date())}</div>
+        <div class="date" class:has-detail={detail !== undefined}>{new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}{detail ? ` · ${detail}` : ""}</div>
     </div>
 
     {#if views}
-        <div class="views" class:phone-hidden={phoneTools !== undefined}>{@render views()}</div>
+        <div class="views" class:phone-hidden={phoneTools !== undefined && !phoneViews}>{@render views()}</div>
     {/if}
 
     <span class="grow"></span>
@@ -65,7 +73,7 @@
         align-items: center;
         justify-content: center;
         gap: var(--space-1);
-        height: 10rem;
+        height: 15rem;
         text-align: center;
     }
 
@@ -150,9 +158,24 @@
             line-height: 1.25;
         }
 
-        .date,
+        .heading.beside {
+            display: flex;
+            flex-direction: row;
+            align-items: baseline;
+            gap: var(--space-3);
+        }
+
+        .beside h1 {
+            min-width: 0;
+        }
+
+        .date:not(.has-detail),
         .phone-tools {
             display: none;
+        }
+
+        .date {
+            font-size: var(--text-sm);
         }
 
         .wide-actions {
@@ -163,19 +186,17 @@
             width: auto;
         }
 
-        .views.phone-hidden,
-        .grow {
+        .views.phone-hidden {
             display: block;
         }
 
-        .grow {
-            flex: 1;
-        }
-
+        /* The actions fill the rest of the row from its end, and drop to their own row only when
+           even their smallest size does not fit. */
         .actions {
             position: static;
             z-index: auto;
-            flex-wrap: wrap;
+            flex: 1 1 0;
+            justify-content: flex-end;
             gap: var(--space-3);
         }
     }

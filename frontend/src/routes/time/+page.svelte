@@ -1,24 +1,27 @@
 <script lang="ts">
     import LoadError from "@odyssey/mochi/components/LoadError.svelte";
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
-    import ChevronRight from "@lucide/svelte/icons/chevron-right";
+    import ListFilter from "@lucide/svelte/icons/list-filter";
     import Pencil from "@lucide/svelte/icons/pencil";
+    import Plus from "@lucide/svelte/icons/plus";
     import Trash from "@lucide/svelte/icons/trash";
-    import { AlertDialog, Collapsible } from "bits-ui";
+    import { ask } from "@odyssey/mochi/confirm/current.ts";
     import { formatDayHeading, todayDate } from "@odyssey/mochi/dates.ts";
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
+    import { contextMenu } from "@odyssey/mochi/context-menu/current.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
+    import RunningTimers from "#lib/components/time/RunningTimers.svelte";
     import TimeEntryForm from "#lib/components/time/TimeEntryForm.svelte";
-    import TimerBar from "#lib/components/time/TimerBar.svelte";
-    import ProjectBadge from "#lib/components/projects/ProjectBadge.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
-    import { projectOptions } from "#lib/projects/colors.ts";
+    import { projectColor, projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
+    import { projectPath } from "#lib/projects/tree.ts";
+    import { hold } from "#lib/selection/hold.ts";
     import { board } from "#lib/session/current.ts";
     import { groupByDay } from "#lib/time/days.ts";
-    import { formatDuration } from "#lib/time/durations.ts";
+    import { formatDuration, timerSeconds } from "#lib/time/durations.ts";
     import { time } from "#lib/time/current.ts";
     import type { TimeEntry, TimeEntryInput } from "#lib/time/time.svelte.ts";
 
@@ -28,28 +31,69 @@
     /** The message about a failed delete, or null. */
     let message = $state<string | null>(null);
 
-    /** The entry waiting for the answer to the delete question, or null. */
-    let deleting = $state<TimeEntry | null>(null);
-
     /** The project the list is narrowed to, or an empty text for all. */
     let projectFilter = $state("");
+
+    /** True while the phone shows the project filter under the header. */
+    let isFiltering = $state(false);
+
+    /** True while the form for an entry added by hand is open. */
+    let isAdding = $state(false);
+
+    /** The current moment, moved on every second while a timer counts, so the clocks tick. */
+    let now = $state(Date.now());
 
     const projectChoices = $derived([
         { value: "", label: "All projects" },
         ...projectOptions(projects.items, { all: true }).slice(1),
     ]);
-    const shown = $derived(projectFilter === "" ? time.items : time.items.filter((entry) => entry.projectId === projectFilter));
-    const days = $derived(groupByDay(shown));
     const today = $derived(todayDate());
 
-    /** Writes the start of an entry, such as `9:42 am`. */
-    function timeOf(entry: TimeEntry): string {
-        return new Date(entry.startedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    // Running timers have their own cards, so the days list only the finished entries.
+    const finished = $derived(time.items.filter((entry) => !entry.isRunning));
+    const shown = $derived(projectFilter === "" ? finished : finished.filter((entry) => entry.projectId === projectFilter));
+    const days = $derived(groupByDay(shown));
+
+    /** The time tracked today: the finished entries of today and every running timer. */
+    const todaySeconds = $derived(
+        (groupByDay(finished).find((day) => day.date === today)?.seconds ?? 0) +
+            time.timers.reduce((sum, timer) => sum + timerSeconds(timer, now), 0),
+    );
+
+    $effect(() => {
+        if (!time.timers.some((timer) => timer.pausedAt === undefined)) {
+            return;
+        }
+
+        now = Date.now();
+        const handle = setInterval(() => (now = Date.now()), 1000);
+
+        return () => clearInterval(handle);
+    });
+
+    /** The line under an entry: when it started, its project and its task. */
+    function metaOf(entry: TimeEntry): string {
+        const project = entry.projectId ? projects.byId.get(entry.projectId) : undefined;
+        const task = entry.taskId ? board.taskById(entry.taskId)?.title : undefined;
+        const start = new Date(entry.startedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+        return [start, project ? projectPath(project, projects.byId) : undefined, task].filter(Boolean).join(" · ");
     }
 
-    /** Adds an entry. It returns the message to show, or null on success. */
+    /** The color of an entry's stripe: its project's, or the border's without one. */
+    function stripeOf(entry: TimeEntry): string {
+        const project = entry.projectId ? projects.byId.get(entry.projectId) : undefined;
+
+        return project ? projectColor(project.colorIndex) : "var(--border)";
+    }
+
+    /** Adds an entry, and closes the form when it worked. It returns the message to show, or null. */
     async function add(input: TimeEntryInput): Promise<string | null> {
         const answer = await time.create(input);
+
+        if (answer.ok) {
+            isAdding = false;
+        }
 
         return answer.ok ? null : answer.message;
     }
@@ -65,24 +109,39 @@
         return answer.ok ? null : answer.message;
     }
 
-    /** The right-click menu of a finished entry: edit it or delete it. */
+    /** The menu of an entry, on a right-click or a long press: edit it or delete it. */
     function menuOf(entry: TimeEntry): MenuItem[] {
         return [
             { type: "item", label: "Edit", icon: Pencil, onselect: () => void (editing = entry.id) },
             { type: "separator" },
-            { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => void (deleting = entry) },
+            { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => void remove(entry) },
         ];
     }
 
-    /** Removes the entry the dialog asked about. */
-    async function confirmRemove() {
-        if (!deleting) {
+    /** Opens the menu under a row when a finger holds it, since a phone has no right-click. */
+    function holdMenu(node: HTMLElement, items: () => MenuItem[]) {
+        let current = items;
+        const action = hold(node, () => {
+            const box = node.getBoundingClientRect();
+            contextMenu.show(box.left + box.width / 2, box.bottom, current());
+        });
+
+        return {
+            update(next: () => MenuItem[]) {
+                current = next;
+            },
+            destroy: action?.destroy,
+        };
+    }
+
+    /** Asks before deleting an entry, then deletes it. */
+    async function remove(entry: TimeEntry) {
+        if (!(await ask("Delete this time entry? This cannot be undone."))) {
             return;
         }
 
-        const answer = await time.delete(deleting.id);
+        const answer = await time.delete(entry.id);
         message = answer.ok ? null : answer.message;
-        deleting = null;
     }
 </script>
 
@@ -90,20 +149,35 @@
     <title>Time - Odyssey</title>
 </svelte:head>
 
-<PageHeader title="Time" />
+<PageHeader title="Time" detail="{formatDuration(todaySeconds)} today" detailBeside>
+    {#snippet phoneTools()}
+        <Button round icon={ListFilter} label="Filter by project" aria-expanded={isFiltering} onclick={() => (isFiltering = !isFiltering)} />
+        <Button round icon={Plus} label="Add an entry by hand" aria-expanded={isAdding} onclick={() => (isAdding = !isAdding)} />
+    {/snippet}
 
-<div class="page">
-    <TimerBar />
-
-    <Collapsible.Root class="manual">
-        <Collapsible.Trigger class="manual-toggle">
-            <ChevronRight size={16} aria-hidden="true" />
+    {#snippet actions()}
+        <Select bind:value={projectFilter} options={projectChoices} label="Project" variant="compact" />
+        <Button kind="quiet" onclick={() => (isAdding = !isAdding)}>
+            <Plus size={16} aria-hidden="true" />
             Add an entry by hand
-        </Collapsible.Trigger>
-        <Collapsible.Content class="manual-body">
-            <TimeEntryForm submitLabel="Add entry" onsave={add} />
-        </Collapsible.Content>
-    </Collapsible.Root>
+        </Button>
+    {/snippet}
+</PageHeader>
+
+<!-- A wide screen puts the running timers in a column beside the entries. -->
+<div class="page">
+    <div class="timers"><RunningTimers {now} /></div>
+
+    <div class="main">
+    {#if isFiltering}
+        <div class="filter"><Select bind:value={projectFilter} options={projectChoices} label="Project" variant="compact" /></div>
+    {/if}
+
+    {#if isAdding}
+        <section class="manual" aria-label="Add an entry by hand">
+            <TimeEntryForm submitLabel="Add entry" onsave={add} oncancel={() => (isAdding = false)} />
+        </section>
+    {/if}
 
     {#if message}
         <p class="form-error" role="alert">{message}</p>
@@ -114,23 +188,19 @@
     {:else if time.state !== "ready"}
         <Skeleton />
     {:else if time.items.length === 0}
-        <p class="muted">No time tracked yet. Start the timer above, or add an entry by hand.</p>
-    {/if}
-
-    {#if time.items.length > 0}
-        <div class="filter"><Select bind:value={projectFilter} options={projectChoices} label="Project" variant="compact" /></div>
+        <p class="muted">No time tracked yet. Start a timer above, or add an entry by hand.</p>
     {/if}
 
     {#each days as day (day.date)}
         <section class="day" aria-labelledby="day-{day.date}">
             <h2 id="day-{day.date}">
-                {formatDayHeading(day.date, today)}
+                {day.date === today ? "Today" : formatDayHeading(day.date, today)}
                 <span class="total">{formatDuration(day.seconds)}</span>
             </h2>
 
             <ul class="list">
                 {#each day.entries as entry (entry.id)}
-                    <li use:rightClick={() => (entry.isRunning ? [] : menuOf(entry))}>
+                    <li use:rightClick={() => menuOf(entry)} use:holdMenu={() => menuOf(entry)}>
                         {#if editing === entry.id}
                             <TimeEntryForm
                                 description={entry.description}
@@ -143,157 +213,109 @@
                                 oncancel={() => (editing = null)}
                             />
                         {:else}
-                            <span class="time">{timeOf(entry)}</span>
-                            <span class="what">
-                                <span class="body">{entry.description || "No description"}</span>
-                                {#if entry.taskId}
-                                    <span class="muted">{board.taskById(entry.taskId)?.title ?? ""}</span>
-                                {/if}
-                                <ProjectBadge projectId={entry.projectId} />
-                            </span>
-                            <span class="length">{entry.isRunning ? "Running" : formatDuration(entry.durationSeconds ?? 0)}</span>
-                            <span class="actions">
-                                {#if !entry.isRunning}
-                                    <Button icon={Pencil} label="Edit entry" onclick={() => (editing = entry.id)} />
-                                {/if}
-                                <Button icon={Trash} label="Delete entry" kind="danger" onclick={() => (deleting = entry)} />
-                            </span>
+                            <button class="row" type="button" onclick={() => (editing = entry.id)}>
+                                <i class="stripe" style:background={stripeOf(entry)} aria-hidden="true"></i>
+                                <span class="text">
+                                    <span class="body">{entry.description || "No description"}</span>
+                                    <span class="meta">{metaOf(entry)}</span>
+                                </span>
+                                <span class="length">{formatDuration(entry.durationSeconds ?? 0)}</span>
+                            </button>
                         {/if}
                     </li>
                 {/each}
             </ul>
         </section>
     {/each}
+    </div>
 </div>
 
-<AlertDialog.Root open={deleting !== null} onOpenChange={(open) => !open && (deleting = null)}>
-    <AlertDialog.Portal>
-        <AlertDialog.Overlay class="confirm-scrim" />
-        <AlertDialog.Content class="confirm">
-            <AlertDialog.Title class="confirm-title">Delete this time entry?</AlertDialog.Title>
-            <AlertDialog.Description class="confirm-text">This cannot be undone.</AlertDialog.Description>
-            <div class="confirm-actions">
-                <AlertDialog.Cancel>
-                    {#snippet child({ props })}<Button {...props} kind="quiet">Cancel</Button>{/snippet}
-                </AlertDialog.Cancel>
-                <AlertDialog.Action onclick={confirmRemove}>
-                    {#snippet child({ props })}<Button {...props} kind="danger">Delete</Button>{/snippet}
-                </AlertDialog.Action>
-            </div>
-        </AlertDialog.Content>
-    </AlertDialog.Portal>
-</AlertDialog.Root>
-
 <style>
+    .page,
+    .main {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+    }
+
     .page {
         max-width: 44rem;
     }
 
-    .filter {
-        margin-bottom: var(--space-4);
+    /* On a phone the filter and the manual form sit above the timers, so the main column dissolves. */
+    @media (max-width: 63.99rem) {
+        .main {
+            display: contents;
+        }
+
+        .filter,
+        .manual {
+            order: -1;
+        }
     }
 
-    :global(.manual) {
-        margin-bottom: var(--space-6);
+    @media (min-width: 64rem) {
+        .page {
+            display: grid;
+            grid-template-columns: 25rem minmax(0, 1fr);
+            align-items: start;
+            gap: var(--space-8);
+            max-width: 80rem;
+        }
     }
 
-    :global(.manual-toggle) {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-1);
-        margin-bottom: var(--space-2);
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: var(--text-muted);
-        font: inherit;
-        cursor: pointer;
+    /* A wide screen has the filter in the header row. */
+    @media (min-width: 48rem) {
+        .filter {
+            display: none;
+        }
     }
 
-    :global(.manual-toggle svg) {
-        transition: rotate var(--motion);
-    }
-
-    :global(.manual-toggle[data-state="open"] svg) {
-        rotate: 90deg;
-    }
-
-    :global(.confirm-scrim) {
-        position: fixed;
-        inset: 0;
-        z-index: 80;
-        background: color-mix(in srgb, var(--bg) 70%, transparent);
-    }
-
-    :global(.confirm) {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        z-index: 81;
-        width: min(22rem, calc(100vw - 2rem));
-        padding: var(--space-4);
-        translate: -50% -50%;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
+    .manual {
+        padding: var(--space-3);
+        border-radius: var(--radius-dialog);
         background: var(--surface);
-        color: var(--text);
-    }
-
-    :global(.confirm-title) {
-        margin: 0 0 var(--space-2);
-        font-family: var(--font-display);
-        font-size: var(--text-md);
-    }
-
-    :global(.confirm-text) {
-        margin: 0 0 var(--space-4);
-        color: var(--text-muted);
-        font-size: var(--text-sm);
-    }
-
-    :global(.confirm-actions) {
-        display: flex;
-        justify-content: flex-end;
-        gap: var(--space-2);
+        box-shadow: var(--shadow-card);
     }
 
     .muted {
+        margin: 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
     .day {
-        margin-bottom: var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
     }
 
     h2 {
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        margin: 0 0 var(--space-2);
+        margin: 0;
+        padding: 0 var(--space-1);
         font-size: var(--text-md);
     }
 
     .total {
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--soft);
         color: var(--text-muted);
-        font-weight: 400;
+        font-size: var(--text-sm);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
     }
 
     .list {
         margin: 0;
         padding: 0;
         overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-large);
+        border-radius: 18px;
         background: var(--surface);
         list-style: none;
-    }
-
-    li {
-        display: grid;
-        grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
-        align-items: center;
-        gap: var(--space-3);
-        padding: var(--space-3) var(--row-pad);
     }
 
     li + li {
@@ -302,29 +324,53 @@
 
     /* The form fills the whole row. */
     li :global(.editor) {
-        grid-column: 1 / -1;
+        padding: var(--space-3) var(--row-pad);
     }
 
-    .time {
-        color: var(--text-muted);
-        font-size: var(--text-sm);
-    }
-
-    .what {
+    .row {
         display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        width: 100%;
+        min-height: 4rem;
+        padding: var(--space-2) var(--space-4);
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .stripe {
+        flex: none;
+        align-self: stretch;
+        width: 4px;
+        border-radius: 999px;
+    }
+
+    .text {
+        display: flex;
+        flex: 1;
         flex-direction: column;
         min-width: 0;
     }
 
-    .body {
-        overflow-wrap: anywhere;
+    .body,
+    .meta {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .meta {
+        color: var(--text-muted);
+        font-size: var(--text-sm);
     }
 
     .length {
+        flex: none;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
-    }
-
-    .actions {
-        display: inline-flex;
     }
 </style>
