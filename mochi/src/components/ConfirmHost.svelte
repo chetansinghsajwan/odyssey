@@ -23,16 +23,18 @@
 </AlertDialog.Root>
 
 <style>
-    /* A bottom sheet on a phone and a small centered box on a wide screen, like a Dialog, above every other popup. */
+    /*
+     * A card that floats just above the bottom edge on a phone and a small centered box on a wide
+     * screen, above every other popup.
+     */
     :global(.confirm) {
         position: fixed;
-        inset: auto 0 0 0;
+        inset: auto var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
         z-index: 85;
-        width: 100%;
         margin: 0;
-        padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+        padding: calc(var(--space-4) + var(--space-1));
         border: 0;
-        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        border-radius: var(--radius-sheet);
         background: var(--surface);
         box-shadow: var(--shadow-dialog);
         color: var(--text);
@@ -67,15 +69,16 @@
         }
     }
 
+    /* The card starts below the screen, past the gap under it too. */
     @keyframes sheet-in {
         from {
-            translate: 0 100%;
+            translate: 0 calc(100% + var(--space-12));
         }
     }
 
     @keyframes sheet-out {
         to {
-            translate: 0 100%;
+            translate: 0 calc(100% + var(--space-12));
         }
     }
 
