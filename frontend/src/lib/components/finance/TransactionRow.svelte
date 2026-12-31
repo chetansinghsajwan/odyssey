@@ -60,9 +60,9 @@
     onclick={(event) => onopen(tx, event)}
 >
     {#if tx.kind === "transfer"}
-        <TransferBadge />
+        <TransferBadge size={40} />
     {:else}
-        <CategoryBadge name={row.categoryName} color={row.color} />
+        <CategoryBadge name={row.categoryName} color={row.color} size={40} />
     {/if}
 
     <span class="text">
@@ -87,8 +87,8 @@
         flex: 1;
         min-width: 0;
         user-select: none;
-        min-height: 3.25rem;
-        padding: var(--space-1) var(--space-3);
+        min-height: 4rem;
+        padding: var(--space-2) var(--space-4);
         border: 0;
         background: transparent;
         color: var(--text);

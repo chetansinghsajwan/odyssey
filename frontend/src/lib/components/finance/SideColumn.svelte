@@ -1,10 +1,8 @@
 <script lang="ts">
     import { budgetProgress } from "#lib/finance/budgets.ts";
     import { finance } from "#lib/finance/current.ts";
-    import { formatMonth } from "@odyssey/mochi/dates.ts";
     import { spentByCategory } from "#lib/finance/transactions.ts";
     import BudgetBar from "./BudgetBar.svelte";
-    import MonthSummary from "./MonthSummary.svelte";
     import UpcomingRecurring from "./UpcomingRecurring.svelte";
 
     let { today }: { today: string } = $props();
@@ -38,21 +36,16 @@
 </script>
 
 <aside class="side" aria-label="Month overview">
-    <section class="card">
-        <h3>{formatMonth(finance.month)}</h3>
-        <MonthSummary transactions={finance.monthTransactions} />
-    </section>
+    <section class="budgets" aria-labelledby="budgets-title">
+        <h3 id="budgets-title">Budgets <a href="/finance/budgets">See all</a></h3>
 
-    <section class="card">
-        <h3>Budgets</h3>
-
+        <div class="card bars">
         {#if lines.length === 0}
             <p class="empty">
                 No budgets yet. <a href="/finance/budgets">Set a budget</a> to follow your spending.
             </p>
         {/if}
 
-        <div class="bars">
             {#each lines as line (line.categoryId)}
                 <BudgetBar
                     name={line.name}
@@ -64,9 +57,7 @@
         </div>
     </section>
 
-    <section class="card">
-        <UpcomingRecurring {today} />
-    </section>
+    <UpcomingRecurring {today} />
 </aside>
 
 <style>
@@ -74,32 +65,44 @@
         display: flex;
         flex: none;
         flex-direction: column;
-        gap: var(--space-3);
+        gap: var(--space-6);
         min-width: 0;
     }
 
     @media (min-width: 64rem) {
         .side {
-            flex: 0 0 20rem;
+            flex: 0 0 22.5rem;
         }
     }
 
-    .card {
+    .budgets {
         display: flex;
         flex-direction: column;
-        gap: var(--space-3);
-        padding: var(--space-3) var(--space-4);
+        gap: var(--space-2);
     }
 
     h3 {
+        display: flex;
+        justify-content: space-between;
         margin: 0;
-        font-size: var(--text-sm);
+        padding: 0 var(--space-1);
+        font-size: var(--text-md);
     }
 
+    h3 a {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    /* A rounded white card like the day groups, without the form card's border. */
     .bars {
         display: flex;
         flex-direction: column;
-        gap: var(--space-3);
+        gap: 14px;
+        padding: var(--space-4);
+        border: 0;
+        border-radius: 18px;
     }
 
     .empty {

@@ -106,14 +106,14 @@
         gap: var(--space-2);
     }
 
-    /* On a phone the search and filters fold away behind the filters button in the top bar. */
+    /* The filters fold away behind the filters button. A wide screen has the search in the header. */
     .filters:not(.open) {
         display: none;
     }
 
     @media (min-width: 48rem) {
-        .filters:not(.open) {
-            display: flex;
+        .search {
+            display: none;
         }
     }
 

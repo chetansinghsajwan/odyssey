@@ -3,7 +3,7 @@
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import { flip } from "svelte/animate";
     import { page } from "$app/state";
-    import MonthNav from "#lib/components/finance/MonthNav.svelte";
+    import MonthCard from "#lib/components/finance/MonthCard.svelte";
     import BulkTransactionBar from "#lib/components/finance/BulkTransactionBar.svelte";
     import DayGroup from "#lib/components/finance/DayGroup.svelte";
     import SideColumn from "#lib/components/finance/SideColumn.svelte";
@@ -53,10 +53,12 @@
 
 <div class="work">
     <section class="list" aria-label="Transactions">
-        <div class="controls">
-            <MonthNav month={finance.month} onchange={(month) => finance.setMonth(month)} />
-            <TransactionFilters />
-        </div>
+        <MonthCard
+            month={finance.month}
+            transactions={finance.monthTransactions}
+            onchange={(month) => finance.setMonth(month)}
+        />
+        <TransactionFilters />
 
         {#if finance.monthState === "failed"}
             <LoadError message={finance.monthMessage} retry={() => finance.loadMonth()} />
@@ -88,7 +90,7 @@
     .work {
         display: flex;
         flex-direction: column;
-        gap: var(--space-4);
+        gap: var(--space-6);
     }
 
     /* Side by side only from 64rem: below it the list would be crushed beside the side column. */
@@ -96,6 +98,7 @@
         .work {
             flex-direction: row;
             align-items: flex-start;
+            gap: var(--space-8);
         }
     }
 
@@ -103,15 +106,8 @@
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: var(--space-3);
+        gap: var(--space-6);
         min-width: 0;
-    }
-
-    .controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-3) var(--space-4);
     }
 
     .empty {

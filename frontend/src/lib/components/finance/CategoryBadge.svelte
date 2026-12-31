@@ -22,7 +22,7 @@
         flex: none;
         align-items: center;
         justify-content: center;
-        border-radius: var(--radius);
+        border-radius: 50%;
         background: color-mix(in srgb, var(--badge-color) 18%, transparent);
         color: var(--badge-color);
     }

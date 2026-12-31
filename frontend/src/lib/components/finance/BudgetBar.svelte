@@ -34,7 +34,7 @@
     .budget {
         display: flex;
         flex-direction: column;
-        gap: var(--space-1);
+        gap: 6px;
         font-size: var(--text-sm);
     }
 
@@ -46,6 +46,7 @@
 
     .top > :first-child {
         min-width: 0;
+        font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -67,7 +68,7 @@
         height: 8px;
         overflow: hidden;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--text) 8%, transparent);
+        background: var(--soft);
     }
 
     /* The bar eases to its new width when the spend or the budget changes, and the state change is colour only. */

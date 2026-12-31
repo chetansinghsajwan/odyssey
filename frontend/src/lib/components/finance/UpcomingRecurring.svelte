@@ -39,41 +39,45 @@
 <section class="upcoming" aria-labelledby="upcoming-title">
     <h3 id="upcoming-title">Coming up</h3>
 
-    {#if rules.length === 0}
-        <p class="empty">Nothing repeats yet. Choose a repeat when you add a transaction, such as rent or a bill.</p>
-    {/if}
+    <div class="list">
+        {#if rules.length === 0}
+            <p class="empty">Nothing repeats yet. Choose a repeat when you add a transaction, such as rent or a bill.</p>
+        {/if}
 
-    {#each rules as rule (rule.id)}
-        {@const view = ruleView(rule, finance.lookup)}
-        <div class="rule" in:arrive out:collapse animate:flip={{ duration: ms(quick) }}>
-            <div class="line">
-                <span class="who">{view.title}</span>
-                <span class="amount {view.tone}">{view.amount}</span>
-            </div>
-            <div class="sub">
-                <span class:overdue={rule.nextDueOn < today}>
-                    {rule.nextDueOn < today ? "Was due" : "Due"}
-                    {formatDay(rule.nextDueOn)}
+        {#each rules as rule (rule.id)}
+            {@const view = ruleView(rule, finance.lookup)}
+            <div class="rule" in:arrive out:collapse animate:flip={{ duration: ms(quick) }}>
+                <span class="text">
+                    <span class="line">
+                        <span class="who">{view.title}</span>
+                        <span class="amount {view.tone}">{view.amount}</span>
+                    </span>
+                    <span class="sub">
+                        <span class:overdue={rule.nextDueOn < today}>
+                            {rule.nextDueOn < today ? "Was due" : "Due"}
+                            {formatDay(rule.nextDueOn)}</span
+                        >
+                        · {view.subtitle}
+                    </span>
                 </span>
-                <span>{view.subtitle}</span>
-            </div>
-            <div class="actions">
                 <Button
+                    round
+                    icon={SkipForward}
+                    label="Skip {view.title}"
+                    disabled={busyId === rule.id}
+                    onclick={() => settle(rule.id, "skip")}
+                />
+                <Button
+                    round
                     icon={Check}
                     label="Confirm {view.title}"
                     kind="primary"
                     disabled={busyId === rule.id}
                     onclick={() => settle(rule.id, "confirm")}
                 />
-                <Button
-                    icon={SkipForward}
-                    label="Skip {view.title}"
-                    disabled={busyId === rule.id}
-                    onclick={() => settle(rule.id, "skip")}
-                />
             </div>
-        </div>
-    {/each}
+        {/each}
+    </div>
 
     {#if message}
         <p class="form-error" role="alert">{message}</p>
@@ -89,41 +93,61 @@
 
     h3 {
         margin: 0;
-        font-size: var(--text-sm);
+        padding: 0 var(--space-1);
+        font-size: var(--text-md);
+    }
+
+    /* One white card, its rows divided by lines. */
+    .list {
+        overflow: hidden;
+        border-radius: 18px;
+        background: var(--surface);
     }
 
     .empty {
         margin: 0;
+        padding: var(--space-4);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
     .rule {
         display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-        padding: var(--space-2);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        font-size: var(--text-sm);
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 4rem;
+        padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
     }
 
-    .line,
-    .sub {
+    .rule + .rule {
+        border-top: 1px solid var(--border);
+    }
+
+    .rule :global(.icon-button.round) {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .text {
         display: flex;
-        justify-content: space-between;
-        gap: var(--space-2);
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .line {
+        display: flex;
+        gap: var(--space-1);
+        font-weight: 600;
     }
 
     .who {
         overflow: hidden;
-        font-weight: 600;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     .amount {
-        font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
@@ -143,12 +167,6 @@
 
     .overdue {
         color: var(--danger);
-    }
-
-    .actions {
-        display: flex;
-        gap: var(--space-1);
-        margin-top: var(--space-1);
     }
 
     .form-error {
