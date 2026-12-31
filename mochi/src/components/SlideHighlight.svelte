@@ -92,6 +92,7 @@
         z-index: 0;
         border-radius: var(--highlight-radius, 6px);
         background: var(--highlight);
+        box-shadow: var(--highlight-shadow, none);
         pointer-events: none;
     }
 

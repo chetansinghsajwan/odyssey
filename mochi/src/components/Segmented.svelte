@@ -24,7 +24,7 @@
         options: SegmentedOption<T>[];
         value: T;
         label: string;
-        tone?: "solid" | "soft";
+        tone?: "solid" | "soft" | "raised";
         /** Called when a button is chosen. Links navigate by themselves, so they never call it. */
         onchange?: (value: T) => void;
     } = $props();
@@ -83,6 +83,20 @@
         --highlight: color-mix(in srgb, var(--accent) 16%, transparent);
     }
 
+    /* A white tab lifted off a soft track. */
+    :global(.seg.raised) {
+        gap: 0;
+        border-color: transparent;
+        background: var(--soft);
+        --highlight: var(--surface);
+        --highlight-shadow: 0 1px 3px rgb(12 43 53 / 12%);
+    }
+
+    :global(.seg.raised .seg-item),
+    .seg.raised a {
+        padding: var(--space-2) var(--space-3);
+    }
+
     :global(.seg-item),
     .seg a {
         position: relative;
@@ -117,6 +131,11 @@
 
     :global(.seg.soft [data-state="on"]) {
         color: var(--accent);
+    }
+
+    :global(.seg.raised [data-state="on"]) {
+        color: var(--text);
+        font-weight: 600;
     }
 
     @media (pointer: coarse) {
