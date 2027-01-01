@@ -1,6 +1,9 @@
 <script lang="ts">
     import Button from "@odyssey/mochi/components/Button.svelte";
     import Play from "@lucide/svelte/icons/play";
+    import X from "@lucide/svelte/icons/x";
+    import Dialog from "@odyssey/mochi/components/Dialog.svelte";
+    import DialogHeader from "@odyssey/mochi/components/DialogHeader.svelte";
     import { projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
     import { board } from "#lib/session/current.ts";
@@ -10,7 +13,15 @@
     let text = $state("");
     let task = $state("");
     let project = $state("");
-    let { onstarted }: { onstarted?: () => void } = $props();
+    let {
+        onstarted,
+        onclose,
+    }: {
+        /** Runs once the timer started, so the owner can close the dialog. */
+        onstarted: () => void;
+        /** Closes the dialog without starting a timer. */
+        onclose: () => void;
+    } = $props();
 
     let message = $state<string | null>(null);
 
@@ -32,17 +43,20 @@
         message = answer.ok ? null : answer.message;
 
         if (answer.ok) {
-            text = "";
-            task = "";
-            project = "";
-            onstarted?.();
+            onstarted();
         }
     }
 
 </script>
 
-<!-- The form that starts a timer. Timers that already run keep running. -->
-<section class="bar" aria-label="Start a timer">
+<!-- The dialog that starts a timer. Timers that already run keep running. -->
+<Dialog {onclose} label="Start a timer" width="min(100% - 3rem, 35rem)" sheet>
+    <DialogHeader>
+        {#snippet left()}
+            <Button round icon={X} label="Close" hint="Esc" onclick={onclose} />
+        {/snippet}
+    </DialogHeader>
+
     <form
         class="start"
         onsubmit={(event) => {
@@ -50,42 +64,38 @@
             void start();
         }}
     >
+        <h2>Start a timer</h2>
         <input aria-label="Description" bind:value={text} maxlength="500" placeholder="What are you working on?" />
         <Select bind:value={task} options={taskOptions} label="Task" variant="field" />
         <Select bind:value={project} options={projectChoices} label="Project" variant="field" />
-        <Button type="submit"><Play size={16} /> Start</Button>
-    </form>
 
-    {#if message}
-        <p class="form-error" role="alert">{message}</p>
-    {/if}
-</section>
+        {#if message}
+            <p class="form-error" role="alert">{message}</p>
+        {/if}
+
+        <div class="actions">
+            <Button type="submit"><Play size={16} aria-hidden="true" /> Start</Button>
+        </div>
+    </form>
+</Dialog>
 
 <style>
-    .bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-3);
-        padding: var(--space-3);
-        border-radius: var(--radius-dialog);
-        box-shadow: var(--shadow-card);
-        background: var(--surface);
-    }
-
     .start {
         display: flex;
-        flex: 1;
-        flex-wrap: wrap;
-        gap: var(--space-2);
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
     }
 
-    .start input {
-        flex: 1;
-        min-width: 12rem;
+    h2 {
+        margin: 0;
+        font-size: var(--text-xl);
+        font-weight: 600;
+        line-height: 1.2;
     }
 
-    .start :global(.select.as-field) {
-        width: auto;
+    .actions {
+        display: flex;
+        justify-content: flex-end;
     }
 </style>

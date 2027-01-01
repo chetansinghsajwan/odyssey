@@ -6,13 +6,13 @@
 
     let { now }: { now: number } = $props();
 
-    /** True while the form for another timer is open under the running ones. */
+    /** True while the dialog that starts another timer is open. */
     let isStarting = $state(false);
 
     const count = $derived(time.timers.length);
 </script>
 
-<!-- The timers that run now, each on its own card, and a button that opens the form for one more. -->
+<!-- The timers that run now, each on its own card, and a button that opens the dialog for one more. -->
 <section class="running" aria-labelledby={count > 0 ? "running-title" : undefined} aria-label={count > 0 ? undefined : "Timers"}>
     {#if count > 0}
         <h2 id="running-title">
@@ -25,13 +25,13 @@
         {/each}
     {/if}
 
+    <button class="another" type="button" onclick={() => (isStarting = true)}>
+        <Play size={18} aria-hidden="true" />
+        {count > 0 ? "Start another timer" : "Start a timer"}
+    </button>
+
     {#if isStarting}
-        <TimerStart onstarted={() => (isStarting = false)} />
-    {:else}
-        <button class="another" type="button" onclick={() => (isStarting = true)}>
-            <Play size={18} aria-hidden="true" />
-            {count > 0 ? "Start another timer" : "Start a timer"}
-        </button>
+        <TimerStart onstarted={() => (isStarting = false)} onclose={() => (isStarting = false)} />
     {/if}
 </section>
 
