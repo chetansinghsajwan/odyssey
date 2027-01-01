@@ -1,27 +1,55 @@
-/* The board: columns of cards, with the task panel beside them. */
+/*
+ * The board: columns of cards, with the task panel beside them. On a phone it is one screen tall
+ * and shows one column at a time. A swipe glides to the next column and settles on it, and the
+ * cards scroll inside their column. The board sits under the page title, so the title scrolls away
+ * first and then the board fills the screen.
+ */
 .board {
     display: flex;
     flex: 1;
     gap: var(--space-3);
     min-width: 0;
-    overflow-x: auto;
     padding-bottom: var(--space-4);
+    height: calc(100dvh - var(--bar-height) - var(--space-24));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.column {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
 }
 
 /*
- * On a wide screen the board scrolls inside the room under the header, so the column titles can
- * stay at its top. A box that scrolls sideways also scrolls up and down, so the titles could not
- * stick to the page otherwise.
+ * On a wide screen the columns sit side by side, and the board scrolls inside the room under the
+ * header, so the column titles can stay at its top. A box that scrolls sideways also scrolls up
+ * and down, so the titles could not stick to the page otherwise.
  */
 @media (min-width: 48rem) {
     .board {
+        height: auto;
         max-height: var(--work-height);
         overflow-y: auto;
+        scroll-snap-type: none;
+        scrollbar-width: auto;
+    }
+
+    .column {
+        display: block;
+        flex: 1 0 var(--column-width, 18rem);
+        overflow-y: visible;
     }
 }
 
 .column {
-    flex: 1 0 var(--column-width, 18rem);
     transition:
         flex-basis var(--motion),
         background-color var(--motion),
