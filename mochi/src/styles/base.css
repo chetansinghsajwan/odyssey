@@ -42,6 +42,27 @@ summary,
     touch-action: manipulation;
 }
 
+/*
+ * On a touch screen a long press selects nothing, so the app feels like an app and not a web page.
+ * Fields and text people wrote, marked `selectable`, such as a task's description, stay selectable.
+ */
+@media (pointer: coarse) {
+    body {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    input,
+    textarea,
+    [contenteditable],
+    .selectable {
+        -webkit-touch-callout: default;
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
+
 /* Controls keep the body line height, which the reset would shorten to 1.1. */
 button,
 input,

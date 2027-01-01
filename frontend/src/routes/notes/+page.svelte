@@ -109,7 +109,7 @@
                             />
                         {:else}
                             <span class="time">{timeOf(note)}</span>
-                            <p class="body">{note.body}</p>
+                            <p class="body selectable">{note.body}</p>
                             <span class="actions">
                                 <Button icon={Pencil} label="Edit note" onclick={() => (editing = note.id)} />
                                 <Button icon={Trash} label="Delete note" kind="danger" onclick={() => remove(note)} />

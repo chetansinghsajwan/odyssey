@@ -15,7 +15,6 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
-    scrollbar-width: none;
 }
 
 .column {
@@ -39,7 +38,6 @@
         max-height: var(--work-height);
         overflow-y: auto;
         scroll-snap-type: none;
-        scrollbar-width: auto;
     }
 
     .column {

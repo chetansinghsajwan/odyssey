@@ -231,7 +231,7 @@
             {#if tx.note}
                 <section class="sec">
                     <h3>Notes</h3>
-                    <p>{tx.note}</p>
+                    <p class="selectable">{tx.note}</p>
                 </section>
             {/if}
 

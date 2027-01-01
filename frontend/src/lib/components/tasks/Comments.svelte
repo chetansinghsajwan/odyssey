@@ -177,7 +177,7 @@
                                     <Button icon={X} label="Cancel" disabled={comments.busy} onclick={cancelEdit} />
                                 </div>
                             {:else}
-                                <p class="body">{comment.body}</p>
+                                <p class="body selectable">{comment.body}</p>
                             {/if}
                         </div>
                     </li>

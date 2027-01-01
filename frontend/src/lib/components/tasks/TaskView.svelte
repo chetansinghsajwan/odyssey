@@ -166,7 +166,7 @@
         {#if task.description === ""}
             <p class="none">No description</p>
         {:else}
-            <p class="description">{task.description}</p>
+            <p class="description selectable">{task.description}</p>
         {/if}
     </section>
 
