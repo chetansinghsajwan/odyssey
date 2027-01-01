@@ -8,6 +8,7 @@ import (
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/avatars"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/habits"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/mood"
@@ -58,6 +59,9 @@ type Dependencies struct {
 
 	// Mood holds the mood log of a user.
 	Mood *mood.Service
+
+	// Avatars holds users' profile pictures.
+	Avatars *avatars.Service
 
 	// Social signs users in with providers such as Google. Leave it zero to turn that off.
 	Social SocialSignIn

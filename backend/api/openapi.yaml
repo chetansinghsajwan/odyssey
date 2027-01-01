@@ -235,6 +235,48 @@ paths:
                 $ref: "#/components/schemas/User"
         default:
           $ref: "#/components/responses/Failure"
+  /me/avatar:
+    get:
+      operationId: getMyAvatar
+      summary: Download the signed-in user's profile picture.
+      responses:
+        "200":
+          description: The picture, in the type it was uploaded as.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: "#/components/responses/Failure"
+    put:
+      operationId: putMyAvatar
+      summary: Set the signed-in user's profile picture, replacing the one they have. The file is a JPEG or a PNG of at most 2 MB.
+      requestBody:
+        required: true
+        description: The raw file bytes. The server finds the real type from the bytes, so the header only has to be application/octet-stream.
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "204":
+          description: The picture was saved.
+        default:
+          $ref: "#/components/responses/Failure"
+    delete:
+      operationId: deleteMyAvatar
+      summary: Remove the signed-in user's profile picture.
+      responses:
+        "204":
+          description: The picture was removed.
+        default:
+          $ref: "#/components/responses/Failure"
   /workspaces:
     get:
       operationId: listWorkspaces

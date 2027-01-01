@@ -9,6 +9,7 @@ import (
 
 	"github.com/chetansinghsajwan/odyssey/backend/internal/api"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/auth"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/avatars"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/habits"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/mood"
@@ -147,6 +148,18 @@ func moodStatusOf(kind mood.Kind) int {
 	return http.StatusInternalServerError
 }
 
+// avatarStatusOf returns the HTTP status code for a kind of avatars.Error.
+func avatarStatusOf(kind avatars.Kind) int {
+	switch kind {
+	case avatars.KindNotFound:
+		return http.StatusNotFound
+	case avatars.KindInvalid:
+		return http.StatusBadRequest
+	}
+
+	return http.StatusInternalServerError
+}
+
 // writeError answers an error a handler or the session middleware returned. A request that is not
 // signed in gets 401 and an error the user caused gets its own status with the message written for
 // them. Anything else is a server fault: 500, with the cause logged and not shown to the client.
@@ -222,6 +235,13 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	var moodError *mood.Error
 	if errors.As(err, &moodError) {
 		writeJSONError(w, moodStatusOf(moodError.Kind), moodError.Message)
+
+		return
+	}
+
+	var avatarError *avatars.Error
+	if errors.As(err, &avatarError) {
+		writeJSONError(w, avatarStatusOf(avatarError.Kind), avatarError.Message)
 
 		return
 	}

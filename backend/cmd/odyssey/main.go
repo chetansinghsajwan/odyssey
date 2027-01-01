@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"os/signal"
@@ -14,7 +15,10 @@ import (
 	// Bundles the time zone database into the binary, so zones load in a minimal container too.
 	_ "time/tzdata"
 
+	"github.com/google/uuid"
+
 	"github.com/chetansinghsajwan/odyssey/backend/internal/accounts"
+	"github.com/chetansinghsajwan/odyssey/backend/internal/avatars"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/config"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/database"
 	"github.com/chetansinghsajwan/odyssey/backend/internal/finance"
@@ -80,9 +84,10 @@ func run() error {
 
 	accountService := accounts.New(pool)
 	financeService := finance.New(pool, receiptStore)
+	avatarService := avatars.New(pool, receiptStore)
 
 	go accountService.RunSessionPurge(ctx)
-	go sweepReceipts(ctx, receiptStore, financeService)
+	go sweepReceipts(ctx, receiptStore, financeService, avatarService)
 
 	httpServer := &http.Server{
 		Addr: fmt.Sprintf(":%d", cfg.Port),
@@ -97,6 +102,7 @@ func run() error {
 			TimeEntries:  timeentries.New(pool),
 			Habits:       habits.New(pool),
 			Mood:         mood.New(pool),
+			Avatars:      avatarService,
 			Social:       newSocialSignIn(cfg),
 			CORSOrigins:  cfg.CORSOrigins,
 			TrustedProxy: cfg.TrustedProxy,
@@ -134,10 +140,27 @@ func run() error {
 	return nil
 }
 
-// sweepReceipts deletes the receipt files that no live receipt row points at and logs how many.
-// It runs once at startup, in the background, so a large directory does not delay the server.
-func sweepReceipts(ctx context.Context, store receipts.Store, service *finance.Service) {
-	count, err := receipts.Sweep(ctx, store, service.LiveReceiptKeys, receipts.OrphanAge)
+// sweepReceipts deletes the files in the receipt store that neither a live receipt nor a profile
+// picture points at, and logs how many. It runs once at startup, in the background, so a large
+// directory does not delay the server.
+func sweepReceipts(ctx context.Context, store receipts.Store, finances *finance.Service, pictures *avatars.Service) {
+	liveKeys := func(ctx context.Context) (map[uuid.UUID]bool, error) {
+		live, err := finances.LiveReceiptKeys(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		keys, err := pictures.LiveKeys(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		maps.Copy(live, keys)
+
+		return live, nil
+	}
+
+	count, err := receipts.Sweep(ctx, store, liveKeys, receipts.OrphanAge)
 	if err != nil {
 		slog.Error("sweep the receipt files", "error", err)
 
