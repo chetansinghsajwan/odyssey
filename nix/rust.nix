@@ -21,5 +21,7 @@ in
                 "x86_64-apple-darwin"
                 "aarch64-apple-ios"
                 "aarch64-apple-ios-sim"
+                # `tauri ios init` installs every iOS target, the Intel simulator too.
+                "x86_64-apple-ios"
             ];
     }
