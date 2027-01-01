@@ -25,6 +25,7 @@
 <script lang="ts">
     import { Dialog } from "bits-ui";
     import type { Snippet } from "svelte";
+    import { provideSheetClose } from "../sheet-drag.ts";
 
     let {
         onclose,
@@ -56,6 +57,9 @@
         handlesEscape?: boolean;
         children: Snippet;
     } = $props();
+
+    // A drag down on the sheet's header asks to close, the same as Escape.
+    provideSheetClose(() => onclose());
 
     let content = $state<HTMLElement | null>(null);
 

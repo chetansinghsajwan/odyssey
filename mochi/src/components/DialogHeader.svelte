@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
+    import { sheetDrag } from "../sheet-drag.ts";
 
     let {
         left,
@@ -10,13 +11,15 @@
         /** The buttons at the right end, such as a menu and save. */
         right?: Snippet;
     } = $props();
+
+    const drag = sheetDrag();
 </script>
 
 <!--
     The top of a dialog: round icon buttons at each end. On a phone, where the dialog is a bottom
-    sheet, a handle shows it is a sheet; it is only a picture and does nothing.
+    sheet, a handle shows it is a sheet, and a drag down on the header pulls the sheet shut.
 -->
-<header class="dialog-header">
+<header class="dialog-header" {@attach drag}>
     <span class="handle" aria-hidden="true"><span></span></span>
     {@render left?.()}
     <span class="grow"></span>
@@ -32,6 +35,7 @@
         align-items: center;
         gap: var(--space-2);
         padding: var(--space-4) var(--space-3) 0;
+        touch-action: none;
     }
 
     /* Content fades out under the header instead of meeting it at a hard edge. */
@@ -68,6 +72,7 @@
     @media (min-width: 48rem) {
         .dialog-header {
             padding: var(--space-4) var(--space-4) 0;
+            touch-action: auto;
         }
 
         .handle {
