@@ -70,7 +70,7 @@
 
 <style>
     /* The app's top bar styles this one, and hides it on wide screens. On the tasks pages it takes the place of the app's own. */
-    :global(.shell:has(.tasks-phone-bar) .mobile-bar:not(.tasks-phone-bar)) {
+    :global(.shell:has(.page:not(.leaving) .tasks-phone-bar) .mobile-bar:not(.tasks-phone-bar)) {
         display: none;
     }
 

@@ -61,7 +61,12 @@
 
     /** The next page comes in from its tab's side, and the last one leaves to the other. */
     const pageIn = (node: Element) => shift(node, { x: slideDistance() });
-    const pageOut = (node: Element) => shift(node, { x: -slideDistance() });
+    const pageOut = (node: Element) => {
+        // Marks the leaving page, whose fixed top buttons would otherwise show through the next page's.
+        node.classList.add("leaving");
+
+        return shift(node, { x: -slideDistance() });
+    };
 
     /** True while a phone's bars step aside for the page, after a scroll down. */
     let areBarsHidden = $state(false);

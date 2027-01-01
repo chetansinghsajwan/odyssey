@@ -57,6 +57,38 @@
     scale: 0.6;
 }
 
+/* A leaving page's top buttons go at once, so they never blend into the next page's. */
+.leaving .bar > .actions,
+.leaving .tasks-phone-bar {
+    visibility: hidden;
+}
+
+/* A top bar button that appears, such as on the next page, grows in, and so does an icon that
+   changes inside a button that stays, such as the view menu's. */
+.bar .phone-tools > *,
+.tasks-phone-bar .buttons > * {
+    animation: tool-in var(--slide);
+}
+
+.bar .phone-tools svg,
+.tasks-phone-bar .buttons svg {
+    animation: icon-in var(--glide);
+}
+
+@keyframes tool-in {
+    from {
+        opacity: 0;
+        scale: 0.8;
+    }
+}
+
+@keyframes icon-in {
+    from {
+        opacity: 0;
+        scale: 0.5;
+    }
+}
+
 /* On a phone the sidebar is a drawer for the places the four tabs do not cover. */
 .sidebar {
     position: fixed;
