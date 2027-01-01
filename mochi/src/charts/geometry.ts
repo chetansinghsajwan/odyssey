@@ -3,10 +3,12 @@
  * CSS, so every position is a fraction of the plot and nothing needs the width in pixels.
  */
 
-/** The steps a gridline can be spaced by, as multiples of a power of ten rupees. */
+import type { Band, ColumnMode } from "./types.ts";
+
+/** The steps a gridline can be spaced by, as multiples of a power of ten units. */
 const niceSteps = [1, 2, 2.5, 5, 10];
 
-/** The vertical scale of a chart: its range and the values of its gridlines, in minor units. */
+/** The vertical scale of a chart: its range and the values of its gridlines. */
 export type Scale = {
     min: number;
     max: number;
@@ -15,24 +17,25 @@ export type Scale = {
 
 /**
  * Builds a scale that holds the data and zero, with round gridline values such as 0, 1k, 2k. The
- * gridline spacing is the smallest round step that gives at most `tickCount` intervals. All sizes
- * are in minor units, and the step is chosen in rupees, so a tick is always a whole rupee.
+ * gridline spacing is the smallest round step that gives at most `tickCount` intervals. The step is
+ * chosen in `unit`s, so money kept in minor units passes 100 to get round rupee steps.
  */
 export function niceScale(
-    minMinor: number,
-    maxMinor: number,
+    minValue: number,
+    maxValue: number,
     tickCount = 4,
+    unit = 1,
 ): Scale {
-    const low = Math.min(0, minMinor);
-    const high = Math.max(0, maxMinor);
-    const span = Math.max(high - low, 100);
-    const rawStepRupees = span / 100 / tickCount;
-    const magnitude = 10 ** Math.floor(Math.log10(rawStepRupees));
-    const stepRupees =
+    const low = Math.min(0, minValue);
+    const high = Math.max(0, maxValue);
+    const span = Math.max(high - low, unit);
+    const rawStepUnits = span / unit / tickCount;
+    const magnitude = 10 ** Math.floor(Math.log10(rawStepUnits));
+    const stepUnits =
         niceSteps
             .map((step) => step * magnitude)
-            .find((step) => step >= rawStepRupees) ?? 10 * magnitude;
-    const step = Math.max(1, Math.round(stepRupees * 100));
+            .find((step) => step >= rawStepUnits) ?? 10 * magnitude;
+    const step = Math.max(1, Math.round(stepUnits * unit));
 
     const min = Math.floor(low / step) * step;
     const max = Math.max(Math.ceil(high / step) * step, min + step);
@@ -86,4 +89,17 @@ export function linePoints(values: number[], scale: Scale): LinePoint[] {
         x: bandCenter(index, values.length),
         y: percentUp(value, scale),
     }));
+}
+
+/** Returns the largest height the bands reach, for sizing the scale. */
+export function bandsMax(bands: Band[], mode: ColumnMode): number {
+    return bands.reduce((largest, band) => {
+        const values = band.parts.map((part) => part.value);
+        const height =
+            mode === "stacked"
+                ? values.reduce((a, b) => a + b, 0)
+                : Math.max(0, ...values);
+
+        return Math.max(largest, height);
+    }, 0);
 }

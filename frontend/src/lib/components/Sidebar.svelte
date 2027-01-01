@@ -20,7 +20,7 @@
     import { type Section, sectionOf } from "#lib/sections.ts";
     import { avatar } from "#lib/profile/current.ts";
     import Logo from "./Logo.svelte";
-    import ProfilePicture from "./ProfilePicture.svelte";
+    import Avatar from "@odyssey/mochi/components/Avatar.svelte";
     import SlideHighlight from "@odyssey/mochi/components/SlideHighlight.svelte";
 
     /** The places the sidebar links to. */
@@ -80,7 +80,7 @@
     {#if session.user}
         <div class="sidebar-user">
             <a class="sidebar-profile" href="/settings#account">
-                <ProfilePicture name={session.user.displayName} url={avatar.url} size={28} />
+                <Avatar name={session.user.displayName} url={avatar.url} size={28} />
                 <span>{session.user.displayName}</span>
             </a>
             <Button icon={LogOut} label="Sign out" small onclick={() => session.signOut()} />

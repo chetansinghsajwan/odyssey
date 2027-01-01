@@ -5,8 +5,8 @@
     import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
     import Trash2 from "@lucide/svelte/icons/trash-2";
     import Button from "@odyssey/mochi/components/Button.svelte";
-    import PageHeader from "#lib/components/PageHeader.svelte";
-    import TagChip from "#lib/components/tasks/TagChip.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
+    import TagChip from "@odyssey/mochi/components/TagChip.svelte";
     import type { Tag } from "#lib/board/board.svelte.ts";
     import { board } from "#lib/session/current.ts";
 

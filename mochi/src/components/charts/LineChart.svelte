@@ -1,26 +1,36 @@
 <script lang="ts">
-    import { labelledIndexes, linePoints, niceScale } from "#lib/finance/chart-geometry.ts";
-    import { monthLabel, monthTableLabel } from "#lib/finance/chart-tables.ts";
-    import { formatMoney } from "#lib/finance/money.ts";
-    import type { SavedPoint } from "#lib/finance/report.ts";
+    import { labelledIndexes, linePoints, niceScale } from "../../charts/geometry.ts";
+    import type { LineDatum } from "../../charts/types.ts";
     import ChartTip from "./ChartTip.svelte";
     import Plot from "./Plot.svelte";
 
-    let { points, height = 200 }: { points: SavedPoint[]; height?: number } = $props();
+    let {
+        points,
+        height = 200,
+        unit = 1,
+        formatTick,
+    }: {
+        points: LineDatum[];
+        height?: number;
+
+        /** The unit the gridline step is rounded in, as for `niceScale`. */
+        unit?: number;
+        formatTick?: (value: number) => string;
+    } = $props();
 
     /** Up to this many points every point carries its value, and beyond it only the ends do. */
     const labelAllLimit = 6;
 
     let active = $state<number | null>(null);
 
-    const totals = $derived(points.map((point) => point.totalMinor));
-    const scale = $derived(niceScale(Math.min(0, ...totals), Math.max(0, ...totals)));
+    const totals = $derived(points.map((point) => point.value));
+    const scale = $derived(niceScale(Math.min(0, ...totals), Math.max(0, ...totals), 4, unit));
     const placed = $derived(linePoints(totals, scale));
     const line = $derived(placed.map((p) => `${p.x},${100 - p.y}`).join(" "));
     const labels = $derived(
         labelledIndexes(points.length, 12).map((index) => ({
             index,
-            text: monthLabel(points[index]?.start ?? "", points[index]?.isRunning ?? false),
+            text: points[index]?.label ?? "",
         })),
     );
 
@@ -28,20 +38,9 @@
     function isLabelled(index: number): boolean {
         return points.length <= labelAllLimit || index === 0 || index === points.length - 1;
     }
-
-    /** Returns the tooltip of a point. */
-    function tooltipOf(point: SavedPoint) {
-        return {
-            title: formatMoney(point.totalMinor, { sign: "always" }),
-            lines: [
-                monthTableLabel(point.start, point.isRunning),
-                `${formatMoney(point.netMinor, { sign: "always" })} in the month`,
-            ],
-        };
-    }
 </script>
 
-<Plot {scale} count={points.length} {labels} {height}>
+<Plot {scale} count={points.length} {labels} {height} {formatTick}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polyline points={line} vector-effect="non-scaling-stroke" />
     </svg>
@@ -56,18 +55,18 @@
 
         {#if isLabelled(index)}
             <span class="vl" style:left="{place.x}%" style:bottom="{place.y}%">
-                {formatMoney(totals[index] ?? 0, { decimals: false })}
+                {points[index]?.valueLabel}
             </span>
         {/if}
     {/each}
 
-    {#each points as point, index (point.start)}
+    {#each points as point, index (point.key)}
         <button
             class="hit"
             type="button"
             style:left="{(index / points.length) * 100}%"
             style:width="{100 / points.length}%"
-            aria-label="{tooltipOf(point).title}, {tooltipOf(point).lines.join(', ')}"
+            aria-label="{point.tooltip.title}, {point.tooltip.lines.join(', ')}"
             onmouseenter={() => (active = index)}
             onmouseleave={() => (active = null)}
             onfocus={() => (active = index)}
@@ -77,7 +76,7 @@
 
     {#if active !== null && points[active] && placed[active]}
         <ChartTip
-            tooltip={tooltipOf(points[active])}
+            tooltip={points[active].tooltip}
             left="{Math.min(88, Math.max(12, placed[active].x))}%"
             bottom="calc({placed[active].y}% + 14px)"
         />

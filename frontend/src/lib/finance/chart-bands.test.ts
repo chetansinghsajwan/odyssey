@@ -1,11 +1,12 @@
+import { bandsMax } from "@odyssey/mochi/charts/geometry.ts";
 import { describe, expect, test } from "vitest";
 import { lookOf } from "./category-color";
 import {
-    bandsMax,
     categoryRows,
     dailyBands,
     dayColor,
     monthlyBands,
+    savedLine,
     stackedBands,
     todayColor,
 } from "./chart-bands";
@@ -102,5 +103,29 @@ describe("categoryRows", () => {
             ["c-rent", "Housing", "var(--c1)"],
             ["none", "Uncategorized", "var(--text-muted)"],
         ]);
+    });
+});
+
+describe("savedLine", () => {
+    const line = savedLine([
+        {
+            start: "2026-11-01",
+            netMinor: 500,
+            totalMinor: 500,
+            isRunning: false,
+        },
+        {
+            start: "2026-12-01",
+            netMinor: -200,
+            totalMinor: 300,
+            isRunning: true,
+        },
+    ]);
+
+    test("places each month by its running total and marks the running one", () => {
+        expect(line.map((point) => point.value)).toEqual([500, 300]);
+        expect(line.map((point) => point.label)).toEqual(["Nov", "Dec so far"]);
+        expect(line[1]?.isRunning).toBe(true);
+        expect(line[1]?.tooltip.lines[1]).toMatch(/in the month$/);
     });
 });

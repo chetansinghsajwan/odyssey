@@ -5,7 +5,7 @@
     import { lookOf } from "#lib/finance/category-color.ts";
     import type { CategoryTotal } from "#lib/finance/report.ts";
     import CategoryBars from "./CategoryBars.svelte";
-    import ChartCard from "./ChartCard.svelte";
+    import ChartCard from "@odyssey/mochi/components/charts/ChartCard.svelte";
 
     let { totals, periodTitle }: { totals: CategoryTotal[]; periodTitle: string } = $props();
 

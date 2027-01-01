@@ -3,7 +3,7 @@
     import Copy from "@lucide/svelte/icons/copy";
     import Trash from "@lucide/svelte/icons/trash";
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
-    import { hold } from "#lib/selection/hold.ts";
+    import { hold } from "@odyssey/mochi/selection/hold.ts";
     import { copyText } from "#lib/context-menu/clipboard.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
     import { finance } from "#lib/finance/current.ts";

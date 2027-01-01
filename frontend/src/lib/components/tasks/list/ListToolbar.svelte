@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { GroupBy, SortBy } from "#lib/tasks/grouping.ts";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
-    import FilterSelect from "../FilterSelect.svelte";
+    import FilterSelect from "@odyssey/mochi/components/FilterSelect.svelte";
     import TaskFilters from "../TaskFilters.svelte";
 
     /** The fields the list can group and sort by. */

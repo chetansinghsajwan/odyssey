@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { TableData } from "#lib/finance/chart-tables.ts";
+    import type { TableData } from "../../charts/types.ts";
 
     let { data, caption }: { data: TableData; caption: string } = $props();
 </script>

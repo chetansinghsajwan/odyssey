@@ -9,8 +9,8 @@ export type Command = {
     /** Extra words the search also matches, such as "new create". */
     keywords?: string;
 
-    /** The section of the list the command sits in. */
-    group: "Create" | "Go to" | "App" | "Tasks";
+    /** The section of the list the command sits in, such as "Go to". */
+    group: string;
 
     /** Runs the command. */
     run: () => void;

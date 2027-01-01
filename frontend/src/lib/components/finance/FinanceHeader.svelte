@@ -6,7 +6,7 @@
     import Search from "@lucide/svelte/icons/search";
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import PageHeader from "#lib/components/PageHeader.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import { todayDate } from "@odyssey/mochi/dates.ts";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";

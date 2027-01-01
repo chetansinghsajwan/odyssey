@@ -1,10 +1,10 @@
 <script lang="ts">
     import { RadioGroup } from "bits-ui";
     import Button from "@odyssey/mochi/components/Button.svelte";
-    import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
+    import { columnWidthStep, maxColumnWidth, minColumnWidth } from "@odyssey/mochi/board/column-width.ts";
     import { columnWidth } from "#lib/board/current.ts";
-    import PageHeader from "#lib/components/PageHeader.svelte";
-    import ProfilePicture from "#lib/components/ProfilePicture.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
+    import Avatar from "@odyssey/mochi/components/Avatar.svelte";
     import { avatarAccept } from "#lib/profile/avatar.svelte.ts";
     import { avatar } from "#lib/profile/current.ts";
     import Select from "@odyssey/mochi/components/Select.svelte";
@@ -181,7 +181,7 @@
     <h2>Account</h2>
 
     <div class="profile">
-        <ProfilePicture name={session.user?.displayName ?? ""} url={avatar.url} size={64} />
+        <Avatar name={session.user?.displayName ?? ""} url={avatar.url} size={64} />
         <div class="profile-text">
             <strong>{session.user?.displayName}</strong>
             <span class="form-hint">{session.user?.email}</span>

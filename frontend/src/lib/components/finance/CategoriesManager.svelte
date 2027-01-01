@@ -2,7 +2,7 @@
     import Plus from "@lucide/svelte/icons/plus";
     import { finance } from "#lib/finance/current.ts";
     import CategoryManageRow from "./CategoryManageRow.svelte";
-    import ColorPicker from "./ColorPicker.svelte";
+    import ColorPicker from "@odyssey/mochi/components/ColorPicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
 
     let name = $state("");

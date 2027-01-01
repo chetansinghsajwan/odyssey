@@ -1,6 +1,6 @@
 <script lang="ts">
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
-    import { hold } from "#lib/selection/hold.ts";
+    import { hold } from "@odyssey/mochi/selection/hold.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
     import { taskSelection } from "#lib/selection/current.ts";
     import { board } from "#lib/session/current.ts";
@@ -11,7 +11,7 @@
     import type { Task } from "#lib/board/board.svelte.ts";
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import ProjectBadge from "./projects/ProjectBadge.svelte";
-    import TagChip from "./tasks/TagChip.svelte";
+    import TagChip from "@odyssey/mochi/components/TagChip.svelte";
 
     let { task, onopen }: { task: Task; onopen: (task: Task) => void } = $props();
 

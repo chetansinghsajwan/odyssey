@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { Kpi } from "#lib/finance/report.ts";
+    import type { Kpi } from "../../charts/types.ts";
 
     let { kpi }: { kpi: Kpi } = $props();
 </script>

@@ -14,7 +14,7 @@
     import { time } from "#lib/time/current.ts";
     import { formatDuration } from "#lib/time/durations.ts";
     import type { TimeEntryInput } from "#lib/time/time.svelte.ts";
-    import DeleteMenu from "../DeleteMenu.svelte";
+    import DeleteMenu from "@odyssey/mochi/components/DeleteMenu.svelte";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
     import TimeEntryForm from "./TimeEntryForm.svelte";
 

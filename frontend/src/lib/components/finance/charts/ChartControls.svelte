@@ -7,7 +7,7 @@
     import type { RangeKind } from "#lib/finance/range.ts";
     import DateRangePicker from "@odyssey/mochi/components/DateRangePicker.svelte";
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
-    import SelectChip from "../SelectChip.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
 
     let { charts }: { charts: Charts } = $props();
 
@@ -49,8 +49,9 @@
 
     <span class="grow"></span>
 
-    <SelectChip
-        label="Account"
+    <Select
+        variant="chip"
+        caption="Account"
         value={charts.accountId}
         options={[
             { value: "", label: "All accounts" },
@@ -58,8 +59,9 @@
         ]}
         onchange={(id) => charts.setAccount(id)}
     />
-    <SelectChip
-        label="Tag"
+    <Select
+        variant="chip"
+        caption="Tag"
         value={charts.tagId}
         options={[
             { value: "", label: "Any" },

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { Tooltip } from "#lib/finance/chart-bands.ts";
+    import type { Tooltip } from "../../charts/types.ts";
 
     let {
         tooltip,

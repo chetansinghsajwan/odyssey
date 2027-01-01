@@ -16,8 +16,8 @@
     import CommandPalette from "#lib/components/CommandPalette.svelte";
     import BottomTabs from "#lib/components/BottomTabs.svelte";
     import Sidebar from "#lib/components/Sidebar.svelte";
-    import { watchEdgeSwipe } from "#lib/layout/edge-swipe.ts";
-    import { watchScrollHide } from "#lib/layout/scroll-hide.ts";
+    import { watchEdgeSwipe } from "@odyssey/mochi/edge-swipe.ts";
+    import { watchScrollHide } from "@odyssey/mochi/scroll-hide.ts";
     import { sidebar } from "#lib/layout/current.ts";
     import { shift } from "@odyssey/mochi/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";

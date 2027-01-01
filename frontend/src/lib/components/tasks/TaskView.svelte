@@ -27,11 +27,11 @@
     import { isDone, isOverdue, statusAfterTick, statusTone, toneColor } from "#lib/tasks/status.ts";
     import { subtaskProgress } from "#lib/tasks/tree.ts";
     import { tagsByIds } from "#lib/tasks/tags.ts";
-    import TagChip from "./TagChip.svelte";
+    import TagChip from "@odyssey/mochi/components/TagChip.svelte";
     import Avatar from "./Avatar.svelte";
     import Comments from "./Comments.svelte";
     import TaskLayout from "./TaskLayout.svelte";
-    import DeleteMenu from "../DeleteMenu.svelte";
+    import DeleteMenu from "@odyssey/mochi/components/DeleteMenu.svelte";
 
     let { task }: { task: Task } = $props();
 

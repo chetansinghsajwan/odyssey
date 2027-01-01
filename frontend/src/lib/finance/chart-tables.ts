@@ -1,3 +1,4 @@
+import type { TableData } from "@odyssey/mochi/charts/types.ts";
 import {
     formatDay,
     type IsoDate,
@@ -14,14 +15,6 @@ import type {
     SavedPoint,
     StackedMonth,
 } from "./report";
-
-/** The numbers of a chart as a table, for the Table view of its card. */
-export type TableData = {
-    headers: string[];
-
-    /** One row per line, with the same number of cells as there are headers. */
-    rows: string[][];
-};
 
 /** Returns the label of a month column: `Jul`, or `Dec so far` while the month is running. */
 export function monthLabel(start: IsoDate, isRunning: boolean): string {

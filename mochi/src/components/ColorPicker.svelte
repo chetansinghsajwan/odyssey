@@ -1,6 +1,5 @@
 <script lang="ts">
     import { RadioGroup } from "bits-ui";
-    import { categoryColor } from "#lib/finance/category-color.ts";
 
     let {
         value,
@@ -8,6 +7,7 @@
         onchange,
     }: { value: number; label?: string; onchange: (colorIndex: number) => void } = $props();
 
+    /** The color numbers of the palette, drawn from the --c1 to --c6 theme tokens. */
     const indexes = [1, 2, 3, 4, 5, 6];
 </script>
 
@@ -20,7 +20,7 @@
     onValueChange={(next) => onchange(Number(next))}
 >
     {#each indexes as index (index)}
-        <RadioGroup.Item class="color-swatch" value={String(index)} aria-label="Color {index}" style="background: {categoryColor(index)}" />
+        <RadioGroup.Item class="color-swatch" value={String(index)} aria-label="Color {index}" style="background: var(--c{index})" />
     {/each}
 </RadioGroup.Root>
 

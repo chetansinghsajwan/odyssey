@@ -1,11 +1,6 @@
 <script lang="ts">
-    import { bandsMax, type Band, type ColumnMode } from "#lib/finance/chart-bands.ts";
-    import {
-        bandCenter,
-        columnHeight,
-        labelledIndexes,
-        niceScale,
-    } from "#lib/finance/chart-geometry.ts";
+    import { bandCenter, bandsMax, columnHeight, labelledIndexes, niceScale } from "../../charts/geometry.ts";
+    import type { Band, ColumnMode } from "../../charts/types.ts";
     import ChartTip from "./ChartTip.svelte";
     import Plot from "./Plot.svelte";
 
@@ -15,6 +10,8 @@
         height = 190,
         maxLabels = 16,
         maxColumnWidth = 24,
+        unit = 1,
+        formatTick,
     }: {
         bands: Band[];
         mode: ColumnMode;
@@ -25,11 +22,15 @@
 
         /** The widest a column grows, in pixels. */
         maxColumnWidth?: number;
+
+        /** The unit the gridline step is rounded in, as for `niceScale`. */
+        unit?: number;
+        formatTick?: (value: number) => string;
     } = $props();
 
     let active = $state<number | null>(null);
 
-    const scale = $derived(niceScale(0, bandsMax(bands, mode)));
+    const scale = $derived(niceScale(0, bandsMax(bands, mode), 4, unit));
     const labels = $derived(
         labelledIndexes(bands.length, maxLabels).map((index) => ({
             index,
@@ -53,7 +54,7 @@
     const showTotals = $derived(mode === "stacked" && bands.length <= 8);
 </script>
 
-<Plot {scale} count={bands.length} {labels} {height}>
+<Plot {scale} count={bands.length} {labels} {height} {formatTick}>
     {#each bands as band, index (band.key)}
         <button
             class="band"

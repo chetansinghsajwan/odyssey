@@ -2,7 +2,7 @@
     import CalendarDays from "@lucide/svelte/icons/calendar-days";
     import Check from "@lucide/svelte/icons/check";
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
-    import { hold } from "#lib/selection/hold.ts";
+    import { hold } from "@odyssey/mochi/selection/hold.ts";
     import { taskMenu } from "#lib/tasks/menu.ts";
     import Flag from "@lucide/svelte/icons/flag";
     import Link from "@lucide/svelte/icons/link";
@@ -18,7 +18,7 @@
     import { subtaskProgress } from "#lib/tasks/tree.ts";
     import ProjectBadge from "../../projects/ProjectBadge.svelte";
     import Avatar from "../Avatar.svelte";
-    import TagChip from "../TagChip.svelte";
+    import TagChip from "@odyssey/mochi/components/TagChip.svelte";
 
     let {
         task,

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Button from "@odyssey/mochi/components/Button.svelte";
+    import Button from "./Button.svelte";
     import { DropdownMenu } from "bits-ui";
     import Ellipsis from "@lucide/svelte/icons/ellipsis";
     import Trash from "@lucide/svelte/icons/trash";

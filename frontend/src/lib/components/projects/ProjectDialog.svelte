@@ -16,7 +16,7 @@
     import type { Project } from "#lib/projects/projects.svelte.ts";
     import { board, session } from "#lib/session/current.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
-    import ColorPicker from "../finance/ColorPicker.svelte";
+    import ColorPicker from "@odyssey/mochi/components/ColorPicker.svelte";
     import DateRangePicker from "@odyssey/mochi/components/DateRangePicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import Dialog from "@odyssey/mochi/components/Dialog.svelte";

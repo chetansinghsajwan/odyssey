@@ -1,13 +1,13 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { bandCenter, percentUp, type Scale } from "#lib/finance/chart-geometry.ts";
-    import { formatCompactMoney } from "#lib/finance/money.ts";
+    import { bandCenter, percentUp, type Scale } from "../../charts/geometry.ts";
 
     let {
         scale,
         count,
         labels,
         height = 190,
+        formatTick = String,
         children,
     }: {
         scale: Scale;
@@ -18,6 +18,9 @@
         /** The labels under the bands, by band index. */
         labels: { index: number; text: string }[];
         height?: number;
+
+        /** Writes a gridline value, such as "1k". */
+        formatTick?: (value: number) => string;
         children: Snippet;
     } = $props();
 
@@ -28,7 +31,7 @@
 <div class="plot" style:height="{height}px">
     {#each scale.ticks as tick (tick)}
         <div class="gl" class:base={tick === 0} style:bottom="{percentUp(tick, scale)}%">
-            <span>{formatCompactMoney(tick)}</span>
+            <span>{formatTick(tick)}</span>
         </div>
     {/each}
 

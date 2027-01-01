@@ -2,7 +2,7 @@
     import Button from "@odyssey/mochi/components/Button.svelte";
     import { onMount } from "svelte";
     import BudgetRow from "#lib/components/finance/BudgetRow.svelte";
-    import MonthNav from "#lib/components/finance/MonthNav.svelte";
+    import MonthNav from "@odyssey/mochi/components/MonthNav.svelte";
     import { displayCurrency } from "#lib/finance/currency.svelte.ts";
     import { finance } from "#lib/finance/current.ts";
     import { monthEnd, monthOf, monthStart, todayDate, type IsoMonth } from "@odyssey/mochi/dates.ts";

@@ -20,7 +20,7 @@
     import TagPicker from "../TagPicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import DialogHeader from "@odyssey/mochi/components/DialogHeader.svelte";
-    import DeleteMenu from "../DeleteMenu.svelte";
+    import DeleteMenu from "@odyssey/mochi/components/DeleteMenu.svelte";
 
     let {
         initial,

@@ -1,11 +1,12 @@
 <script lang="ts">
+    import { formatCompactMoney } from "#lib/finance/money.ts";
     import { dailyBands } from "#lib/finance/chart-bands.ts";
     import { dailyTable } from "#lib/finance/chart-tables.ts";
     import { finance } from "#lib/finance/current.ts";
     import type { DailyPoint } from "#lib/finance/report.ts";
-    import ChartCard from "./ChartCard.svelte";
-    import ColumnChart from "./ColumnChart.svelte";
-    import SelectChip from "../SelectChip.svelte";
+    import ChartCard from "@odyssey/mochi/components/charts/ChartCard.svelte";
+    import ColumnChart from "@odyssey/mochi/components/charts/ColumnChart.svelte";
+    import Select from "@odyssey/mochi/components/Select.svelte";
 
     let {
         points,
@@ -36,13 +37,14 @@
         : "Leave out a category to stop one big payment hiding the rest."}
 >
     {#snippet actions()}
-        <SelectChip
-            label="Leave out"
+        <Select
+            variant="chip"
+            caption="Leave out"
             value={leftOutId}
             options={[{ value: "", label: "None" }, ...leftOutOptions]}
             onchange={onleaveout}
         />
     {/snippet}
 
-    <ColumnChart {bands} mode="grouped" />
+    <ColumnChart {bands} mode="grouped" unit={100} formatTick={formatCompactMoney} />
 </ChartCard>

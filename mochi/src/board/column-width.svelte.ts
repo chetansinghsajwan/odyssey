@@ -1,4 +1,3 @@
-import { log } from "../log/current";
 import {
     clampColumnWidth,
     defaultColumnWidth,
@@ -14,15 +13,15 @@ export class ColumnWidth {
     /** Where the width is kept between visits. */
     readonly #storage: ColumnWidthStorage;
 
-    /** Creates a store that starts from the stored width. A stored width that is not valid is dropped with a log line. */
-    constructor(storage: ColumnWidthStorage) {
+    /** Creates a store that starts from the stored width. A stored width that is not valid is dropped and reported to `warn`. */
+    constructor(storage: ColumnWidthStorage, warn: (message: string) => void) {
         this.#storage = storage;
 
         const stored = storage.load();
         const width = parseColumnWidth(stored);
 
         if (stored !== null && width === null) {
-            log.warn(
+            warn(
                 `the stored column width "${stored}" is not valid, so the default is used`,
             );
             storage.clear();

@@ -8,7 +8,7 @@
     import { finance } from "#lib/finance/current.ts";
     import type { Category } from "#lib/finance/types.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
-    import ColorPicker from "./ColorPicker.svelte";
+    import ColorPicker from "@odyssey/mochi/components/ColorPicker.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
 
     let { category }: { category: Category } = $props();

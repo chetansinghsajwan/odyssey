@@ -1,10 +1,11 @@
 <script lang="ts">
+    import { formatCompactMoney } from "#lib/finance/money.ts";
     import { monthlyBands } from "#lib/finance/chart-bands.ts";
     import { monthLabel, monthlyTable } from "#lib/finance/chart-tables.ts";
     import type { MonthPoint } from "#lib/finance/report.ts";
-    import ChartCard from "./ChartCard.svelte";
-    import ColumnChart from "./ColumnChart.svelte";
-    import Legend from "./Legend.svelte";
+    import ChartCard from "@odyssey/mochi/components/charts/ChartCard.svelte";
+    import ColumnChart from "@odyssey/mochi/components/charts/ColumnChart.svelte";
+    import Legend from "@odyssey/mochi/components/charts/Legend.svelte";
 
     let { points, note }: { points: MonthPoint[]; note: string } = $props();
 
@@ -23,5 +24,5 @@
         />
     {/snippet}
 
-    <ColumnChart {bands} mode="grouped" height={200} maxLabels={12} />
+    <ColumnChart {bands} mode="grouped" height={200} maxLabels={12} unit={100} formatTick={formatCompactMoney} />
 </ChartCard>

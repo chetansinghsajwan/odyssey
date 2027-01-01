@@ -55,31 +55,29 @@ describe("parseColumnWidth", () => {
 
 describe("ColumnWidth", () => {
     test("starts at the default with nothing stored", () => {
-        const width = new ColumnWidth(memoryStorage());
+        const width = new ColumnWidth(memoryStorage(), () => {});
 
         expect(width.rem).toBe(defaultColumnWidth);
         expect(width.isChanged).toBe(false);
     });
 
     test("starts from the stored width", () => {
-        expect(new ColumnWidth(memoryStorage("24")).rem).toBe(24);
+        expect(new ColumnWidth(memoryStorage("24"), () => {}).rem).toBe(24);
     });
 
     test("drops a stored width that is not valid, and says so", () => {
-        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warn = vi.fn();
         const storage = memoryStorage("wide");
-        const width = new ColumnWidth(storage);
+        const width = new ColumnWidth(storage, warn);
 
         expect(width.rem).toBe(defaultColumnWidth);
         expect(storage.stored).toBeNull();
         expect(warn).toHaveBeenCalledOnce();
-
-        warn.mockRestore();
     });
 
     test("keeps a set width in range and stores it", () => {
         const storage = memoryStorage();
-        const width = new ColumnWidth(storage);
+        const width = new ColumnWidth(storage, () => {});
 
         width.set(100);
 
@@ -90,7 +88,7 @@ describe("ColumnWidth", () => {
 
     test("goes back to the default and forgets the stored width", () => {
         const storage = memoryStorage("24");
-        const width = new ColumnWidth(storage);
+        const width = new ColumnWidth(storage, () => {});
 
         width.reset();
 

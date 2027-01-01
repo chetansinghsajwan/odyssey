@@ -2,7 +2,7 @@
     import { budgetTable, type BudgetLine } from "#lib/finance/chart-tables.ts";
     import { formatMoney } from "#lib/finance/money.ts";
     import BudgetBar from "../BudgetBar.svelte";
-    import ChartCard from "./ChartCard.svelte";
+    import ChartCard from "@odyssey/mochi/components/charts/ChartCard.svelte";
 
     let { lines, monthName }: { lines: BudgetLine[]; monthName: string } = $props();
 

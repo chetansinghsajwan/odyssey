@@ -9,7 +9,7 @@
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { copyText } from "#lib/context-menu/clipboard.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
-    import PageHeader from "#lib/components/PageHeader.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import NoteEditor from "#lib/components/notes/NoteEditor.svelte";
     import { groupByDay } from "#lib/notes/days.ts";

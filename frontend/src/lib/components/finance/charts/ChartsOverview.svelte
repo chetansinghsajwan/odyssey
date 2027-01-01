@@ -16,7 +16,7 @@
     import BudgetsCard from "./BudgetsCard.svelte";
     import CategorySpendingCard from "./CategorySpendingCard.svelte";
     import DailySpendingCard from "./DailySpendingCard.svelte";
-    import KpiTile from "./KpiTile.svelte";
+    import KpiTile from "@odyssey/mochi/components/charts/KpiTile.svelte";
 
     let {
         buckets,

@@ -1,7 +1,8 @@
 <script lang="ts">
     import { formatMoney } from "#lib/finance/money.ts";
-    import type { CategoryRow, Tooltip } from "#lib/finance/chart-bands.ts";
-    import ChartTip from "./ChartTip.svelte";
+    import type { CategoryRow } from "#lib/finance/chart-bands.ts";
+    import type { Tooltip } from "@odyssey/mochi/charts/types.ts";
+    import ChartTip from "@odyssey/mochi/components/charts/ChartTip.svelte";
 
     let { rows }: { rows: CategoryRow[] } = $props();
 

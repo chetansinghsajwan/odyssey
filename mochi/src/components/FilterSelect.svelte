@@ -1,5 +1,5 @@
 <script lang="ts" generics="Value extends string">
-    import Select from "@odyssey/mochi/components/Select.svelte";
+    import Select from "./Select.svelte";
 
     let {
         label,

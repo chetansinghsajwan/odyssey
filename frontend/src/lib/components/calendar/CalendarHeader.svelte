@@ -10,7 +10,7 @@
     import { periodTitle, scales, shiftAnchor } from "#lib/calendar/range.ts";
     import { type CalendarRoute, type CalendarView, todayRoute, withLayer } from "#lib/calendar/route.ts";
     import type { IsoDate } from "@odyssey/mochi/dates.ts";
-    import PageHeader from "../PageHeader.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
     import Segmented from "@odyssey/mochi/components/Segmented.svelte";
     import ViewMenu from "@odyssey/mochi/components/ViewMenu.svelte";
 

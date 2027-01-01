@@ -16,7 +16,7 @@
     import { page } from "$app/state";
     import { formatDayMonth } from "@odyssey/mochi/dates.ts";
     import Avatar from "#lib/components/tasks/Avatar.svelte";
-    import PageHeader from "#lib/components/PageHeader.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
     import ProjectDialog from "#lib/components/projects/ProjectDialog.svelte";
     import { ms, quick } from "@odyssey/mochi/motion.ts";
     import { projectColor } from "#lib/projects/colors.ts";

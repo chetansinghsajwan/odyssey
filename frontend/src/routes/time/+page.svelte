@@ -10,7 +10,7 @@
     import { rightClick } from "@odyssey/mochi/context-menu/action.ts";
     import { contextMenu } from "@odyssey/mochi/context-menu/current.ts";
     import type { MenuItem } from "@odyssey/mochi/context-menu/items.ts";
-    import PageHeader from "#lib/components/PageHeader.svelte";
+    import PageHeader from "@odyssey/mochi/components/PageHeader.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import RunningTimers from "#lib/components/time/RunningTimers.svelte";
     import TimeDialog, { type TimeDialogState } from "#lib/components/time/TimeDialog.svelte";
@@ -18,7 +18,7 @@
     import { projectColor, projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
     import { projectPath } from "#lib/projects/tree.ts";
-    import { hold } from "#lib/selection/hold.ts";
+    import { hold } from "@odyssey/mochi/selection/hold.ts";
     import { board } from "#lib/session/current.ts";
     import { groupByDay } from "#lib/time/days.ts";
     import { formatDuration, timerSeconds } from "#lib/time/durations.ts";

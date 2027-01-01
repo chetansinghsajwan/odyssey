@@ -1,22 +1,23 @@
 import { describe, expect, test } from "vitest";
 import {
     bandCenter,
+    bandsMax,
     columnHeight,
     labelledIndexes,
     linePoints,
     niceScale,
     percentUp,
-} from "./chart-geometry";
+} from "./geometry.ts";
 
 describe("niceScale", () => {
     test("rounds the top up to a round gridline value", () => {
-        expect(niceScale(0, 355_050).ticks).toEqual([
+        expect(niceScale(0, 355_050, 4, 100).ticks).toEqual([
             0, 100_000, 200_000, 300_000, 400_000,
         ]);
     });
 
-    test("uses lakh sized steps for big amounts", () => {
-        const scale = niceScale(0, 24_000_000);
+    test("grows the step with the data", () => {
+        const scale = niceScale(0, 24_000_000, 4, 100);
 
         expect(scale.max).toBe(30_000_000);
         expect(scale.ticks[1]).toBe(10_000_000);
@@ -27,6 +28,13 @@ describe("niceScale", () => {
 
         expect(scale.min).toBe(0);
         expect(scale.max).toBeGreaterThan(0);
+    });
+
+    test("rounds the step in units", () => {
+        expect(niceScale(0, 3_000, 4, 100).ticks).toEqual([
+            0, 1_000, 2_000, 3_000,
+        ]);
+        expect(niceScale(0, 30).ticks).toEqual([0, 10, 20, 30]);
     });
 
     test("includes negative values", () => {
@@ -65,5 +73,25 @@ describe("positions", () => {
         expect(labelledIndexes(7, 16)).toEqual([0, 1, 2, 3, 4, 5, 6]);
         expect(labelledIndexes(31, 16)).toHaveLength(16);
         expect(labelledIndexes(31, 16)[1]).toBe(2);
+    });
+});
+
+describe("bandsMax", () => {
+    const bands = [
+        {
+            key: "a",
+            label: "A",
+            totalLabel: "",
+            tooltip: { title: "", lines: [] },
+            parts: [
+                { value: 100, color: "red", isFaded: false },
+                { value: 200, color: "blue", isFaded: false },
+            ],
+        },
+    ];
+
+    test("adds up a stacked band and takes the tallest grouped column", () => {
+        expect(bandsMax(bands, "stacked")).toBe(300);
+        expect(bandsMax(bands, "grouped")).toBe(200);
     });
 });

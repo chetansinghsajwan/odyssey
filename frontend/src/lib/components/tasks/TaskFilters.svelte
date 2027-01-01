@@ -12,8 +12,8 @@
     import { priorityName, priorityOrder } from "#lib/tasks/grouping.ts";
     import { listState } from "#lib/tasks/list-state.svelte.ts";
     import { orderedStatuses } from "#lib/tasks/status.ts";
-    import FilterSelect from "./FilterSelect.svelte";
-    import FilterToggle from "./FilterToggle.svelte";
+    import FilterSelect from "@odyssey/mochi/components/FilterSelect.svelte";
+    import FilterToggle from "@odyssey/mochi/components/FilterToggle.svelte";
 
     let {
         extra,

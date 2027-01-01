@@ -19,7 +19,7 @@
     import Select from "@odyssey/mochi/components/Select.svelte";
     import TagPicker from "../TagPicker.svelte";
     import TaskLayout from "./TaskLayout.svelte";
-    import DeleteMenu from "../DeleteMenu.svelte";
+    import DeleteMenu from "@odyssey/mochi/components/DeleteMenu.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import { ask } from "@odyssey/mochi/confirm/current.ts";
 

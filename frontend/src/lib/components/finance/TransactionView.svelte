@@ -17,12 +17,12 @@
     import { payeeStats } from "#lib/finance/transactions.ts";
     import type { Transaction } from "#lib/finance/types.ts";
     import ProjectBadge from "../projects/ProjectBadge.svelte";
-    import TagChip from "../tasks/TagChip.svelte";
+    import TagChip from "@odyssey/mochi/components/TagChip.svelte";
     import { tagsByIds } from "#lib/tasks/tags.ts";
     import CategoryBadge from "./CategoryBadge.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import DialogHeader from "@odyssey/mochi/components/DialogHeader.svelte";
-    import DeleteMenu from "../DeleteMenu.svelte";
+    import DeleteMenu from "@odyssey/mochi/components/DeleteMenu.svelte";
 
     let {
         id,

@@ -1,8 +1,8 @@
 <script lang="ts">
-    import Button from "@odyssey/mochi/components/Button.svelte";
+    import Button from "./Button.svelte";
     import ChevronLeft from "@lucide/svelte/icons/chevron-left";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import { addMonths, formatMonth, type IsoMonth } from "@odyssey/mochi/dates.ts";
+    import { addMonths, formatMonth, type IsoMonth } from "../dates.ts";
 
     let { month, onchange }: { month: IsoMonth; onchange: (month: IsoMonth) => void } = $props();
 </script>

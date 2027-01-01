@@ -1,3 +1,4 @@
+import type { Kpi } from "@odyssey/mochi/charts/types.ts";
 import type { IsoDate } from "@odyssey/mochi/dates.ts";
 import { formatMoney } from "./money";
 import { isRunningMonth } from "./range";
@@ -234,16 +235,6 @@ export function compareNote(
 
     return `${size} ${difference > 0 ? "more" : "less"} than ${previous.label}`;
 }
-
-/** The tiles at the top of the overview. */
-export type Kpi = {
-    label: string;
-    value: string;
-
-    /** The CSS color of the value. */
-    color: string;
-    note: string;
-};
 
 /** Builds the four tiles: income, expenses, net and savings rate. */
 export function kpiTiles(
