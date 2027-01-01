@@ -2,6 +2,7 @@
     import Skeleton from "@odyssey/mochi/components/Skeleton.svelte";
     import { ask } from "@odyssey/mochi/confirm/current.ts";
     import FileText from "@lucide/svelte/icons/file-text";
+    import Paperclip from "@lucide/svelte/icons/paperclip";
     import Pencil from "@lucide/svelte/icons/pencil";
     import X from "@lucide/svelte/icons/x";
     import { untrack } from "svelte";
@@ -177,125 +178,114 @@
         <div class="pad"><Skeleton rows={3} /></div>
     {:else}
         <div class="body">
-            <h2>{heading(tx)}</h2>
-            <p class="big {tx.kind}">{signedAmount(tx)}</p>
+            <!-- The head: what it was, how much, with whom and when. -->
+            <div class="head">
+                {#if look && tx.kind !== "transfer"}
+                    <span class="icon"><CategoryBadge name={look.name} color={look.color} size={56} /></span>
+                {/if}
+                <p class="big {tx.kind}">{signedAmount(tx)}</p>
+                <h2>{heading(tx)}</h2>
+                <p class="when">{formatDayWithYear(tx.occurredOn)}</p>
+            </div>
 
-            <dl class="meta">
-                <dt>Date</dt>
-                <dd>{formatDayWithYear(tx.occurredOn)}</dd>
-
+            <!-- The details as grouped rows. A detail that is not set is left out. -->
+            <dl class="rows">
                 {#if tx.kind === "transfer"}
-                    <dt>From</dt>
-                    <dd>{accountName(tx.accountId, finance.lookup)}</dd>
-                    <dt>To</dt>
-                    <dd>{accountName(tx.toAccountId, finance.lookup)}</dd>
+                    <div class="line">
+                        <dt>From</dt>
+                        <dd>{accountName(tx.accountId, finance.lookup)}</dd>
+                    </div>
+                    <div class="line">
+                        <dt>To</dt>
+                        <dd>{accountName(tx.toAccountId, finance.lookup)}</dd>
+                    </div>
                 {:else}
-                    <dt>Account</dt>
-                    <dd>{accountName(tx.accountId, finance.lookup)}</dd>
-                    <dt>Category</dt>
-                    <dd>
-                        {#if look}
-                            <CategoryBadge name={look.name} color={look.color} size={20} />
-                            {look.name}
-                        {/if}
-                    </dd>
-                {/if}
-
-                <dt>Project</dt>
-                <dd>
-                    {#if tx.projectId}
-                        <ProjectBadge projectId={tx.projectId} />
-                    {:else}
-                        <span class="muted">No project</span>
+                    <div class="line">
+                        <dt>Account</dt>
+                        <dd>{accountName(tx.accountId, finance.lookup)}</dd>
+                    </div>
+                    {#if look}
+                        <div class="line">
+                            <dt>Category</dt>
+                            <dd>{look.name}</dd>
+                        </div>
                     {/if}
-                </dd>
-
-                {#if tx.payee}
-                    <dt>Payee</dt>
-                    <dd>{tx.payee}</dd>
                 {/if}
 
-                <dt>Tags</dt>
-                <dd>
-                    {#each txTags as tag (tag.id)}
-                        <TagChip name={tag.name} color={tag.color} />
-                    {:else}
-                        <span class="muted">None</span>
-                    {/each}
-                </dd>
+                {#if tx.projectId}
+                    <div class="line">
+                        <dt>Project</dt>
+                        <dd><ProjectBadge projectId={tx.projectId} /></dd>
+                    </div>
+                {/if}
 
-                <dt>Repeats</dt>
-                <dd>{rule ? frequencyLabel(rule.frequency) : "Does not repeat"}</dd>
+                {#if txTags.length > 0}
+                    <div class="line">
+                        <dt>Tags</dt>
+                        <dd>
+                            {#each txTags as tag (tag.id)}
+                                <TagChip name={tag.name} color={tag.color} />
+                            {/each}
+                        </dd>
+                    </div>
+                {/if}
+
+                {#if rule}
+                    <div class="line">
+                        <dt>Repeats</dt>
+                        <dd>{frequencyLabel(rule.frequency)}</dd>
+                    </div>
+                {/if}
             </dl>
 
             {#if tx.note}
-                <section class="sec">
+                <section class="rows notes" aria-label="Notes">
                     <h3>Notes</h3>
-                    <p class="selectable">{tx.note}</p>
+                    <p class="note selectable">{tx.note}</p>
                 </section>
             {/if}
 
-            <section class="sec">
-                <h3>Receipt</h3>
+            <!-- The receipt as a tile, or a dashed tile that attaches one. -->
+            {#if tx.receipt}
+                <div class="rows file">
+                    <span class="thumb"><FileText size={20} aria-hidden="true" /></span>
+                    <span class="file-text">
+                        <span class="file-name">{tx.receipt.fileName}</span>
+                        <span class="hint">{formatBytes(tx.receipt.sizeBytes)}</span>
+                    </span>
+                    <Button kind="quiet" small onclick={open}>Open</Button>
+                </div>
+                <div class="file-actions">
+                    <Button kind="link" disabled={isBusy} onclick={() => fileInput?.click()}>Replace receipt</Button>
+                    <Button kind="link" disabled={isBusy} onclick={removeReceipt}>Remove receipt</Button>
+                </div>
+            {:else}
+                <button class="attach" type="button" disabled={isBusy} onclick={() => fileInput?.click()}>
+                    <Paperclip size={16} aria-hidden="true" />
+                    Attach a receipt
+                </button>
+            {/if}
 
-                {#if tx.receipt}
-                    <div class="file">
-                        <span class="thumb"><FileText size={20} aria-hidden="true" /></span>
-                        <span class="file-text">
-                            <span class="file-name">{tx.receipt.fileName}</span>
-                            <span class="hint">{formatBytes(tx.receipt.sizeBytes)}</span>
-                        </span>
-                        <Button kind="quiet" small onclick={open}>
-                            Open
-                        </Button>
-                    </div>
-                    <div class="file-actions">
-                        <Button
-                            kind="link"
-                            disabled={isBusy}
-                            onclick={() => fileInput?.click()}
-                        >
-                            Replace receipt
-                        </Button>
-                        <Button
-                            kind="link"
-                            disabled={isBusy}
-                            onclick={removeReceipt}
-                        >
-                            Remove receipt
-                        </Button>
-                    </div>
-                {:else}
-                    <p class="muted">No receipt.</p>
-                    <div class="file-actions">
-                        <Button
-                            kind="link"
-                            disabled={isBusy}
-                            onclick={() => fileInput?.click()}
-                        >
-                            Attach a receipt
-                        </Button>
-                    </div>
-                {/if}
-
-                <input
-                    bind:this={fileInput}
-                    type="file"
-                    accept={receiptAccept}
-                    hidden
-                    onchange={replace}
-                />
-            </section>
+            <input bind:this={fileInput} type="file" accept={receiptAccept} hidden onchange={replace} />
 
             {#if stats && stats.count > 0}
-                <div class="stat">
-                    <span>
-                        {tx.payee} this month
-                        <b>{stats.count} {stats.count === 1 ? "payment" : "payments"}</b>
-                    </span>
-                    <span>Total <b>{formatMoney(stats.totalMinor, { currency: tx.currencyCode })}</b></span>
-                    <span>Average <b>{formatMoney(stats.averageMinor, { currency: tx.currencyCode })}</b></span>
-                </div>
+                <section class="stats" aria-label="{tx.payee} this month">
+                    <h3>{tx.payee} this month</h3>
+                    <div class="tiles">
+                        <div class="tile">
+                            <span>Payments</span>
+                            <b>{stats.count}</b>
+                        </div>
+                        <div class="tile">
+                            <span>Total</span>
+                            <b>{formatMoney(stats.totalMinor, { currency: tx.currencyCode })}</b>
+                        </div>
+                        <div class="tile">
+                            <span>Average</span>
+                            <b>{formatMoney(stats.averageMinor, { currency: tx.currencyCode })}</b>
+                        </div>
+                    </div>
+                </section>
             {/if}
 
             {#if message}
@@ -321,22 +311,13 @@
         max-height: calc(100dvh - 2rem);
     }
 
-    h2 {
-        margin: 0;
-        font-size: var(--text-xl);
-        font-weight: 600;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-        overflow-wrap: anywhere;
-    }
-
     .body {
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: var(--space-4);
+        gap: var(--space-3);
         min-height: 0;
-        padding: var(--space-4) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
+        padding: var(--space-2) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
         overflow-y: auto;
     }
 
@@ -345,21 +326,30 @@
         padding: var(--space-4);
     }
 
-    .muted,
     .hint {
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
-    p.muted {
-        margin: 0;
-        font-size: var(--text-sm);
+    .head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-1);
+        padding: var(--space-2) 0 var(--space-4);
+        text-align: center;
+    }
+
+    .icon {
+        display: flex;
+        margin-bottom: var(--space-2);
     }
 
     .big {
         margin: 0;
         font-size: var(--text-2xl);
         font-weight: 600;
+        letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
     }
 
@@ -371,43 +361,72 @@
         color: var(--text-muted);
     }
 
-    .meta {
-        display: grid;
-        grid-template-columns: 5.5rem 1fr;
-        gap: var(--space-2) var(--space-3);
-        align-items: center;
+    h2 {
         margin: 0;
+        font-size: var(--text-md);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .when {
+        margin: 0;
+        color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
+    /* A rounded group of rows on a soft background, like a phone's settings list. */
+    .rows {
+        margin: 0;
+        border-radius: var(--radius-large);
+        background: var(--soft);
+        font-size: var(--text-sm);
+    }
+
+    .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        min-height: 2.75rem;
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .line + .line {
+        border-top: 1px solid var(--border);
+    }
+
     dt {
+        flex: none;
         color: var(--text-muted);
     }
 
     dd {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-2);
+        justify-content: flex-end;
+        gap: var(--space-1);
+        min-width: 0;
         margin: 0;
+        text-align: end;
+        overflow-wrap: anywhere;
     }
 
-    .sec {
+    .notes {
         display: flex;
         flex-direction: column;
         gap: var(--space-1);
+        padding: var(--space-3);
     }
 
-    .sec h3 {
+    h3 {
         margin: 0;
         color: var(--text-muted);
         font-size: var(--text-sm);
         font-weight: 600;
     }
 
-    .sec p {
+    .note {
         margin: 0;
-        font-size: var(--text-sm);
         white-space: pre-wrap;
     }
 
@@ -415,10 +434,7 @@
         display: flex;
         align-items: center;
         gap: var(--space-3);
-        padding: var(--space-2);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        font-size: var(--text-sm);
+        padding: var(--space-2) var(--space-3);
     }
 
     .thumb {
@@ -426,11 +442,10 @@
         flex: none;
         align-items: center;
         justify-content: center;
-        width: 2.75rem;
-        height: 3.5rem;
-        border: 1px solid var(--border);
-        border-radius: 5px;
-        background: var(--bg);
+        width: 2.5rem;
+        height: 3rem;
+        border-radius: var(--radius);
+        background: var(--surface);
         color: var(--text-muted);
     }
 
@@ -450,31 +465,73 @@
     .file-actions {
         display: flex;
         gap: var(--space-4);
-        font-size: var(--text-sm);
+        padding: 0 var(--space-1);
         color: var(--text-muted);
+        font-size: var(--text-sm);
     }
 
-    .stat {
+    .attach {
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-4);
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-height: 2.75rem;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius-large);
+        background: transparent;
+        color: var(--text-muted);
+        font: inherit;
+        font-size: var(--text-sm);
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .attach:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+    }
+
+    .stats {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding-top: var(--space-2);
+    }
+
+    .stats h3 {
+        padding: 0 var(--space-1);
+    }
+
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-2);
+    }
+
+    .tile {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         padding: var(--space-2) var(--space-3);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--bg);
+        border-radius: var(--radius-large);
+        background: var(--soft);
         color: var(--text-muted);
         font-size: var(--text-sm);
     }
 
-    .stat b {
-        display: block;
+    .tile b {
+        overflow: hidden;
         color: var(--text);
         font-size: var(--text-md);
         font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .stamp {
         margin: 0;
+        text-align: center;
     }
 
     .form-error {
