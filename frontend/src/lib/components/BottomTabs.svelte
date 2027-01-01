@@ -3,6 +3,7 @@
     import CheckCheck from "@lucide/svelte/icons/check-check";
     import Timer from "@lucide/svelte/icons/timer";
     import DollarSign from "@lucide/svelte/icons/dollar-sign";
+    import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { type Section, sectionOf } from "#lib/sections.ts";
     import SlideHighlight from "@odyssey/mochi/components/SlideHighlight.svelte";
@@ -16,13 +17,32 @@
     ];
 
     const current = $derived(sectionOf(page.url.pathname));
+
+    /** A plain press with the main button, not one that asks for a new tab or window. */
+    function isPlain(event: MouseEvent): boolean {
+        return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+    }
+
+    /** Opens the tab as the finger lands, not when it lifts, so the tab answers at once. */
+    function press(event: PointerEvent, href: string) {
+        if (isPlain(event)) void goto(href);
+    }
+
+    /** A pointer's click would open the tab a second time, so it is dropped. A keyboard click has no detail and still opens it. */
+    function click(event: MouseEvent) {
+        if (event.detail > 0 && isPlain(event)) event.preventDefault();
+    }
 </script>
 
 <nav class="bottom-tabs" aria-label="Main tabs">
     <SlideHighlight selector='[aria-current="page"]' />
 
     {#each tabs as tab (tab.href)}
-        <a href={tab.href} aria-current={tab.section === current ? "page" : undefined}>
+        <a
+            href={tab.href}
+            onpointerdown={(event) => press(event, tab.href)}
+            onclick={click}
+            aria-current={tab.section === current ? "page" : undefined}>
             <tab.icon size={24} aria-hidden="true" />
             <span class="label">{tab.label}</span>
         </a>
