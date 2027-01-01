@@ -1,0 +1,26 @@
+name: Diag
+
+# Temporary: inspects the macOS Nix shell for the iOS and macOS build fixes.
+on:
+  push:
+    branches: [fix/apps-builds]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Outside the shell
+        run: .github/scripts/diag.sh
+
+      - name: Inside the shell
+        run: nix develop --command .github/scripts/diag.sh
