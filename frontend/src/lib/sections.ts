@@ -52,3 +52,23 @@ export function sectionOf(pathname: string): Section {
 
     return pathname === "/settings" ? "settings" : "other";
 }
+
+/** The areas in a phone's bottom tabs, from left to right. */
+export const tabSections: readonly Section[] = [
+    "today",
+    "tasks",
+    "time",
+    "finance",
+];
+
+/**
+ * Returns the side the next area's tab sits on: 1 for right of the current one, -1 for left. It is 0
+ * when either area has no tab, or they are the same.
+ */
+export function tabSide(from: Section, to: Section): -1 | 0 | 1 {
+    const start = tabSections.indexOf(from);
+    const end = tabSections.indexOf(to);
+    if (start < 0 || end < 0) return 0;
+
+    return Math.sign(end - start) as -1 | 0 | 1;
+}

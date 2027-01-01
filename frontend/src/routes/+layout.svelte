@@ -19,7 +19,7 @@
     import { watchEdgeSwipe } from "#lib/layout/edge-swipe.ts";
     import { watchScrollHide } from "#lib/layout/scroll-hide.ts";
     import { sidebar } from "#lib/layout/current.ts";
-    import { leave, period } from "@odyssey/mochi/motion.ts";
+    import { shift } from "@odyssey/mochi/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
     import ContextMenu from "@odyssey/mochi/components/ContextMenu.svelte";
     import { habits } from "#lib/habits/current.ts";
@@ -27,7 +27,7 @@
     import { notes } from "#lib/notes/current.ts";
     import { time } from "#lib/time/current.ts";
     import { projects } from "#lib/projects/current.ts";
-    import { sectionOf } from "#lib/sections.ts";
+    import { sectionOf, tabSide } from "#lib/sections.ts";
     import { board, session } from "#lib/session/current.ts";
     import { forgetUser } from "#lib/session/forget.ts";
     import { log } from "#lib/log/current.ts";
@@ -43,6 +43,25 @@
 
     /** Moving to another area swaps the page. Moving inside an area keeps it. */
     const section = $derived(sectionOf(page.url.pathname));
+
+    /** The area on screen, and the side the last area's tab was on: -1 left, 1 right, 0 no tab. */
+    let shownSection = sectionOf(page.url.pathname);
+    let side: -1 | 0 | 1 = 0;
+
+    // Noted before the page swaps, so both pages' transitions know which way to go.
+    $effect.pre(() => {
+        side = tabSide(shownSection, section);
+        shownSection = section;
+    });
+
+    /** How far a page slides when it moves to another tab on a phone. On a wide screen pages only fade. */
+    function slideDistance(): number {
+        return window.matchMedia("(max-width: 48rem)").matches ? side * 48 : 0;
+    }
+
+    /** The next page comes in from its tab's side, and the last one leaves to the other. */
+    const pageIn = (node: Element) => shift(node, { x: slideDistance() });
+    const pageOut = (node: Element) => shift(node, { x: -slideDistance() });
 
     /** True while a phone's bars step aside for the page, after a scroll down. */
     let areBarsHidden = $state(false);
@@ -157,7 +176,7 @@
         <main class="content" class:keeps-padding={section === "today"}>
             <div class="stage">
                 {#key section}
-                    <div class="page" in:period out:leave>
+                    <div class="page" in:pageIn out:pageOut>
                         {@render children()}
                     </div>
                 {/key}

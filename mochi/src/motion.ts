@@ -44,6 +44,14 @@ export function period(node: Element) {
     return fade(node, { duration: ms(quick), easing: expoInOut });
 }
 
+/**
+ * A page that slides sideways as it fades, such as one whose tab sits to the side of the last one.
+ * A positive `x` comes in from the right or leaves to the right. With `x` at 0 it only fades.
+ */
+export function shift(node: Element, { x }: { x: number }) {
+    return fly(node, { x, duration: ms(quick + 60), easing: expoInOut });
+}
+
 /** The page or section that is replaced fades out as the next one fades in. */
 export function leave(node: Element) {
     return fade(node, { duration: ms(quick), easing: expoInOut });

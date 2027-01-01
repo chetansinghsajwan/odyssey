@@ -132,7 +132,7 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 1. **Only on an action:** opening, closing, moving, collapsing, ticking and filling animate. Pages and sections do not animate in, and cards have no hover effects. The exception is Today, whose line draws down once per visit.
 2. **Easing:** `var(--ease)` (expo in and out) everywhere, with `var(--motion)` (150ms) for color, `var(--slide)` (160ms) for movement and `var(--glide)` (260ms) for the tab pill. A phone sheet uses `var(--sheet)` (320ms, ease out), since a full-height move on expo looks like a jump. Never `linear` or plain `ease`.
 3. **Properties:** only `transform` and `opacity`. The exception is `SlideHighlight`, which moves its edges so its round ends do not stretch.
-4. **Svelte:** use `panel`, `arrive`, `collapse`, `period` and `leave` from `@odyssey/mochi/motion.ts`, and `ms()` for any other duration.
+4. **Svelte:** use `panel`, `arrive`, `collapse`, `period`, `leave` and `shift` from `@odyssey/mochi/motion.ts`, and `ms()` for any other duration.
 5. **Reduced motion:** `prefers-reduced-motion: reduce` turns every transition and animation off, and `ms()` returns 0.
 6. **Dragging:** the dragged item follows the pointer with no easing. Only what happens after the drop animates.
 
