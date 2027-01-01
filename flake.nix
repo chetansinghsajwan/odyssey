@@ -179,6 +179,12 @@
                                 unset SDKROOT
                                 # xcode-select prints DEVELOPER_DIR when it is set, and the Nix SDK sets it.
                                 export DEVELOPER_DIR="$(env -u DEVELOPER_DIR /usr/bin/xcode-select -p)"
+                                # The iOS targets compile and link with the clang of Xcode. The Nix clang wrapper
+                                # adds macOS-only flags, which clang rejects for iOS.
+                                for triple in aarch64_apple_ios aarch64_apple_ios_sim x86_64_apple_ios; do
+                                    export "CC_$triple=/usr/bin/clang" "CXX_$triple=/usr/bin/clang++" "AR_$triple=/usr/bin/ar"
+                                    export "CARGO_TARGET_$(printf %s "$triple" | tr a-z A-Z)_LINKER=/usr/bin/clang"
+                                done
                             ''}
                             export BACKEND_PORT="''${BACKEND_PORT:-8080}"
                             export BACKEND_IMAGE="''${BACKEND_IMAGE:-odyssey-backend}"
