@@ -112,6 +112,40 @@ textarea {
     }
 }
 
+/* Every dropdown, menu and date popup grows out of its trigger as it opens and shrinks back as it
+   closes. Bits UI keeps a closing popup on screen until its animation ends. */
+.menu,
+.select-popup,
+.calendar {
+    transform-origin: var(--bits-floating-transform-origin);
+}
+
+.menu[data-state="open"],
+.select-popup[data-state="open"],
+.calendar[data-state="open"] {
+    animation: drop-in var(--slide);
+}
+
+.menu[data-state="closed"],
+.select-popup[data-state="closed"],
+.calendar[data-state="closed"] {
+    animation: drop-out var(--motion) forwards;
+}
+
+@keyframes drop-in {
+    from {
+        opacity: 0;
+        scale: 0.95;
+    }
+}
+
+@keyframes drop-out {
+    to {
+        opacity: 0;
+        scale: 0.95;
+    }
+}
+
 /* Kept for the finance transaction panel, which still uses it. */
 @media (prefers-reduced-motion: reduce) {
     *,
