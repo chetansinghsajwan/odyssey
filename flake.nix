@@ -114,6 +114,14 @@
                                 # Tauri shell (frontend/src-tauri), with the cross-compile targets from the Rust
                                 # toolchain above.
                                 rust
+                                # The Tauri CLI asks rustup, when it is on PATH, which targets are installed, and
+                                # rustup knows nothing of the Nix toolchain. This rustup comes first on PATH and
+                                # always fails, so the CLI trusts the Nix toolchain, and the host's rustup (CI
+                                # runners have one) is never used.
+                                (writeShellScriptBin "rustup" ''
+                                    echo "rustup is not used in this shell: the Nix toolchain in nix/rust.nix has every target." >&2
+                                    exit 1
+                                '')
                                 cargo-nextest
                                 cargo-deny
                                 pkg-config
@@ -165,12 +173,6 @@
                         # The registry defaults to ghcr.io under the owner of the origin remote, so no owner
                         # is written in this repo.
                         shellHook = ''
-                            # The Tauri CLI asks rustup, when it is on PATH, which targets are installed, and
-                            # rustup knows nothing of the Nix toolchain. Drop every folder with a rustup (CI
-                            # runners have one in ~/.cargo/bin, and macOS ones in Homebrew's rustup too) so the
-                            # CLI reads the Nix toolchain instead.
-                            PATH=$(printf %s "$PATH" | tr ':' '\n' | while IFS= read -r dir; do [ -x "$dir/rustup" ] || printf '%s\n' "$dir"; done | paste -sd: -)
-                            export PATH
                             ${pkgs.lib.optionalString isDarwin ''
                                 # Use the Xcode of the machine, not the macOS SDK that Nix points at. Only Xcode has
                                 # the iOS SDKs.
