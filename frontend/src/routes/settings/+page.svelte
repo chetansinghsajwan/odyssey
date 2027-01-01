@@ -4,6 +4,9 @@
     import { columnWidthStep, maxColumnWidth, minColumnWidth } from "#lib/board/column-width.ts";
     import { columnWidth } from "#lib/board/current.ts";
     import PageHeader from "#lib/components/PageHeader.svelte";
+    import ProfilePicture from "#lib/components/ProfilePicture.svelte";
+    import { avatarAccept } from "#lib/profile/avatar.svelte.ts";
+    import { avatar } from "#lib/profile/current.ts";
     import Select from "@odyssey/mochi/components/Select.svelte";
     import { currencyOptions } from "#lib/finance/currencies.ts";
     import { finance } from "#lib/finance/current.ts";
@@ -16,6 +19,35 @@
         { mode: "light", title: "Light themes" },
         { mode: "dark", title: "Dark themes" },
     ];
+
+    let pictureInput = $state<HTMLInputElement>();
+    let isPictureBusy = $state(false);
+
+    /** The message about the last failed picture change, or null. */
+    let pictureMessage = $state<string | null>(null);
+
+    /** Uploads the chosen file as the profile picture. */
+    async function pickPicture(event: Event & { currentTarget: HTMLInputElement }) {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+
+        if (!file) {
+            return;
+        }
+
+        isPictureBusy = true;
+        const answer = await avatar.upload(file);
+        isPictureBusy = false;
+        pictureMessage = answer.ok ? null : answer.message;
+    }
+
+    /** Removes the profile picture. */
+    async function removePicture() {
+        isPictureBusy = true;
+        const answer = await avatar.remove();
+        isPictureBusy = false;
+        pictureMessage = answer.ok ? null : answer.message;
+    }
 
     /** The radio value of "Follow the device", which picks no theme. Theme ids never equal it. */
     const followDevice = "device";
@@ -145,10 +177,31 @@
     {/if}
 </section>
 
-<section class="theme-section">
+<section class="theme-section" id="account">
     <h2>Account</h2>
-    <p>Signed in as {session.user?.email}.</p>
-    <Button kind="quiet" onclick={() => session.signOut()}>
-        Sign out
-    </Button>
+
+    <div class="profile">
+        <ProfilePicture name={session.user?.displayName ?? ""} url={avatar.url} size={64} />
+        <div class="profile-text">
+            <strong>{session.user?.displayName}</strong>
+            <span class="form-hint">{session.user?.email}</span>
+        </div>
+    </div>
+
+    <div class="profile-actions">
+        <Button kind="quiet" disabled={isPictureBusy} onclick={() => pictureInput?.click()}>
+            {avatar.url ? "Change picture" : "Add a picture"}
+        </Button>
+        {#if avatar.url}
+            <Button kind="quiet" disabled={isPictureBusy} onclick={removePicture}>Remove picture</Button>
+        {/if}
+        <Button kind="quiet" onclick={() => session.signOut()}>Sign out</Button>
+    </div>
+    <span class="form-hint">A JPEG or PNG of at most 2 MB.</span>
+
+    <input bind:this={pictureInput} type="file" accept={avatarAccept} hidden onchange={pickPicture} />
+
+    {#if pictureMessage}
+        <p class="form-error" role="alert">{pictureMessage}</p>
+    {/if}
 </section>

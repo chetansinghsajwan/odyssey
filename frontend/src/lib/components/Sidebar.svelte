@@ -18,7 +18,9 @@
     import { sidebar } from "#lib/layout/current.ts";
     import { session } from "#lib/session/current.ts";
     import { type Section, sectionOf } from "#lib/sections.ts";
+    import { avatar } from "#lib/profile/current.ts";
     import Logo from "./Logo.svelte";
+    import ProfilePicture from "./ProfilePicture.svelte";
     import SlideHighlight from "@odyssey/mochi/components/SlideHighlight.svelte";
 
     /** The places the sidebar links to. */
@@ -43,6 +45,13 @@
     ];
 
     const current = $derived(sectionOf(page.url.pathname));
+
+    // The picture is fetched once someone is signed in. Signing out forgets it.
+    $effect(() => {
+        if (session.status === "signed-in") {
+            void avatar.load();
+        }
+    });
 </script>
 
 <nav class="sidebar" class:drawer-open={sidebar.isDrawerOpen} aria-label="Main">
@@ -70,7 +79,10 @@
 
     {#if session.user}
         <div class="sidebar-user">
-            <span>{session.user.displayName}</span>
+            <a class="sidebar-profile" href="/settings#account">
+                <ProfilePicture name={session.user.displayName} url={avatar.url} size={28} />
+                <span>{session.user.displayName}</span>
+            </a>
             <Button icon={LogOut} label="Sign out" small onclick={() => session.signOut()} />
         </div>
     {/if}

@@ -3,6 +3,7 @@ import { ganttState } from "../gantt/state.svelte";
 import { habits } from "../habits/current";
 import { mood } from "../mood/current";
 import { notes } from "../notes/current";
+import { avatar } from "../profile/current";
 import { projects } from "../projects/current";
 import { taskSelection, transactionSelection } from "../selection/current";
 import { listState } from "../tasks/list-state.svelte";
@@ -26,4 +27,5 @@ export function forgetUser(): void {
     transactionSelection.clear();
     ganttState.reset();
     listState.reset();
+    avatar.reset();
 }

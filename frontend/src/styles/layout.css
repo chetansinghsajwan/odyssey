@@ -227,6 +227,22 @@
     font-size: var(--text-md);
 }
 
+/* The picture and the name lead to the account settings, where the picture is changed. */
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.sidebar-profile > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .content {
     flex: 1;
     min-width: 0;
