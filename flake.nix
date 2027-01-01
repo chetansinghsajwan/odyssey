@@ -68,8 +68,14 @@
                     inherit pkgs;
                     android = android.supported;
                 };
+                # On macOS the shell has no Nix C compiler, so clang is the one of Xcode. The Nix clang
+                # wrapper adds macOS-only flags, which break the iOS builds.
+                mkShell =
+                    if isDarwin
+                    then pkgs.mkShellNoCC
+                    else pkgs.mkShell;
             in {
-                default = pkgs.mkShell (android.env
+                default = mkShell (android.env
                     // {
                         # The prebuilt Tauri CLI from npm links against liblzma, which Nix does not put on
                         # the default library path.
@@ -179,9 +185,6 @@
                                 unset SDKROOT
                                 # xcode-select prints DEVELOPER_DIR when it is set, and the Nix SDK sets it.
                                 export DEVELOPER_DIR="$(env -u DEVELOPER_DIR /usr/bin/xcode-select -p)"
-                                # The Nix SDK sets a macOS deployment target, and Apple clang adds it to every
-                                # compile, which breaks the iOS builds. Tauri sets its own for the macOS build.
-                                unset MACOSX_DEPLOYMENT_TARGET
                             ''}
                             export BACKEND_PORT="''${BACKEND_PORT:-8080}"
                             export BACKEND_IMAGE="''${BACKEND_IMAGE:-odyssey-backend}"
