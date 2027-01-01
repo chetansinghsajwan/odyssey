@@ -39,10 +39,10 @@
         show(open.mode === "edit" ? { mode: "view", id: open.id } : { mode: "none" }, true);
     }
 
-    /** After a save: show the saved transaction on the transactions page, or just close on other pages. */
+    /** After a save: an edit on the transactions page goes back to its view, and anything else closes. */
     function onSaved(tx: Transaction, notice: string | null) {
         finance.notice = notice;
-        show(isTransactionsPage ? { mode: "view", id: tx.id } : { mode: "none" }, true);
+        show(isTransactionsPage && open.mode === "edit" ? { mode: "view", id: tx.id } : { mode: "none" }, true);
     }
 
     /** N opens a new transaction when not typing, and Esc closes the view. */

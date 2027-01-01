@@ -11,7 +11,7 @@
         validateDraft,
     } from "#lib/tasks/draft.ts";
     import { isSubmitShortcut } from "#lib/tasks/keys.ts";
-    import { closePanel, openTask } from "#lib/tasks/navigate.ts";
+    import { closePanel } from "#lib/tasks/navigate.ts";
     import { quickAdd } from "#lib/tasks/quick-add-current.ts";
     import { defaultNewTaskStatus } from "#lib/tasks/status.ts";
     import TaskForm from "./TaskForm.svelte";
@@ -45,7 +45,7 @@
         board.message = null;
     });
 
-    /** Creates the task and opens it. */
+    /** Creates the task and closes the dialog. */
     async function create(event: SubmitEvent) {
         event.preventDefault();
 
@@ -67,7 +67,7 @@
             return;
         }
 
-        await openTask(created.id);
+        await closePanel();
     }
 
     /** Submits on Ctrl+Enter from anywhere in the dialog. */
