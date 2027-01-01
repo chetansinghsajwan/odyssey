@@ -6,8 +6,8 @@
 }: let
     supported = system == "x86_64-linux";
     sdk = pkgs.androidenv.composeAndroidPackages {
-        platformVersions = ["36"];
-        buildToolsVersions = ["36.1.0"];
+        platformVersions = ["36" "37.0"];
+        buildToolsVersions = ["36.0.0"];
         includeNDK = true;
         ndkVersions = ["29.0.14206865"];
     };
@@ -25,6 +25,6 @@ in {
         ANDROID_SDK_ROOT = home;
         NDK_HOME = "${home}/ndk-bundle";
         JAVA_HOME = "${pkgs.jdk17}";
-        GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${home}/build-tools/36.1.0/aapt2";
+        GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${home}/build-tools/36.0.0/aapt2";
     };
 }

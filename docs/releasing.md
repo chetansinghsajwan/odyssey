@@ -21,7 +21,7 @@ The Apps workflow (`.github/workflows/apps.yml`) builds the installers.
 ## 2. Setup once
 
 1. **API address:** set the repository variable `API_URL` (Settings, Secrets and variables, Actions, Variables) to the address of the Odyssey API. A release build fails without it. A build of main without it still produces installers, but the app stops at start with a message that names the setting.
-2. **Android signing (optional):** without it the APK is a debug build, which Android still installs, but it cannot be updated by a differently signed build. To sign a release build, add these repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file, base64 encoded), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
+2. **Android signing (required):** the APK is a release build, and Android installs only signed apps, so the Android build fails without the key. Add these repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file, base64 encoded), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
 3. **Desktop signing:** the Windows and macOS installers are unsigned. Windows SmartScreen and macOS Gatekeeper warn when they are opened.
 
 ## 3. Making a release

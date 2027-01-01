@@ -100,28 +100,28 @@ tasks:
         fi
 
   package-android:
-    desc: Copy the built APK to dist. MODE is debug, or release to sign it with the keystore in the KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD variables.
+    desc: Sign the built release APK into dist with the keystore in the KEYSTORE (base64), KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD variables.
     dir: frontend
     requires:
-      vars: [MODE]
+      vars: [KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD]
     cmds:
       - |
         set -eu
         version="$(jq -r .version src-tauri/tauri.conf.json)"
         mkdir -p ../dist
-        if [ "$MODE" = release ]; then
-          unsigned="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-unsigned.apk' | head -n 1)"
-          apksigner="$(find -L "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1)"
-          keystore="$(mktemp)"
-          echo "$KEYSTORE" | base64 -d > "$keystore"
-          "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --out "../dist/Odyssey_${version}_android.apk" "$unsigned"
-          rm -f "$keystore"
-        else
-          apk="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
-          cp "$apk" "../dist/Odyssey_${version}_android-debug.apk"
+        unsigned="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk' | head -n 1)"
+        if [ -z "$unsigned" ]; then
+          echo "No release APK found. Run task build-android -- --apk first." >&2
+          exit 1
         fi
+        apksigner="$(find -L "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1)"
+        keystore="$(mktemp)"
+        trap 'rm -f "$keystore"' EXIT
+        echo "$KEYSTORE" | base64 -d > "$keystore"
+        "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+          --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+          --out "../dist/Odyssey_${version}_android.apk" "$unsigned"
+        "$apksigner" verify "../dist/Odyssey_${version}_android.apk"
 
   build-ios:
     desc: Create the iOS project and build the app. Tauri build flags go after `--`, for example `task build-ios -- --debug --target aarch64-sim`.
