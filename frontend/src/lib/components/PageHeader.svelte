@@ -80,7 +80,7 @@
     h1 {
         min-width: 0;
         margin: 0;
-        font-size: var(--text-2xl);
+        font-size: var(--text-3xl);
         font-weight: 400;
         line-height: 1.15;
     }

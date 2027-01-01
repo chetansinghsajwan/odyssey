@@ -43,7 +43,7 @@ The rules for how Odyssey looks and behaves. Every change to the UI follows them
 ## 4. Type
 
 1. **Font:** Inter, variable and bundled. `--font-body` and `--font-display` both point to it. A component never names a family.
-2. **Scale:** `--text-2xs` (12px), `--text-sm` (14px), `--text-md` (16px, the body), `--text-lg` (22px), `--text-xl` (30px) and `--text-2xl` (44px). Nothing outside it.
+2. **Scale:** `--text-2xs` (12px), `--text-sm` (14px), `--text-md` (16px, the body), `--text-lg` (22px), `--text-xl` (30px), `--text-2xl` (44px) and `--text-3xl` (56px, the phone page title). Nothing outside it.
 3. **Root size:** the root stays at the browser default, so the user's own font size setting works.
 4. **Weights:** 400, 500 and 600 only. Hierarchy uses size, weight and color together.
 5. **Line height:** 1.5 for body text, 1.1 to 1.3 for headings, which also get `letter-spacing: -0.02em`.
