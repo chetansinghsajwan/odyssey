@@ -87,7 +87,7 @@ export function newDraft(defaults: {
         projectId: defaults.projectId ?? "",
         tagIds: [],
         startsAt: defaults.startsAt,
-        durationHours: defaults.startsAt === "" ? "" : "1",
+        durationHours: defaults.startsAt === "" ? "" : "0",
     };
 }
 

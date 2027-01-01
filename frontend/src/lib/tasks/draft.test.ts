@@ -96,14 +96,14 @@ describe("draftFromTask and draftToInput", () => {
 });
 
 describe("newDraft and suggestedStart", () => {
-    test("a new draft with a start gets a one hour duration", () => {
+    test("a new draft with a start gets a zero hour duration", () => {
         const draft = newDraft({
             statusId: "s1",
             assigneeId: "u1",
             startsAt: "2026-12-14T09:00",
         });
 
-        expect(draft.durationHours).toBe("1");
+        expect(draft.durationHours).toBe("0");
         expect(draft.title).toBe("");
     });
 
