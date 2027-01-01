@@ -147,6 +147,8 @@
                                 nsis
                                 llvmPackages.clang-unwrapped
                                 llvmPackages.lld
+                                # llvm-rc, which compiles the Windows resources (icon, version) of the app.
+                                llvmPackages.llvm
                             ])
                             # The Neon CLI (neon), for the cloud Postgres and its object storage. Upstream has no
                             # Linux arm64 build.
@@ -164,15 +166,17 @@
                         # is written in this repo.
                         shellHook = ''
                             # The Tauri CLI asks rustup, when it is on PATH, which targets are installed, and
-                            # rustup knows nothing of the Nix toolchain. Drop the host's rustup (CI runners
-                            # have one preinstalled) so the CLI reads the Nix toolchain instead.
-                            PATH=$(printf %s "$PATH" | tr ':' '\n' | grep -v '/\.cargo/bin$' | paste -sd: -)
+                            # rustup knows nothing of the Nix toolchain. Drop every folder with a rustup (CI
+                            # runners have one in ~/.cargo/bin, and macOS ones in Homebrew's rustup too) so the
+                            # CLI reads the Nix toolchain instead.
+                            PATH=$(printf %s "$PATH" | tr ':' '\n' | while IFS= read -r dir; do [ -x "$dir/rustup" ] || printf '%s\n' "$dir"; done | paste -sd: -)
                             export PATH
                             ${pkgs.lib.optionalString isDarwin ''
                                 # Use the Xcode of the machine, not the macOS SDK that Nix points at. Only Xcode has
                                 # the iOS SDKs.
                                 unset SDKROOT
-                                export DEVELOPER_DIR="$(/usr/bin/xcode-select -p)"
+                                # xcode-select prints DEVELOPER_DIR when it is set, and the Nix SDK sets it.
+                                export DEVELOPER_DIR="$(env -u DEVELOPER_DIR /usr/bin/xcode-select -p)"
                             ''}
                             export BACKEND_PORT="''${BACKEND_PORT:-8080}"
                             export BACKEND_IMAGE="''${BACKEND_IMAGE:-odyssey-backend}"
