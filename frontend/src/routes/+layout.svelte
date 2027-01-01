@@ -17,6 +17,7 @@
     import BottomTabs from "#lib/components/BottomTabs.svelte";
     import Sidebar from "#lib/components/Sidebar.svelte";
     import { watchEdgeSwipe } from "#lib/layout/edge-swipe.ts";
+    import { watchScrollHide } from "#lib/layout/scroll-hide.ts";
     import { sidebar } from "#lib/layout/current.ts";
     import { leave, period } from "@odyssey/mochi/motion.ts";
     import { palette } from "#lib/palette/palette.svelte.ts";
@@ -43,11 +44,22 @@
     /** Moving to another area swaps the page. Moving inside an area keeps it. */
     const section = $derived(sectionOf(page.url.pathname));
 
-    // A phone's drawer closes when a page opens, so it never covers the page it led to.
+    /** True while a phone's bars step aside for the page, after a scroll down. */
+    let areBarsHidden = $state(false);
+
+    // A phone's drawer closes when a page opens, so it never covers the page it led to. Its bars come back.
     $effect(() => {
         void page.url.pathname;
         sidebar.setDrawer(false);
+        areBarsHidden = false;
     });
+
+    // On a phone, scrolling down slides the top bar away and shrinks the tabs, and scrolling up brings them back.
+    $effect(() =>
+        watchScrollHide((isHidden) => {
+            areBarsHidden = isHidden && window.matchMedia("(max-width: 48rem)").matches;
+        }),
+    );
 
     // On a phone, a swipe in from the left edge opens the drawer. The menu button stays as the visible way.
     $effect(() =>
@@ -130,7 +142,7 @@
 {:else if isPublicPage}
     {@render children()}
 {:else}
-    <div class="shell" class:collapsed={!sidebar.isOpen}>
+    <div class="shell" class:collapsed={!sidebar.isOpen} class:bars-hidden={areBarsHidden}>
         <header class="mobile-bar">
             <Button round icon={Menu} label="Open the menu" onclick={() => sidebar.setDrawer(true)} />
         </header>

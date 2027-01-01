@@ -32,6 +32,31 @@
     pointer-events: auto;
 }
 
+/*
+ * After a scroll down the top bar and a page's top buttons slide up out of sight, and the tabs
+ * shrink toward the bottom edge. A scroll up brings them back. Only a phone sets `bars-hidden`.
+ */
+.mobile-bar,
+.bar > .actions,
+.bottom-tabs {
+    transform-origin: 50% 100%;
+    transition:
+        translate var(--slide),
+        scale var(--slide);
+}
+
+.bars-hidden .mobile-bar {
+    translate: 0 -100%;
+}
+
+.bars-hidden .bar > .actions {
+    translate: 0 calc(-100% - var(--space-6));
+}
+
+.bars-hidden .bottom-tabs {
+    scale: 0.6;
+}
+
 /* On a phone the sidebar is a drawer for the places the four tabs do not cover. */
 .sidebar {
     position: fixed;
