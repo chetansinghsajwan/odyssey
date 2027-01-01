@@ -13,7 +13,7 @@
     import PageHeader from "#lib/components/PageHeader.svelte";
     import Button from "@odyssey/mochi/components/Button.svelte";
     import RunningTimers from "#lib/components/time/RunningTimers.svelte";
-    import TimeEntryForm from "#lib/components/time/TimeEntryForm.svelte";
+    import TimeDialog, { type TimeDialogState } from "#lib/components/time/TimeDialog.svelte";
     import Select from "@odyssey/mochi/components/Select.svelte";
     import { projectColor, projectOptions } from "#lib/projects/colors.ts";
     import { projects } from "#lib/projects/current.ts";
@@ -23,10 +23,10 @@
     import { groupByDay } from "#lib/time/days.ts";
     import { formatDuration, timerSeconds } from "#lib/time/durations.ts";
     import { time } from "#lib/time/current.ts";
-    import type { TimeEntry, TimeEntryInput } from "#lib/time/time.svelte.ts";
+    import type { TimeEntry } from "#lib/time/time.svelte.ts";
 
-    /** The entry being edited, or null. */
-    let editing = $state<string | null>(null);
+    /** What the time dialog shows, or null while it is closed. */
+    let dialog = $state<TimeDialogState | null>(null);
 
     /** The message about a failed delete, or null. */
     let message = $state<string | null>(null);
@@ -36,9 +36,6 @@
 
     /** True while the phone shows the project filter under the header. */
     let isFiltering = $state(false);
-
-    /** True while the form for an entry added by hand is open. */
-    let isAdding = $state(false);
 
     /** The current moment, moved on every second while a timer counts, so the clocks tick. */
     let now = $state(Date.now());
@@ -87,32 +84,10 @@
         return project ? projectColor(project.colorIndex) : "var(--border)";
     }
 
-    /** Adds an entry, and closes the form when it worked. It returns the message to show, or null. */
-    async function add(input: TimeEntryInput): Promise<string | null> {
-        const answer = await time.create(input);
-
-        if (answer.ok) {
-            isAdding = false;
-        }
-
-        return answer.ok ? null : answer.message;
-    }
-
-    /** Saves a change to an entry, and closes the form when it worked. */
-    async function change(entry: TimeEntry, input: TimeEntryInput): Promise<string | null> {
-        const answer = await time.update(entry.id, input);
-
-        if (answer.ok) {
-            editing = null;
-        }
-
-        return answer.ok ? null : answer.message;
-    }
-
     /** The menu of an entry, on a right-click or a long press: edit it or delete it. */
     function menuOf(entry: TimeEntry): MenuItem[] {
         return [
-            { type: "item", label: "Edit", icon: Pencil, onselect: () => void (editing = entry.id) },
+            { type: "item", label: "Edit", icon: Pencil, onselect: () => void (dialog = { mode: "edit", id: entry.id }) },
             { type: "separator" },
             { type: "item", label: "Delete", icon: Trash, danger: true, onselect: () => void remove(entry) },
         ];
@@ -142,6 +117,10 @@
 
         const answer = await time.delete(entry.id);
         message = answer.ok ? null : answer.message;
+
+        if (answer.ok && dialog?.mode !== "new" && dialog?.id === entry.id) {
+            dialog = null;
+        }
     }
 </script>
 
@@ -152,12 +131,12 @@
 <PageHeader title="Time" detail="{formatDuration(todaySeconds)} today" detailBeside>
     {#snippet phoneTools()}
         <Button round icon={ListFilter} label="Filter by project" aria-expanded={isFiltering} onclick={() => (isFiltering = !isFiltering)} />
-        <Button round icon={Plus} label="Add an entry by hand" aria-expanded={isAdding} onclick={() => (isAdding = !isAdding)} />
+        <Button round icon={Plus} label="Add an entry by hand" onclick={() => (dialog = { mode: "new" })} />
     {/snippet}
 
     {#snippet actions()}
         <Select bind:value={projectFilter} options={projectChoices} label="Project" variant="compact" />
-        <Button kind="quiet" onclick={() => (isAdding = !isAdding)}>
+        <Button kind="quiet" onclick={() => (dialog = { mode: "new" })}>
             <Plus size={16} aria-hidden="true" />
             Add an entry by hand
         </Button>
@@ -171,12 +150,6 @@
     <div class="main">
     {#if isFiltering}
         <div class="filter"><Select bind:value={projectFilter} options={projectChoices} label="Project" variant="compact" /></div>
-    {/if}
-
-    {#if isAdding}
-        <section class="manual" aria-label="Add an entry by hand">
-            <TimeEntryForm submitLabel="Add entry" onsave={add} oncancel={() => (isAdding = false)} />
-        </section>
     {/if}
 
     {#if message}
@@ -201,19 +174,7 @@
             <ul class="list">
                 {#each day.entries as entry (entry.id)}
                     <li use:rightClick={() => menuOf(entry)} use:holdMenu={() => menuOf(entry)}>
-                        {#if editing === entry.id}
-                            <TimeEntryForm
-                                description={entry.description}
-                                taskId={entry.taskId ?? ""}
-                                projectId={entry.projectId ?? ""}
-                                startedAt={entry.startedAt}
-                                durationSeconds={entry.durationSeconds}
-                                submitLabel="Save"
-                                onsave={(input) => change(entry, input)}
-                                oncancel={() => (editing = null)}
-                            />
-                        {:else}
-                            <button class="row" type="button" onclick={() => (editing = entry.id)}>
+                            <button class="row" type="button" onclick={() => (dialog = { mode: "view", id: entry.id })}>
                                 <i class="stripe" style:background={stripeOf(entry)} aria-hidden="true"></i>
                                 <span class="text">
                                     <span class="body">{entry.description || "No description"}</span>
@@ -221,7 +182,6 @@
                                 </span>
                                 <span class="length">{formatDuration(entry.durationSeconds ?? 0)}</span>
                             </button>
-                        {/if}
                     </li>
                 {/each}
             </ul>
@@ -229,6 +189,21 @@
     {/each}
     </div>
 </div>
+
+{#if dialog}
+    {@const shown = dialog}
+    <TimeDialog
+        open={shown}
+        onedit={() => shown.mode !== "new" && (dialog = { mode: "edit", id: shown.id })}
+        onview={() => shown.mode !== "new" && (dialog = { mode: "view", id: shown.id })}
+        onclose={() => (dialog = null)}
+        ondelete={() => {
+            const entry = shown.mode === "new" ? undefined : time.items.find((item) => item.id === shown.id);
+
+            return entry && remove(entry);
+        }}
+    />
+{/if}
 
 <style>
     .page,
@@ -242,14 +217,13 @@
         max-width: 44rem;
     }
 
-    /* On a phone the filter and the manual form sit above the timers, so the main column dissolves. */
+    /* On a phone the filter sits above the timers, so the main column dissolves. */
     @media (max-width: 63.99rem) {
         .main {
             display: contents;
         }
 
-        .filter,
-        .manual {
+        .filter {
             order: -1;
         }
     }
@@ -269,13 +243,6 @@
         .filter {
             display: none;
         }
-    }
-
-    .manual {
-        padding: var(--space-3);
-        border-radius: var(--radius-dialog);
-        background: var(--surface);
-        box-shadow: var(--shadow-card);
     }
 
     .muted {
@@ -320,11 +287,6 @@
 
     li + li {
         border-top: 1px solid var(--border);
-    }
-
-    /* The form fills the whole row. */
-    li :global(.editor) {
-        padding: var(--space-3) var(--row-pad);
     }
 
     .row {
