@@ -215,7 +215,9 @@
     min-width: 0;
 }
 
+/* Positioned, so a page can slide sideways with `left` while its fixed bars stay put. */
 .stage > .page {
+    position: relative;
     grid-area: 1 / 1;
     min-width: 0;
 }

@@ -46,10 +46,16 @@ export function period(node: Element) {
 
 /**
  * A page that slides sideways as it fades, such as one whose tab sits to the side of the last one.
- * A positive `x` comes in from the right or leaves to the right. With `x` at 0 it only fades.
+ * A positive `x` comes in from the right or leaves to the right. With `x` at 0 it only fades. It
+ * moves the page with `left`, not a transform, because a transform would carry the page's fixed
+ * bars along with it. The page must be positioned, such as `position: relative`.
  */
-export function shift(node: Element, { x }: { x: number }) {
-    return fly(node, { x, duration: ms(quick + 60), easing: expoInOut });
+export function shift(_node: Element, { x }: { x: number }) {
+    return {
+        duration: ms(quick + 60),
+        easing: expoInOut,
+        css: (t: number, u: number) => `opacity: ${t}; left: ${u * x}px;`,
+    };
 }
 
 /** The page or section that is replaced fades out as the next one fades in. */
